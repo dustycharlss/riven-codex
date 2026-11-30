@@ -5616,6 +5616,30 @@ func _comfort_text_tests(p: Player) -> void:
 	var still_ok := dsrc.contains("Rect2(0, 0, 16, 16)") and not dsrc.contains("Gulth.PICKUP, age")
 	var rows_ok: bool = Gulth.CHEST_ROW.get("cutstone") == 0 and Gulth.CHEST_ROW.get("ashwood") == 1 and Gulth.CHEST_ROW.get("frost") == 2
 	check("Gulth art: Squid's coin icon / 16 + 12 px HUD coins / matched Buy + Sell tab icons (icons_gulth_32 is 96x32: coin / Sell / Buy) / biome chests are wired from assets/gulth; the world coin shows its still face only (no spin)", art_ok and still_ok and rows_ok, "%s %s %s" % [art_ok, still_ok, rows_ok])
+	# --- the user's own pickaxe Use / Mine button (12:27): loaded unchanged in USE's slot, <= 246, Squid's kept as fallback
+	var TCs: GDScript = main.touch.get_script()
+	var un: Texture2D = TCs.art("btn_use", false)
+	var up: Texture2D = TCs.art("btn_use", true)
+	var ub: TouchScreenButton = main.touch.get("_buttons")["use"]
+	var u_same := true
+	var u_max := 0.0
+	for st: String in ["normal", "pressed"]:
+		var mine := Image.load_from_file(ProjectSettings.globalize_path("res://assets/touch/user_pickaxe/src/btn_use_%s.png" % st))
+		var shown: Image = (un if st == "normal" else up).get_image()
+		shown.convert(Image.FORMAT_RGBA8)
+		mine.convert(Image.FORMAT_RGBA8)
+		u_same = u_same and mine.get_size() == Vector2i(52, 52) and shown.get_size() == mine.get_size()
+		for y in 52:
+			for x in 52:
+				var a0 := mine.get_pixel(x, y)
+				var b0 := shown.get_pixel(x, y)
+				if a0.a > 0.0:
+					u_max = maxf(u_max, maxf(b0.r, maxf(b0.g, b0.b)))
+					u_same = u_same and a0.is_equal_approx(b0)
+	var u_ok: bool = un != null and up != null and un.resource_path == "res://assets/touch/single/btn_use_normal.png" and up.resource_path == "res://assets/touch/single/btn_use_pressed.png" and ub.texture_normal == un and ub.texture_pressed == up
+	var fb_ok: bool = ResourceLoader.exists("res://assets/touch/squid_fallback/btn_use_normal.png") and ResourceLoader.exists("res://assets/touch/squid_fallback/btn_use_pressed.png") and FileAccess.get_file_as_string("res://scripts/ui/touch_controls.gd").contains("ART_FALLBACK + path.get_file()")
+	check("touch: the Use / Mine button loads the user's own pickaxe art unchanged (52 px, pixel-for-pixel), nothing above 246; Squid's Use art kept as the fallback",
+		u_ok and u_same and u_max <= 246.5 / 255.0 and fb_ok, "%s %s %.3f %s" % [u_ok, u_same, u_max * 255.0, fb_ok])
 	# --- Chaz 11:54: a v7-or-older world says "Chests appear in new worlds." once, steadily, and remembers it
 	var w: World = main.world
 	var keep_v: int = w.gen.settings.gen_version

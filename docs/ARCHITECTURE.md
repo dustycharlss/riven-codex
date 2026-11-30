@@ -418,6 +418,9 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   one-time "Chests appear in new worlds." plate (`HUD.show_note`, `World.chest_note_shown`, saved). Art: Squid's
   `assets/gulth` (biome chest rows Cutstone / Ashwood / Frost, coin face frame 0 only: nothing spins; 12 / 16 px HUD
   coins; Sell tab icon). The coin pile sprite is in but unused (coins drop one by one).
+- **Use / Mine touch button**: the user's own pickaxe art (`assets/touch/user_pickaxe`, copied byte-for-byte into
+  `single/btn_use_*` and the atlas; import `fix_alpha_border` off so even its 1-alpha edge pixels stay as drawn).
+  Squid's previous Use art loads from `assets/touch/squid_fallback/` if those files are missing.
 - **Text cap** (`RenderFX.ui_col` / `cap_theme`): every UI colour (HUD text, card tags, labels, floats, Godot's default
   and our themes) is scaled to <= 246 with the hue kept; `tools/check_highlights.sh` also renders 8 HUD-on shots where
   nothing at all may pass 246.

@@ -195,7 +195,9 @@
     196,
     52,
     52
-   ]
+   ],
+   "artist": "user (pickaxe, 2026-11-30 12:27; via Chaz)",
+   "fallback": "squid_fallback/btn_use_normal.png"
   },
   {
    "id": "btn_use_pressed",
@@ -222,7 +224,9 @@
     196,
     52,
     52
-   ]
+   ],
+   "artist": "user (pickaxe, 2026-11-30 12:27; via Chaz)",
+   "fallback": "squid_fallback/btn_use_pressed.png"
   },
   {
    "id": "btn_pause_normal",

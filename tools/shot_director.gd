@@ -869,6 +869,17 @@ func _gear_shot(p: Player) -> void:
 					if not (sl2[i] as Dictionary).is_empty() and String(sl2[i].id) == "bramble_brooch":
 						main.inventory_ui.tap_slot(i)
 						break
+			if frame == 44 and "--press-use" in args:   # hold a finger on the Use / Mine button (the user's pickaxe art)
+				var ub: TouchScreenButton = main.touch.get("_buttons")["use"]
+				var at: Vector2 = ub.get_global_transform_with_canvas() * (ub.texture_normal.get_size() * 0.5)
+				var ev := InputEventScreenTouch.new()
+				ev.index = 3
+				ev.position = at
+				ev.pressed = true
+				get_viewport().push_input(ev, true)
+			if frame == 48 and "--press-use" in args:
+				var ub2: TouchScreenButton = main.touch.get("_buttons")["use"]
+				print("[shot] use pressed: %s" % ub2.is_pressed())
 			if frame == 50:
 				_save()
 		"gear_hero":

@@ -15,6 +15,7 @@
 ##    round frames at native size (the "Large" option grows the hit areas only, +15 %), left-handed mirror, nothing
 ##    above 246, the camera never reacts to touch. Nothing redraws per frame unless the stick / d-pad changes.
 ##  - Shows on touch devices and on any touch; hides when a key or a pad is used.
+## Use / Mine: the user's own pickaxe (assets/touch/user_pickaxe, 12:27), Squid's in squid_fallback/.
 ## Art: assets/touch/single (Squid), all 7 action buttons incl. DODGE / PARRY / HVY (atlas row y 292, 2026-11-30 10:13).
 ## The plum / brass placeholder disc remains only as a fallback for a missing file.
 extends CanvasLayer
@@ -41,6 +42,7 @@ const PLUM_RIM := Color("#6b4f5e")
 const BRASS := Color("#c9a66b")
 const CREAM := Color("#f1e4c4")
 const ART := "res://assets/touch/single/"
+const ART_FALLBACK := "res://assets/touch/squid_fallback/"   # Squid's Use art, kept when the user's pickaxe took its slot
 ## action -> [label, kind, Squid art id ("" = placeholder)]
 const SPEC := {
 	"jump": ["JUMP", "jump", "btn_jump"], "light": ["ATK", "btn", "btn_attack"], "cast": ["CAST", "btn", "btn_cast"],
@@ -91,7 +93,8 @@ static var _art: Dictionary = {}
 static func art(id: String, pressed: bool) -> Texture2D:
 	var path := ART + "%s_%s.png" % [id, "pressed" if pressed else "normal"]
 	if not _art.has(path):
-		_art[path] = load(path) if id != "" and ResourceLoader.exists(path) else null
+		var fb := ART_FALLBACK + path.get_file()
+		_art[path] = (load(path) if ResourceLoader.exists(path) else (load(fb) if ResourceLoader.exists(fb) else null)) if id != "" else null
 	return _art[path]
 
 func _base_px(kind: String) -> float:
