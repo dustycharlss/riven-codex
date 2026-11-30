@@ -3200,7 +3200,9 @@ func _user_tiles_tests(w: World) -> void:
 ## Approved cleanup (13:24): two source guide lines repaired from neighbouring pixels. A pixel diff of the atlas and its
 ## normal / emissive maps against the 10d519d copy (assets/tiles/ref_10d519d) changes only those cells.
 func _guide_cleanup_tests() -> void:
-	var allowed := [Vector2i(3, 37), Vector2i(4, 37), Vector2i(4, 3), Vector2i(4, 4)]
+	# pass 1 (13:24): ruin/edge_s (3,37) + ruin/edge_w (4,37), cave/edge_w (4,3) + cave/inner_sw (4,4)
+	# pass 2 (13:33): cave/edge_s (3,3) (bar ends in (4,3)), cave/inner_nw (2,4), ruin/edge_w (4,37)
+	var allowed := [Vector2i(3, 37), Vector2i(4, 37), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 3), Vector2i(2, 4)]
 	var outside := 0
 	var changed := {}
 	var hot := 0
@@ -3231,7 +3233,20 @@ func _guide_cleanup_tests() -> void:
 	for y in range(96, 128):
 		if sheet.get_pixel(129, y).is_equal_approx(sheet.get_pixel(129, 96)):
 			seam += 1
-	check("guide cleanup: vs 10d519d only ruin/edge_s (3,37) (+2 px of (4,37)) and cave/edge_w (4,3) (+1 px of (4,4)) changed, in the atlas and the normals; emissive untouched; those cells stay <= 246; the dark bar and the light seam are gone", outside == 0 and changed.size() >= 6 and not changed.has("riven_tiles_32_e.png(4, 3)") and hot == 0 and bar < 20 and seam < 20, "outside=%d hot=%d bar=%d seam=%d %s" % [outside, hot, bar, seam, changed])
+	var ref := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/ref_10d519d/riven_tiles_32.png"))
+	var kept := 0   # pass-2 guide pixels still identical to 10d519d
+	var lines := []
+	for x in range(98, 130):
+		lines.append(Vector2i(x, 127))      # dark bar, cave/edge_s
+	for y in range(128, 160):
+		lines.append(Vector2i(65, y))       # dark stroke, cave/inner_nw
+	for y in range(1184, 1216):
+		lines.append(Vector2i(130, y))      # light seam, ruin/edge_w
+	for q: Vector2i in lines:
+		if ref.get_pixel(q.x, q.y) == sheet.get_pixel(q.x, q.y):
+			kept += 1
+	check("guide cleanup pass 2: the cave/edge_s bar, the cave/inner_nw stroke and the ruin/edge_w seam are repaired (at most a few pixels already matched their neighbours)", kept <= 6 and changed.has("riven_tiles_32.png(3, 3)") and changed.has("riven_tiles_32.png(2, 4)") and changed.has("riven_tiles_32_n.png(2, 4)"), "kept=%d" % kept)
+	check("guide cleanup: vs 10d519d only the six cleaned cells (3,37) (4,37) (4,3) (4,4) (3,3) (2,4) changed, in the atlas and the normals; emissive untouched; those cells stay <= 246; the dark bar and the light seam are gone", outside == 0 and changed.size() >= 6 and not changed.has("riven_tiles_32_e.png(4, 3)") and hot == 0 and bar < 20 and seam < 20, "outside=%d hot=%d bar=%d seam=%d %s" % [outside, hot, bar, seam, changed])
 
 ## Squid's refine step 2 (tiles): variants on the hash hooks, dug back walls, normal / emissive maps, parallax, LUTs,
 ## mining cursor, the lit sun with its highlight cap, lights over normal maps.
