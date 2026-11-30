@@ -1,0 +1,37 @@
+=== after
+WEAR LOAD CHECK: 387 resources, 0 failed
+PASS pause menu Travel lists the other saved worlds (World 9101 shown, current one hidden)
+PASS clean quit: window close is routed through Sfx.clean_quit (audio released before the engine tears down)
+PASS test saves live in a per-run scratch folder, never user://characters or user://worlds
+PASS test scratch saves deleted at the end of the run
+SMOKE RESULT: 511 passed, 0 failed
+EXIT 0
+[shot] hud cover overview_hints: 23907 px = 10.38% of 640x360
+[shot] hud cover touch: 47673 px = 20.69% of 640x360
+overview with the hint lines (first 20 s) 23907 px (reported)
+touch 47673 px vs pre-step-5 30923 px (reported)
+HUD COVER OK: overview 19670 <= 22141
+CHECK: PASS
+gear_hero   max non-flame 246  non-flame > 246:     0  flame px > 246: 0  (0 flames, 79 emissive px)
+anvil       max non-flame 246  non-flame > 246:     0  flame px > 246: 0  (0 flames, 79 emissive px)
+grapple     max non-flame 246  non-flame > 246:     0  flame px > 246: 0  (0 flames, 79 emissive px)
+glide       max non-flame 246  non-flame > 246:     0  flame px > 246: 0  (0 flames, 79 emissive px)
+gear_ui     max non-flame 246  non-flame > 246:     0  flame px > 246: 0  (0 flames, 79 emissive px)
+HIGHLIGHTS OK
+[shot] hero on screen at (319.7842, 189.9263)
+[shot] gear_hero -> /tmp/wear_godot/after_gear_hero.png (640x360) err=0
+[shot] bench at (243, 43), anvil at (245, 43): '' / room: Valid room. A trader will move in at dawn. / before: Valid room. A trader will move in at dawn.
+[shot] anvil -> /tmp/wear_godot/after_anvil.png (640x360) err=0
+[shot] gear_ui -> /tmp/wear_godot/after_gear_ui.png (640x360) err=0
+[shot] grapple start: true
+[shot] grapple on=true
+[shot] grapple -> /tmp/wear_godot/after_grapple.png (640x360) err=0
+=== before
+[shot] hero on screen at (319.7842, 189.9263)
+[shot] gear_hero -> /tmp/wear_godot/before_gear_hero.png (640x360) err=0
+[shot] bench at (243, 43), anvil at (245, 43): '' / room: Valid room. A trader will move in at dawn. / before: Valid room. A trader will move in at dawn.
+[shot] anvil -> /tmp/wear_godot/before_anvil.png (640x360) err=0
+[shot] gear_ui -> /tmp/wear_godot/before_gear_ui.png (640x360) err=0
+[shot] grapple start: true
+[shot] grapple on=true
+[shot] grapple -> /tmp/wear_godot/before_grapple.png (640x360) err=0

@@ -4751,7 +4751,7 @@ func _step7_gear(p: Player) -> void:
 	check("gear recipes: crafting at the anvil spends the ingredients and puts the piece in the pack", cr == "" and int(p.inventory.get("glasswing_cloak", 0)) == 1 and int(p.inventory.rime_shard) == 6, cr)
 	# --- the Tinker's Anvil: a bench recipe, placeable furniture, never part of room validity
 	var ar := Bench.recipe("tinker_anvil")
-	check("Tinker's Anvil: made at the bench (house tab, 1 per lot), a placeable kit, not a light or a door (rooms ignore it)", not ar.is_empty() and String(ar.tab) == "house" and int(ar.max_per_lot) == 1 and not bool(ar.get("hand", false)) and "tinker_anvil" in RaidDirector.KITS and "tinker_anvil" in RaidPiece.FURNITURE and not "tinker_anvil" in Housing.LIGHT_KINDS)
+	check("Tinker's Anvil: made at the bench (house tab, 1 per lot), Squid's 2x1 piece, a placeable kit, not a light or a door (rooms ignore it)", not ar.is_empty() and String(ar.tab) == "house" and int(ar.max_per_lot) == 1 and not bool(ar.get("hand", false)) and "tinker_anvil" in RaidDirector.KITS and "tinker_anvil" in RaidPiece.FURNITURE and not "tinker_anvil" in Housing.LIGHT_KINDS and RaidPiece.size_for("tinker_anvil") == Vector2i(2, 1) and ResourceLoader.exists("res://assets/house/tinker_anvil_32.png"))
 	main.anvil_ui.open_anvil()
 	await frames(1)
 	var a_ids: Array = (main.anvil_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))

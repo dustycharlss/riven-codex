@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mac0xj4xc271"
-path="res://.godot/imported/tinker_anvil.png-8bb48f4f5f88146456400ab25876f26e.ctex"
+uid="uid://cmy1g3cjdmavq"
+path="res://.godot/imported/tinker_anvil.png-4b6cfd29ba25862f63ae6d6bbed6ab4c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/placeholder/tinker_anvil.png"
-dest_files=["res://.godot/imported/tinker_anvil.png-8bb48f4f5f88146456400ab25876f26e.ctex"]
+source_file="res://assets/icons/tinker_anvil.png"
+dest_files=["res://.godot/imported/tinker_anvil.png-4b6cfd29ba25862f63ae6d6bbed6ab4c.ctex"]
 
 [params]
 

@@ -380,8 +380,9 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   hand_size (6 cards -> 52 px chips, same footprint), charge_gain, thorns (non-raider foes only), parry_frames.
   stack_bonus is data only: the pack has no stack cap yet.
 - **Crafting**: station hand / bench / anvil (`Gear.recipes_at`, `why_not`, `craft`). Bench panel "gear" tab, the C hand menu
-  lists hand gear, `AnvilPanel` = the Tinker's Anvil (slice bench recipe `tinker_anvil`, house tab, 1 per lot, furniture:
-  never part of room validity). Trader recipes: `Shop.roll` adds 2 seeded `recipe_<id>` entries (drawn after the
+  lists hand gear, `AnvilPanel` = the Tinker's Anvil (slice bench recipe `tinker_anvil`, house tab, 1 per lot, Squid's 2x1
+  piece like bed / bench, furniture: never part of room validity; too wide for the starter house's free floor, so it
+  goes on the lot or in a bigger room). Trader recipes: `Shop.roll` adds 2 seeded `recipe_<id>` entries (drawn after the
   older stock so old shelves keep their seeded counts); each dawn restock replaces them; buying learns
   `CharacterData.gear_recipes`.
 - **Materials**: rime_shard (natural ice blocks; non-raider Glasschoir 0-1; any non-raider foe dying in the Frost reach 1),

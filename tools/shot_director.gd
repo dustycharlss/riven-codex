@@ -782,9 +782,10 @@ func _gear_shot(p: Player) -> void:
 					bc = pc.cell
 			var msg := ""
 			var at := bc
-			for dx: int in [2, 3, -2, -3, 4, -4, 1, -1]:
+			for dx: int in [-2, -3, 2, 3, -4, 4, -1, 1]:
 				at = bc + Vector2i(dx, 0)
 				msg = main.raids.place_kit("tinker_anvil", at, p.inventory)
+				print("[shot] anvil try %s: %s" % [at, msg])
 				if msg == "":
 					break
 			print("[shot] bench at %s, anvil at %s: '%s' / room: %s / before: %s" % [bc, at, msg, Housing.query(w, at), Housing.query(w, at)])

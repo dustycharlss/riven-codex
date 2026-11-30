@@ -930,7 +930,7 @@ func can_place(kind: String, cell: Vector2i) -> String:
 			count += 1
 	if count >= mx:
 		return "Max %d" % mx
-	var sz := Vector2i(2, 1) if kind in ["bed", "crafting_bench"] else (Vector2i(1, 1) if kind == "chest" else Vector2i(1, int((d.get("size_tiles", [1, 1]) as Array)[1])))
+	var sz := Vector2i(2, 1) if kind in ["bed", "crafting_bench", "tinker_anvil"] else (Vector2i(1, 1) if kind == "chest" else Vector2i(1, int((d.get("size_tiles", [1, 1]) as Array)[1])))
 	if kind in ["wall_lantern", "banner"]:
 		sz = Vector2i(1, 1)
 	if kind not in ["wall_lantern", "banner"] and not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
@@ -1013,7 +1013,7 @@ func candle_ok(cell: Vector2i) -> bool:
 		return true
 	var below := World.cell_center(cell + Vector2i(0, 1))
 	for pc: RaidPiece in all_pieces():
-		if not pc.removed and pc.kind in ["bed", "crafting_bench", "chest"] and pc.rect().has_point(below):
+		if not pc.removed and pc.kind in ["bed", "crafting_bench", "tinker_anvil", "chest"] and pc.rect().has_point(below):
 			return true
 	return false
 

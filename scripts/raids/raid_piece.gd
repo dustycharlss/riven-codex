@@ -46,7 +46,7 @@ static func size_for(k: String) -> Vector2i:
 	var sz := Vector2i(int(st[0]), int(st[1]))
 	if k.ends_with("_door"):
 		sz = Vector2i(1, 2)   # 64 px doorway at 32 px tiles (Chaz), Squid's 32x64 door
-	elif k in ["bed", "crafting_bench"]:
+	elif k in ["bed", "crafting_bench", "tinker_anvil"]:
 		sz = Vector2i(2, 1)
 	elif k == "chest":
 		sz = Vector2i(1, 1)
@@ -306,7 +306,7 @@ const ART := {
 	"banner": {"intact": ["house", 4, 3]},
 	"bed": {"intact": ["house", 5, 3]},
 	"crafting_bench": {"intact": ["house", 5, 4]},
-	"tinker_anvil": {"intact": ["anvil", 0, 0]},   # Squid's 1x1 (tinker_anvil_32 col 0); the 2x1 "wide" one is in cols 1-2
+	"tinker_anvil": {"intact": ["anvil", 1, 0]},   # Squid's 2x1 (tinker_anvil_32 cols 1-2, tongs + gear); the 1x1 in col 0 is unused
 	"spike_trap": {"intact": ["def", 0, 0], "damaged": ["def", 1, 0], "broken": ["def", 2, 0]},
 	"ward_totem": {"intact": ["def", 0, 1], "damaged": ["def", 1, 1], "broken": ["def", 2, 1]},
 	"barricade": {"intact": ["def", 3, 1], "damaged": ["def", 4, 1], "broken": ["def", 5, 1]},
@@ -445,7 +445,7 @@ func _draw() -> void:
 		"banner":
 			draw_rect(Rect2(r.position.x + 3, r.position.y, r.size.x - 6, r.size.y - 3), Color("#8a2d3a"))
 			draw_rect(Rect2(r.position.x + 6, r.position.y + 4, r.size.x - 12, 3), Color("#d8b46a"))
-		"tinker_anvil":   # placeholder until Squid's piece: dark iron horn + face on a wood stump, steady ember seam
+		"tinker_anvil":   # fallback only (Squid's 2x1 art is in ART); dark iron horn + face on a wood stump
 			draw_rect(Rect2(r.position.x + 10, r.end.y - 12, 12, 12), wood)
 			draw_rect(Rect2(r.position.x + 9, r.end.y - 12, 14, 2), wood.darkened(0.3))
 			draw_rect(Rect2(r.position.x + 5, r.end.y - 19, 22, 7), Color("#3a3438"))
