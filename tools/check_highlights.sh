@@ -3,7 +3,7 @@
 # if any non-flame pixel has a channel above 246. Flames = the screen rects of steady-light pieces the shot reports.
 # Characters (refine step 3): pixels under the shot's emissive mask (<shot>.em.png: ember / kiln / lantern / spell-core
 # _e pixels as drawn) may go over too; everything else may not.
-# Writes docs/shots/render/highlights.json. SHOTS / OUT_DIR override; KEEP=1 keeps the clean PNGs in OUT_DIR.
+# Writes docs/shots/render/highlights.json (default set only; a SHOTS override writes OUT_DIR/highlights.json). SHOTS / OUT_DIR override; KEEP=1 keeps the clean PNGs in OUT_DIR.
 cd "$(dirname "$0")/.." || exit 1
 SHOTS=${SHOTS:-"forest frost_cave torch_room lineup lineup_night chars_cave"}
 TMP=${OUT_DIR:-$(mktemp -d)}
@@ -37,7 +37,10 @@ for s in shots:
     ok = ok and not bad
     print(f"{s:11s} max non-flame {mx:3d}  non-flame > {CAP}: {len(bad):5d}  flame px > {CAP}: {len(over) - len(bad)}  ({len(flames)} flames, {em_px} emissive px)")
 res["ok"] = ok
-json.dump(res, open("docs/shots/render/highlights.json", "w"), indent=1)
+# The committed record (read by the smoke test) only comes from the default shot set; a custom SHOTS run writes
+# <tmp>/highlights.json instead, so checking extra scenes can't drop forest / frost_cave / torch_room from the record.
+default = shots == "forest frost_cave torch_room lineup lineup_night chars_cave".split()
+json.dump(res, open("docs/shots/render/highlights.json" if default else f"{tmp}/highlights.json", "w"), indent=1)
 print("HIGHLIGHTS OK" if ok else "HIGHLIGHTS FAIL")
 sys.exit(0 if ok else 1)
 PY

@@ -302,6 +302,66 @@
    "emissive": "icons/icons_wearables_32_e.png"
   },
   {
+   "id": "kindling_band",
+   "name": "Kindling Band",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/kindling_band.png",
+   "region": [
+    224,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": "icons/icons_wearables_32_e.png"
+  },
+  {
+   "id": "bramble_brooch",
+   "name": "Bramble Brooch",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/bramble_brooch.png",
+   "region": [
+    0,
+    64,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "steadyhand_locket",
+   "name": "Steadyhand Locket",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/steadyhand_locket.png",
+   "region": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
    "id": "cinderstep_boots",
    "name": "Cinderstep Boots",
    "kind": "hero_overlay",

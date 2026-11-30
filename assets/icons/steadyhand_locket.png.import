@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://begyl37as32os"
-path="res://.godot/imported/kindling_band.png-f1160b6f657f63a483e72ff3d86d011b.ctex"
+uid="uid://bn1fkd0eexta2"
+path="res://.godot/imported/steadyhand_locket.png-1c11a9dc93dde5283937d1edfdecdab8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/placeholder/kindling_band.png"
-dest_files=["res://.godot/imported/kindling_band.png-f1160b6f657f63a483e72ff3d86d011b.ctex"]
+source_file="res://assets/icons/steadyhand_locket.png"
+dest_files=["res://.godot/imported/steadyhand_locket.png-1c11a9dc93dde5283937d1edfdecdab8.ctex"]
 
 [params]
 

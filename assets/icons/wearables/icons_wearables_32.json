@@ -4,7 +4,7 @@
   32
  ],
  "columns": 8,
- "rows": 2,
+ "rows": 3,
  "atlas": "icons_wearables_32.png",
  "normal": "icons_wearables_32_n.png",
  "emissive": "icons_wearables_32_e.png",
@@ -264,6 +264,57 @@
    ],
    "emissive": true,
    "note": "material: ember resin (core glows; _e)"
+  },
+  {
+   "id": "kindling_band",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    7,
+    1
+   ],
+   "region": [
+    224,
+    32,
+    32,
+    32
+   ],
+   "emissive": true,
+   "note": "Kindling Band (+10% Charge gain): bronze cuff, kindling wrap, steady coal (_e)"
+  },
+  {
+   "id": "bramble_brooch",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    0,
+    2
+   ],
+   "region": [
+    0,
+    64,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Bramble Brooch (thorns 3): thorn wreath, red berry boss"
+  },
+  {
+   "id": "steadyhand_locket",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    1,
+    2
+   ],
+   "region": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Steadyhand Locket (parry +1 frame): silver oval, open-palm lid"
   }
  ],
  "aliases": {

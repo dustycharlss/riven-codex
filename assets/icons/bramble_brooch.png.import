@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1i2k2dg1gnsd"
-path="res://.godot/imported/bramble_brooch.png-7ef7b906e2c80c3c663f933eb126349a.ctex"
+uid="uid://drqlax7qw0maf"
+path="res://.godot/imported/bramble_brooch.png-277ae5561fb2e9ec2539aa85c8c73e67.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/placeholder/bramble_brooch.png"
-dest_files=["res://.godot/imported/bramble_brooch.png-7ef7b906e2c80c3c663f933eb126349a.ctex"]
+source_file="res://assets/icons/bramble_brooch.png"
+dest_files=["res://.godot/imported/bramble_brooch.png-277ae5561fb2e9ec2539aa85c8c73e67.ctex"]
 
 [params]
 

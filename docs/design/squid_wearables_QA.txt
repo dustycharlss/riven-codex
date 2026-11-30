@@ -9,8 +9,8 @@ composites: 6072 frame pairs (3 body types x 3 base outfits x palette combos x 2
   joints miners_lamp_cap  : pinholes   4 (shipped hair max 16), larger pockets 11 px OK
   shipped refs: boots:buckle_boots 10, boots:ember_soles 9, boots:frost_treads 16, boots:light_treads 10, cape:page_cloak 20, cape:cinder_mantle 45, cape:glass_cape 15, cape:gale_cape 74
 item swatches: all 5 <= 246; dye check (overlay through every swatch of its group): 34 swatches, 0 with c0 not darkest
-icons / anvil / fx / ui / palettes: 48 PNGs, 0 with a pixel > 246
-icons: 15 on the separate sheet, 0 touching the cell edge; icons_32 untouched
+icons / anvil / fx / ui / palettes: 51 PNGs, 0 with a pixel > 246
+icons: 18 on the separate sheet, 0 touching the cell edge; icons_32 untouched
 dust puff: mean lum per frame [137.9, 139.4, 118.8], max lum [188, 188, 151], coverage [146, 240, 114] -> steady (never brightens > 5%, peak never rises)
 vine seg 32x8 tiled twice: rows changing across the seam (x31->x32) 6, typical neighbour column 4, max anywhere 6 -> seamless
 TOTAL PROBLEMS 0

@@ -7,17 +7,22 @@ Ids match `data/gear.json` (items + materials) and `data/slice.json` (`tinker_an
 `wearables.json` lists every piece with id, region, pivot and slot. `QA.txt` holds the numbers from `tools/wear_qa.py`.
 
 ## 1. Icons: `icons/` (separate sheet; icons_32 is untouched, no coordinate moved)
-`icons_wearables_32.png` 256x64 (8 columns), `_n.png`, `_e.png` (glow: Cinderstep seam, lamp lens, Ember Sprint gem,
-ember resin core), `icons_wearables_32.json` (region per id), `single/<id>.png` (what `list_panel` loads as
+`icons_wearables_32.png` 256x96 (8 columns, 3 rows), `_n.png`, `_e.png` (glow: Cinderstep seam, lamp lens, Ember Sprint gem,
+ember resin core, Kindling Band coal), `icons_wearables_32.json` (region per id), `single/<id>.png` (what `list_panel` loads as
 `res://assets/icons/<id>.png`). Same helpers / ramps / centring as `icons/tools/make_icons.py` (28x28 subject box).
 
 | row 0 | cinderstep_boots, frostgrip_spikes, glasswing_cloak, keepers_satchel, miners_lamp_cap, updraft_charm, grapple_vine, ember_sprint |
 |---|---|
-| row 1 | deepreach_gloves, ironbark_pick_charm, pathfinder_compass, raidbell, scribes_clasp, rime_shard, ember_resin |
+| row 1 | deepreach_gloves, ironbark_pick_charm, pathfinder_compass, raidbell, scribes_clasp, rime_shard, ember_resin, kindling_band |
+| row 2 | bramble_brooch, steadyhand_locket |
 
 `ember_sprint` is the gear id (the brief says "Ember Sprint ring"; the art is a ring). `single/ember_sprint_ring.png` is a
 copy under the earlier draft name, so `list_panel.ICON_ALIAS["ember_sprint"]` keeps working; the alias can go.
-Not drawn (in gear.json but not in this brief): kindling_band, bramble_brooch, steadyhand_locket.
+Light combat trinkets (added 2026-11-30 11:00, appended after ember_resin so every earlier coord is unchanged; the sheet
+grew from 2 to 3 rows): `kindling_band` (7,1) wide bronze cuff wrapped in kindling twigs, one steady coal (`_e`) and
+three still sparks; `bramble_brooch` (0,2) dark thorn wreath, two leaves, red berry boss, iron pin (no `_e`);
+`steadyhand_locket` (1,2) silver oval on a gold chain, open palm on the lid, hinge left (no `_e`). Silhouettes
+differ from the other trinkets (Ember Sprint thin ring + gem, Updraft feather charm, Ironbark pick, compass, bell, clasp).
 
 ## 2. Hero overlays: `hero/` (same rig, frames, pivots, clips and body types as hero-modular)
 Built by registering new builders into hero-modular's `doll.py` and rendering with its `render_layer`, so the outline,

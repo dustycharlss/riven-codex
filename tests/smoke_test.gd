@@ -4705,6 +4705,10 @@ func _step7_gear(p: Player) -> void:
 	check("gear: taking the boots off brings the creator boots back", doll.gear_sprite("boots") == null and (doll.layers["boots"] as AnimatedSprite2D).visible)
 	var lamp: PointLight2D = p.get("_lamp")
 	check("gear: Miner's Lamp Cap = a steady 5-tile light (no flicker: energy fixed)", lamp != null and lamp.enabled and is_equal_approx(p.g("lamp_tiles"), 5.0))
+	var sheet: Texture2D = load("res://assets/icons/wearables/icons_wearables_32.png")
+	var icon_missing: Array = Gear.items().keys().filter(func(id): return not ResourceLoader.exists("res://assets/icons/%s.png" % id))
+	icon_missing.append_array(Gear.MATERIALS.filter(func(id): return not ResourceLoader.exists("res://assets/icons/%s.png" % id)))
+	check("gear icons: Squid's sheet is 256x96 and every item + material has its own 32 px icon (no placeholders left)", sheet != null and sheet.get_size() == Vector2(256, 96) and icon_missing.is_empty() and not DirAccess.dir_exists_absolute("res://assets/icons/placeholder"), str(icon_missing))
 	# --- recipes: stations, trader recipes, requires
 	p.inventory = {"wood": 40, "stone": 20, "cutstone": 30, "ember_ore": 20, "ash_coin": 200, "rime_shard": 10, "ember_resin": 10}
 	ch.gear = Gear.empty()

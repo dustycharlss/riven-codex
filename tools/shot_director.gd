@@ -761,7 +761,7 @@ func _gear_shot(p: Player) -> void:
 		for id: String in wear:
 			p.inventory[id] = int(p.inventory.get(id, 0)) + 1
 			Gear.equip(p, id)
-		for id: String in ["ember_sprint", "deepreach_gloves", "ironbark_pick_charm", "frostgrip_spikes", "scribes_clasp"]:
+		for id: String in ["kindling_band", "bramble_brooch", "steadyhand_locket", "ember_sprint", "deepreach_gloves", "ironbark_pick_charm", "frostgrip_spikes", "scribes_clasp"]:
 			p.inventory[id] = int(p.inventory.get(id, 0)) + 1
 		p.inventory["rime_shard"] = 6
 		p.inventory["ember_resin"] = 5
@@ -801,7 +801,7 @@ func _gear_shot(p: Player) -> void:
 			if frame == 30:
 				main.open_inventory("worn" if "--worn" in args else "gear")
 			if frame == 34:
-				main.inventory_ui.select("trinket_2" if "--worn" in args else "frostgrip_spikes")
+				main.inventory_ui.select("trinket_2" if "--worn" in args else "bramble_brooch")
 			if frame == 50:
 				_save()
 		"gear_hero":

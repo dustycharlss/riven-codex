@@ -17,3 +17,4 @@ export_credentials.cfg
 
 # Android debug APKs (tools/build_android.sh); keystores live outside the repo
 builds/
+docs/perf/render_perf_last_fail.json

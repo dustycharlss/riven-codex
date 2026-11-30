@@ -52,8 +52,7 @@ static func ui_tex(name: String) -> Texture2D:
 static func icon_tex(id: String) -> Texture2D:
 	if id == "":
 		return null
-	var t := ui_tex("res://assets/icons/%s.png" % String(ICON_ALIAS.get(id, id)))
-	return t if t else ui_tex("res://assets/icons/placeholder/%s.png" % id)   # gear placeholders until Squid's icons land
+	return ui_tex("res://assets/icons/%s.png" % String(ICON_ALIAS.get(id, id)))
 
 static func clear_cache() -> void:
 	_ui.clear()

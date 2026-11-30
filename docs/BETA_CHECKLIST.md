@@ -80,5 +80,5 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] 16 original items: 6 mobility, 6 utility, 4 light combat trinkets; no doubles; raiders unaffected
 - [x] Crafting by hand / bench / Tinker's Anvil; rime shard + ember resin; 2 seeded trader recipes each dawn
 - [x] Squid's wearables final (5 pieces x 8 clips x 3 body types, 15 icons, 2x1 anvil, dust puff, vine, slot frames);
-      Kindling Band / Bramble Brooch / Steadyhand Locket icons still placeholder (asked of Squid)
+      Kindling Band / Bramble Brooch / Steadyhand Locket icons landed 11:06 (sheet 256x96); no gear placeholders left
 - [x] Old saves migrate with empty slots; tests for equip, gating, double jump, glide, grapple, ice grip, saves, touch UI
