@@ -48,6 +48,8 @@ func setup_with(st: WorldSettings) -> void:
 	house_cells = {}
 	house_back = {}
 	_back_src = -1
+	trader_homes = {}
+	housing_pending = []
 	house_floor = {}
 	for stc: Dictionary in gen.structures:
 		for lc: Vector2i in stc.get("lintels", []):
@@ -117,6 +119,8 @@ var arena_tiles: Dictionary = {}   # cell -> original id
 var holes: Dictionary = {}         # raid wall holes: cell -> {"mat": "plank"|"stone", "role": "top"|"bottom"} (AIR, drawn as Squid's hole cells)
 var lintels: Dictionary = {}       # wall cells drawn as a lintel (above a door or a 2-tall hole)
 var house_floor: Dictionary = {}   # starter-house floor row cell -> Squid piece name (counts as wall for masks)
+var trader_homes: Dictionary = {}   # trader camp_key -> [x, y] stand cell of the player room he lives in (Housing)
+var housing_pending: Array = []      # [[x, y]] valid rooms waiting for a trader (moves in at dawn)
 var _back_src := -1                 # cached house_back_src() (-1 = recount)
 var house_back: Dictionary = {}    # starter-house interior cell -> floor row (back wall art on the bg layer)
 var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)

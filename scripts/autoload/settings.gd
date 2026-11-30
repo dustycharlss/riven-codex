@@ -13,10 +13,44 @@ var assist_keepsake: bool = false     # keep everything on death (was a difficul
 var text_scale: float = 1.0           # 0.85 | 1.0 | 1.25 | 1.5 (menus)
 var reduce_motion: bool = false       # creator preview: no auto-turn; outline pulse steady; weather motes off
 var weather_visuals: bool = true      # Relentless weather sheets / motes (F6). Colour lerp stays either way.
+var bloom: float = 0.0                # 0..1 glow slider (comfort menu); default OFF — the user is motion-sick
+var cfg_path := "user://settings.cfg"
+const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
 		or "--touch" in OS.get_cmdline_user_args()
+	if persist_enabled():
+		load_cfg()
+
+## Tests and scripted shots never read or write the player's comfort file.
+static func persist_enabled() -> bool:
+	for a in OS.get_cmdline_args():
+		if String(a).begins_with("res://tests/"):
+			return false
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("--shot"):
+			return false
+	return true
+
+func save_cfg() -> int:
+	var cf := ConfigFile.new()
+	for k: String in SAVED:
+		cf.set_value("comfort", k, get(k))
+	return cf.save(cfg_path)
+
+func load_cfg() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(cfg_path) != OK:
+		return
+	for k: String in SAVED:
+		if cf.has_section_key("comfort", k):
+			var cur: Variant = get(k)
+			var v: Variant = cf.get_value("comfort", k)
+			if typeof(v) == typeof(cur):
+				set(k, v)
+	bloom = clampf(bloom, 0.0, 1.0)
+	camera_shake = clampf(camera_shake, 0.0, 1.0)
 
 func parry_window() -> float:
 	return 0.20 if assist_wide_parry else 0.13

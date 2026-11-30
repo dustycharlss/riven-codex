@@ -100,7 +100,8 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 	var nave := {}
 	for s in w.gen.structures:
 		if s.type == "trader_camp":
-			traders.append({"cell": [s.cell.x, s.cell.y], "trader": "unassigned"})
+			var key := "%d" % s.cell.x
+			traders.append({"cell": [s.cell.x, s.cell.y], "trader": "peddler", "camp_key": key, "home": w.trader_homes.get(key, [])})
 		elif s.type == "house":
 			houses.append({"id": "starter", "cell": [s.cell.x, s.cell.y], "door": [s.door.x, s.door.y], "bed": [s.bed.x, s.bed.y], "owner": ""})
 		elif s.type == "nave":
@@ -118,6 +119,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"raids": extra.get("raids", w.raid_state if not w.raid_state.is_empty() else {"enabled": w.gen.settings.raids_enabled(), "next_raid_in_s": (900.0 / w.gen.settings.raid_frequency) if w.gen.settings.raids_enabled() else -1.0}),
 		"clock_s": w.clock_s,                     # day / night clock (SLICE_GAPS §3)
 		"shop": w.shop_state,
+		"housing_pending": w.housing_pending.duplicate(true),
 		"built": w.built.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),   # player-placed cells (raid sealed-path rule)                     # Peddler shelves (SLICE_GAPS §7)
 		"checksum_after": w.gen.checksum(),
 	}
@@ -222,6 +224,12 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 		w.holes[Vector2i(int(hc[0]), int(hc[1]))] = {"mat": String(hc[2]), "role": String(hc[3])}
 	for lc: Array in d.get("lintels", []):
 		w.lintels[Vector2i(int(lc[0]), int(lc[1]))] = true
+	for td: Dictionary in d.get("traders", []):
+		var hm: Array = td.get("home", [])
+		if hm.size() == 2 and td.has("camp_key"):
+			w.trader_homes[String(td.camp_key)] = [int(hm[0]), int(hm[1])]
+	for pc: Array in d.get("housing_pending", []):
+		w.housing_pending.append([int(pc[0]), int(pc[1])])
 	w.repaint_loaded()
 	var nd: Dictionary = d.get("nave", {})
 	var nv := w.gen.find_structure("nave")
@@ -231,7 +239,9 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 ## [{path, settings: Dictionary}] newest first.
 static func list_worlds() -> Array:
 	var out: Array = []
-	for p in list_saves(WORLD_DIR):
+	var paths := list_saves(WORLD_DIR)
+	paths.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(a) > FileAccess.get_modified_time(b))
+	for p in paths:
 		var d := _read(p)
 		if not d.is_empty():
 			out.append({"path": p, "settings": d.get("settings", {}), "data": d})

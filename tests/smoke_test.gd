@@ -1566,6 +1566,7 @@ func _run() -> void:
 	tn3.position = tn3.home
 	tn3.walk_to = Vector2.INF
 	rd.state = "idle"
+	await _late_features(p, w)
 	if main:
 		main.queue_free()
 		main = null
@@ -1656,3 +1657,168 @@ func _defend(p: Player, e: Enemy, attack: String, verb: String, lead: float) -> 
 	p.inject_hold("jump", false)
 	await frames(30)
 	return e.last_outcome
+
+
+## Spellbook, comfort menu, trader housing, world travel (end to end).
+func _late_features(p: Player, w: World) -> void:
+	# --- spellbook: free deck editing, deck 1-100, hand 5 ---
+	var sb: SpellbookPanel = main.spellbook
+	var chx: CharacterData = p.character
+	chx.collection["cinder_snap"] = 120
+	chx.collection["gale_lift"] = 4
+	chx.deck = ["cinder_snap", "cinder_snap", "cinder_snap", "gale_lift", "gale_lift", "gale_lift"]
+	p.rebuild_deck()
+	p.deck.charge = 4.0
+	var opened := sb.open_book()
+	check("spellbook opens (B / pause menu), locks player input", opened == "" and sb.is_open() and p.input_locked, opened)
+	sb.select_tab("cards")
+	sb.select("cinder_snap")
+	sb.qty = 2
+	sb.confirm()
+	check("spellbook: add 2 owned copies from the cards tab", chx.deck.size() == 8 and chx.copies_in_deck("cinder_snap") == 5, str(chx.deck))
+	sb.select_tab("deck")
+	sb.select("gale_lift")
+	sb.confirm()
+	check("spellbook: remove a copy from the deck tab; header shows deck / 100 and hand 5", chx.copies_in_deck("gale_lift") == 2 and sb.header().contains("7 / 100") and sb.header().contains("hand 5"), sb.header())
+	sb.close_panel()
+	check("closing the book redeals once: hand 5 from the edited deck, Charge kept", not sb.is_open() and not p.input_locked and p.deck.total_cards() == 7 and p.deck.hand.size() == 5 and p.deck.charge == 4.0, "%d %d %.1f" % [p.deck.total_cards(), p.deck.hand.size(), p.deck.charge])
+	chx.deck = ["cinder_snap"]
+	sb.open_book()
+	sb.select_tab("deck")
+	var min_row := sb.row("cinder_snap")
+	var min_err := chx.remove_from_deck("cinder_snap")
+	var full: Array = []
+	for i in 100:
+		full.append("cinder_snap")
+	chx.deck = full
+	sb.select_tab("cards")
+	var max_row := sb.row("cinder_snap")
+	var max_err := chx.add_to_deck("cinder_snap")
+	sb.close_panel()
+	check("spellbook limits: can't go under 1 card or over 100 (rows disabled, edits refused)", not bool(min_row.enabled) and min_err != "" and not bool(max_row.enabled) and max_err != "" and chx.deck.size() == 100, "%s / %s" % [min_err, max_err])
+	chx.deck = ["cinder_snap", "cinder_snap", "gale_lift", "gale_lift", "cinder_snap"]
+	p.rebuild_deck()
+	main.raids.state = "active"
+	check("spellbook refuses during a raid", sb.open_book() == "Not during a raid" and not sb.is_open())
+	main.raids.state = "idle"
+
+	# --- comfort menu ---
+	var pm: PauseMenu = main.pause_menu
+	check("comfort defaults: bloom off, reduce motion off, shake 0; tests never touch the settings file", Settings.bloom == 0.0 and not Settings.reduce_motion and Settings.camera_shake == 0.0 and not Settings.persist_enabled() and not main.env.environment.glow_enabled)
+	pm.open_menu()
+	check("pause menu: pauses, Resume / Spellbook / Comfort / Travel / Check room / Save", get_tree().paused and pm.is_open() and pm.controls.has("resume") and pm.controls.has("spellbook") and pm.controls.has("comfort") and pm.controls.has("travel") and pm.controls.has("room") and pm.controls.has("save"))
+	pm.show_page("comfort")
+	(pm.controls.reduce_motion as CheckButton).button_pressed = true
+	(pm.controls.bloom as HSlider).value = 0.5
+	var small := true
+	for k: String in pm.controls:
+		var cc: Control = pm.controls[k]
+		if cc.custom_minimum_size.y < 40.0:
+			small = false
+	check("comfort: Reduce motion toggle + Bloom slider apply live (WorldEnvironment glow), all targets >= 40 px", Settings.reduce_motion and is_equal_approx(Settings.bloom, 0.5) and main.env.environment.glow_enabled and is_equal_approx(main.env.environment.glow_intensity, 0.6) and small)
+	var keep_path := Settings.cfg_path
+	Settings.cfg_path = "user://settings_smoke.cfg"
+	Settings.save_cfg()
+	Settings.bloom = 0.0
+	Settings.reduce_motion = false
+	Settings.load_cfg()
+	check("comfort settings save + load (user://settings.cfg)", is_equal_approx(Settings.bloom, 0.5) and Settings.reduce_motion)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.cfg_path))
+	Settings.cfg_path = keep_path
+	(pm.controls.reduce_motion as CheckButton).button_pressed = false
+	(pm.controls.bloom as HSlider).value = 0.0
+	pm.close_menu()
+	check("closing the menu unpauses; bloom back off", not get_tree().paused and not pm.is_open() and not p.input_locked and not main.env.environment.glow_enabled)
+
+	# --- trader housing: a player-built room off the lot, the Peddler moves in at dawn ---
+	var cx := w.gen.spawn_cell.x + 24
+	var top := w.surface_y(cx) - 14
+	var room: Array = []
+	var walls: Array = []
+	for x in range(cx - 1, cx + 6):
+		for y in range(top, top + 5):
+			var c := Vector2i(x, y)
+			room.append([c, w.get_tile(c)])
+			var edge := x == cx - 1 or x == cx + 5 or y == top or y == top + 4
+			w.set_tile(c, WorldGen.PLANK if edge else WorldGen.AIR)
+			if edge:
+				w.built[c] = true
+				walls.append(c)
+	var inside := Vector2i(cx + 2, top + 3)
+	var ok_r := Housing.check(w, inside)
+	check("housing: a 5x3 player-built plank room is valid (enclosed, 15 tiles, 3-wide floor, 2 tiles headroom)", bool(ok_r.ok) and Vector2i(ok_r.stand).y == top + 3, str(ok_r.reason))
+	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.AIR)
+	var open_r := Housing.check(w, inside)
+	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.PLANK)
+	for c: Vector2i in walls:
+		w.built.erase(c)
+	var nat_r := Housing.check(w, inside)
+	for c: Vector2i in walls:
+		w.built[c] = true
+	var hb_c: Vector2i = w.house_back.keys()[0]
+	var own_r := Housing.check(w, hb_c)
+	check("housing: not enclosed / natural walls / the starter house are refused", not bool(open_r.ok) and not bool(nat_r.ok) and String(nat_r.reason).contains("walls") and not bool(own_r.ok), "%s | %s | %s" % [open_r.reason, nat_r.reason, own_r.reason])
+	var qmsg := Housing.query(w, inside)
+	var tr0: TraderNPC = null
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and not w.trader_homes.has(t.camp_key):
+			tr0 = t
+			break
+	var dmsg: String = main.housing_dawn()
+	check("housing: Check room queues it; at dawn a camp Peddler moves in (stands on the room floor)", qmsg.begins_with("Valid room") and tr0 != null and dmsg.contains("moved") and w.trader_homes.has(tr0.camp_key) and tr0.position.distance_to(Housing.stand_px(Vector2i(ok_r.stand))) < 1.0, "%s / %s" % [qmsg, dmsg])
+	var tsave: Array = Saves.world_to_dict(w).traders
+	var saved_home := false
+	for td: Dictionary in tsave:
+		if String(td.get("camp_key", "")) == tr0.camp_key and (td.home as Array).size() == 2:
+			saved_home = true
+	check("housing: the move-in is saved with the world (traders[].home)", saved_home)
+	check("housing: Check room on an occupied room says so", Housing.query(w, inside).contains("already lives"))
+	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.AIR)
+	main.housing_dawn()
+	check("housing: a broken room sends him back to camp at the next dawn", not w.trader_homes.has(tr0.camp_key) and tr0.position.distance_to(tr0.camp_pos) < 1.0)
+	for e: Array in room:
+		w.set_tile(e[0], int(e[1]))
+		w.built.erase(e[0])
+
+	# --- world travel, end to end ---
+	var wa_id: String = w.gen.settings.world_id
+	var mx := w.gen.spawn_cell.x + 5
+	var mark := Vector2i(mx, w.surface_y(mx) - 3)
+	w.set_tile(mark, WorldGen.PLANK)
+	var deck_b := chx.deck.duplicate()
+	p.inventory["wood"] = 33
+	var inv_b := p.inventory.duplicate()
+	main.raids.state = "active"
+	var refused: String = main.travel_new(9101)
+	main.raids.state = "idle"
+	var why_t: String = main.travel_new(9101)
+	await frames(5)
+	var a_saved: Dictionary = {}
+	for wd: Dictionary in Saves.list_worlds():
+		if String(wd.settings.get("world_id", "")) == wa_id:
+			a_saved = wd.data
+	var a_has_mark := false
+	if not a_saved.is_empty():
+		var awidth := int(a_saved.settings.width)
+		for cv: Variant in a_saved.tile_diff.cells:
+			if int(cv) == mark.y * awidth + mark.x:
+				a_has_mark = true
+	check("travel: refused mid-raid; otherwise saves this world first, then a new world file (new id, seed 9101)", refused == "Not during a raid" and why_t == "" and main.world.gen.seed_value == 9101 and main.world.gen.settings.world_id != wa_id and a_has_mark, "%s %s %s" % [refused, why_t, a_has_mark])
+	check("travel: the character keeps deck + pack", main.player.character.deck == deck_b and int(main.player.inventory.get("wood", 0)) == 33 and main.player.inventory.size() == inv_b.size())
+	var wb_id: String = main.world.gen.settings.world_id
+	var back: String = main.travel_to_saved(a_saved)
+	await frames(5)
+	var b_saved := false
+	for wd: Dictionary in Saves.list_worlds():
+		if String(wd.settings.get("world_id", "")) == wb_id:
+			b_saved = true
+	check("travel back: world A loads with its edit, world B was saved on the way out", back == "" and main.world.gen.settings.world_id == wa_id and main.world.get_tile(mark) == WorldGen.PLANK and b_saved, back)
+	check("travel: no-op to the world you're in", main.travel_to_saved(a_saved) == "You're already here")
+	var pm2: PauseMenu = main.pause_menu
+	pm2.open_menu("travel")
+	var has_b := false
+	for k: String in pm2.controls:
+		if k.begins_with("world_") and (pm2.controls[k] as Button).text.contains("World 9101"):
+			has_b = true
+	pm2.close_menu()
+	check("pause menu Travel lists the other saved worlds (World 9101 shown, current one hidden)", has_b)

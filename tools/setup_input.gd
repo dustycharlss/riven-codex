@@ -48,6 +48,7 @@ func _init() -> void:
 		"new_world": [_key(KEY_F2)],
 		"toggle_touch": [_key(KEY_F3)],
 		"pause": [_key(KEY_ESCAPE), _joy(JOY_BUTTON_START)],
+		"spellbook": [_key(KEY_B)],
 	}
 	for action in map.keys():
 		for ev in map[action]:

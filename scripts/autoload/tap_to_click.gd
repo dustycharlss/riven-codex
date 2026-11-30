@@ -6,6 +6,9 @@ extends Node
 
 var _fingers := 0
 
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # the pause menu pauses the tree; its buttons still need taps
+
 func _menu_active() -> bool:
 	var cs := get_tree().current_scene   # duck-typed: naming Main here would compile it before the other autoloads
 	if cs == null or not cs.is_in_group("main"):

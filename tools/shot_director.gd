@@ -328,6 +328,49 @@ func _physics_process(_d: float) -> void:
 				p.try_cast(0)
 			if frame == 50:
 				_save()
+		"comfort", "spellbook":   # pause menu Comfort page / the Spellbook (cards tab)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+			if frame == 30:
+				if shot == "comfort":
+					main.pause_menu.open_menu("comfort")
+				else:
+					p.character.collection.merge({"cinder_snap": 4, "gale_lift": 3, "glass_bind": 1}, true)
+					main.spellbook.open_book()
+					main.spellbook.select_tab("cards")
+					var rs2: Array = main.spellbook.rows()
+					if rs2.size() > 0:
+						main.spellbook.select(String(rs2[0].id))
+			if frame == 50:
+				_save()
+		"trader_room":   # a player-built plank room east of spawn; the Ashpack Peddler has moved in
+			var g2: WorldGen = main.world.gen
+			var rx: int = g2.spawn_cell.x + 5
+			var sy: int = main.world.surface_y(rx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for x in range(rx - 4, rx + 9):
+					main.world.set_tile(Vector2i(x, sy), WorldGen.DIRT if main.world.get_tile(Vector2i(x, sy)) == WorldGen.AIR else main.world.get_tile(Vector2i(x, sy)))
+					for dy in range(1, 9):
+						main.world.set_tile(Vector2i(x, sy - dy), WorldGen.AIR)
+				for x in range(rx - 1, rx + 6):
+					for y in range(sy - 4, sy):
+						if x == rx - 1 or x == rx + 5 or y == sy - 4:
+							main.world.set_tile(Vector2i(x, y), WorldGen.PLANK)
+							main.world.built[Vector2i(x, y)] = true
+				print("[shot] room: ", Housing.query(main.world, Vector2i(rx + 2, sy - 1)), " / ", main.housing_dawn())
+				p.global_position = World.cell_center(Vector2i(rx - 3, sy - 2))
+				p.facing = 1
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 60:
+				_save()
 		"forest":   # Squid's 32 px batch: trunks (base / mid / crown / snag), leaves, ash soil under the grass, ice
 			if frame == 5:
 				for e in get_tree().get_nodes_in_group("enemies"):

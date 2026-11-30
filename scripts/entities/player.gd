@@ -284,6 +284,13 @@ func _move(dir: float, delta: float, control: float) -> void:
 		accel *= floor_friction()   # ice (Squid's tile json: friction 0.15): slow to start and to stop
 	velocity.x = move_toward(velocity.x, target, accel * delta)
 
+## Spellbook edits: redeal from the character's deck, keeping Charge (never mid-cast — the book refuses then).
+func rebuild_deck() -> void:
+	var ch := deck.charge
+	deck.setup(character.deck, randi())
+	deck.charge = minf(ch, deck.charge_max)
+	deck.charge_changed.emit(deck.charge)
+
 ## Standing on a one-way leaf top (canopy edge_n)?
 func on_leaf_top() -> bool:
 	if world == null:

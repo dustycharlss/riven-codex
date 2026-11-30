@@ -20,6 +20,9 @@ var clock: WorldClock
 var weather: Weather
 var shop: ShopPanel
 var bench_ui: BenchPanel
+var spellbook: SpellbookPanel
+var pause_menu: PauseMenu
+var env: WorldEnvironment
 var world_seed := 0
 var spawn_timer := 0.0
 var args: Dictionary = {}
@@ -87,6 +90,18 @@ func _ready() -> void:
 	bench_ui = BenchPanel.new()
 	bench_ui.main = self
 	ui.add_child(bench_ui)
+	spellbook = SpellbookPanel.new()
+	spellbook.main = self
+	ui.add_child(spellbook)
+	pause_menu = PauseMenu.new()
+	pause_menu.main = self
+	ui.add_child(pause_menu)
+	env = WorldEnvironment.new()   # bloom slider (comfort menu); off by default
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CANVAS
+	env.environment.glow_hdr_threshold = 0.75
+	add_child(env)
+	apply_comfort()
 
 	touch = preload("res://scripts/ui/touch_controls.gd").new()
 	add_child(touch)
@@ -101,6 +116,7 @@ func _ready() -> void:
 		d.main = self
 		d.shot = String(args.shot)
 		d.out_path = String(args.get("out", "user://shot.png"))
+		d.process_mode = Node.PROCESS_MODE_ALWAYS   # keeps counting frames while the pause menu pauses the tree
 		add_child(d)
 
 func _parse_args() -> void:
@@ -116,7 +132,38 @@ func new_world(p_seed: int) -> void:
 	var st := WorldSettings.from_dict(Session.world_settings.to_dict()) if Session.world_settings else WorldSettings.make(p_seed)
 	st.seed_value = p_seed
 	st.world_name = "World %d" % p_seed
+	st.world_id = CharacterData.new_uuid()   # a new world file: never overwrite the world we came from
 	start_world(st)
+
+## Travel (pause menu / F2): saves this world and the character, then opens another world. The character keeps
+## its deck, collection and pack; the world it left keeps its edits on disk. Not during a raid or a nave fight.
+func can_travel() -> String:
+	if raids and raids.state in ["warning", "active"]:
+		return "Not during a raid"
+	if arena and arena.sealed:
+		return "Not while the nave is sealed"
+	if player.state == Player.S.DEAD:
+		return "Not while downed"
+	return ""
+
+func travel_new(p_seed: int) -> String:
+	var why := can_travel()
+	if why != "":
+		return why
+	save_all()
+	new_world(p_seed)
+	return ""
+
+func travel_to_saved(d: Dictionary) -> String:
+	var why := can_travel()
+	if why != "":
+		return why
+	var st: Dictionary = d.get("settings", {})
+	if String(st.get("world_id", "")) == world.gen.settings.world_id:
+		return "You're already here"
+	save_all()
+	load_world_save(d)
+	return ""
 
 func start_world(st: WorldSettings) -> void:
 	Session.world_settings = st
@@ -173,6 +220,10 @@ func _after_world_ready(ms: int) -> void:
 			tn.position = Vector2((stc.cell.x + 0.5) * World.TILE, (stc.cell.y + 1) * World.TILE)
 			tn.camp_key = "%d" % stc.cell.x
 			tn.tier = st.tier
+			if world.trader_homes.has(tn.camp_key):   # he moved into a player room (Housing)
+				tn.camp_pos = tn.position
+				tn.home = Housing.stand_px(Vector2i(int(world.trader_homes[tn.camp_key][0]), int(world.trader_homes[tn.camp_key][1])))
+				tn.position = tn.home
 			add_child(tn)
 			Shop.ensure_stock(world, tn.camp_key, st.tier, st.seed_value, player.character)
 	var nv := world.gen.find_structure("nave")
@@ -192,6 +243,31 @@ func _on_day_began(_a = null) -> void:
 	for t: Node in get_tree().get_nodes_in_group("traders"):
 		if t is TraderNPC:
 			Shop.restock(world, t.camp_key, t.tier, world.gen.settings.seed_value, player.character if player else null)
+	housing_dawn()
+
+## Dawn housing pass (Housing.dawn): broken rooms send their trader back to camp; one camp trader moves in.
+func housing_dawn() -> String:
+	if raids != null and raids.state != "idle":
+		return ""   # never move traders mid-raid; the next dawn tries again
+	var ts: Array = []
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and not t.is_queued_for_deletion():
+			ts.append(t)
+	var m := Housing.dawn(world, ts)
+	if m != "" and hud and hud.has_method("quiet"):
+		hud.quiet(m)
+	elif m != "":
+		spawn_float(m, Color("#ffd8a8"), player.global_position + Vector2(0, -40))
+	return m
+
+## Comfort settings that live outside their readers: bloom (WorldEnvironment glow) and the touch layer.
+func apply_comfort() -> void:
+	if env:
+		env.environment.glow_enabled = Settings.bloom > 0.01
+		env.environment.glow_intensity = lerpf(0.0, 1.2, Settings.bloom)
+		env.environment.glow_bloom = lerpf(0.0, 0.15, Settings.bloom)
+	if touch:
+		touch.visible = Settings.show_touch_controls
 
 func save_all() -> void:
 	if player.character:
@@ -233,7 +309,13 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
 	if Input.is_action_just_pressed("new_world"):
-		new_world(randi() % 1000000)
+		var why := travel_new(randi() % 1000000)
+		if why != "":
+			spawn_float(why, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
+	if Input.is_action_just_pressed("spellbook") and not player.input_locked:
+		var why_b := spellbook.open_book()
+		if why_b != "":
+			spawn_float(why_b, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
 	if Input.is_action_just_pressed("toggle_weather"):
 		Settings.weather_visuals = not Settings.weather_visuals
 		spawn_float("Weather visuals %s" % ("on" if Settings.weather_visuals else "off"), Color.WHITE, player.global_position + Vector2(0, -30))

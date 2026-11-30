@@ -18,6 +18,7 @@ var raid_mode := ""               # "" | "warning" | "active"
 var camp_key := ""
 var tier := 0
 var home := Vector2.ZERO
+var camp_pos := Vector2.ZERO      # the camp stall (home until he moves into a player room — Housing)
 var max_hp := 80.0
 var hp := 80.0
 var downed := false
@@ -30,7 +31,9 @@ func _ready() -> void:
 	art = CreatureArt.for_kind("trader")
 	z_index = 3
 	add_to_group("traders")
-	home = position
+	if home == Vector2.ZERO:
+		home = position
+	camp_pos = position if camp_pos == Vector2.ZERO else camp_pos
 	var tr: Dictionary = GameData.slice.get("trader_raid", {})
 	var mult: float = [1.0, 1.35, 1.8][clampi(tier, 0, 2)]
 	max_hp = float(tr.get("hp", 80)) * mult
@@ -84,6 +87,14 @@ func raid_over(home_pos: Vector2, via := Vector2.INF) -> void:
 		get_up_t = float(GameData.slice.get("trader_raid", {}).get("get_up_s", 2.0))
 	_play("idle")
 
+## Housing: move in (or back to camp). He simply arrives — no long walk across the map.
+func move_home(p: Vector2) -> void:
+	home = p
+	position = p
+	walk_to = Vector2.INF
+	walk_queue.clear()
+	_play("idle")
+
 ## Only a raider's attack rectangle overlapping him calls this. Cannot die: downed at 0.
 func take_raider_hit(dmg: float) -> void:
 	if downed or raid_mode == "":
@@ -119,13 +130,15 @@ func _process(delta: float) -> void:
 		if absf(dx) <= WALK_SPEED * delta:
 			position.x = walk_to.x
 			walk_to = walk_queue.pop_front() if not walk_queue.is_empty() else Vector2.INF
+			if walk_to == Vector2.INF and absf(position.x - home.x) < 2.0:
+				position = home   # a room home sits under a roof: the surface snap below would leave him on top
 			if walk_to == Vector2.INF and raid_mode == "" and position.distance_to(home) < 2.0:
 				_play("shop_loop")   # back home after a raid: shop_loop (shop open again)
 		else:
 			position.x += signf(dx) * WALK_SPEED * delta
 			facing = 1 if dx > 0.0 else -1
 		var m := get_tree().get_first_node_in_group("main")
-		if m and m.world:
+		if m and m.world and walk_to != Vector2.INF:
 			var cx := World.to_cell(position).x
 			position.y = float(m.world.surface_y(cx)) * World.TILE
 	if raid_mode != "" or downed:

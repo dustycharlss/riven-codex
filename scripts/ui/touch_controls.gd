@@ -66,6 +66,8 @@ func _build() -> void:
 	_add("mine", "DIG", Color("#b0a690"), 26)
 	_add("place", "PUT", Color("#9c6b3d"), 26)
 	_add("cycle_block", "BLK", Color("#808080"), 22)
+	_add("pause", "MENU", Color("#c9a66b"), 28)
+	_add("spellbook", "BOOK", Color("#a98bff"), 28)
 
 func _layout() -> void:
 	var vs := get_viewport().get_visible_rect().size
@@ -87,6 +89,8 @@ func _layout() -> void:
 		"mine": Vector2(vs.x - 32, vs.y - 166),
 		"place": Vector2(vs.x - 32, vs.y - 196),
 		"cycle_block": Vector2(vs.x - 30, vs.y - 222),
+		"pause": Vector2(vs.x - 36, 62),   # under the pack list
+		"spellbook": Vector2(vs.x - 70, 62),
 	}
 	for b in _buttons:
 		b.node.position = pos[b.action]

@@ -150,10 +150,34 @@ random `_0N` variation (never the same twice in a row) with ±5% pitch; `data/sf
 ## Camera / comfort
 Exponential follow (speed 2.4), long look-ahead blend, vertical deadzone, **no zoom, no shake** (shake slider defaults to 0),
 hit-stop is animation-only. Framing is set by internal resolution (640×360), never camera zoom.
+Pause menu (`scripts/ui/pause_menu.gd`, Esc / Start / touch MENU) pauses the tree: Resume, Spellbook, Comfort, Travel,
+Check room, Save. Comfort = Reduce motion, Bloom (WorldEnvironment glow, default 0), Camera shake (default 0), Screen
+flash, Weather visuals, Touch controls; saved to `user://settings.cfg` (`Settings.save_cfg/load_cfg`; tests and shots
+never read or write it). `TapToClick` runs while paused so taps press the menu.
+
+## Travel
+`main.travel_new(seed)` / `travel_to_saved(dict)` save the current world + character first, then open the other world
+(new worlds get a fresh `world_id`, so the old file is never overwritten). Refused during a raid or a sealed nave.
+`World.setup_with` drops old chunk layers out of the tree immediately (`_free_chunk`): a `queue_free`d TileMapLayer
+keeps its collision for the rest of the frame and used to shove the newly placed player into the new world's ground.
+
+## Trader housing (`scripts/systems/housing.gd`, numbers are a proposal for Chaz)
+Tile-only room check from the player's cell: enclosed air 12-150 tiles, a 3-wide floor with 2 tiles of headroom, at
+least half the walls player-placed, not the starter house. "Check room" queues it; at dawn (`main.housing_dawn`) one camp
+Peddler moves in (`TraderNPC.move_home`), a broken room sends him back to camp. Saved in the world file
+(`traders[].home`, `housing_pending`). Shop stock stays keyed to his camp.
 
 ## Cards
 `cards.json` carries `element` (fire / frost / gale / arcane / shadow). Hand chips draw Squid's 64×40 `assets/cards/chips/chip_<id>.png`
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
+Spellbook (`scripts/ui/spellbook_panel.gd`, B / pause menu / touch BOOK): Deck tab removes, Cards tab adds owned copies;
+deck 1-100 (`Deck.validate`), hand 5. The hand is redealt once when the book closes (`Player.rebuild_deck`, Charge kept);
+the book refuses mid-raid, in the nave fight, or mid-cast.
+
+## Tiles
+Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision polygon on TileSet physics layer 1
+(`TilesetBuilder.LEAF_TOP_LAYER` = 8). Only the player's mask has it; down + jump drops through (0.25 s). Ice friction
+0.15 comes from `blocks.json`. The starter house back wall uses `stone_32` backwall art once most of its walls are stone.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 242 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 285 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
