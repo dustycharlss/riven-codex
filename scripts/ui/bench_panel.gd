@@ -5,7 +5,7 @@ extends ListPanel
 func _ready() -> void:
 	skin = "bench"
 	super._ready()
-	set_tabs(["defence", "house", "page"], 96)
+	set_tabs(["defence", "house", "page"], 14)
 
 var hand_only := false   # C / pause "Craft": only the no-bench recipes (torch, wood back wall)
 

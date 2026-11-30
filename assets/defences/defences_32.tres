@@ -1,8 +1,8 @@
 [gd_resource type="TileSet" load_steps=5 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/defences_32.png" id="1_defences"]
+[ext_resource type="Texture2D" path="res://assets/defences/defences_32.png" id="1_defences"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/defences_32_n.png" id="2_defences_n"]
+[ext_resource type="Texture2D" path="res://assets/defences/defences_32_n.png" id="2_defences_n"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_defences"]
 diffuse_texture = ExtResource("1_defences")

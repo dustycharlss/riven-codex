@@ -127,7 +127,9 @@ func show_page(p: String) -> void:
 		c.queue_free()
 	match p:
 		"main":
-			_title("Paused")
+			# the world's seed + tier live here since step 5 (the HUD keeps only the biome name, Squid's layout)
+			var seed_t: String = String(main.hud.seed_text) if main and main.get("hud") and main.hud.get("seed_text") != null else ""
+			_title("Paused" + ("   ·   seed %s" % seed_t if seed_t != "" else ""))
 			_btn("resume", "Resume", close_menu)
 			_btn("spellbook", "Spellbook (B)", open_spellbook)
 			_btn("comfort", "Comfort", func(): show_page("comfort"))

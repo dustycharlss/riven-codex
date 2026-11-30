@@ -16,7 +16,9 @@
   "screen_pos_suggest": [
    488,
    70
-  ]
+  ],
+  "emissive_mask": "sun_disc_e.png",
+  "refined": "gapfix 2026-11-30: soft steady disc, max 246, same size / pivot / position"
  },
  "moon": {
   "size": [

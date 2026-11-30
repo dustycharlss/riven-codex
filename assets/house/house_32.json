@@ -1415,5 +1415,20 @@
    "wall/fill_c"
   ],
   "backup": "_pre_refine_backup/house/house_32.png"
+ },
+ "gapfix": {
+  "date": "2026-11-30",
+  "recoloured": [
+   "backwall/a",
+   "backwall/b",
+   "backwall/c",
+   "backwall/wainscot",
+   "backwall/wood_a",
+   "backwall/wood_b",
+   "backwall/wood_c",
+   "backwall/wood_wainscot"
+  ],
+  "backup": "_pre_refine_backup/gapfix/house/",
+  "note": "back walls re-ramped toward warm browns (same structure + luminance); ids / coords unchanged"
  }
 }

@@ -3,7 +3,8 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 6   # 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 7   # 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
@@ -82,6 +83,8 @@ func generate_with(st: WorldSettings) -> void:
 	_make_spawn()
 	_place_house()                      # mandatory starter house, west of the spawn valley
 	_min_tunnel_height()                # again after structure fills (never touches floors / surface crust)
+	if settings.gen_version >= CANOPY_VERSION:
+		_prune_canopies()               # structures cleared their lots: drop crowns left over them / cut off from a trunk
 	if ice_pass:
 		_place_ice(_rng("ice"))           # post-pass, own stream: adds ice only, never reshuffles the terrain above
 
@@ -242,6 +245,8 @@ func _place_ore() -> void:
 				tiles[y * width + x] = EMBER_ORE
 
 func _decorate(rng: RandomNumberGenerator) -> void:
+	var big := settings.gen_version >= CANOPY_VERSION
+	var trng := _rng("canopy") if big else null   # v7 canopies: own stream, so a tree's shape never shifts the ruins
 	var x := 2
 	while x < width - 2:
 		var s := surface[x]
@@ -249,7 +254,12 @@ func _decorate(rng: RandomNumberGenerator) -> void:
 		if get_t(x, s) == AIR:
 			x += 1
 			continue
-		if biome[x] == Biome.ASHWOOD and flat:
+		if biome[x] == Biome.ASHWOOD and flat and big:
+			if _canopy_tree(trng, x, s):
+				x += _gap(rng, 7, 11)   # wide crowns: spaced so neighbours touch now and then, never one mat
+			else:
+				x += 1
+		elif biome[x] == Biome.ASHWOOD and flat:
 			_burnt_tree(rng, x, s)
 			x += _gap(rng, 3, 7)
 		elif biome[x] == Biome.CUTSTONE and flat:
@@ -400,6 +410,255 @@ func _burnt_tree(rng: RandomNumberGenerator, x: int, s: int) -> void:
 		for dx in range(-r - 1, r + 2):
 			if rng.randf() < 0.72 and get_t(x + dx, top + dy) == AIR:
 				set_t(x + dx, top + dy, LEAVES)
+
+## ---------------------------------------------------------------- canopies v7 (Chaz, 2026-11-30)
+## Leafy crowns, not blobs (Chaz 9:12): 3-5 rows tall, uneven tiers, ragged edges, notches and 1-tile holes where the
+## sky shows through, a twig tile or two poking out of the top / a tier ledge, and a different shape per tree (style + every extent drawn from
+## the seed's own "canopy" stream). The autotiler paints them with the leaf edge / corner / thin pieces, so Squid's
+## redrawn leaf pieces (clusters, tufts, sprigs) drop in through the same sheet. Rules:
+##  - CANOPY_HEADROOM air rows stay clear above the ground under every leaf (raid pathing, walking under trees);
+##  - never over the house / spawn valley (HOUSE_KEEP columns), and _prune_canopies drops trees over any structure;
+##  - leaves stay non-solid one-way tops (Down+Jump drops through), twigs are trunk (non-solid), as before.
+const CANOPY_HEADROOM := 2
+const HOUSE_KEEP := 3   # extra columns kept tree-free around the house + spawn valley
+enum CrownStyle { TIERED, LOPSIDED, SPREAD, TWIN }
+
+func house_span() -> Vector2i:
+	var cx := int(width / 2.0)
+	return Vector2i(cx - 3 - HOUSE_W - 1 - HOUSE_KEEP, cx + 3 + HOUSE_KEEP)
+
+## Half-widths (left, right) of crown row r (0 = top) for a style; jittered per side so no two rows match.
+func _crown_row(rng: RandomNumberGenerator, style: int, r: int, ch: int, bw: int, lean: int) -> Vector2i:
+	var t := float(r) / float(ch - 1)
+	var w := bw
+	match style:
+		CrownStyle.TIERED:   # stepped tiers: narrow top, a ledge, the widest tier low
+			w = 1 + int(round((bw - 1) * t)) + (1 if r % 2 == 1 else 0)
+		CrownStyle.LOPSIDED:
+			w = 1 + int(round((bw - 1) * minf(t * 1.6, 1.0)))
+		CrownStyle.SPREAD:   # wide and low, a thin raised top
+			w = bw - (2 if r == 0 else 0)
+		CrownStyle.TWIN:
+			w = bw - (1 if r == 0 else 0)
+	if r == ch - 1:
+		w -= 1   # the underside tucks in (sprigs hang from a narrower bottom tier)
+	var l := w + rng.randi_range(-1, 1)
+	var rr := w + rng.randi_range(-1, 1)
+	if style == CrownStyle.LOPSIDED:
+		l += -lean
+		rr += lean
+	return Vector2i(clampi(l, 1, bw + 1), clampi(rr, 1, bw + 1))
+
+func _canopy_tree(rng: RandomNumberGenerator, x: int, s: int) -> bool:
+	var ch := rng.randi_range(3, 5)        # crown rows
+	var bw := rng.randi_range(2, 4)        # widest half width
+	var h := rng.randi_range(3, 4)         # bare trunk rows under the crown (>= headroom + 1)
+	var style := rng.randi_range(0, 3)
+	var lean := -1 if rng.randf() < 0.5 else 1
+	var hs := house_span()
+	if x + bw + 3 >= hs.x and x - bw - 3 <= hs.y:
+		return false
+	var bottom := s - h                    # lowest crown row (the trunk tops out in it)
+	var top := bottom - ch + 1
+	var want := {}
+	for r in ch:
+		var e := _crown_row(rng, style, r, ch, bw, lean)
+		for xx in range(x - e.x, x + e.y + 1):
+			want[Vector2i(xx, top + r)] = true
+	if style == CrownStyle.TWIN:           # two tops: the middle of the top row is sky
+		want.erase(Vector2i(x, top))
+		want[Vector2i(x - 2, top)] = true
+		want[Vector2i(x + 2, top)] = true
+	# ragged edges: bite the outer cell off 1-2 rows (not the bottom, which is already tucked)
+	for _i in rng.randi_range(1, 2):
+		var r := rng.randi_range(0, ch - 2)
+		var side := -1 if rng.randf() < 0.5 else 1
+		var xx := x
+		while want.has(Vector2i(xx + side, top + r)):
+			xx += side
+		if absi(xx - x) >= 2:
+			want.erase(Vector2i(xx, top + r))
+	# a notch in the top edge between two tufts (when the top is wide enough)
+	var top_cells: Array = want.keys().filter(func(c: Vector2i) -> bool: return c.y == top and absi(c.x - x) >= 1)
+	if top_cells.size() >= 3 and rng.randf() < 0.7:
+		want.erase(top_cells[rng.randi_range(0, top_cells.size() - 1)])
+	# 1-tile holes where the sky shows through: leaves on all four sides, off the trunk's column and its neighbours
+	var holes := 0
+	var keys: Array = want.keys()
+	keys.sort()
+	for _i in 6:
+		if holes >= 2 or keys.is_empty():
+			break
+		var c: Vector2i = keys[rng.randi_range(0, keys.size() - 1)]
+		if absi(c.x - x) < 2 or c.y == top or c.y >= bottom:
+			continue
+		if want.has(c + Vector2i.LEFT) and want.has(c + Vector2i.RIGHT) and want.has(c + Vector2i.UP) and want.has(c + Vector2i.DOWN):
+			want.erase(c)
+			holes += 1
+	var cells := {}
+	for c: Vector2i in want:
+		if c.x < 1 or c.x >= width - 1 or c.y < 1:
+			continue
+		if c.y > surface[c.x] - 1 - CANOPY_HEADROOM:
+			continue                           # headroom over the ground below this column
+		if get_t(c.x, c.y) == AIR and not _leaves_near(c.x, c.y):
+			cells[c] = true                    # one air column at least between two crowns: they never fuse
+	# keep the part joined to the crown's core (the trunk column above its top cell)
+	cells.erase(Vector2i(x, bottom))
+	var core := {}
+	var stack: Array = []
+	for yy in range(top, bottom):
+		if cells.has(Vector2i(x, yy)):
+			stack.append(Vector2i(x, yy))
+			core[Vector2i(x, yy)] = true
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := c + d
+			if cells.has(n) and not core.has(n):
+				core[n] = true
+				stack.append(n)
+	var rows := {}
+	var cols := {}
+	for c: Vector2i in core:
+		rows[c.y] = true
+		cols[c.x] = int(cols.get(c.x, 0)) + 1
+	var mid := 0
+	for k: int in cols:
+		mid = maxi(mid, int(cols[k]))
+	var filled := core.duplicate()
+	filled[Vector2i(x, bottom)] = true
+	if rows.size() < 3 or core.size() < 8 or mid < 3 or not crown_is_open(filled.keys()):
+		return false                           # no room for a full leafy crown here (slope, neighbour): no tree
+	for c: Vector2i in core:
+		set_t(c.x, c.y, LEAVES)
+	for i in range(1, h + 1):
+		set_t(x, s - i, TRUNK)
+	# a twig or two poking out of the crown: a trunk tile standing on a top-row or tier-ledge leaf (painted with the
+	# forked trunk top; Squid's sprig / tuft pieces can take over through the sheet)
+	var ledges: Array = []
+	for c: Vector2i in core:
+		var up := c + Vector2i.UP
+		if c.y < bottom - 1 and get_t(up.x, up.y) == AIR and get_t(up.x, up.y - 1) == AIR and up.y >= 1 \
+				and not _foreign_near(up, core):
+			ledges.append(c)
+	ledges.sort()
+	var twigs := 1 if rng.randf() < 0.75 else 0
+	if rng.randf() < 0.3:
+		twigs += 1
+	for _i in twigs:
+		if ledges.is_empty():
+			break
+		var lc: Vector2i = ledges.pop_at(rng.randi_range(0, ledges.size() - 1))
+		var tw := lc + Vector2i.UP
+		filled[tw] = true
+		if get_t(tw.x - 1, tw.y) != TRUNK and get_t(tw.x + 1, tw.y) != TRUNK and (tw.y < top or crown_is_open(filled.keys())):
+			set_t(tw.x, tw.y, TRUNK)   # never fills the crown's last notch / hole
+		else:
+			filled.erase(tw)
+	return true
+
+## A crown is "open" (leafy, not a filled blob) when some row or column has sky between two of its cells: a hole, a
+## notch or a split top. `cells` = the crown's leaves plus the trunk top (which counts as filled).
+static func crown_is_open(cells: Array) -> bool:
+	var set := {}
+	for c: Vector2i in cells:
+		set[c] = true
+	var by_row := {}
+	var by_col := {}
+	for c: Vector2i in cells:
+		var rr: Vector2i = by_row.get(c.y, Vector2i(c.x, c.x))
+		by_row[c.y] = Vector2i(mini(rr.x, c.x), maxi(rr.y, c.x))
+		var cc: Vector2i = by_col.get(c.x, Vector2i(c.y, c.y))
+		by_col[c.x] = Vector2i(mini(cc.x, c.y), maxi(cc.y, c.y))
+	for y: int in by_row:
+		var rr: Vector2i = by_row[y]
+		for xx in range(rr.x, rr.y + 1):
+			if not set.has(Vector2i(xx, y)):
+				return true
+	for xx: int in by_col:
+		var cc: Vector2i = by_col[xx]
+		for y in range(cc.x, cc.y + 1):
+			if not set.has(Vector2i(xx, y)):
+				return true
+	return false
+
+## Another tree's leaf / trunk next to `c` (8 neighbours), ignoring this crown's own cells.
+func _foreign_near(c: Vector2i, own: Dictionary) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := c + Vector2i(dx, dy)
+			var t := get_t(n.x, n.y)
+			if (t == LEAVES or t == TRUNK) and not own.has(n):
+				return true
+	return false
+
+func _leaves_near(x: int, y: int) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var t := get_t(x + dx, y + dy)
+			if t == LEAVES or t == TRUNK:
+				return true
+	return false
+
+## After the structures: leaves over a structure lot or the house, or in a clump touching no trunk, go back to air.
+func _prune_canopies() -> void:
+	var hs := house_span()
+	var seen := {}
+	for y in range(1, height - 1):
+		for x in range(1, width - 1):
+			if get_t(x, y) != LEAVES or seen.has(Vector2i(x, y)):
+				continue
+			var comp: Array = []
+			var trunk := false
+			var stack: Array = [Vector2i(x, y)]
+			seen[Vector2i(x, y)] = true
+			while not stack.is_empty():
+				var c: Vector2i = stack.pop_back()
+				comp.append(c)
+				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var n := c + d
+					var t := get_t(n.x, n.y)
+					if t == TRUNK:
+						trunk = true
+					elif t == LEAVES and not seen.has(n):
+						seen[n] = true
+						stack.append(n)
+			var drop := not trunk
+			var trunks: Array = []
+			for c: Vector2i in comp:
+				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					if get_t(c.x + d.x, c.y + d.y) == TRUNK:
+						trunks.append(c + d)
+			for c: Vector2i in comp:
+				if (c.x >= hs.x and c.x <= hs.y) or _over_structure(c) or _ground_below(c, CANOPY_HEADROOM):
+					drop = true
+					break
+			if drop:   # the whole tree goes: crown and the trunk under it (no bare poles left beside a camp)
+				for c: Vector2i in comp:
+					set_t(c.x, c.y, AIR)
+				for tc: Vector2i in trunks:
+					var ty := tc.y
+					while get_t(tc.x, ty) == TRUNK:
+						set_t(tc.x, ty, AIR)
+						ty += 1
+
+## Solid ground within `n` cells under a leaf (a pillar, ruin or camp put in after the tree): no headroom.
+func _ground_below(c: Vector2i, n: int) -> bool:
+	for k in range(1, n + 1):
+		var t := get_t(c.x, c.y + k)
+		if t != AIR and t != TRUNK and t != LEAVES:
+			return true
+	return false
+
+func _over_structure(c: Vector2i) -> bool:
+	for st: Dictionary in structures:
+		var ty := String(st.get("type", ""))
+		if ty == "trader_camp" and absi(c.x - int(st["center_x"])) <= 5:
+			return true
+		if ty == "nave" and c.x >= int(st["x0"]) - 2 and c.x <= int(st["x1"]) + 2:
+			return true
+	return false
 
 func _pillar(rng: RandomNumberGenerator, x: int, s: int) -> void:
 	var h := rng.randi_range(1, 3)

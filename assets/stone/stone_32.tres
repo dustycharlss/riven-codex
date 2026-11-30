@@ -1,8 +1,8 @@
 [gd_resource type="TileSet" load_steps=5 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/stone_32.png" id="1_stone"]
+[ext_resource type="Texture2D" path="res://assets/stone/stone_32.png" id="1_stone"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/stone_32_n.png" id="2_stone_n"]
+[ext_resource type="Texture2D" path="res://assets/stone/stone_32_n.png" id="2_stone_n"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_stone"]
 diffuse_texture = ExtResource("1_stone")

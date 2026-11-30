@@ -47,13 +47,16 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Squid's refine step 2 (tiles): variant rows, `_n` normal maps, `_e` emissive layer, painted parallax, LUTs
   (+ caves), mining cursor, sun 0.8 + highlight cap 246 (`tools/check_highlights.sh`).
 - [x] Auto-tiling with Squid's edge / corner pieces: rounded canopy, cliff side lips, leaves edge_s_b, snow_dirt fill_c.
-- [ ] Forest / cave 1-wide shapes fall back to fill / edge_n / edge_s (no col_* / row_* / single art yet: Squid).
-- [ ] Canopies are 1-2 tiles tall from the generator, so they read as strips next to Squid's big clumps (worldgen, not art).
+- [x] Forest / cave 1-wide shapes use Squid's gapfix col_* / row_* / single (+ col_mid_b) pieces.
+- [x] Canopies are 3-5 rows, leafy (world v7), painted with Squid's leafy redraw (row 35 variants: fill_d/e, edge_n_b/c, edge_s_c, edge_w_b, edge_e_b, col_mid_b).
 - [x] Light halos use the house `_e` masks (flame pixels only), steady.
-- [ ] No refined sun disc shipped (sky/sun_disc.png is the old art): Squid.
+- [x] Refined sun disc (246) + sun_disc_e in the bloom pass.
 - [x] Squid's refine step 4 (UI + cards): skin, creator, HUD parts + steady cue frame, hover pieces, icons 256x192.
-- [ ] Refined back walls (house wood / stone) are violet; the torch room stays cooler than the old lights mock: Squid.
-- [ ] Near parallax 0.3 vs Squid's 0.4: Chaz to decide.
+- [x] Step 5 (Chaz): leafy crowns (3-5 rows, tiers / notches / holes / twigs, per-tree shape) in world v7; v6 saves load cell for cell (fixture test); 2-tile headroom, house + raider lanes clear.
+- [x] Step 5 (Chaz): Squid's HUD layout: inventory plate, shop rows + glyph steppers in a right column; footprint <= the old HUD (tested); 40 px targets; keyboard / pad focus walk.
+- [x] Squid's gapfix: sun disc 246 + sun_disc_e bloom pass (Bloom only), forest / cave 1-wide pieces (fallback removed), warmer back walls (torch room B/R 0.875 -> 0.590), house / stone / defences .tres paths.
+- [x] Back walls re-ramped warm (Squid gapfix): torch room interior B/R 0.875 -> 0.590.
+- [x] Near parallax stays 0.3 (Chaz: 0.08 / 0.2 / 0.3).
 - [x] Squid's refine step 3 (characters): `_n` on every strip, `_e` emissive pass (creatures, boss, NPC, hero accent),
   refined hero palettes, Glasschoir hurtbox re-checked (20x14 unchanged, 91 % covered, core inside), Keywarden <= 63 px.
 - [ ] Character emissive halos are the mask only (no extra bloom glow per character yet).

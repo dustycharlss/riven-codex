@@ -1,5 +1,5 @@
 ## Minimal HUD drawn in 640x360 base pixels: HP, Charge pips, 3-card hand with cue beat, deck counts,
-## inventory/selected block, biome + seed. Cue beats live on the card chip (never screen-wide).
+## inventory plate + selected item, biome (seed + tier moved to the pause menu title in step 5). Cue beats live on the card chip (never screen-wide).
 extends Control
 
 var player: Player
@@ -71,9 +71,109 @@ func _process(d: float) -> void:
 					room_cells[c] = true
 	queue_redraw()
 
+const OUTLINE_PX := 2   # outline_size: 1 px of dark edge each side
 func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
-	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 2, Color(0, 0, 0, 0.75))
+	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, OUTLINE_PX, Color(0, 0, 0, 0.75))
 	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+## On a plate: no outline, the plate is the contrast (and one draw per line instead of two).
+func _plain(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+## Squid's inventory plate (previews/step4/hud_mock_after): hud_plate_9s_24 (2 px border) behind the pack list, top
+## right, sized to its text (3 px inset, 9 px lines) so it sits on no more of the play area than the old floating
+## list did (footprint test). Widths are cached per line string: no per-frame text measuring once the pack is steady.
+const INV_ITEMS := ["dirt", "stone", "cutstone", "wood", "ember_ore", "ash_coin"]
+const INV_LINE := 9.0
+const INV_PAD := 3.0
+const INV_TOP := 5.0
+var _w_cache := {}
+func _str_w(s: String, size := 8) -> float:
+	if not _w_cache.has(s):
+		if _w_cache.size() > 256:
+			_w_cache.clear()
+		_w_cache[s] = _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return _w_cache[s]
+
+func inventory_lines() -> Array:
+	var out: Array = []
+	for it: String in INV_ITEMS:
+		out.append(("> " if it == player.selected_item else "  ") + "%s %d" % [it, int(player.inventory.get(it, 0))])
+	return out
+
+## Q / BLK picked something off the list (a back wall): one outlined line under the plate ("" = none).
+func extra_line() -> String:
+	if player.selected_item in INV_ITEMS:
+		return ""
+	return "> %s %d" % [selected_label(), int(player.inventory.get(player.selected_item, 0))]
+
+func inventory_rect(vs: Vector2, lines: Array) -> Rect2:
+	var w := 0.0
+	for l: String in lines:
+		w = maxf(w, _str_w(l))
+	w = ceilf(w + INV_PAD * 2.0 + 2.0)
+	return Rect2(vs.x - w - 6.0, INV_TOP, w, INV_LINE * lines.size() + INV_PAD * 2.0 + 1.0)
+
+## Every rect the HUD draws on (640x360 px): text lines at their glyph box (+1 px outline each side), bars, plates,
+## chips. `legacy` = the pre-step-5 floating inventory list (x = width - 92, 10 px lines, outlined) for the test.
+func footprint_rects(vs: Vector2, legacy := false) -> Array:
+	var out: Array = []
+	if player == null:
+		return out
+	var asc := _font.get_ascent(8)
+	var desc := _font.get_descent(8)
+	var o := OUTLINE_PX * 0.5
+	var line := func(pos: Vector2, s: String, outlined: bool) -> Rect2:
+		var oo := o if outlined else 0.0
+		return Rect2(pos.x - oo, pos.y - asc - oo, _str_w(s) + oo * 2.0, asc + desc + oo * 2.0)
+	out.append(Rect2(8, 8, 104, 8))
+	out.append(line.call(Vector2(116, 15), "%d" % int(player.hp), true))
+	out.append(Rect2(9, 21, int(player.deck.charge_max) * 12, 11))
+	out.append(line.call(Vector2(76, 29), "CHARGE", true))
+	if world:
+		var bl := world.biome_name_at(player.global_position)
+		out.append(line.call(Vector2(8, 46), "%s  ·  seed %s" % [bl, seed_text] if legacy else bl, true))
+	var d := player.deck
+	var n := d.hand.size()
+	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
+	var y0 := vs.y - 48.0
+	out.append(Rect2(x0, y0, 64.0 * n + 4 * (n - 1), 40))
+	out.append(Rect2(x0 - 58, y0 + 3, 50, 28))
+	if legacy:
+		var lines: Array = inventory_lines()
+		if extra_line() != "":
+			lines.append(extra_line())
+		for j in lines.size():
+			out.append(line.call(Vector2(vs.x - 92, 14 + j * 10), lines[j], true))
+	else:
+		var ir := inventory_rect(vs, inventory_lines())
+		out.append(ir)
+		if extra_line() != "":
+			out.append(line.call(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), extra_line(), true))
+	if hint and not Settings.show_touch_controls:
+		out.append(line.call(Vector2(8, 58), HINT_1, true))
+		out.append(line.call(Vector2(8, 68), HINT_2, true))
+	return out
+
+const HINT_1 := "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry"
+const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · C craft · I room · B book · Esc menu"
+
+## Area (px) of the union of the footprint rects inside the view.
+func footprint_area(vs: Vector2, legacy := false) -> int:
+	var w := int(vs.x)
+	var h := int(vs.y)
+	var bits := PackedByteArray()
+	bits.resize(w * h)
+	var n := 0
+	for r: Rect2 in footprint_rects(vs, legacy):
+		var ri := Rect2i(Vector2i(floori(r.position.x), floori(r.position.y)), Vector2i(ceili(r.end.x) - floori(r.position.x), ceili(r.end.y) - floori(r.position.y)))
+		ri = ri.intersection(Rect2i(0, 0, w, h))
+		for y in range(ri.position.y, ri.end.y):
+			for x in range(ri.position.x, ri.end.x):
+				if bits[y * w + x] == 0:
+					bits[y * w + x] = 1
+					n += 1
+	return n
 
 var _chips: Dictionary = {}
 
@@ -130,7 +230,7 @@ func _draw() -> void:
 		_text(Vector2(box.position.x + 10, 21), room_text, 9, Color("#c9f5c4") if ok else Color("#ffd8a8"))
 	# biome / seed
 	if world:
-		_text(Vector2(8, 46), "%s  ·  seed %s" % [world.biome_name_at(player.global_position), seed_text], 8, Color(0.85, 0.85, 0.9))
+		_text(Vector2(8, 46), world.biome_name_at(player.global_position), 8, Color(0.85, 0.85, 0.9))   # seed + tier: pause menu title
 	# hand of 3 cards, bottom centre
 	var cw := 64.0
 	var ch := 40.0
@@ -172,22 +272,23 @@ func _draw() -> void:
 				draw_rect(Rect2(r.position.x + 24, r.end.y - 6, (cw - 28) * t, 3), Color("#f1e4c4"))   # cast progress: cream (§10)
 				draw_rect(Rect2(r.position.x + 24 + (cw - 28) * cue_x - 1, r.end.y - 8, 3, 7), Color("#f2d27e"))
 	draw_style_box(_plate(), Rect2(x0 - 58, y0 + 3, 50, 28))   # Squid's HUD plate behind deck / disc
-	_text(Vector2(x0 - 54, y0 + 14), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
-	_text(Vector2(x0 - 54, y0 + 26), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
+	_plain(Vector2(x0 - 54, y0 + 14), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
+	_plain(Vector2(x0 - 54, y0 + 26), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
 	if d.reshuffle_timer > 0.0:
 		var p := 1.0 - d.reshuffle_timer / d.reshuffle_windup
 		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), Color("#8fd3ff"))
-	# inventory (top right)
-	var items := ["dirt", "stone", "cutstone", "wood", "ember_ore", "ash_coin"]
-	var ix := vs.x - 92
-	for j in items.size():
-		var it: String = items[j]
-		var sel := it == player.selected_item
-		_text(Vector2(ix, 14 + j * 10), ("> " if sel else "  ") + "%s %d" % [it, int(player.inventory.get(it, 0))], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
-	if not player.selected_item in items:   # Q / BLK picked something off the list (a back wall): show it too
-		_text(Vector2(ix, 14 + items.size() * 10), "> %s %d" % [selected_label(), int(player.inventory.get(player.selected_item, 0))], 8, Color("#ffe08a"))
+	# inventory (top right) on Squid's plate; the lines sit inside it without outlines
+	var lines := inventory_lines()
+	var ir := inventory_rect(vs, lines)
+	draw_style_box(_plate(), ir)
+	for j in lines.size():
+		var sel := String(lines[j]).begins_with(">")
+		_plain(ir.position + Vector2(INV_PAD + 1.0, INV_PAD + 7.0 + j * INV_LINE), lines[j], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
+	var xl := extra_line()
+	if xl != "":
+		_text(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), xl, 8, Color("#ffe08a"))
 	if saved_t > 0.0:
 		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
 	if hint and not Settings.show_touch_controls:
-		_text(Vector2(8, 58), "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry", 8, Color(0.8, 0.8, 0.85, 0.8))
-		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · C craft · I room · B book · Esc menu", 8, Color(0.8, 0.8, 0.85, 0.8))
+		_text(Vector2(8, 58), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8))
+		_text(Vector2(8, 68), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8))

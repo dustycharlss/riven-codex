@@ -384,6 +384,35 @@ func _physics_process(_d: float) -> void:
 				print("[shot] inspect: ", main.inspect_room())
 			if frame == 60:
 				_save()
+		"thin":   # Squid's gapfix: forest (dirt) + cave (stone) 1-wide columns, rows and singles, free and on the ground
+			var gt: WorldGen = main.world.gen
+			var tx: int = gt.spawn_cell.x + 6
+			var ty: int = main.world.surface_y(tx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var w: World = main.world
+				for x in range(tx - 2, tx + 22):
+					w.set_tile(Vector2i(x, ty), WorldGen.CUTSTONE)
+					for dy in range(1, 10):
+						w.set_tile(Vector2i(x, ty - dy), WorldGen.AIR)
+				for k in 2:   # k 0: forest (dirt), k 1: cave (stone)
+					var id := WorldGen.DIRT if k == 0 else WorldGen.STONE
+					var bx := tx + 1 + k * 10
+					for dy in range(4, 8):
+						w.set_tile(Vector2i(bx, ty - dy), id)            # a free column, 4 tall
+					for dy in range(1, 4):
+						w.set_tile(Vector2i(bx + 2, ty - dy), id)        # a column on the ground, 3 tall
+					for dx in range(4, 8):
+						w.set_tile(Vector2i(bx + dx, ty - 6), id)        # a free row, 4 wide
+					w.set_tile(Vector2i(bx + 5, ty - 2), id)             # a single
+				p.global_position = World.cell_center(Vector2i(tx + 10, ty - 1)) + Vector2(0, 14)
+				p.facing = 1
+				w.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 40:
+				_save()
 		"torch_room":   # Squid's lights mock: stone + wood back walls, wall torch, candle, ground torch, chest, door; night
 			var g3: WorldGen = main.world.gen
 			var rx: int = g3.spawn_cell.x + 6
@@ -713,6 +742,29 @@ func _emissive_mask(size: Vector2i) -> Image:
 							m.set_pixel(px, py, Color.WHITE)
 	return m
 
+## --hud-cover: freeze the tree, hide the HUD / touch / panels, render the same frame again and count the pixels the
+## HUD changed (|diff| > 6 summed over RGB) at 640x360: writes <out>.hud.png (mask) and prints the coverage.
+var _hc_hidden := false
+func _hud_cover(with_hud: Image, path: String, without: Image = null) -> void:
+	if without == null:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		get_tree().paused = true
+		_prepare_clean()
+		return
+	var w := with_hud.get_width()
+	var h := with_hud.get_height()
+	var m := Image.create(w, h, false, Image.FORMAT_L8)
+	var n := 0
+	for y in h:
+		for x in w:
+			var a := with_hud.get_pixel(x, y)
+			var b := without.get_pixel(x, y)
+			if (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) * 255.0 > 6.0:
+				m.set_pixel(x, y, Color.WHITE)
+				n += 1
+	m.save_png(path.get_basename() + ".hud.png")
+	print("[shot] hud cover %s: %d px = %.2f%% of %dx%d" % [shot, n, 100.0 * n / float(w * h), w, h])
+
 func _save() -> void:
 	main.settle_light()   # the scene's settled light (tint + sun), not mid-ease
 	if _clean():
@@ -730,6 +782,11 @@ func _save() -> void:
 		jf.store_string(JSON.stringify({"shot": shot, "flames": _flame_rects()}))
 		jf.close()
 	print("[shot] %s -> %s (%dx%d) err=%d" % [shot, path, img.get_width(), img.get_height(), err])
+	if "--hud-cover" in OS.get_cmdline_user_args() and not _clean():
+		_hud_cover(img, path)
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		_hud_cover(img, path, get_viewport().get_texture().get_image())
 	Sfx.shutdown()   # let the audio thread drop its streams before quitting
 	await get_tree().process_frame
 	OS.delay_msec(250)

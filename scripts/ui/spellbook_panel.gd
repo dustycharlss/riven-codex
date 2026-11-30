@@ -9,7 +9,7 @@ var changed := false
 func _ready() -> void:
 	skin = "bench"
 	super._ready()
-	set_tabs(["deck", "cards"], 96)
+	set_tabs(["deck", "cards"], 14)
 
 func open_book() -> String:
 	var why := can_edit()

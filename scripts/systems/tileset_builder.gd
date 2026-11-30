@@ -173,16 +173,15 @@ static func _add_frost_source(ts: TileSet, square: PackedVector2Array) -> void:
 					td.add_collision_polygon(0)
 					td.set_collision_polygon_points(0, 0, square)
 
+
 # ------------------------------------------------------------------ auto-tiling (Squid's terrain_set_0 peering)
 ## Peering bits: sides N1 E2 S4 W8, corners NE16 SE32 SW64 NW128 (a corner only counts when both its sides connect).
 const PEER_BITS := {"top_side": 1, "right_side": 2, "bottom_side": 4, "left_side": 8, "top_right_corner": 16,
 	"bottom_right_corner": 32, "bottom_left_corner": 64, "top_left_corner": 128}
 const PEER_DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, -1), Vector2i(1, 1),
 	Vector2i(-1, 1), Vector2i(-1, -1)]
-## Terrains without 1-wide pieces (forest, cave: REFINE_STEP2 "known gap") fall back by side pattern to a shipped
-## piece, never new art: column middle -> fill (no lips), column top / row middle / single -> edge_n (the cap),
-## column bottom -> edge_s, row ends -> outer_nw / outer_ne.
-const SIDE_FALLBACK := {5: 255, 4: 110, 1: 155, 10: 110, 2: 38, 8: 76, 0: 110}
+## Every terrain on the sheet now has all 16 side patterns (Squid's gapfix added forest / cave col_* / row_* / single,
+## rows 33-34), so the old side fallback is gone: a missing pattern only falls through to the plain fill.
 const SALT_TERRAIN := 104
 static var _terr: Dictionary = {}       # terrain name -> {peering bits: [coords, variants in sheet order]}
 static var _terr_col: Dictionary = {}   # coord -> json collision
@@ -246,8 +245,6 @@ static func terrain_piece(terrain: String, bits: int, cell: Vector2i) -> Vector2
 				if d < best_d or (d == best_d and k < best):
 					best = k
 					best_d = d
-		if best < 0 and SIDE_FALLBACK.has(b & 15) and tp.has(int(SIDE_FALLBACK[b & 15])):
-			best = int(SIDE_FALLBACK[b & 15])
 		if best < 0:
 			best = 255 if tp.has(255) else int(tp.keys()[0])
 		b = best

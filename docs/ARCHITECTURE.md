@@ -326,6 +326,29 @@ Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, piv
   `Settings.gfx_quality` auto | full | low ("Low graphics" toggle). On a phone in auto, `main.perf_watch` drops to low
   once after a 5 s average above 22 ms. Perf: `tools/perf_render.sh` -> `docs/perf/render_perf.json`.
 
+## Canopies (world v7, `WorldGen._canopy_tree`)
+
+Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering variants of fill / edge_n / edge_s / edge_w / edge_e / col_mid; `TilesetBuilder.terrain_pieces` pools them by peering and `terrain_piece` position-hashes between them, so no code mapping is needed.
+- `WorldSettings.gen_version` is saved with each world. New worlds get `GEN_VERSION` (7); a save keeps its own, and a
+  save without the key loads as 6. Worlds regenerate from settings and replay the tile diff, so a v6 world rebuilds its
+  v6 trees exactly (`tests/fixtures/world_v6_seed4242.json` was written by the v6 build and must hash identically).
+- v7 crowns are leafy: 3-5 rows, a style per tree (tiered / lopsided / spread / twin top) from the "canopy" stream,
+  per-side jittered tier widths, edge bites, a top notch, 1-tile holes, and 0-2 twig trunk tiles on the top / a ledge
+  (painted with the forked `trunk/top`). Crowns never fuse (one air cell between trees), keep `CANOPY_HEADROOM` (2)
+  open cells over the ground, stay `HOUSE_KEEP` columns off the house, and `_prune_canopies` removes a whole tree that
+  ends up over a structure or without headroom. `crown_is_open` (sky inside the crown) is required for every tree.
+- Leaves stay one-way tops (Down+Jump), trunks / twigs non-solid. Squid's redrawn leaf pieces drop in via the sheet.
+
+## HUD + list panels (step 5)
+- Inventory: Squid's `hud_plate_9s_24` sized to its 6 lines (9 px, no outline on the plate; widths cached); a back-wall
+  pick shows one outlined line under it. The biome name stays top left; seed + tier moved to the pause menu title.
+- `HUD.footprint_rects()` / `footprint_area()` model every rect the HUD draws; the test keeps the new layout at or
+  under the legacy layout (`legacy = true`) for desktop / touch / back-wall / 4-digit states.
+- Shop / bench / spellbook (`ListPanel`): 360x232 frame at (140, 58) with tabs + Close on its top edge (footprint
+  360x258 < the old 360x260), 222x44 rows (icon, name over info, coin + price), a right column with the coin count,
+  glyph steppers, quantity, message and Confirm. No focus ring on open; the first ui_up/down/left/right focuses the
+  first row, and refresh keeps focus on the same row.
+
 ## Tiles
 Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision polygon on TileSet physics layer 1
 (`TilesetBuilder.LEAF_TOP_LAYER` = 8). Only the player's mask has it; down + jump drops through (0.25 s). Ice friction

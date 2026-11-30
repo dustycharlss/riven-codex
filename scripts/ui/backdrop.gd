@@ -161,6 +161,38 @@ func _draw_bg_layers(vs: Vector2, cam: Vector2, depth: float, horizon: Color) ->
 			last_mid = Color(horizon, hz)
 	_update_glow(vs, cam, depth)
 
+## Squid's sun_disc_e (gapfix): the sun's core in the bloom pass. Additive, steady, only while Bloom is on (and the
+## tier has bloom); its texture is the disc's own colours with the mask as alpha, so only the core / disc brighten.
+var _sun_glow: Sprite2D
+func _update_sun_glow(sun_a: float) -> void:
+	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and sun_a > 0.01 and ResourceLoader.exists("res://assets/sky/sun_disc_e.png")
+	if not on:
+		if _sun_glow:
+			_sun_glow.visible = false
+		return
+	if _sun_glow == null:
+		var src := sky("sun_disc").get_image()
+		var em := (load("res://assets/sky/sun_disc_e.png") as Texture2D).get_image()
+		if src.is_compressed(): src.decompress()
+		if em.is_compressed(): em.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		for y in src.get_height():
+			for x in src.get_width():
+				var c := src.get_pixel(x, y)
+				src.set_pixel(x, y, Color(c.r, c.g, c.b, em.get_pixel(x, y).r * c.a))
+		_sun_glow = Sprite2D.new()
+		_sun_glow.name = "SunGlow"
+		_sun_glow.texture = ImageTexture.create_from_image(src)
+		_sun_glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sun_glow.position = Vector2(488, 70)
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_sun_glow.material = m
+		add_child(_sun_glow)
+	_sun_glow.visible = true
+	_sun_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * clampf(Settings.bloom, 0.0, 1.0) * sun_a)
+
 ## Glow-moss halo on the caves near layer (caves_near_e): additive, steady, Bloom-only, off on the low tier.
 func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and depth > 0.0 and ResourceLoader.exists(BG_DIR + "caves_near_e.png")
@@ -214,14 +246,18 @@ func _draw() -> void:
 			var t := float(i) / bands
 			draw_rect(Rect2(0, vs.y * t, vs.x, vs.y / bands + 1), top.lerp(bot, t * t))
 	# static sun / moon discs cross-fade over the 60 s dusk / dawn (no twinkle, no movement)
+	if depth >= 0.9 and _sun_glow:
+		_sun_glow.visible = false
 	if depth < 0.9:
 		var a := 1.0 - depth
 		var sun := sky("sun_disc")
 		var moon := sky("moon_disc")
 		if sun and moon:
 			draw_texture(sun, Vector2(488, 70) - Vector2(20, 20), Color(1, 1, 1, (1.0 - night) * a))
+			_update_sun_glow((1.0 - night) * a)
 			draw_texture(moon, Vector2(150, 62) - Vector2(16, 16), Color(1, 1, 1, night * a))
 		else:
+			_update_sun_glow(0.0)
 			draw_circle(Vector2(vs.x * 0.78, vs.y * 0.2), 14.0, Color(1.0, 0.92, 0.7, (1.0 - night) * a))
 			draw_circle(Vector2(vs.x * 0.22, vs.y * 0.18), 9.0, Color(0.88, 0.9, 1.0, night * a))
 	# Relentless overcast sheets: above the sky, below the world; tinted by the clock colour themselves

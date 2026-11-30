@@ -1085,5 +1085,17 @@
    "stone_wall/fill_c"
   ],
   "backup": "_pre_refine_backup/stone/stone_32.png"
+ },
+ "gapfix": {
+  "date": "2026-11-30",
+  "recoloured": [
+   "backwall/a",
+   "backwall/b",
+   "backwall/c",
+   "backwall/d",
+   "backwall/wainscot"
+  ],
+  "backup": "_pre_refine_backup/gapfix/stone/",
+  "note": "back walls re-ramped toward warm browns (same structure + luminance); ids / coords unchanged"
  }
 }

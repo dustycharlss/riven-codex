@@ -19,6 +19,10 @@ const CONTENT_PRESETS := {
 	"Harsh": {"ore_abundance": 0.6, "biome_size": 0.75, "cave_density": 1.4, "structure_density": 0.7, "trader_count": 1, "enemy_spawn_rate": 1.5, "raid_frequency": 1.6},
 }
 
+## Generator version the world was made with. New worlds get WorldGen.GEN_VERSION; a save keeps its own, so a v6
+## world regenerates the v6 trees cell for cell (saves replay a tile diff over a regenerated world).
+const LEGACY_GEN_VERSION := 6
+@export var gen_version := WorldGen.GEN_VERSION
 @export var world_id := ""   # UUID; houses on characters point here
 @export var world_name := "New World"
 @export var seed_value := 0
@@ -37,7 +41,7 @@ const CONTENT_PRESETS := {
 @export_range(0, 3) var biome_density_ashwood := 2     # None / Low / Normal / High (WorldGen.DENSITY_NAMES); Normal = classic mix
 @export_range(0, 3) var biome_density_cutstone := 2
 @export_range(0, 3) var biome_density_frost := 2
-const GEN_KEYS := ["seed_value", "width", "height", "tier", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]
+const GEN_KEYS := ["gen_version", "seed_value", "width", "height", "tier", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]
 
 static func make(p_seed: int, p_size := "Medium", p_content := "Classic", p_tier := Tier.SETTLED) -> WorldSettings:
 	var s := WorldSettings.new()
@@ -79,13 +83,14 @@ func to_dict() -> Dictionary:
 	var d := {}
 	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
 		d[k] = get(k)
-	d["gen_version"] = WorldGen.GEN_VERSION
+	d["gen_version"] = gen_version
 	return d
 
 static func from_dict(d: Dictionary) -> WorldSettings:
 	var s := WorldSettings.new()
+	s.gen_version = LEGACY_GEN_VERSION   # a save without the key predates v7: it keeps the v6 trees
 	for k in d.keys():
-		if k in s and k != "gen_version":
+		if k in s:
 			var cur: Variant = s.get(k)
 			var v: Variant = d[k]
 			if typeof(cur) == TYPE_INT:

@@ -1,0 +1,125 @@
+{
+ "back_walls": [],
+ "built": [],
+ "checksum_after": "1385287214ef1fb028a0bc47c31c1736",
+ "clock_s": -1.0,
+ "fixture": {
+  "checksum_after_edits": "1385287214ef1fb028a0bc47c31c1736",
+  "leaf_cells_hash": "ead59ac8644eb8691881883fa00a35c4",
+  "leaves_gen": 222,
+  "made_by": "GEN_VERSION 6 build (HEAD 1b095d3)",
+  "trunks_gen": 111
+ },
+ "holes": [],
+ "houses": [
+  {
+   "bed": [
+    240,
+    43
+   ],
+   "cell": [
+    242,
+    43
+   ],
+   "door": [
+    246,
+    43
+   ],
+   "id": "starter",
+   "owner": ""
+  }
+ ],
+ "housing_pending": [],
+ "lintels": [
+  [
+   116,
+   45
+  ],
+  [
+   120,
+   45
+  ],
+  [
+   294,
+   34
+  ],
+  [
+   298,
+   34
+  ],
+  [
+   246,
+   41
+  ]
+ ],
+ "nave": {
+  "boss": "embercantor",
+  "defeated": false,
+  "door": [
+   396,
+   36
+  ],
+  "x0": 396,
+  "x1": 415
+ },
+ "raids": {
+  "enabled": true,
+  "next_raid_in_s": 900.0
+ },
+ "save_version": 2,
+ "settings": {
+  "biome_density_ashwood": 2,
+  "biome_density_cutstone": 2,
+  "biome_density_frost": 2,
+  "biome_size": 1.0,
+  "cave_density": 1.0,
+  "content_preset": "Classic",
+  "enemy_spawn_rate": 1.0,
+  "gen_version": 6,
+  "height": 130,
+  "ore_abundance": 1.0,
+  "raid_frequency": 1.0,
+  "seed_value": 4242,
+  "size_preset": "Medium",
+  "structure_density": 1.0,
+  "tier": 0,
+  "trader_count": 2,
+  "width": 500,
+  "world_id": "0f6c34a9-0dc2-4aa5-808d-6c2ae846bb3d",
+  "world_name": "New World"
+ },
+ "shop": {},
+ "tile_diff": {
+  "cells": [
+   16792,
+   16863,
+   21755
+  ],
+  "ids": [
+   0,
+   0,
+   10
+  ]
+ },
+ "tile_px": 32,
+ "traders": [
+  {
+   "camp_key": "118",
+   "cell": [
+    118,
+    47
+   ],
+   "home": [],
+   "trader": "peddler"
+  },
+  {
+   "camp_key": "296",
+   "cell": [
+    296,
+    36
+   ],
+   "home": [],
+   "trader": "peddler"
+  }
+ ]
+}

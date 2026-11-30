@@ -154,7 +154,7 @@ func _run() -> void:
 			if ga.get_t(xx, yy) != WorldGen.AIR:
 				clear = false
 	check("nave: flat cutstone floor, clear interior", flat and clear)
-	check("worldgen 32 px: tile counts halve, every cave tunnel >= 2 tiles tall (52 px hero fits)", WorldGen.GEN_VERSION == 6 and WorldGen.STREAM_VERSION == 5 and ga.min_cave_air_run() >= 2, "min run %d" % ga.min_cave_air_run())
+	check("worldgen 32 px: tile counts halve, every cave tunnel >= 2 tiles tall (52 px hero fits)", WorldGen.GEN_VERSION >= 6 and WorldGen.STREAM_VERSION == 5 and ga.min_cave_air_run() >= 2, "min run %d" % ga.min_cave_air_run())
 	var hbx := int(house.x0)
 	var bench_in: bool = Vector2i(house.bench).x > hbx and Vector2i(house.bench).x < hbx + int(house.w) - 1 and Vector2i(house.bed).x > hbx and Vector2i(house.chest).x > hbx
 	check("32 px house: 8x5 tiles outside (256x160 px, Squid's mock), 2-tile door under a lintel, bench inside", int(house.w) == 8 and int(house.h) == 5 and house.lintels == [Vector2i(house.door) + Vector2i(0, -2)] and bench_in, str(house))
@@ -1611,7 +1611,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: world version stays 6, seed (stream) version 5", WorldGen.GEN_VERSION == 6 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 is the canopy bump), seed (stream) version 5", WorldGen.GEN_VERSION == 7 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -2184,6 +2184,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	for key: String in gold.keys():
 		var parts := key.split("|")
 		var st := WorldSettings.make(int(parts[0]), parts[1], "Classic", int(parts[2]))
+		st.gen_version = 6   # the gold hashes are v6 worlds: v7 changed only the trees of new worlds
 		var g := WorldGen.new()
 		g.generate_with(st)
 		var b := g.biome.duplicate()
@@ -2199,7 +2200,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 6, gold_msg)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 7, gold_msg)
 	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost"] and WorldGen.Biome.FROST == 2 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
@@ -3094,6 +3095,9 @@ func _render_pass(p: Player, w: World) -> void:
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
+	_step5_canopies(w)
+	_gapfix2()
+	await _step5_hud(p)
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -3392,7 +3396,7 @@ func _refine_gaps(p: Player, w: World) -> void:
 	var nm := {}
 	var ok := true
 	ok = ok and _piece_name("leaves", 2 | 4 | 32, Vector2i(3, 3)) == "leaves/outer_nw"
-	ok = ok and _piece_name("leaves", 2 | 4 | 32 | 8 | 64, Vector2i(3, 3)) == "leaves/edge_n"
+	ok = ok and _piece_name("leaves", 2 | 4 | 32 | 8 | 64, Vector2i(3, 3)).begins_with("leaves/edge_n")
 	ok = ok and _piece_name("forest", 255 & ~128, Vector2i(3, 3)) == "forest/inner_nw"
 	ok = ok and _piece_name("forest", 1 | 2 | 4 | 16 | 32, Vector2i(3, 3)) == "forest/edge_w"
 	var es := {}
@@ -3402,10 +3406,13 @@ func _refine_gaps(p: Player, w: World) -> void:
 		sdf[_piece_name("snow_dirt", 255, Vector2i(i * 5, i % 11))] = true
 	check("auto-tiling: Squid's peering picks rounded canopy corners, edges, inner corners and side lips; leaves edge_s_b and snow_dirt fill_c are hashed in",
 		ok and es.has("leaves/edge_s_b") and es.has("leaves/edge_s") and sdf.has("snow_dirt/fill_c") and sdf.size() == 3, "%s %s" % [es.keys(), sdf.keys()])
-	var fb := _piece_name("forest", 1 | 4, Vector2i(1, 1)) == "forest/fill_a" or _piece_name("forest", 1 | 4, Vector2i(1, 1)).begins_with("forest/fill")
-	check("auto-tiling: forest / cave have no 1-wide pieces, so they fall back to shipped pieces (column middle -> fill, top -> edge_n, bottom -> edge_s, single -> edge_n); ash / leaves use their col_* pieces",
-		fb and _piece_name("cave", 4, Vector2i(1, 1)).begins_with("cave/edge_n") and _piece_name("cave", 1, Vector2i(1, 1)) == "cave/edge_s"
-		and _piece_name("forest", 0, Vector2i(1, 1)).begins_with("forest/edge_n") and _piece_name("leaves", 1 | 4, Vector2i(1, 1)) == "leaves/col_mid" and _piece_name("ash_soil", 0, Vector2i(1, 1)) == "ash_soil/single")
+	# Squid's gapfix (2026-11-30): forest / cave now ship col_* / row_* / single, so 1-wide shapes use them (no fallback)
+	var thin_ok := true
+	for tn: String in ["forest", "cave"]:
+		for pair: Array in [[4, "col_top"], [1 | 4, "col_mid"], [1, "col_bot"], [2, "row_l"], [2 | 8, "row_mid"], [8, "row_r"], [0, "single"]]:
+			thin_ok = thin_ok and _piece_name(tn, int(pair[0]), Vector2i(1, 1)).begins_with("%s/%s" % [tn, pair[1]])   # col_mid / col_mid_b hashed
+	check("auto-tiling: forest / cave 1-wide shapes use Squid's col_* / row_* / single pieces (gapfix); ash / leaves use their col_* pieces too",
+		thin_ok and _piece_name("leaves", 1 | 4, Vector2i(1, 1)).begins_with("leaves/col_mid") and _piece_name("ash_soil", 0, Vector2i(1, 1)) == "ash_soil/single")
 	# in the world: a canopy, a cliff lip and a dug dirt top
 	var ts: TileSet = w.tileset
 	var shs := ts.get_source(TilesetBuilder.SRC_FROST) as TileSetAtlasSource
@@ -3449,7 +3456,7 @@ func _refine_gaps(p: Player, w: World) -> void:
 		var d2: Vector2i = [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1)][i]
 		w.gen.set_t(cliff.x + d2.x, cliff.y + d2.y, int(keep[i]))
 	check("auto-tiling in the world: canopy tops paint leaves edge / corner pieces from the sheet source; a dirt cliff side gets its lip (edge_w); a dug dirt top stays plain (no grass)",
-		la[0] == TilesetBuilder.SRC_FROST and TilesetBuilder.sheet_name(la[1]).begins_with("leaves/") and TilesetBuilder.sheet_name(la[1]) in ["leaves/edge_n", "leaves/outer_nw", "leaves/outer_ne", "leaves/col_top", "leaves/row_l", "leaves/row_mid", "leaves/row_r", "leaves/single"]
+		la[0] == TilesetBuilder.SRC_FROST and TilesetBuilder.sheet_name(la[1]).begins_with("leaves/") and TilesetBuilder.sheet_name(la[1]).trim_suffix("_b").trim_suffix("_c") in ["leaves/edge_n", "leaves/outer_nw", "leaves/outer_ne", "leaves/col_top", "leaves/row_l", "leaves/row_mid", "leaves/row_r", "leaves/single"]
 		and cn.begins_with("forest/edge_w") and not TilesetBuilder.sheet_name(w.terrain_art(Vector2i(lc.x, 0), WorldGen.DIRT)).contains("edge_n"),
 		"%s %s %s" % [lc, TilesetBuilder.sheet_name(la[1]) if lc.x >= 0 else "", cn])
 	# halos: the flame's own pixels through house_32_e, steady, on the flame only
@@ -3529,3 +3536,326 @@ func _refine_step4() -> void:
 						break
 	check("step 4 assets: icons atlas 256x192 with flare_thrust at (1,4), badges in; every UI / icon / card frame / chip / badge PNG stays <= 246",
 		atlas.get_size() == Vector2(256, 192) and flare == Vector2i(1, 4) and ResourceLoader.exists("res://assets/cards/badges/badge_tag_ignite_12.png") and cap_ok, "%d png" % n_png)
+
+
+## ---------------------------------------------------------------- step 5 (Chaz 2026-11-30): canopies + HUD layout
+func _solid(g: WorldGen, x: int, y: int) -> bool:
+	var t := g.get_t(x, y)
+	return t != WorldGen.AIR and t != WorldGen.TRUNK and t != WorldGen.LEAVES
+
+## Trees of a generated world: 4-connected groups of LEAVES + TRUNK cells. Returns [{rows, leaves, mid}], where rows =
+## the number of rows holding leaves and mid = the tallest leaf column.
+func _trees(g: WorldGen) -> Array:
+	var seen := {}
+	var out: Array = []
+	for y in g.height:
+		for x in g.width:
+			var t := g.get_t(x, y)
+			if t != WorldGen.LEAVES or seen.has(Vector2i(x, y)):
+				continue
+			var stack: Array = [Vector2i(x, y)]
+			seen[Vector2i(x, y)] = true
+			var rows := {}
+			var cols := {}
+			var n := 0
+			var all: Array = []
+			while not stack.is_empty():
+				var c: Vector2i = stack.pop_back()
+				all.append(c)
+				if g.get_t(c.x, c.y) == WorldGen.LEAVES:
+					rows[c.y] = true
+					cols[c.x] = int(cols.get(c.x, 0)) + 1
+					n += 1
+				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var nc := c + d
+					var nt := g.get_t(nc.x, nc.y)
+					if (nt == WorldGen.LEAVES or nt == WorldGen.TRUNK) and not seen.has(nc):
+						seen[nc] = true
+						stack.append(nc)
+			var mid := 0
+			for k: int in cols:
+				mid = maxi(mid, int(cols[k]))
+			var crown: Array = all.filter(func(c: Vector2i) -> bool: return rows.has(c.y))   # leaves + branches / trunk top
+			var x0 := 1 << 30
+			var y0 := 1 << 30
+			var x1 := -1
+			for c: Vector2i in crown:
+				x0 = mini(x0, c.x)
+				x1 = maxi(x1, c.x)
+				y0 = mini(y0, c.y)
+			var shape: Array = crown.map(func(c: Vector2i) -> Vector2i: return c - Vector2i(x0, y0))
+			shape.sort()
+			out.append({"rows": rows.size(), "leaves": n, "mid": mid, "open": WorldGen.crown_is_open(crown),
+				"fill": float(crown.size()) / float((x1 - x0 + 1) * rows.size()), "shape": str(shape)})
+	return out
+
+func _step5_canopies(w: World) -> void:
+	# --- versions: new worlds are v7, a save keeps its own; a save without the key is a v6 world
+	var nst := WorldSettings.make(5)
+	var legacy := WorldSettings.from_dict({"seed_value": 5})
+	var rt := WorldSettings.from_dict(nst.to_dict())
+	check("canopies: world version bumped to 7 (stream version stays 5); new worlds are v7, saves keep theirs, a save without gen_version loads as v6",
+		WorldGen.GEN_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 7 and rt.gen_version == 7 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 7)
+	# --- shape, headroom, house, determinism on three seeds
+	var shape_ok := true
+	var head_ok := true
+	var house_ok := true
+	var path_ok := true
+	var same_ok := true
+	var msg := ""
+	var n_trees := 0
+	var open_ok := true
+	var shapes := {}
+	var open_msg := ""
+	for spec: Array in [[4242, "Medium", 0], [777, "Large", 1], [42, "Medium", 2]]:
+		var st := WorldSettings.make(int(spec[0]), String(spec[1]), "Classic", int(spec[2]))
+		var g := WorldGen.new()
+		g.generate_with(st)
+		var g2 := WorldGen.new()
+		g2.generate_with(WorldSettings.from_dict(st.to_dict()))
+		var leaf_a := PackedInt32Array()
+		var leaf_b := PackedInt32Array()
+		for i in g.tiles.size():
+			if g.tiles[i] == WorldGen.LEAVES or g.tiles[i] == WorldGen.TRUNK:
+				leaf_a.append(i * 16 + g.tiles[i])
+			if g2.tiles[i] == WorldGen.LEAVES or g2.tiles[i] == WorldGen.TRUNK:
+				leaf_b.append(i * 16 + g2.tiles[i])
+		same_ok = same_ok and leaf_a == leaf_b and leaf_a.size() > 0 and g.checksum() == g2.checksum()
+		var trees := _trees(g)
+		n_trees += trees.size()
+		for t: Dictionary in trees:
+			if int(t.rows) < 3 or int(t.rows) > 5 or int(t.mid) < 3:
+				shape_ok = false
+				msg += "%d: %s; " % [int(spec[0]), t]
+			if not bool(t.open) or float(t.fill) > 0.9:
+				open_ok = false
+				open_msg += "%d fill %.2f; " % [int(spec[0]), float(t.fill)]
+			shapes[String(t.shape)] = true
+		for y in g.height:
+			for x in g.width:
+				if g.get_t(x, y) != WorldGen.LEAVES:
+					continue
+				for k in range(1, 3):   # the 2 cells under every leaf are open: raiders / the player walk under trees
+					if _solid(g, x, y + k):
+						head_ok = false
+		var hs: Dictionary = g.find_structure("house")
+		var hx0 := int(hs.x0) - WorldGen.HOUSE_KEEP
+		var hx1 := int(hs.x0) + int(hs.w) - 1 + WorldGen.HOUSE_KEEP
+		for x in range(hx0, hx1 + 1):
+			for y in range(0, int(hs.floor)):
+				if g.get_t(x, y) == WorldGen.LEAVES or g.get_t(x, y) == WorldGen.TRUNK:
+					house_ok = false
+		# raider walk lanes: from the lot edges out past the farthest spawn column, the 2 rows over the ground stay leaf-free
+		for side in [-1, 1]:
+			var edge := int(hs.x0) - 1 if side < 0 else int(hs.x0) + int(hs.w)
+			for k in range(0, RaidDirector.SPAWN_MAX + 12):
+				var x: int = edge + side * k
+				var y := 0
+				while y < g.height - 1 and not _solid(g, x, y + 1):
+					y += 1
+				if g.get_t(x, y) == WorldGen.LEAVES or g.get_t(x, y - 1) == WorldGen.LEAVES:
+					path_ok = false
+	check("canopies: same seed + settings => the same trees on two runs (3 seeds, leaf + trunk cells and the tile hash)", same_ok)
+	check("canopies: every crown is 3-5 rows tall with a middle column >= 3 (Squid: 2-3-3-2 lets the edge pieces read)", shape_ok and n_trees >= 30, "%d trees %s" % [n_trees, msg])
+	check("canopies: leafy, not blobs: every crown has sky inside it (a hole, notch or split top in some row or column) and fills <= 90%% of its box",
+		open_ok, open_msg)
+	check("canopies: a different shape per tree (>= 85%% of crowns unique across 3 seeds)", shapes.size() >= int(ceil(n_trees * 0.85)), "%d unique of %d" % [shapes.size(), n_trees])
+	check("canopies: 2-tile headroom: no leaf has solid ground within 2 cells below it (3 seeds)", head_ok)
+	check("canopies: the house (+%d columns each side) never gets a crown or trunk over it (3 seeds)" % WorldGen.HOUSE_KEEP, house_ok)
+	check("canopies: raider lanes from both lot edges out past the spawn columns keep the 2 cells over the ground leaf-free (3 seeds)", path_ok)
+	var rd: RaidDirector = main.raids
+	check("canopies: in the live v7 world, raiders still find a walkable spawn on both sides", rd.reachable_spawn("east") >= 0 and rd.reachable_spawn("west") >= 0)
+	var leaf_shapes := {}
+	for i in w.gen.tiles.size():
+		if w.gen.tiles[i] == WorldGen.LEAVES:
+			var lc := Vector2i(i % w.gen.width, i / w.gen.width)
+			leaf_shapes[TilesetBuilder.sheet_name(w.terrain_art(lc, WorldGen.LEAVES)).get_slice("/", 1)] = true
+	check("canopies: crowns paint with the rounded edge / corner pieces (outer corners, edges, fill)",
+		leaf_shapes.keys().any(func(k): return String(k).begins_with("outer_")) and leaf_shapes.keys().any(func(k): return String(k).begins_with("edge_n")) and leaf_shapes.keys().any(func(k): return String(k).begins_with("fill")), str(leaf_shapes.keys()))
+	# Squid's leafy redraw (row 35): fill_d / fill_e, edge_n_b / _c, edge_s_c, edge_w_b, edge_e_b, col_mid_b join the pools
+	var lp: Dictionary = TilesetBuilder.terrain_pieces().get("leaves", {})
+	var pool_ok := (lp.get(255, []) as Array).size() >= 4 and (lp.get(2 | 4 | 8 | 32 | 64, []) as Array).size() >= 3 \
+		and (lp.get(1 | 4, []) as Array).size() >= 2
+	check("canopies: Squid's leafy variants (row 35) are in the leaf pools and show up in the live forest",
+		pool_ok and leaf_shapes.keys().any(func(k): return String(k) in ["fill_d", "fill_e", "edge_n_b", "edge_n_c", "edge_s_c", "edge_w_b", "edge_e_b", "col_mid_b"]),
+		"%s %s" % [lp.get(255, []), leaf_shapes.keys()])
+	# --- a v6 save (tests/fixtures/world_v6_seed4242.json, written by the v6 build) loads cell for cell
+	var fx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/world_v6_seed4242.json"))
+	var w6 := World.new()
+	add_child(w6)
+	Saves.apply_world_dict(w6, fx)
+	var n_leaf := 0
+	var leaf_cells: Array = []
+	for i in w6.gen.tiles.size():
+		if w6.gen.tiles[i] == WorldGen.LEAVES:
+			leaf_cells.append(i)
+	var regen := WorldGen.new()
+	regen.generate_with(WorldSettings.from_dict(fx.settings))
+	for i in regen.tiles.size():
+		if regen.tiles[i] == WorldGen.LEAVES:
+			n_leaf += 1
+	var resave := Saves.world_to_dict(w6)
+	check("canopies: a v6 save loads unchanged (old trees, every edit replayed: tile hash = the v6 build's) and saves back as v6",
+		w6.gen.settings.gen_version == 6 and w6.gen.checksum() == String(fx.fixture.checksum_after_edits) and n_leaf == int(fx.fixture.leaves_gen)
+		and int(resave.settings.gen_version) == 6, "%s vs %s, leaves %d" % [w6.gen.checksum(), fx.fixture.checksum_after_edits, n_leaf])
+	w6.queue_free()
+
+func _step5_hud(p: Player) -> void:
+	var hud: Control = main.hud
+	var vs := Vector2(640, 360)
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_touch := Settings.show_touch_controls
+	var keep_hint: bool = hud.hint
+	var rows: Array = []
+	var ok := true
+	for case: Array in [[false, true, "dirt", 20], [true, true, "dirt", 20], [false, true, "backwall_wood", 3], [false, false, "ash_coin", 9999]]:
+		Settings.show_touch_controls = bool(case[0])
+		hud.hint = bool(case[1])
+		p.selected_item = String(case[2])
+		for it in ["dirt", "stone", "cutstone", "wood", "ember_ore", "ash_coin"]:
+			p.inventory[it] = int(case[3])
+		p.inventory[String(case[2])] = int(case[3])
+		var a_new: int = hud.footprint_area(vs)
+		var a_old: int = hud.footprint_area(vs, true)
+		rows.append("%d<=%d" % [a_new, a_old])
+		ok = ok and a_new <= a_old
+	Settings.show_touch_controls = keep_touch
+	hud.hint = keep_hint
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	check("HUD step 5: Squid's inventory plate covers no more of the 640x360 play area than the old floating list (footprint, 4 states)", ok, ", ".join(rows))
+	var hs := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
+	check("HUD step 5: the plate adds no per-frame work (one stylebox; its lines drop the outline pass, widths cached)",
+		hs.contains("draw_style_box(_plate(), ir)") and hs.contains("_plain(ir.position") and hs.contains("_w_cache"))
+	# --- shop: Squid's rows + steppers, smaller footprint, 40 px targets, keyboard / pad path
+	var sp: ShopPanel = main.shop
+	var fp := sp.footprint()
+	check("shop step 5: footprint 360x258 (tabs + Close on the frame edge) <= the old 360x260 panel, inside the view, clear of the card hand",
+		fp.get_area() <= 360.0 * 260.0 and Rect2(Vector2.ZERO, vs).encloses(fp) and fp.end.y <= 312.0, str(fp))
+	var tn: Node2D = null
+	for t in get_tree().get_nodes_in_group("traders"):
+		tn = t
+		break
+	if tn == null:
+		check("shop step 5: a trader to open the shop on", false)
+		return
+	p.inventory["ash_coin"] = 500
+	sp.open_for(tn)
+	await frames(3)
+	var small := _small_targets(sp, "shop")
+	var row_ok := sp._rows.size() > 0
+	for b: Button in sp._rows:
+		row_ok = row_ok and b.size.y >= 44.0 and b.get_child_count() >= 4
+	check("shop step 5: rows are Squid's (icon, name over info, coin + price), steppers are glyph buttons; every target >= 40 px",
+		small.is_empty() and row_ok and sp._minus.icon != null and sp._plus.icon != null and sp._coin.visible and sp._coin_lbl.text == "500", str(small))
+	var fo0 := get_viewport().gui_get_focus_owner()
+	var ev := InputEventAction.new()
+	ev.action = "ui_down"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await frames(2)
+	var fo1 := get_viewport().gui_get_focus_owner()
+	var first_row: bool = fo1 == sp._rows[0]
+	var ev2 := InputEventAction.new()
+	ev2.action = "ui_accept"
+	ev2.pressed = true
+	Input.parse_input_event(ev2)
+	await frames(1)
+	var ev3 := InputEventAction.new()
+	ev3.action = "ui_accept"
+	ev3.pressed = false
+	Input.parse_input_event(ev3)
+	await frames(2)
+	var picked := sp.sel != ""
+	var fo2 := get_viewport().gui_get_focus_owner()
+	var fo2_row := fo2 != null and fo2.has_meta("row_id") and String(fo2.get_meta("row_id")) == sp.sel
+	sp._plus.grab_focus()
+	var q0 := sp.qty
+	sp._plus.emit_signal("pressed")
+	await frames(1)
+	check("shop step 5: keyboard / pad: no focus ring on open (mouse / touch), the first ui_down focuses the first row, ui_accept picks it (focus kept), + steps",
+		fo0 == null and first_row and picked and fo2_row and (sp.qty == q0 + 1 or sp._max_qty(sp.sel) <= 1),
+		"fo0 %s first %s picked %s fo2 %s qty %d->%d" % [fo0, first_row, picked, fo2_row, q0, sp.qty])
+	var ev4 := InputEventAction.new()
+	ev4.action = "ui_cancel"
+	ev4.pressed = true
+	Input.parse_input_event(ev4)
+	await frames(2)
+	var ev5 := InputEventAction.new()
+	ev5.action = "ui_cancel"
+	ev5.pressed = false
+	Input.parse_input_event(ev5)
+	check("shop step 5: ui_cancel still closes the shop and hands input back", not sp.is_open() and not p.input_locked)
+	sp.close_panel()
+	p.inventory = keep_inv
+	main.bench_ui.open_bench()
+	await frames(2)
+	var smb := _small_targets(main.bench_ui, "bench")
+	main.bench_ui.close_panel()
+	await frames(1)
+	check("bench step 5: same layout, every target >= 40 px, header row under the tabs", smb.is_empty(), str(smb))
+
+
+## Squid's gap fixes (REFINE_GAPFIX.md): sun disc capped at 246 + its bloom mask, forest / cave 1-wide pieces (all 16
+## side patterns for every terrain, col_mid_b hashed in), warmer back walls, house / stone / defences .tres paths.
+func _gapfix2() -> void:
+	var sun := (load("res://assets/sky/sun_disc.png") as Texture2D).get_image()
+	if sun.is_compressed():
+		sun.decompress()
+	sun.convert(Image.FORMAT_RGBA8)
+	var mx := 0
+	var sd := sun.get_data()
+	for i in range(0, sd.size(), 4):
+		if sd[i + 3] > 0:
+			mx = maxi(mx, maxi(sd[i], maxi(sd[i + 1], sd[i + 2])))
+	check("gapfix: the refined sun disc is 40x40 and peaks at 246 (was 255)", sun.get_width() == 40 and sun.get_height() == 40 and mx == 246, "max %d" % mx)
+	var bd: Node = main.backdrop
+	var keep_bloom := Settings.bloom
+	Settings.bloom = 0.0
+	bd.call("_update_sun_glow", 1.0)
+	var off_ok: bool = bd.get("_sun_glow") == null or not (bd.get("_sun_glow") as Sprite2D).visible
+	Settings.bloom = 1.0
+	bd.call("_update_sun_glow", 1.0)
+	var sg: Sprite2D = bd.get("_sun_glow")
+	var on_ok: bool = (sg != null and sg.visible and (sg.material as CanvasItemMaterial).blend_mode == CanvasItemMaterial.BLEND_MODE_ADD) if bool(RenderFX.features().bloom) else (sg == null or not sg.visible)
+	bd.call("_update_sun_glow", 0.0)
+	var night_ok: bool = sg == null or not sg.visible
+	Settings.bloom = keep_bloom
+	check("gapfix: sun_disc_e drives the sun's bloom pass only while Bloom is on (additive, steady; hidden at night / Bloom off)", off_ok and on_ok and night_ok)
+	var tp := TilesetBuilder.terrain_pieces()
+	var full := true
+	var miss := ""
+	for tn: String in tp.keys():
+		for sides in 16:
+			if not (tp[tn] as Dictionary).keys().any(func(k: int) -> bool: return (k & 15) == sides):
+				full = false
+				miss += "%s:%d " % [tn, sides]
+	var mids := {}
+	for i in 64:
+		mids[_piece_name("forest", 1 | 4, Vector2i(3, i))] = true
+		mids[_piece_name("cave", 1 | 4, Vector2i(5, i))] = true
+	check("gapfix: every terrain has all 16 side patterns (no fallback left); tall forest / cave columns hash col_mid with col_mid_b",
+		full and tp.size() == 7 and mids.has("forest/col_mid_b") and mids.has("forest/col_mid") and mids.has("cave/col_mid_b") and mids.has("cave/col_mid"), miss)
+	var tres_ok := true
+	for t: String in ["res://assets/house/house_32.tres", "res://assets/stone/stone_32.tres", "res://assets/defences/defences_32.tres"]:
+		tres_ok = tres_ok and load(t) is TileSet
+	check("gapfix: house / stone / defences .tres point at their own folders (a direct load works)", tres_ok)
+	var hj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/house/house_32.json"))
+	var himg := (load("res://assets/house/house_32.png") as Texture2D).get_image()
+	if himg.is_compressed():
+		himg.decompress()
+	var warm := true
+	for t: Dictionary in hj.get("tiles", []):
+		if String(t.get("name", "")) in ["backwall/wood_a", "backwall/a"]:
+			var ac: Array = t.atlas_coords
+			var r := 0.0
+			var b := 0.0
+			for y in 32:
+				for x in 32:
+					var c := himg.get_pixel(int(ac[0]) * 32 + x, int(ac[1]) * 32 + y)
+					r += c.r
+					b += c.b
+			warm = warm and b / maxf(r, 0.001) < 0.85
+	check("gapfix: house back walls re-ramped warm (cell B/R < 0.85; was 1.08-1.29)", warm)

@@ -482,6 +482,8 @@ func _load_chunk(k: Vector2i) -> void:
 	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": em}
 
 func _coord(c: Vector2i, id: int) -> Vector2i:
+	if id == WorldGen.TRUNK and gen.get_t(c.x, c.y + 1) == WorldGen.LEAVES:
+		return Vector2i(5, TilesetBuilder.TRUNK_TOP)   # a twig poking out of a leafy crown (v7): the forked top piece
 	if id == WorldGen.TRUNK:
 		var side := gen.get_t(c.x - 1, c.y) == WorldGen.LEAVES or gen.get_t(c.x + 1, c.y) == WorldGen.LEAVES
 		var up := false
@@ -573,6 +575,7 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 	if ta.x >= 0:
 		layer.set_cell(c, TilesetBuilder.SRC_FROST, ta)
 		return
+
 	layer.set_cell(c, 0, _coord(c, id))
 
 ## Auto-tiled natural terrain (Squid's peered edge / corner pieces on the sheet source, REFINE_STEP2): the terrain for

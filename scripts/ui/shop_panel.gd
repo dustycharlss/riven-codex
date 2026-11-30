@@ -7,8 +7,9 @@ var trader: Node2D
 func _ready() -> void:
 	sfx_open = "shop_open"
 	sfx_close = "shop_close"
+	coin_header = true
 	super._ready()
-	set_tabs(["buy", "sell"], 150)
+	set_tabs(["buy", "sell"], 14)
 
 func open_for(t: Node2D) -> void:
 	trader = t
@@ -22,6 +23,9 @@ func _on_closed() -> void:
 
 func coins() -> int:
 	return int(main.player.inventory.get("ash_coin", 0))
+
+func coin_count() -> int:
+	return coins()
 
 func header() -> String:
 	return "ash_coin: %d" % coins()
