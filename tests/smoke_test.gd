@@ -1597,6 +1597,7 @@ func _run() -> void:
 	HeroLayers.clear_cache()
 	Weather.clear_cache()
 	ListPanel.clear_cache()
+	check("clean quit: window close is routed through Sfx.clean_quit (audio released before the engine tears down)", not get_tree().auto_accept_quit and Sfx.has_method("clean_quit") and Sfx.QUIT_DRAIN_S >= 0.1 and Sfx.quit_frames_arg() == -1)
 	check("test saves live in a per-run scratch folder, never user://characters or user://worlds", Saves.root().begins_with("user://scratch/run-") and Saves.world_dir().begins_with(Saves.root()))
 	var own_scratch := Saves.root()
 	Saves.sweep_scratch(3600, true)

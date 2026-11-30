@@ -26,6 +26,8 @@ const BUSES := [["SFX", "Master"], ["Combat", "SFX"], ["Tells", "Combat"], ["Spe
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_quit_frames = quit_frames_arg()
+	get_tree().auto_accept_quit = false   # window close goes through clean_quit() (audio released first)
 	_rng.randomize()
 	_ensure_buses()
 	var f := FileAccess.open("res://data/sfx.json", FileAccess.READ)
@@ -69,6 +71,8 @@ func variations(base: String) -> Array:
 
 ## Returns the chosen variation index (or -1 when nothing played), handy for tests.
 func play(event: String, pitch_jitter := 0.05) -> int:
+	if closed:
+		return -1
 	var ev: Dictionary = events.get(event, {})
 	if ev.is_empty():
 		ev = _auto_event(event)
@@ -113,7 +117,7 @@ func _auto_event(name: String) -> Dictionary:
 
 ## Biome bed: Loop = On in the .import files (Godot does not auto-loop Ogg); forced on here too.
 func set_ambience(name: String, volume_db := -4.0) -> void:
-	if name == _amb_name:
+	if closed or name == _amb_name:
 		return
 	_amb_name = name
 	var path := "res://assets/ambience/%s.ogg" % name
@@ -131,7 +135,7 @@ func set_ambience(name: String, volume_db := -4.0) -> void:
 ## fade drives the volume, so it cross-fades with the visuals. 0 stops the player (keeps its stream for a resume).
 func set_weather_bed(level: float) -> void:
 	wx_level = clampf(level, 0.0, 1.0)
-	if _wx == null:
+	if _wx == null or closed:
 		return
 	if wx_level <= 0.001:
 		if _wx.playing:
@@ -161,19 +165,63 @@ func play_card(card_id: String) -> void:
 		play(ev)
 
 ## Stop everything and drop streams (call a few frames before quitting so the audio thread lets go).
+## Final: nothing plays again afterwards (main re-requests its biome bed every frame, which used to restart the loop
+## right after the stop, so a playback was still alive at exit).
+var closed := false
+
 func shutdown() -> void:
-	_exit_tree()
+	closed = true
+	_stop_all()
 	_amb_name = ""
 
+## Why quits leaked: a stopped playback is only released after the audio mix thread has processed the stop and a later
+## main-loop iteration has collected it. Stopping it during the final teardown (_exit_tree) is too late, so the looping
+## biome bed was still referenced when the resource cache was cleared ("2 resources still in use at exit": the
+## tools/check.sh flake; engine --quit-after gives the game no warning). Every quit now goes through clean_quit():
+## stop everything, let ~0.2 s of loop iterations run, then quit. Window close -> NOTIFICATION_WM_CLOSE_REQUEST;
+## tools/check.sh -> the user arg --quit-frames=N.
 func _exit_tree() -> void:
+	_stop_all()
+
+const QUIT_DRAIN_S := 0.2
+var _quit_frames := -1
+var quitting := false
+
+func clean_quit(code := 0) -> void:
+	if quitting:
+		return
+	quitting = true
+	shutdown()
+	await get_tree().create_timer(QUIT_DRAIN_S, true, false, true).timeout
+	get_tree().quit(code)
+
+func _process(_d: float) -> void:
+	if _quit_frames > 0 and Engine.get_process_frames() >= _quit_frames:
+		_quit_frames = -1
+		clean_quit()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		clean_quit()
+
+static func quit_frames_arg() -> int:
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("--quit-frames="):
+			return int(String(a).get_slice("=", 1))
+	return -1
+
+## Returns whether anything was playing.
+func _stop_all() -> bool:
+	var was_playing := false
 	for p in _players:
+		was_playing = was_playing or p.playing
 		p.stop()
 		p.stream = null
 	_streams.clear()
-	if _amb:
-		_amb.stop()
-		_amb.stream = null
-	if _wx:
-		_wx.stop()
-		_wx.stream = null
+	for ap: AudioStreamPlayer in [_amb, _wx]:
+		if ap:
+			was_playing = was_playing or ap.playing
+			ap.stop()
+			ap.stream = null
 	wx_level = 0.0
+	return was_playing
