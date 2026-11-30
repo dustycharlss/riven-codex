@@ -762,6 +762,8 @@ func _respawn() -> void:
 
 # --- spells ----------------------------------------------------------------
 func try_cast(slot: int) -> bool:
+	if _held("parry"):
+		return false   # Chaz 12:59: no card casts while parry is held (keys 1-6, touch CAST, pad LB: all come through here)
 	if not deck.can_play(slot):
 		if slot < deck.hand.size() and deck.hand[slot] != "":
 			feedback.emit("Need %d Charge" % deck.cost_of(slot), Color("#aaaaaa"), global_position + Vector2(0, -26))

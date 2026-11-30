@@ -396,7 +396,8 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   (`Player.room_for`). Saved as `CharacterData.pack_slots` + `hot_sel`; old saves migrate in sort order.
 - **Hotbar** (HUD, top left x 8-356 / y 36-76, 40 px slots 4 px apart): steady 1 px ring, icon, count; the selected slot
   a steady 2 px brass frame. Select (Chaz 12:48): tap, wheel, [ ], or Q / pad BACK (next filled slot); no modifier+digit
-  combos (Shift is parry only; 1-6 stay the spell keys). Pad d-pad left / right stay movement (not hotbar). It replaced the top-right pack plate; biome line / trinket icons / hint lines moved under it.
+  combos (Shift is parry only; 1-6 stay the spell keys). Pad d-pad left / right stay movement and LB / RB are spell_2 / parry, so the pad hotbar is Back only. While parry
+  is held no card casts from any source (`Player.try_cast`). It replaced the top-right pack plate; biome line / trinket icons / hint lines moved under it.
 - **Inventory panel** (`InventoryPanel`, V / touch PACK / Pause > Inventory; replaces the Worn / Gear / Pack tabs): the
   grid opens under the hotbar row in place; Head / Body / Feet + trinket column (Squid's 48 px equip frames 9-sliced
   to 40), Sort (backpack rows only), Split, trash, held stack, compass arrow toggle, and a crafting list of what the

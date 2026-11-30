@@ -5646,6 +5646,7 @@ func _comfort_text_tests(p: Player) -> void:
 	var fb_ok: bool = ResourceLoader.exists("res://assets/touch/squid_fallback/btn_use_normal.png") and ResourceLoader.exists("res://assets/touch/squid_fallback/btn_use_pressed.png") and FileAccess.get_file_as_string("res://scripts/ui/touch_controls.gd").contains("ART_FALLBACK + path.get_file()")
 	check("touch: the Use / Mine button loads the user's own pickaxe art unchanged (52 px, pixel-for-pixel), nothing above 246; Squid's Use art kept as the fallback",
 		u_ok and u_same and u_max <= 246.5 / 255.0 and fb_ok, "%s %s %.3f %s" % [u_ok, u_same, u_max * 255.0, fb_ok])
+	await _pad_parry_tests(p)
 	# --- Chaz 11:54: a v7-or-older world says "Chests appear in new worlds." once, steadily, and remembers it
 	var w: World = main.world
 	var keep_v: int = w.gen.settings.gen_version
@@ -5674,3 +5675,81 @@ func _comfort_text_tests(p: Player) -> void:
 	w.chest_note_shown = keep_shown
 	check("old worlds: a v7 world shows a steady \"Chests appear in new worlds.\" once (not again, saved with the world); v8 worlds never do; clear of the hotbar",
 		first and txt_ok and steady_ok and not second and saved_ok and not new_world and clear_ok, "%s %s %s %s %s %s %s" % [first, txt_ok, steady_ok, second, saved_ok, new_world, clear_ok])
+
+## Chaz 12:59: pad hotbar on LB / RB only if they're free (else Back only), and no card casts while parry is held.
+func _pad_parry_tests(p: Player) -> void:
+	var users := {}
+	for act: StringName in InputMap.get_actions():
+		if String(act).begins_with("ui_"):
+			continue
+		for ev: InputEvent in InputMap.action_get_events(act):
+			if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+				users[int((ev as InputEventJoypadButton).button_index)] = String(act)
+	var taken: bool = users.has(JOY_BUTTON_LEFT_SHOULDER) and users.has(JOY_BUTTON_RIGHT_SHOULDER)
+	var msrc := FileAccess.get_file_as_string("res://scripts/main.gd")
+	var no_lbrb: bool = not msrc.contains("JOY_BUTTON_LEFT_SHOULDER") and not msrc.contains("JOY_BUTTON_RIGHT_SHOULDER")
+	var back_bound := false
+	for ev2: InputEvent in InputMap.action_get_events("cycle_block"):
+		back_bound = back_bound or (ev2 is InputEventJoypadButton and (ev2 as InputEventJoypadButton).button_index == JOY_BUTTON_BACK)
+	_pack_reset(p, {"dirt": 40, "stone": 30, "wood": 12})
+	p.hot_select(0)
+	var bk := InputEventJoypadButton.new()
+	bk.button_index = JOY_BUTTON_BACK
+	bk.pressed = true
+	Input.parse_input_event(bk)
+	await frames(2)
+	var bku := bk.duplicate() as InputEventJoypadButton
+	bku.pressed = false
+	Input.parse_input_event(bku)
+	await frames(1)
+	var back_ok: bool = p.hot_sel == 1
+	check("pad hotbar: LB / RB are taken (%s), so the hotbar stays on Back (BLK) only — Back steps it; LB / RB keep their jobs" % str(users),
+		taken and users[JOY_BUTTON_LEFT_SHOULDER] == "spell_2" and users[JOY_BUTTON_RIGHT_SHOULDER] == "parry" and no_lbrb and back_bound and back_ok, "%s %s %s %s" % [users, no_lbrb, back_bound, back_ok])
+	# --- parry held blocks every card cast: keys 1-6, touch CAST, pad LB
+	var res := {}
+	var hand_keep: Array[String] = p.deck.hand.duplicate()
+	var charge_keep: float = p.deck.charge
+	for src: String in ["key", "touch", "pad", "control"]:
+		for _w in 300:   # back to idle (a cast from the control case plays out)
+			if p.state != Player.S.CAST:
+				break
+			await frames(1)
+		await frames(20)
+		p.deck.charge = 6.0
+		p.deck.hand[0] = "cinder_snap"
+		var casts0: int = int(p.stats.casts)
+		if src != "control":
+			Input.action_press("parry")
+			await frames(40)   # the parry itself plays out; the button stays held
+		match src:
+			"key", "control":
+				var k := InputEventKey.new()
+				k.keycode = KEY_1
+				k.physical_keycode = KEY_1
+				k.pressed = true
+				Input.parse_input_event(k)
+				await frames(2)
+				var ku := k.duplicate() as InputEventKey
+				ku.pressed = false
+				Input.parse_input_event(ku)
+			"touch":
+				main.touch.call("_cast_down")
+				await frames(2)
+				main.touch.call("_cast_up")
+			"pad":
+				var lb := InputEventJoypadButton.new()
+				lb.button_index = JOY_BUTTON_LEFT_SHOULDER
+				lb.pressed = true
+				Input.parse_input_event(lb)
+				await frames(2)
+				var lbu := lb.duplicate() as InputEventJoypadButton
+				lbu.pressed = false
+				Input.parse_input_event(lbu)
+		await frames(2)
+		res[src] = 1 if (p.state == Player.S.CAST or int(p.stats.casts) > casts0) else 0   # a cast started (stats count it at the end)
+		Input.action_release("parry")
+	await frames(90)
+	p.deck.hand = hand_keep
+	p.deck.charge = charge_keep
+	check("parry held: no card cast from keys 1-6, touch CAST or pad LB (and with parry up, key 1 casts as normal)",
+		int(res.key) == 0 and int(res.touch) == 0 and int(res.pad) == 0 and int(res.control) == 1, str(res))

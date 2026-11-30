@@ -96,6 +96,7 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Seeded worldgen chests (ruins, caves, deep caves; Frost / Ashwood / Cutstone), open once per world, v8 worlds only
 - [x] Squid's Gulth batch wired (assets/gulth): coin icon, 16 / 12 px HUD coins, still world coin (face frame only), Cutstone / Ashwood / Frost chests closed / open, Sell tab icon
 - [x] Text counts toward the 246 cap: HUD text, card tags, panels, floats and every theme colour capped (hue kept, >= 4.5:1); check_highlights now also renders 8 HUD-on shots (0 px over)
-- [x] Hotbar keys (Chaz 12:48): wheel and [ ] cycle; no Ctrl / Shift / Alt + digit (Shift = parry only); cards keep 1-6; pad d-pad left / right stay movement (conflict reported, no hotbar binding)
+- [x] Hotbar keys (Chaz 12:48): wheel and [ ] cycle; no Ctrl / Shift / Alt + digit (Shift = parry only); cards keep 1-6; pad d-pad left / right stay movement (conflict reported, no hotbar binding); LB / RB are spell_2 / parry, so the pad hotbar stays on Back (Chaz 12:59)
+- [x] Parry held blocks every card cast (keys 1-6, touch CAST, pad LB): `Player.try_cast` gate
 - [x] v7-and-older worlds: a one-time steady "Chests appear in new worlds." note, remembered per world
 - [x] The user's own pickaxe Use / Mine touch button (12:27): byte-identical in single/ + atlas, same size / place, <= 246; Squid's kept in squid_fallback/
