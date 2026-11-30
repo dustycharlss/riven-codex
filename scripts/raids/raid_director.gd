@@ -50,7 +50,12 @@ var enabled := true
 var furniture: Array = []           # bed, crafting_bench, extra chests, window, wall_lantern, banner, potted_fern
 var breach: RaidPiece = null        # wall tile(s) being breached (SLICE_GAPS §1)
 var breach_cells: Array = []
-var breach_cells_override := false   # tests: treat a synthetic frame column as a door face
+var raid_count := 0                 # raids started in this world (raid number = raid_count + 1 for the next one)
+var raid_side := "east"             # side of the raid in flight ("east" | "west"), picked by side_for(seed, n)
+var unsealed_t := 0.0
+var seal_t: Dictionary = {}         # raider id -> s blocked by a player-built wall (debug / tests)
+var force_side := ""                # tests / shots only: override the hashed side
+const ARROW_LEAD_S := 30.0          # HUD side arrow shows from T-30
 var path_blocked_s := 0.0
 var hold_t := -1.0                  # interact held on a piece (0.8 s = pack up)
 var hold_piece: RaidPiece = null
@@ -133,6 +138,20 @@ static func stone_rule(diff: String, what: String) -> Dictionary:
 		return {"floor": false, "mult": float(r.trim_prefix("break_at_").trim_suffix("x_damage"))}
 	return {"floor": true, "mult": 1.0}
 
+## East or west for raid number `n` in a world: deterministic from hash(world seed, raid number) (Chaz option B).
+static func side_for(world_seed: int, n: int) -> String:
+	return "west" if (("riven_raid:%d:%d" % [world_seed, n]).hash() & 1) == 1 else "east"
+
+func upcoming_side() -> String:
+	if state in ["warning", "active", "ending"]:
+		return raid_side
+	if force_side != "":
+		return force_side
+	return side_for(world.gen.settings.seed_value, raid_count + 1)
+
+func side_sign() -> int:
+	return -1 if raid_side == "west" else 1
+
 static func tier_loot_mult(tier: int) -> float:
 	return [1.0, 1.25, 1.5][clampi(tier, 0, 2)]
 
@@ -188,6 +207,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 	house_age_s = float(saved.get("house_age_s", 0.0))
 	grace_t = float(saved.get("grace_t", 0.0))
 	walls_broken = int(saved.get("walls_broken", 0))
+	raid_count = int(saved.get("raid_count", 0))
 	last_result = saved.get("last_result", null)
 	rebuild_crate_pending = bool(saved.get("rebuild_crate_pending", false))
 	var s := String(saved.get("state", "idle"))
@@ -231,7 +251,7 @@ func to_dict() -> Dictionary:
 	return {
 		"enabled": enabled, "next_raid_in_s": next_raid_in_s, "state": state, "warning_t": maxf(next_raid_in_s, 0.0) if state == "warning" else 0.0,
 		"wave_t": wave_t, "last_result": last_result, "rebuild_crate_pending": rebuild_crate_pending,
-		"house_age_s": house_age_s, "grace_t": grace_t, "door_kind": door.kind, "pieces": pieces, "walls_broken": walls_broken,
+		"house_age_s": house_age_s, "grace_t": grace_t, "door_kind": door.kind, "pieces": pieces, "walls_broken": walls_broken, "raid_count": raid_count,
 	}
 
 func cleanup() -> void:
@@ -351,15 +371,18 @@ func begin_warning() -> void:
 	Sfx.play("raid_warning_horn")
 	Sfx.play("raid_warning_banner")
 	Sfx.play("raid_approach")
+	raid_count += 1
+	raid_side = force_side if force_side != "" else side_for(world.gen.settings.seed_value, raid_count)
 	_spawn_raiders()
-	if trader:
-		trader.call("raid_call", Vector2((door.cell.x + 2) * World.TILE, door.position.y))
+	if trader:   # the Peddler takes the yard on the incoming side
+		var yx := door.cell.x + 2 if raid_side == "east" else int(house.x0) - 2
+		trader.call("raid_call", Vector2(yx * World.TILE, door.position.y))
 
 func _spawn_raiders() -> void:
 	raiders.clear()
 	channel.clear()
 	walls_broken = 0
-	var side := 1 if door.cell.x >= int(house.center_x) else -1   # door faces east -> raiders come from the east
+	var side := side_sign()   # east raiders meet the door, west raiders the breachable west column
 	var comp := composition(world.gen.settings.tier, difficulty)
 	var base := lot_x1() if side > 0 else lot_x0()
 	for i in comp.size():
@@ -378,6 +401,9 @@ func begin_active() -> void:
 	for d: RaidPiece in defences:
 		d.raid_active = true
 	path_blocked_s = 0.0
+	seal_t.clear()
+	if raid_side == "west":
+		start_west_breach()
 	if trader:
 		trader.call("raid_active")
 	raid_started.emit()
@@ -466,72 +492,74 @@ func _tick_channel(delta: float) -> void:
 static func breach_cfg() -> Dictionary:
 	return GameData.slice.get("wall_breach", {})
 
-## Breach cells (Chaz's call): only a FLOOR-LEVEL wall column on the door face, beside the door, so raiders walk in
-## next to it. Never above the door, never the doorway itself, never a window cell. Hole = ceil(32 / TILE) tiles tall.
-## The 16 px starter house has a 1-thick east wall whose floor-level cells ARE the doorway, so this is empty there
-## and raiders simply break the door (see the pass-4 notes: a framed door needs a layout decision).
-func breach_candidates() -> Array:
-	var fl := int(house.floor)
-	var hole_h := maxi(1, int(ceil(32.0 / World.TILE)))
+## The starter house's breachable column: the 2 floor-level tiles of the west wall (Chaz option B).
+func west_column_cells() -> Array:
+	var cols: Array = house.get("breach_col", [Vector2i(int(house.x0), int(house.floor) - 1), Vector2i(int(house.x0), int(house.floor) - 2)])
 	var out: Array = []
-	for x in [door.cell.x - 1, door.cell.x + 1]:
-		if not on_lot(Vector2i(x, fl - 1)) or x < int(house.x0) or x > int(house.x0) + int(house.w) - 1:
-			continue
-		var col: Array = []
-		for dy in range(1, hole_h + 1):
-			var c := Vector2i(x, fl - dy)
-			var t := world.get_tile(c)
-			var windowed := false
-			for f: RaidPiece in furniture:
-				if f.kind == "window" and f.cell == c:
-					windowed = true
-			if (t == WorldGen.PLANK or t == WorldGen.CUTSTONE) and not windowed and c.y >= door.cell.y - 1:
-				col.append(c)
-		if col.size() == hole_h and _column_is_face(x):
-			out.append_array(col)
-			break
+	for c: Vector2i in cols:
+		if world.is_solid_cell(c):
+			out.append(c)
 	return out
 
-## A floor-level column is a door-face frame only if it separates outside from inside (air on both sides at floor).
-func _column_is_face(x: int) -> bool:
-	var fl := int(house.floor)
-	var inside := Vector2i(x - 1 if x > door.cell.x else x + 1, fl - 1)
-	var outside := Vector2i(x + 1 if x > door.cell.x else x - 1, fl - 1)
-	return breach_cells_override or (not world.is_solid_cell(inside) and not world.is_solid_cell(outside))
-
-func _tick_breach(delta: float) -> void:
+## West raids: the west column becomes the wall piece raiders hit (no 8 s wait: it is their entry).
+func start_west_breach() -> bool:
 	if breach != null:
-		return
-	if not door.blocks():
-		path_blocked_s = 0.0
-		return
-	var attacking := false
-	for e: Enemy in raiders:
-		var t: Node2D = e.raid_target
-		if t and (t == door or (t is RaidPiece and t.kind == "barricade")) and e.state in [Enemy.S.WINDUP, Enemy.S.HOLD, Enemy.S.ACTIVE, Enemy.S.RECOVERY]:
-			attacking = true
-	if attacking:
-		path_blocked_s += delta
-	if path_blocked_s >= float(breach_cfg().get("path_blocked_s", 8.0)):
-		try_start_breach()
-
-## Start a hole if the cap and the difficulty allow it. Returns true when a breach piece now exists.
-func try_start_breach() -> bool:
-	var cap := wall_break_cap(house_wall_tiles())
-	var room := cap - walls_broken
-	if room <= 0:
 		return false
-	var cand := breach_candidates()
-	var hole_h := maxi(1, int(ceil(32.0 / World.TILE)))
-	var cells: Array = cand.slice(0, mini(hole_h, mini(room, cand.size())))
-	if cells.is_empty():
+	var cells := west_column_cells()
+	if cells.size() < 2:
+		return false   # already open (broken earlier, not rebuilt): raiders just walk in
+	return _make_breach(cells)
+
+## Player-built wall cells sealing `e`'s path: a column in front of it, on the lot, too tall to hop (3 tiles).
+## Returns the 2 floor-level cells to cut, or [] if the raider is not sealed by a wall the player built.
+func sealing_cells(e: Enemy) -> Array:
+	if e.flying or not on_lot(World.to_cell(e.global_position)):
+		return []
+	var dir := e.facing
+	var here := World.to_cell(e.global_position)
+	var fy := -1
+	for dy in 8:   # the floor under the raider (stable while it hops at the wall)
+		if world.is_solid_cell(here + Vector2i(0, dy)):
+			fy = here.y + dy - 1
+			break
+	if fy < 0:
+		return []
+	var fx := World.to_cell(Vector2(e.global_position.x + dir * (e.SIZE.x * 0.5 + 3.0), 0)).x
+	var col: Array = []
+	for dy in 3:
+		var c := Vector2i(fx, fy - dy)
+		if not world.is_solid_cell(c):
+			return []
+		col.append(c)
+	var built := false
+	for c: Vector2i in col:
+		if world.built.has(c):
+			built = true
+	if not built or not on_lot(col[0]):
+		return []
+	for c: Vector2i in col.slice(0, 2):
+		if c in breach_cells:
+			return []
+	return col.slice(0, 2)
+
+## Promote `cells` (floor-level first) to a plank_wall / stone_wall piece. House wall tiles count toward the
+## wall-break cap; walls the player built on the lot do not (they are not the house). Stone obeys stone_rule.
+func _make_breach(cells: Array) -> bool:
+	if breach != null or cells.is_empty():
+		return false
+	var house_cells := house_wall_cells()
+	var capped := 0
+	for c: Vector2i in cells:
+		if c in house_cells:
+			capped += 1
+	if capped > 0 and walls_broken + capped > wall_break_cap(house_wall_tiles()):
 		return false
 	var stone := false
 	for c: Vector2i in cells:
-		if world.get_tile(c) == WorldGen.CUTSTONE:
+		if world.get_tile(c) == WorldGen.CUTSTONE or world.get_tile(c) == WorldGen.STONE:
 			stone = true
 	if stone and bool(stone_rule(difficulty, "stone_wall").floor):
-		return false   # Standard / Hard: stone walls only dent — raiders keep hitting the door
+		return false   # Standard / Hard: stone walls only dent
 	var kind := "stone_wall" if stone else "plank_wall"
 	breach = _add_piece(kind, cells[0])
 	var bc: Dictionary = breach_cfg().get(kind, {})
@@ -540,21 +568,60 @@ func try_start_breach() -> bool:
 	breach.damaged_at = float(bc.get("damaged_at", breach.damaged_at))
 	breach.size_tiles = Vector2i(1, cells.size())
 	breach.position = Vector2(cells[0].x * World.TILE, (cells[0].y + 1) * World.TILE)
+	breach.raid_active = true
+	breach.set_meta("capped", capped)
 	breach.broke.connect(_on_breach_broken)
 	breach_cells = cells
-	for f: RaidPiece in furniture:   # cosmetic: a window on that face cracks when the wall is first hit
-		if f.kind == "window" and f.cell.x == door.cell.x:
+	for f: RaidPiece in furniture:   # cosmetic: a window on that wall cracks when it is first hit
+		if f.kind == "window" and f.cell.x == cells[0].x:
 			f.set_meta("cracked", true)
 			f.queue_redraw()
 	return true
 
+## 8 s sealed-path rule (SLICE_GAPS §1.1), both sides: while a hole-starter is pressed against a wall the player
+## built across the raid path (3+ tiles tall, on the lot), the shared path_blocked_s runs; at 8 s that wall's 2
+## floor-level tiles become a wall piece. East raiders never cut the house: they break the door (it keeps its own HP).
+func _tick_breach(delta: float) -> void:
+	if breach != null:
+		return
+	var sealed_by: Enemy = null
+	var cells: Array = []
+	var starters: Array = breach_cfg().get("starters", ["cinderhide", "keywarden"])
+	for e: Enemy in raiders:
+		if not is_instance_valid(e) or e.is_dead():
+			continue
+		var sc := sealing_cells(e)
+		var id := e.get_instance_id()
+		if sc.is_empty():
+			seal_t.erase(id)
+			continue
+		seal_t[id] = float(seal_t.get(id, 0.0)) + delta
+		if e.kind in starters and sealed_by == null:
+			sealed_by = e
+			cells = sc
+	if sealed_by == null:
+		unsealed_t += delta
+		if unsealed_t > 0.5:   # short gaps (a hop, a flinch) don't reset the shared timer
+			path_blocked_s = 0.0
+		return
+	unsealed_t = 0.0
+	path_blocked_s += delta
+	if path_blocked_s >= float(breach_cfg().get("path_blocked_s", 8.0)):
+		if _make_breach(cells):
+			path_blocked_s = 0.0
+
+## Back-compat entry (tests / shots): the side's breach — west column on a west raid; else nothing (east = door).
+func try_start_breach() -> bool:
+	return start_west_breach() if raid_side == "west" else false
+
 func _on_breach_broken(pc: RaidPiece) -> void:
 	for c: Vector2i in breach_cells:
 		world.set_tile(c, WorldGen.AIR)
-	walls_broken += breach_cells.size()
+	walls_broken += int(pc.get_meta("capped", 0))   # only house wall tiles count toward the cap
 	Sfx.play("raid_wall_break_stone" if pc.kind == "stone_wall" else "raid_wall_break_plank")
 	path_blocked_s = 0.0
-	# The door stays in its frame with its own HP (Chaz): the hole is a second way in beside it.
+	for c: Vector2i in breach_cells:
+		world.built.erase(c)
 	pc.queue_free()
 	breach = null
 	breach_cells = []
@@ -567,18 +634,19 @@ func _dist_to(e: Node2D, r: Rect2) -> float:
 ## The first blocking piece between the raider and the chest (closed door, barricade, totem), else the chest.
 func target_for(e: Enemy) -> RaidPiece:
 	var wb := breach_cfg()
-	if breach and is_instance_valid(breach) and breach.hp > 0.0:
-		if e.kind in wb.get("starters", []) or e.kind in wb.get("ranged_contributors", []):
-			return breach
+	var wall_ok: bool = e.kind in wb.get("starters", []) or e.kind in wb.get("ranged_contributors", [])
 	var ex := e.global_position.x
 	var cx := chest.rect().get_center().x
 	var best: RaidPiece = null
 	var bd := INF
-	for pc: RaidPiece in [door] + defences:
-		if not pc.blocks():
+	var cands: Array = [door] + defences
+	if breach and is_instance_valid(breach) and breach.hp > 0.0 and wall_ok:
+		cands.append(breach)
+	for pc: RaidPiece in cands:
+		if pc != breach and not pc.blocks():
 			continue
 		var px := pc.rect().get_center().x
-		if (px - ex) * (cx - ex) < 0.0 or absf(px - ex) > absf(cx - ex):
+		if (px - ex) * (cx - ex) < 0.0 or absf(px - ex) > absf(cx - ex) + World.TILE:
 			continue   # not between this raider and the chest
 		var d := absf(px - ex)
 		if d < bd:
@@ -595,8 +663,9 @@ func drive_raider(e: Enemy, p: Player, delta: float) -> bool:
 			e.queue_free()
 		return true
 	if state == "warning":
-		e.raid_target = door
-		var dx := door.rect().get_center().x - e.global_position.x
+		e.raid_target = door if raid_side == "east" else null
+		var entry_x := door.rect().get_center().x if raid_side == "east" else (float(house.x0) + 0.5) * World.TILE
+		var dx := entry_x - e.global_position.x
 		if absf(dx) > World.TILE * 6:
 			e.walk(1 if dx > 0.0 else -1, delta, 0.6)   # walk in during the 10 s approach
 		else:
@@ -973,19 +1042,29 @@ func _draw_fx() -> void:
 		var tt := 1.0 - repair_t / maxf(repair_target.repair_time(), 0.01)
 		fx.draw_rect(Rect2(r.position + Vector2(0, -8), Vector2(r.size.x * tt, 2)), Color("#9fe0a0"))
 
+## The incoming-side arrow beside the raid timer: from T-30 through the active wave. Steady, never animated.
+func arrow_visible() -> bool:
+	return (state in ["omen", "warning"] and next_raid_in_s <= ARROW_LEAD_S) or state == "active"
+
+func _draw_side_arrow(c: Vector2, side: String) -> void:
+	var d := -1.0 if side == "west" else 1.0
+	var col := Color(1.0, 0.85, 0.55, 0.95)
+	hud.draw_rect(Rect2(c + Vector2(-5, -1.5), Vector2(10, 3)), col)
+	hud.draw_colored_polygon(PackedVector2Array([c + Vector2(9 * d, 0), c + Vector2(3 * d, -5), c + Vector2(3 * d, 5)]), col)
+
 func _draw_ui() -> void:
 	var f := ThemeDB.fallback_font
 	if state in ["omen", "warning", "active"]:
 		# small house pip (top right, under the inventory): pulses at 0.5 Hz in warning, steady otherwise
-		var a := 0.85
-		if state == "warning" and not Settings.reduce_motion:
-			a = 0.65 + 0.2 * sin(anim_t * TAU * 0.5)
+		var a := 0.85   # steady: no pulse or flash, Reduce motion on or off
 		var at := Vector2(hud.size.x - 24, 96)
 		var col := Color(1.0, 0.85, 0.55, a)
 		hud.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -7), at + Vector2(8, 0), at + Vector2(-8, 0)]), col)
 		hud.draw_rect(Rect2(at + Vector2(-6, 0), Vector2(12, 8)), col)
 		var label := "raid %ds" % int(ceil(next_raid_in_s)) if state != "active" else "raid %ds" % int(ceil(wave_t))
 		hud.draw_string(f, at + Vector2(-60, 6), label, HORIZONTAL_ALIGNMENT_RIGHT, 48, 8, Color(1, 0.92, 0.8))
+		if arrow_visible():
+			_draw_side_arrow(at + Vector2(-70, 2), upcoming_side())
 	var pl: Player = main.player
 	if pl and on_lot(World.to_cell(pl.global_position)):
 		var kits := kits_in_pack(pl.inventory)

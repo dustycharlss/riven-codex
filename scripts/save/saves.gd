@@ -114,7 +114,8 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"traders": extra.get("traders", traders), # trader camps + who moved in
 		"raids": extra.get("raids", w.raid_state if not w.raid_state.is_empty() else {"enabled": w.gen.settings.raids_enabled(), "next_raid_in_s": (900.0 / w.gen.settings.raid_frequency) if w.gen.settings.raids_enabled() else -1.0}),
 		"clock_s": w.clock_s,                     # day / night clock (SLICE_GAPS §3)
-		"shop": w.shop_state,                     # Peddler shelves (SLICE_GAPS §7)
+		"shop": w.shop_state,
+		"built": w.built.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),   # player-placed cells (raid sealed-path rule)                     # Peddler shelves (SLICE_GAPS §7)
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -142,6 +143,9 @@ static func apply_world_dict(w: World, d: Dictionary) -> void:
 	w.raid_state = (d.get("raids", {}) as Dictionary).duplicate(true)
 	w.clock_s = float(d.get("clock_s", -1.0))
 	w.shop_state = (d.get("shop", {}) as Dictionary).duplicate(true)
+	w.built = {}
+	for bc: Array in d.get("built", []):
+		w.built[Vector2i(int(bc[0]), int(bc[1]))] = true
 	var nd: Dictionary = d.get("nave", {})
 	var nv := w.gen.find_structure("nave")
 	if not nv.is_empty() and bool(nd.get("defeated", false)):

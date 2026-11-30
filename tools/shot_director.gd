@@ -252,6 +252,57 @@ func _physics_process(_d: float) -> void:
 				rd3.door.take_damage(rd3.door.max_hp * 0.5)   # raiders just break the door (it keeps its own HP)
 			if frame == 110:
 				_save()
+		"breach_west":   # Chaz option B: a west raid at night; the west column is broken and raiders walk in
+			var rw: RaidDirector = main.raids
+			var x0w := int(rw.house.x0)
+			var flw := int(rw.house.floor)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for x in range(x0w - 14, x0w):
+					main.world.set_tile(Vector2i(x, flw), WorldGen.STONE)
+					for dy in range(1, 6):
+						main.world.set_tile(Vector2i(x, flw - dy), WorldGen.AIR)
+				p.global_position = World.cell_center(Vector2i(x0w + 5, flw - 2))
+				p.facing = -1
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 860.0
+				main.clock.set_physics_process(false)
+				rw.force_side = "west"
+				rw.house_age_s = 9999.0
+				rw.grace_t = 0.0
+				rw.next_raid_in_s = 10.05
+			if frame == 20:
+				rw.next_raid_in_s = 0.02
+			if frame == 30:
+				var k := 0
+				for e: Enemy in rw.raiders:
+					e.global_position = Vector2((x0w - 2 - k * 2) * World.TILE, flw * World.TILE - e.SIZE.y * 0.5 - 1)
+					k += 1
+			if frame == 75 and rw.breach:
+				rw.breach.take_damage(rw.breach.max_hp * 2.0)   # the column gives way
+			if frame == 112:
+				_save()
+		"raid_arrow":   # HUD: steady incoming-side arrow beside the raid timer from T-30
+			var ra: RaidDirector = main.raids
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				p.global_position = World.cell_center(Vector2i(int(ra.house.center_x), int(ra.house.floor) - 2))
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 700.0
+				main.clock.set_physics_process(false)
+				ra.force_side = "west"
+				ra.house_age_s = 9999.0
+				ra.grace_t = 0.0
+				ra.state = "omen"
+				ra.next_raid_in_s = 25.5
+			if frame == 40:
+				_save()
 		"downbeat":   # Embercantor reward card: arcane tempo slam
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

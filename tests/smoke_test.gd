@@ -626,6 +626,7 @@ func _run() -> void:
 	rd.chest.items = {"wood": 40, "stone": 20, "ash_coin": 3, "ward_key": 1}
 	check("defence placement: only on the lot, pays craft cost", rd.place_defence("spike_trap", Vector2i(hx - 30, fl - 1), {}, false) != "" and rd.place_defence("spike_trap", Vector2i(rd.door.cell.x + 2, fl - 1), {"wood": 6, "stone": 4, "ember_ore": 1}) == "", rd.can_place("spike_trap", Vector2i(rd.door.cell.x + 2, fl - 1)))
 	check("ward totem placed (1x2)", rd.place_defence("ward_totem", Vector2i(rd.door.cell.x + 4, fl - 1), {}, false) == "", rd.can_place("ward_totem", Vector2i(rd.door.cell.x + 4, fl - 1)))
+	rd.force_side = "east"   # the scripted raid below is an east raid (sides are tested separately)
 	rd.house_age_s = 9999.0
 	rd.grace_t = 0.0
 	main.clock.clock_s = 300.0   # full day, Standard: an elapsed interval holds for dusk
@@ -705,6 +706,8 @@ func _run() -> void:
 	check("Embercantor win teaches Downbeat (collection + deck under 100)", ch3.collection.has("downbeat") and ch3.deck.size() == dlen + 1 and main.arena.reward == "deck" and main.arena.banner_text.contains("DOWNBEAT"), "%s %s" % [main.arena.reward, main.arena.banner_text])
 	main.arena._on_won()
 	check("second win does not grant Downbeat again", ch3.deck.size() == dlen + 1 and main.arena.reward == "")
+	p.global_position = World.cell_center(Vector2i(int(rd.house.x0) + int(rd.house.w) + 40, int(rd.house.floor) - 2))   # well clear of the house
+	main.world.update_streaming(p.global_position, true)
 	_flat_pad(p)
 	var se: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 2)
 	se.global_position = p.global_position + Vector2(p.facing * 20, 0)
@@ -883,37 +886,159 @@ func _run() -> void:
 	Input.action_release("interact")
 	await frames(2)
 	check("holding interact 0.8 s packs the piece", not rd.defences.has(hb), "hold_t=%.2f done=%s piece=%s near=%s" % [rd.hold_t, rd.hold_done, rd.hold_piece, rd._piece_near(p)])
-	# --- wall breaching (SLICE_GAPS §1 + Chaz's call: floor-level frame column beside the door, never above it)
+	# --- raids from either side (Chaz option B): east = door, west = breachable west column
+	var wseed: int = main.world.gen.settings.seed_value
+	var sides := {}
+	var same := true
+	for n in range(1, 41):
+		sides[RaidDirector.side_for(wseed, n)] = true
+		if RaidDirector.side_for(wseed, n) != RaidDirector.side_for(wseed, n):
+			same = false
+	var other_seed_same := true
+	for n in range(1, 41):
+		if RaidDirector.side_for(777, n) != RaidDirector.side_for(777, n):
+			other_seed_same = false
+	check("raid side: same seed + raid number -> same side; east and west both happen", same and other_seed_same and sides.has("east") and sides.has("west") and RaidDirector.side_for(wseed, 3) == RaidDirector.side_for(wseed, 3), str(sides.keys()))
+	rd.force_side = ""
+	rd.state = "omen"
+	rd.next_raid_in_s = 45.0
+	var arrow_early := rd.arrow_visible()
+	rd.next_raid_in_s = 29.0
+	var rm_save: bool = Settings.reduce_motion
+	Settings.reduce_motion = false
+	check("HUD side arrow from T-30 (not at T-45), side = hash(seed, next raid number)", not arrow_early and rd.arrow_visible() and rd.upcoming_side() == RaidDirector.side_for(wseed, rd.raid_count + 1))
+	var src := FileAccess.get_file_as_string("res://scripts/raids/raid_director.gd")
+	var ui_src := src.substr(src.find("func _draw_ui()"), src.find("func _draw_fx(") - src.find("func _draw_ui()")) if src.find("func _draw_fx(") > src.find("func _draw_ui()") else src.substr(src.find("func _draw_ui()"))
+	var arrow_src := src.substr(src.find("func _draw_side_arrow("), 600)
+	check("raid pip + arrow steady (no anim_t / sin in the HUD draw, Reduce motion off)", not ui_src.contains("sin(") and not arrow_src.contains("anim_t") and not arrow_src.contains("sin("))
+	Settings.reduce_motion = rm_save
+	rd.state = "idle"
+	var x0h := int(rd.house.x0)
+	var wcol: Array = rd.west_column_cells()
+	check("starter house: breachable 2-tile floor-level west column (plank)", wcol == [Vector2i(x0h, fl - 1), Vector2i(x0h, fl - 2)] and main.world.get_tile(wcol[0]) == WorldGen.PLANK, "%s x0=%d fl=%d tiles=%d,%d,%d" % [wcol, x0h, fl, main.world.get_tile(Vector2i(x0h, fl - 1)), main.world.get_tile(Vector2i(x0h, fl - 2)), main.world.get_tile(Vector2i(x0h, fl - 3))])
+	# flat approach on both sides for the sims
+	for x in range(x0h - 12, x0h):
+		main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
+		for dy in range(1, 6):
+			main.world.set_tile(Vector2i(x, fl - dy), WorldGen.AIR)
+	for x in range(rd.door.cell.x + 1, rd.door.cell.x + 13):
+		main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
+		for dy in range(1, 6):
+			main.world.set_tile(Vector2i(x, fl - dy), WorldGen.AIR)
+	for dfc in rd.defences.duplicate():
+		rd.defences.erase(dfc)
+		dfc.queue_free()
+	p.global_position = World.cell_center(Vector2i(rd.door.cell.x + 30, fl - 2))
+	p.velocity = Vector2.ZERO
 	var above_door := Vector2i(rd.door.cell.x, rd.door.cell.y - 2)
 	var above_tile: int = main.world.get_tile(above_door)
-	check("starter 16 px house: no floor-level frame column -> no breach, nothing cut above the door", rd.breach_candidates().is_empty() and not rd.try_start_breach() and main.world.get_tile(above_door) == above_tile)
-	var fx := rd.door.cell.x - 1   # synthetic frame column beside the door (test only)
-	var frame_cells: Array = [Vector2i(fx, fl - 1), Vector2i(fx, fl - 2)]
-	for c: Vector2i in frame_cells:
-		main.world.set_tile(c, WorldGen.PLANK)
-	rd.breach_cells_override = true
-	var cand := rd.breach_candidates()
-	check("breach candidates = the 2 floor-level frame tiles beside the door (ceil(32/TILE))", cand.size() == 2 and cand.has(frame_cells[0]) and cand.has(frame_cells[1]), str(cand))
-	rd.walls_broken = RaidDirector.wall_break_cap(rd.house_wall_tiles())
-	check("breach refused at the wall-break cap", not rd.try_start_breach() and rd.breach == null)
+	var mk_raider := func(xc: int, kind: String) -> Enemy:
+		var re: Enemy = main.spawn_enemy_at(xc, kind)
+		re.global_position = Vector2((xc + 0.5) * World.TILE, fl * World.TILE - re.SIZE.y * 0.5 - 1)
+		re.raider = true
+		re.raid = rd
+		re.add_to_group("raiders")
+		rd.raiders.append(re)
+		return re
+	# east: raiders meet the door, nothing above it is cut
+	rd.raiders.clear()
+	rd.raid_side = "east"
+	rd.state = "active"
+	rd.wave_t = 999.0
+	var ee: Enemy = mk_raider.call(rd.door.cell.x + 6, "cinderhide")
+	await frames(2)
+	check("east raider targets the door (door keeps its own HP)", rd.target_for(ee) == rd.door)
+	await frames(300)
+	check("east raid: door takes the hits, nothing above it is cut, no wall piece", rd.door.hp < rd.door.max_hp and main.world.get_tile(above_door) == above_tile and rd.breach == null, "door %.0f" % rd.door.hp)
+	ee.queue_free()
+	rd.raiders.clear()
+	rd.door.repair()
+	# west: the west column is the wall piece; break it and raiders walk in
+	rd.raid_side = "west"
 	rd.walls_broken = 0
-	var door_hp0: float = rd.door.hp
-	var started := rd.try_start_breach()
-	check("breach starts on the floor-level frame column (plank_wall, 1x2)", started and rd.breach != null and rd.breach.kind == "plank_wall" and rd.breach.size_tiles == Vector2i(1, 2) and rd.breach.cell == frame_cells[0])
-	if rd.breach:
-		Sfx.history.clear()
-		rd.breach.take_damage(9999.0)
-		await frames(2)
-		check("breach broken: frame tiles cleared, walls_broken += 2, door stays in its frame with its own HP", main.world.get_tile(frame_cells[0]) == WorldGen.AIR and main.world.get_tile(frame_cells[1]) == WorldGen.AIR and rd.walls_broken == 2 and rd.breach == null and rd.door.blocks() and rd.door.hp == door_hp0 and main.world.get_tile(above_door) == above_tile and Sfx.history.has("raid_wall_break_plank"))
-	for c: Vector2i in frame_cells:
+	var door_hp_w: float = rd.door.hp
+	check("west raid: the west column becomes the wall piece (no 8 s wait)", rd.start_west_breach() and rd.breach != null and rd.breach_cells == wcol and rd.breach.kind == "plank_wall")
+	var we: Enemy = mk_raider.call(x0h - 6, "cinderhide")
+	await frames(2)
+	check("west raider targets the west column, not the door", rd.target_for(we) == rd.breach)
+	var hits_ok := false
+	for i in 900:
+		await frames(1)
+		if rd.breach == null:
+			hits_ok = true
+			break
+	check("west raider breaks the west column: tiles cleared, cap counts 2, door untouched", hits_ok and main.world.get_tile(wcol[0]) == WorldGen.AIR and main.world.get_tile(wcol[1]) == WorldGen.AIR and rd.walls_broken == 2 and rd.door.hp == door_hp_w and main.world.get_tile(above_door) == above_tile, "broken=%s walls=%d" % [hits_ok, rd.walls_broken])
+	var walked_in := false
+	for i in 300:
+		await frames(1)
+		if not is_instance_valid(we):
+			break
+		if we.global_position.x >= x0h * World.TILE:   # in the hole column, channelling the chest
+			walked_in = true
+			break
+	check("raiders walk in through the west hole (to the chest)", walked_in, "x=%.0f hole=%d" % [we.global_position.x if is_instance_valid(we) else -1.0, x0h * World.TILE])
+	if is_instance_valid(we):
+		we.queue_free()
+	rd.raiders.clear()
+	rd.state = "active"
+	for c: Vector2i in wcol:
 		main.world.set_tile(c, WorldGen.CUTSTONE)
-	check("Standard: stone frame only dents (no breach)", not rd.try_start_breach())
-	for c: Vector2i in frame_cells:
-		main.world.set_tile(c, WorldGen.AIR)
-	rd.breach_cells_override = false
 	rd.walls_broken = 0
-	rd.door.take_damage(9999.0)
-	check("raiders can still just break the door", not rd.door.blocks())
+	check("Standard: a stone west column only dents (no wall piece)", not rd.start_west_breach())
+	for c: Vector2i in wcol:
+		main.world.set_tile(c, WorldGen.PLANK)
+	# 8 s sealed-path rule for walls the player builds across the path, both sides
+	for side_case: Array in [["east", rd.door.cell.x + 7, rd.door.cell.x + 9, -1], ["west", x0h - 5, x0h - 8, 1]]:
+		rd.raid_side = String(side_case[0])
+		rd.state = "active"
+		rd.wave_t = 999.0
+		var wx_c: int = side_case[1]
+		var low: Array = []
+		for dy in range(1, 3):   # 2 tall first: hoppable, not sealed
+			var c := Vector2i(wx_c, fl - dy)
+			main.world.set_tile(c, WorldGen.PLANK)
+			main.world.built[c] = true
+			low.append(c)
+		var se3: Enemy = mk_raider.call(int(side_case[2]), "cinderhide")
+		se3.facing = int(side_case[3])
+		se3.global_position.x = (wx_c + 0.5 - side_case[3] * 1.4) * World.TILE
+		await frames(3)
+		var low_sealed := not rd.sealing_cells(se3).is_empty()
+		var c3 := Vector2i(wx_c, fl - 3)
+		main.world.set_tile(c3, WorldGen.PLANK)
+		main.world.built[c3] = true
+		rd.path_blocked_s = 0.0
+		var made_at := -1
+		var made_cells: Array = []
+		var sealed4: Array = []
+		for fr in 720:
+			await frames(1)
+			if fr == 120:
+				sealed4 = rd.sealing_cells(se3)
+			if rd.breach != null and made_at < 0:
+				made_at = fr
+				made_cells = rd.breach_cells.duplicate()
+				break
+		check("%s: player wall 3 tall seals the path; 2 tall is hopped; hole only after 8 s, on its 2 floor tiles" % side_case[0], not low_sealed and sealed4 == low and made_at >= 470 and made_at <= 500 and made_cells == low, "low=%s sealed=%s made_at=%d cells=%s" % [low_sealed, sealed4, made_at, made_cells])
+		if rd.breach:
+			rd.breach.take_damage(9999.0)
+			await frames(2)
+		check("%s: player wall hole opens (not counted toward the house cap)" % side_case[0], main.world.get_tile(low[0]) == WorldGen.AIR and main.world.get_tile(low[1]) == WorldGen.AIR and rd.walls_broken == 0)
+		main.world.set_tile(c3, WorldGen.AIR)
+		se3.queue_free()
+		rd.raiders.clear()
+		rd.path_blocked_s = 0.0
+	p.add_item("dirt", 1)
+	p.selected_item = "dirt"
+	var bcell := Vector2i(rd.door.cell.x + 11, fl - 1)
+	main.world.set_tile(bcell, WorldGen.AIR)
+	p.global_position = World.cell_center(Vector2i(rd.door.cell.x + 20, fl - 2))
+	var placed_b := p.try_place(bcell)
+	main.save_all()
+	check("try_place marks the cell built; world save carries it", placed_b and main.world.built.has(bcell) and (Saves.world_to_dict(main.world).get("built", []) as Array).has([bcell.x, bcell.y]))
+	main.world.set_tile(bcell, WorldGen.AIR)
+	rd.state = "idle"
+	rd.raid_side = "east"
 	rd.door.repair()
 	# --- clock_dusk: once at clock_s 660, never repeating
 	var ck: WorldClock = main.clock

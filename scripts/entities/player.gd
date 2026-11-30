@@ -569,6 +569,7 @@ func try_place(c: Vector2i) -> bool:
 	if cell_rect.intersects(hurtbox()):
 		return false
 	world.set_tile(c, tile_id)
+	world.built[c] = true
 	inventory[selected_item] = int(inventory[selected_item]) - 1
 	stats.blocks_placed += 1
 	return true

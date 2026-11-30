@@ -73,13 +73,15 @@
   `removed` / `core` flags; a save without furniture gets the defaults.
 
 ## Slice gaps (SLICE_GAPS.md → data/slice.json, paste-ready blocks)
-- **Wall breach** (`RaidDirector._tick_breach / try_start_breach`): door blocks + a raider attacking the door/barricade for
-  `path_blocked_s` (8 s) → starters (cinderhide/keywarden; pitchurn adds damage; glasschoir never) hit a `plank_wall` /
-  `stone_wall` RaidPiece over a **floor-level frame column beside the door** (Chaz's call; ceil(32/TILE) = 2 tiles). Never
-  above the door; the door stays in its frame with its own HP and raiders can always just break it. Cap
-  `wall_break_cap(house_wall_tiles())`; Standard/Hard stone only dents. **Open layout question:** in side view a column beside
-  a 1-thick wall's door is in series with it (the player could not get in either), so the 16 px starter house still has no
-  frame column and raiders break the door; breach logic is tested on a synthetic frame (`breach_cells_override`).
+- **Raid sides + breach (Chaz option B, both sides):** each raid picks east/west from
+  `RaidDirector.side_for(world seed, raid number)` (String hash, deterministic; `raid_count` saved). From T−30 the HUD raid
+  timer shows a steady side arrow (no pulse/flash; the house pip no longer pulses either). East raiders break the door (own
+  HP; nothing above it is ever cut). West raiders hit the starter house's breachable 2-tile floor-level west column
+  (`house.breach_col`, plank; promoted to a `plank_wall`/`stone_wall` piece at T0, counts toward the 25%/6 house cap, stone only
+  dents on Standard/Hard), then walk in to the chest. **8 s sealed-path rule:** a hole-starter pressed against a wall the
+  player built (`world.built`, saved; ≥3 tiles tall so it can't be hopped, on the lot) runs the shared `path_blocked_s`; at 8 s
+  that wall's 2 floor tiles become a wall piece (player walls don't count toward the house cap). Short hop gaps (<0.5 s)
+  don't reset the timer. Mining house walls is still deferred.
 - **Pack-up** (`pack_up`, hold E 0.8 s): `RaidPiece.refund_for` 100/50/25% (floor, min 1 if cost ≥2). Only barricades during a
   raid (not mid-hit), never the last bed, chests only when empty. Door / core chest leave a `removed` slot (a gap) until a
   new kit is placed. House wall tiles are still "packed" by mining (tile grid undecided).
@@ -128,4 +130,4 @@ hit-stop is animation-only. Framing is set by internal resolution (640×360), ne
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 200 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 209 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
