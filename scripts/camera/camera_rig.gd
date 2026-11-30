@@ -23,6 +23,12 @@ var _placed := Vector2.INF
 func _cur() -> Vector2:
 	return exact if global_position == _placed else global_position
 
+## Settle: once less than SETTLE_PX of ease is left on an axis, land on the goal in one step instead of creeping the
+## last pixel (which reads as a slow 1 px tick-tick-tick on a snapped camera).
+const SETTLE_PX := 1.0
+static func settle(cur: float, next: float, goal: float) -> float:
+	return goal if absf(goal - cur) < SETTLE_PX else next   # the landing hop is < 1 px, so the snapped camera moves <= 1 px
+
 func _place(p: Vector2) -> void:
 	exact = p
 	global_position = RenderFX.snap(p)
@@ -60,7 +66,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if fixed:   # same slow exponential ease as the follow, just toward the arena centre
 		var kf := 1.0 - exp(-Settings.camera_follow_speed * delta)
-		_place(_cur().lerp(fixed_point, kf))
+		var cf := _cur()
+		var nf := cf.lerp(fixed_point, kf)
+		_place(Vector2(settle(cf.x, nf.x, fixed_point.x), settle(cf.y, nf.y, fixed_point.y)))
 		offset = Vector2.ZERO
 		zoom = Vector2.ONE
 		return
@@ -70,15 +78,17 @@ func _physics_process(delta: float) -> void:
 	var moving := absf(target.velocity.x) > 20.0 if "velocity" in target else false
 	var want_ahead := facing * LOOK_AHEAD_PX if moving else look_ahead * 0.98
 	look_ahead = lerpf(look_ahead, want_ahead, 1.0 - exp(-LOOK_BLEND * delta))
+	if not moving and absf(look_ahead) < SETTLE_PX:
+		look_ahead = 0.0   # the decaying look-ahead would otherwise nudge the goal across a pixel now and then
 	var k := 1.0 - exp(-Settings.camera_follow_speed * delta)
 	var goal := target.global_position + Vector2(look_ahead, -16)
 	var cur := _cur()
-	var nx := lerpf(cur.x, goal.x, k)
+	var nx := settle(cur.x, lerpf(cur.x, goal.x, k), goal.x)
 	var ny := cur.y
 	var grounded: bool = target.is_on_floor() if target.has_method("is_on_floor") else true
 	var dy := goal.y - cur.y
 	if grounded or absf(dy) > VERTICAL_DEADZONE:
-		ny = lerpf(cur.y, goal.y, k * 0.7)   # vertical re-centres slower; never snaps
+		ny = settle(cur.y, lerpf(cur.y, goal.y, k * 0.7), goal.y)   # vertical re-centres slower; settles in the last px
 	_place(Vector2(nx, ny))
 	if _shake > 0.0:
 		offset = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 3.0).round()

@@ -267,7 +267,8 @@ Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, piv
   fill_b, trunk mids and pool surfaces. New variant rows go in `TilesetBuilder.FILL_ROWS` / `TOP_ROWS` per id (raise
   `VARIANTS` if a row index passes 5).
 - Nearest + snap: project default filter nearest, `snap_2d_transforms_to_pixel` + vertices; `CameraRig` follows on a
-  float `exact` and sits on whole pixels; backdrop parallax (`far_offset`, `ridge_x0`) scrolls in whole pixels.
+  float `exact` and sits on whole pixels (under 1 px of ease left it lands on the goal in one step, so the
+  snapped camera never creeps 1 px at a time; an idle look-ahead under 1 px snaps to 0); backdrop parallax (`far_offset`, `ridge_x0`) scrolls in whole pixels.
 - Normal maps: `RenderFX.lit(tex, path)` returns a `CanvasTexture` with `<name>_n.png` when it exists (and the tier
   allows), else the plain texture. Used by the terrain atlas (the `_n` sheets composed cell for cell, flat normal
   elsewhere), wall / frost sources, RaidPiece, HeroLayers and CreatureArt. Sprite caches pick up a tier change on the

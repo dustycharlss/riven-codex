@@ -2909,6 +2909,40 @@ func _small_targets(root: Control, where: String) -> Array:
 ## Lit pixel-art rendering support (Chaz's 7:07 milestone): variants, snapping, normal maps, sun, biome grade, emissive
 ## bloom, haze, tiers. Squid's batches drop in through the same paths, so these hold with or without the art.
 func _render_pass(p: Player, w: World) -> void:
+	# camera tail: under 1 px of ease left it lands in one step (<= 1 px), then holds still — no 1 px creep
+	var camr: CameraRig = main.camera
+	camr.unlock()
+	p.velocity = Vector2.ZERO
+	for _i in 30:
+		await frames(1)
+		if p.is_on_floor():
+			break
+	camr.look_ahead = 0.0   # standing still: no look-ahead drift, only the ease being tested
+	camr.global_position = camr.global_position + Vector2(37.0, 0.0)
+	var seen: Array = []
+	var gaps: Array = []
+	for _i in 400:
+		await frames(1)
+		seen.append(camr.global_position)
+		gaps.append(absf(p.global_position.x + camr.look_ahead - camr.exact.x))
+	var tail_ok := true
+	var tail_moves := 0
+	var settled_at := -1
+	var under1 := -1
+	for i in range(1, seen.size()):
+		if under1 < 0 and float(gaps[i]) < 1.0:
+			under1 = i
+		var d: Vector2 = seen[i] - seen[i - 1]
+		if float(gaps[i - 1]) < 3.0:
+			tail_ok = tail_ok and absf(d.x) <= 1.0 and absf(d.y) <= 1.0
+			if d != Vector2.ZERO:
+				tail_moves += 1
+		if settled_at < 0 and float(gaps[i]) < 0.001:
+			settled_at = i
+	var still := settled_at > 0
+	for i in range(maxi(settled_at, 1), seen.size()):
+		still = still and seen[i] == seen[settled_at]
+	check("camera tail: under 1 px of ease left it settles in one step (never > 1 px a frame in the last 3 px), then stops (no 1 px creep)", tail_ok and still and tail_moves <= 3 and settled_at < 380 and settled_at - under1 <= 1 and CameraRig.settle(10.0, 10.04, 10.9) == 10.9 and CameraRig.settle(10.0, 10.5, 13.0) == 10.5, "under 1 px at frame %d, settled %d, tail moves %d" % [under1, settled_at, tail_moves])
 	# variants: deterministic position hash, both fills used, no 2-cell checker / stripe
 	var same := true
 	var counts := [0, 0]
