@@ -230,10 +230,10 @@
         "ash_coin": 10
       },
       "fx": {
-        "stack_bonus": 10,
+        "bonus_drop": 0.15,
         "magnet_tiles": 4
       },
-      "stat": "+10 stack size · 4-tile pickup magnet",
+      "stat": "15% chance of a bonus drop when harvesting · 4-tile pickup magnet",
       "overlay": [
         [
           "pack",

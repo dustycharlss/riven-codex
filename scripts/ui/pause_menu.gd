@@ -165,6 +165,7 @@ func show_page(p: String) -> void:
 			_toggle("screen_flash", "Screen flash", "screen_flash")
 			_toggle("weather_visuals", "Weather visuals", "weather_visuals")
 			_toggle("light_flicker", "Flame flicker", "light_flicker")
+			_toggle("fall_damage", "Fall damage", "fall_damage")
 			_toggle("touch", "Touch controls", "show_touch_controls")
 			_btn("touch_page", "Touch layout (size, opacity, hand)", func(): show_page("touch"))
 			_low_gfx_toggle()

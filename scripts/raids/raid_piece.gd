@@ -46,7 +46,7 @@ static func size_for(k: String) -> Vector2i:
 	var sz := Vector2i(int(st[0]), int(st[1]))
 	if k.ends_with("_door"):
 		sz = Vector2i(1, 2)   # 64 px doorway at 32 px tiles (Chaz), Squid's 32x64 door
-	elif k in ["bed", "crafting_bench", "tinker_anvil"]:
+	elif k in ["bed", "crafting_bench"]:
 		sz = Vector2i(2, 1)
 	elif k == "chest":
 		sz = Vector2i(1, 1)
@@ -306,7 +306,7 @@ const ART := {
 	"banner": {"intact": ["house", 4, 3]},
 	"bed": {"intact": ["house", 5, 3]},
 	"crafting_bench": {"intact": ["house", 5, 4]},
-	"tinker_anvil": {"intact": ["anvil", 1, 0]},   # Squid's 2x1 (tinker_anvil_32 cols 1-2, tongs + gear); the 1x1 in col 0 is unused
+	"tinker_anvil": {"intact": ["anvil", 0, 0]},   # Squid's 1x1 (fits the starter house; Chaz review of a5ade03). Unused variant: the 2x1 with tongs + gear at cols 1-2 (put "tinker_anvil" back in the 2x1 lists to use it)
 	"spike_trap": {"intact": ["def", 0, 0], "damaged": ["def", 1, 0], "broken": ["def", 2, 0]},
 	"ward_totem": {"intact": ["def", 0, 1], "damaged": ["def", 1, 1], "broken": ["def", 2, 1]},
 	"barricade": {"intact": ["def", 3, 1], "damaged": ["def", 4, 1], "broken": ["def", 5, 1]},

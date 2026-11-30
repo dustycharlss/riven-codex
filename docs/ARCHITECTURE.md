@@ -377,12 +377,13 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   solid tile <= 8 tiles, 220 px/s, normal camera follow), ice_grip + wall_cling_s, dash_tiles + dash_cd (Ember Sprint),
   lamp_tiles (steady PointLight2D), reach_tiles, magnet_tiles (Drop), mine_speed, compass (HUD edge arrow,
   `Settings.compass_mode` home / biome / off, `CharacterData.visited_biomes`), raidbell_s (bell beside the raid pip),
-  hand_size (6 cards -> 52 px chips, same footprint), charge_gain, thorns (non-raider foes only), parry_frames.
-  stack_bonus is data only: the pack has no stack cap yet.
+  hand_size (6 cards -> 52 px chips, same footprint), charge_gain, thorns (non-raider foes only), parry_frames,
+  bonus_drop (Keeper's Satchel: 15 % one extra drop per natural tile mined, `Player.harvest_rng` seeded per world).
+  Fall damage has a Comfort toggle (`Settings.fall_damage`, on by default, saved).
 - **Crafting**: station hand / bench / anvil (`Gear.recipes_at`, `why_not`, `craft`). Bench panel "gear" tab, the C hand menu
-  lists hand gear, `AnvilPanel` = the Tinker's Anvil (slice bench recipe `tinker_anvil`, house tab, 1 per lot, Squid's 2x1
-  piece like bed / bench, furniture: never part of room validity; too wide for the starter house's free floor, so it
-  goes on the lot or in a bigger room). Trader recipes: `Shop.roll` adds 2 seeded `recipe_<id>` entries (drawn after the
+  lists hand gear, `AnvilPanel` = the Tinker's Anvil (slice bench recipe `tinker_anvil`, house tab, 1 per lot, Squid's 1x1
+  piece (fits the starter house; the 2x1 tongs variant is kept unused in tinker_anvil_32 cols 1-2), furniture: never
+  part of room validity). Trader recipes: `Shop.roll` adds 2 seeded `recipe_<id>` entries (drawn after the
   older stock so old shelves keep their seeded counts); each dawn restock replaces them; buying learns
   `CharacterData.gear_recipes`.
 - **Materials**: rime_shard (natural ice blocks; non-raider Glasschoir 0-1; any non-raider foe dying in the Frost reach 1),

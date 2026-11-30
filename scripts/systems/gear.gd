@@ -136,6 +136,10 @@ static func overlays(ch: CharacterData) -> Array:
 	return out
 
 # --- recipes ----------------------------------------------------------------------------------------------------
+## Keeper's Satchel: one roll per harvested tile (chance 0..1 from Gear.fx "bonus_drop"); seeded rng = reproducible.
+static func bonus_drop(rng: RandomNumberGenerator, chance: float) -> bool:
+	return chance > 0.0 and rng.randf() < chance
+
 static func station(id: String) -> String:
 	return String(def(id).get("station", "bench"))
 

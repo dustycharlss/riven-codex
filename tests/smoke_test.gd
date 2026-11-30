@@ -4755,7 +4755,7 @@ func _step7_gear(p: Player) -> void:
 	check("gear recipes: crafting at the anvil spends the ingredients and puts the piece in the pack", cr == "" and int(p.inventory.get("glasswing_cloak", 0)) == 1 and int(p.inventory.rime_shard) == 6, cr)
 	# --- the Tinker's Anvil: a bench recipe, placeable furniture, never part of room validity
 	var ar := Bench.recipe("tinker_anvil")
-	check("Tinker's Anvil: made at the bench (house tab, 1 per lot), Squid's 2x1 piece, a placeable kit, not a light or a door (rooms ignore it)", not ar.is_empty() and String(ar.tab) == "house" and int(ar.max_per_lot) == 1 and not bool(ar.get("hand", false)) and "tinker_anvil" in RaidDirector.KITS and "tinker_anvil" in RaidPiece.FURNITURE and not "tinker_anvil" in Housing.LIGHT_KINDS and RaidPiece.size_for("tinker_anvil") == Vector2i(2, 1) and ResourceLoader.exists("res://assets/house/tinker_anvil_32.png"))
+	check("Tinker's Anvil: made at the bench (house tab, 1 per lot), Squid's 1x1 piece, a placeable kit, not a light or a door (rooms ignore it)", not ar.is_empty() and String(ar.tab) == "house" and int(ar.max_per_lot) == 1 and not bool(ar.get("hand", false)) and "tinker_anvil" in RaidDirector.KITS and "tinker_anvil" in RaidPiece.FURNITURE and not "tinker_anvil" in Housing.LIGHT_KINDS and RaidPiece.size_for("tinker_anvil") == Vector2i(1, 1) and ResourceLoader.exists("res://assets/house/tinker_anvil_32.png"))
 	main.anvil_ui.open_anvil()
 	await frames(1)
 	var a_ids: Array = (main.anvil_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
@@ -4987,6 +4987,74 @@ func _step7_gear(p: Player) -> void:
 	Settings.show_touch_controls = touch_was
 	main.apply_comfort()
 	check("touch equip UI: PACK opens the Inventory; tap a row (its stat line stays put), Equip / Take off; every target >= 40 px", opened and small.is_empty() and small2.is_empty() and msg_ok and worn_ok and off_ok and worn_rows == 6, "%s %s" % [small, small2])
+	# --- Chaz review of a5ade03: Fall damage toggle (Comfort, on by default, saved)
+	ch.gear = Gear.empty()
+	p.gear_changed()
+	var fd0: bool = Settings.fall_damage
+	var fd_hits := []
+	for on: bool in [true, false]:
+		Settings.fall_damage = on
+		p.hp = p.max_hp
+		p.set("_prev_pos", p.global_position)
+		p.fall_peak_y = p.global_position.y - 15.0 * World.TILE
+		p.call("_track_fall", true)
+		fd_hits.append(p.max_hp - p.hp)
+	Settings.fall_damage = fd0
+	p.hp = p.max_hp
+	main.pause_menu.open_menu("comfort")
+	await frames(1)
+	var fd_ctl: Variant = main.pause_menu.controls.get("fall_damage")
+	var fd_small := _small_targets(main.pause_menu, "comfort")
+	await _close_ui(p)
+	var fresh: Node = load("res://scripts/autoload/settings.gd").new()
+	var fd_default: bool = fresh.get("fall_damage")
+	fresh.free()
+	check("Fall damage: a steady Comfort toggle, on by default, saved; off = no fall damage", fd_default and "fall_damage" in Settings.SAVED and is_equal_approx(float(fd_hits[0]), 12.0) and is_equal_approx(float(fd_hits[1]), 0.0) and fd_ctl is CheckButton and fd_small.is_empty(), "%s %s" % [fd_hits, fd_small])
+	# --- Keeper's Satchel: 15 % bonus drop when harvesting (seeded), magnet kept, no stack stat
+	var sd := Gear.def("keepers_satchel")
+	var rolls_a := RandomNumberGenerator.new()
+	rolls_a.seed = 4242
+	var rolls_b := RandomNumberGenerator.new()
+	rolls_b.seed = 4242
+	var hits := 0
+	var same := true
+	for i in 4000:
+		var ra := Gear.bonus_drop(rolls_a, 0.15)
+		same = same and ra == Gear.bonus_drop(rolls_b, 0.15)
+		hits += 1 if ra else 0
+	var zero := RandomNumberGenerator.new()
+	var none := true
+	for i in 200:
+		none = none and not Gear.bonus_drop(zero, 0.0)
+	check("Keeper's Satchel: 15 % bonus drop chance, seeded (same seed = same rolls; 4000 rolls land 13-17 %), magnet kept, no stack stat", same and none and hits > 520 and hits < 680 and is_equal_approx(float(sd.fx.get("bonus_drop", 0.0)), 0.15) and int(sd.fx.get("magnet_tiles", 0)) == 4 and not (sd.fx as Dictionary).has("stack_bonus") and String(sd.stat).begins_with("15% chance of a bonus drop"), "%d / 4000" % hits)
+	p.inventory["keepers_satchel"] = 1
+	Gear.equip(p, "keepers_satchel")
+	p.harvest_rng.seed = 99
+	var sim := RandomNumberGenerator.new()
+	sim.seed = 99
+	var expect_bonus := 0
+	var base := World.to_cell(p.global_position) + Vector2i(-8, -6)
+	var s0: int = main.world.get_children().filter(func(n): return n.get("item") == "stone" and not n.is_queued_for_deletion()).size()
+	var b0 := p.bonus_drops
+	for x in 16:
+		var cs := base + Vector2i(x, 0)
+		main.world.set_tile(cs, WorldGen.STONE)
+		main.world.built.erase(cs)
+		expect_bonus += 1 if Gear.bonus_drop(sim, 0.15) else 0
+		p.finish_mine(cs)
+	var built_c := base + Vector2i(0, -1)
+	main.world.set_tile(built_c, WorldGen.STONE)
+	main.world.built[built_c] = true
+	var b1 := p.bonus_drops
+	p.finish_mine(built_c)
+	var s1: int = main.world.get_children().filter(func(n): return n.get("item") == "stone" and not n.is_queued_for_deletion()).size()
+	var per := int(GameData.block(WorldGen.STONE).get("drop_count", 2))
+	check("Keeper's Satchel: mining natural tiles rolls the seeded bonus (exact seeded count), a tile you placed never does", p.bonus_drops - b0 == expect_bonus and p.bonus_drops == b1 and s1 - s0 == 16 * per + expect_bonus + 1, "bonus %d expected %d, stone drops %d" % [p.bonus_drops - b0, expect_bonus, s1 - s0])
+	for n: Node in main.world.get_children():
+		if n.get("item") == "stone":
+			n.queue_free()
+	ch.gear = Gear.empty()
+	p.gear_changed()
 	# restore
 	ch.gear = keep_gear
 	ch.gear_recipes = keep_rec

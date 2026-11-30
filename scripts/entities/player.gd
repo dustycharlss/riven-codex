@@ -106,6 +106,8 @@ var grapple_anchor := Vector2.ZERO
 var grapple_cell := Vector2i(-1, -1)
 var grapple_t := 0.0
 var _grapple_stuck := 0
+var harvest_rng := RandomNumberGenerator.new()
+var bonus_drops := 0
 var puffs: Array = []              # [{"at": global Vector2, "t": seconds left}] small steady dust puffs (no screen FX)
 var _lamp: PointLight2D
 
@@ -172,6 +174,7 @@ func _ready() -> void:
 
 func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
 	world = p_world
+	harvest_rng.seed = hash([deck_seed, 7717])   # Keeper's Satchel bonus drops: same seed, same sequence
 	spawn_point = p_spawn
 	global_position = p_spawn
 	velocity = Vector2.ZERO
@@ -393,7 +396,7 @@ func _track_fall(was_air: bool) -> void:
 		var tiles := (global_position.y - fall_peak_y) / World.TILE
 		last_fall_tiles = tiles
 		var safe := maxf(float(FALL_SAFE_TILES), g("safe_fall_tiles"))
-		if tiles > safe + 0.01 and state != S.DEAD:
+		if tiles > safe + 0.01 and state != S.DEAD and Settings.fall_damage:   # Comfort toggle (on by default)
 			var dmg := ceilf((tiles - safe) * FALL_DMG_PER_TILE)
 			hp = maxf(hp - dmg, 1.0)
 			hp_changed.emit(hp, max_hp)
@@ -404,7 +407,12 @@ func _track_fall(was_air: bool) -> void:
 ## A mined block breaks. Ice plays Beans' ice_break (its own level: not block_break's +3.5 dB), the rest block_break.
 func finish_mine(target: Vector2i) -> void:
 	var was_ice := world.get_tile(target) == WorldGen.ICE
-	world.break_tile(target)
+	var natural := not world.built.has(target) and not world.temp_tiles.has(target)
+	var item := world.break_tile(target)
+	# Keeper's Satchel: 15 % chance of one bonus drop from a harvested (natural) tile or tree cell, seeded per world
+	if natural and item != "" and Gear.bonus_drop(harvest_rng, g("bonus_drop")):
+		world.spawn_drop(item, World.cell_center(target), 1)
+		bonus_drops += 1
 	if was_ice:
 		Sfx.cue("ice_break", "block_break")
 	else:
