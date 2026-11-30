@@ -53,6 +53,85 @@ func _init() -> void:
 	accent_light.enabled = false
 	add_child(accent_light)
 
+## Gear overlays (Gear.overlays, step 7): Squid's wearables batch on the same rig (64x64 frames, (32,56) pivot, same
+## clips + body types) under assets/player/layers/<layer>/<variant>/. boots / cape_back / cape_front REPLACE the creator
+## piece while worn; pack (after top) and headwear (after hair) are new overlay slots. Each piece has its item palette
+## (assets/player/palettes/gear). A piece with an _e mask gets a steady unshaded twin (same as the accent runes).
+const GEAR_AFTER := {"pack": "top", "headwear": "hair"}
+var gear_layers: Array = []   # [{sprite, glow, layer, variant, id}]
+var hidden_by_gear: Array = []   # creator layers a worn piece replaces
+
+func set_gear(ovs: Array) -> void:
+	for gl: Dictionary in gear_layers:
+		(gl.sprite as Node).queue_free()
+		if gl.glow:
+			(gl.glow as Node).queue_free()
+	gear_layers.clear()
+	hidden_by_gear.clear()
+	for ov: Dictionary in ovs:
+		var layer := String(ov.layer)
+		var sp := _gear_sprite("Gear_%s" % layer, SHADER, ov.stops)
+		var gsp := _gear_sprite("GearGlow_%s" % layer, GLOW_SHADER, ov.stops)
+		gsp.visible = false
+		var anchor: Node = layers.get(String(GEAR_AFTER.get(layer, layer)))
+		var at := anchor.get_index() + 1 if anchor else _root.get_child_count()
+		_root.add_child(sp)
+		_root.move_child(sp, mini(at, _root.get_child_count() - 1))
+		_root.add_child(gsp)
+		_root.move_child(gsp, sp.get_index() + 1)
+		if layers.has(layer):
+			hidden_by_gear.append(layer)
+		gear_layers.append({"sprite": sp, "glow": gsp, "layer": layer, "variant": String(ov.variant), "id": String(ov.id)})
+	_refresh_replaced()
+	_ensure_clip(anim)   # a creator layer that just came back needs its clip
+	_ensure_gear_clip(anim)
+	_apply_frame()
+
+func _gear_sprite(nm: String, sh: Shader, stops: Array) -> AnimatedSprite2D:
+	var sp := AnimatedSprite2D.new()
+	sp.name = nm
+	sp.centered = false
+	sp.offset = Vector2(-HeroLayers.PIVOT.x, -HeroLayers.PIVOT.y)
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	for i in 4:
+		m.set_shader_parameter("c%d" % i, stops[i])
+	sp.material = m
+	sp.sprite_frames = SpriteFrames.new()
+	return sp
+
+## The creator's boots / cape stay hidden while a worn piece replaces them (and come back when it comes off).
+func _refresh_replaced() -> void:
+	for layer: String in layers:
+		var v := String((layers[layer] as AnimatedSprite2D).get_meta("variant", ""))
+		var base_on := v != "" and v != "none"
+		(layers[layer] as AnimatedSprite2D).visible = base_on and not hidden_by_gear.has(layer)
+
+func gear_sprite(layer: String) -> AnimatedSprite2D:
+	for gl: Dictionary in gear_layers:
+		if gl.layer == layer:
+			return gl.sprite
+	return null
+
+func _ensure_gear_clip(a: String) -> void:
+	var body_type := String(appearance.get("body", "standard"))
+	for gl: Dictionary in gear_layers:
+		var sp: AnimatedSprite2D = gl.sprite
+		if not sp.sprite_frames.has_animation(a):
+			sp.sprite_frames.add_animation(a)
+			sp.sprite_frames.set_animation_loop(a, bool(HeroLayers.anims().get(a, {}).get("loop", false)))
+			for tex in HeroLayers.frames(String(gl.layer), String(gl.variant), a, body_type):
+				sp.sprite_frames.add_frame(a, tex)
+		var gsp: AnimatedSprite2D = gl.glow
+		if not gsp.sprite_frames.has_animation(a):
+			var ef := HeroLayers.emissive_frames(String(gl.layer), String(gl.variant), a, body_type)
+			if not ef.is_empty():
+				gsp.sprite_frames.add_animation(a)
+				gsp.sprite_frames.set_animation_loop(a, bool(HeroLayers.anims().get(a, {}).get("loop", false)))
+				for tex in ef:
+					gsp.sprite_frames.add_frame(a, tex)
+
 func apply(ap: Dictionary) -> void:
 	appearance = ap.duplicate(true)
 	var pal: Dictionary = ap.get("palette", {})
@@ -76,6 +155,11 @@ func apply(ap: Dictionary) -> void:
 	if accent_light.enabled:
 		accent_light.color = HeroLayers.stops4("accent", String(pal.get("accent", "")))[2]
 	_ensure_clip(anim)
+	for gl: Dictionary in gear_layers:   # body type may have changed: rebuild the overlay clips
+		(gl.sprite as AnimatedSprite2D).sprite_frames = SpriteFrames.new()
+		(gl.glow as AnimatedSprite2D).sprite_frames = SpriteFrames.new()
+	_refresh_replaced()
+	_ensure_gear_clip(anim)
 	_apply_frame()
 
 func _ensure_clip(a: String) -> void:
@@ -109,6 +193,7 @@ func play(a: String, p_speed := 1.0, from_start := false) -> void:
 		t = 0.0
 		finished = false
 		_ensure_clip(a)
+		_ensure_gear_clip(a)
 	speed = p_speed
 	hold_frame = -1
 
@@ -116,6 +201,7 @@ func hold(a: String, frame: int) -> void:
 	if a != anim:
 		anim = a
 		_ensure_clip(a)
+		_ensure_gear_clip(a)
 	hold_frame = frame
 
 func frame_count() -> int:
@@ -147,6 +233,17 @@ func _apply_frame() -> void:
 			if sp.animation != anim:
 				sp.animation = anim
 			sp.frame = mini(fi, sp.sprite_frames.get_frame_count(anim) - 1)
+	var em_on := bool(RenderFX.features().emissive)
+	for gl: Dictionary in gear_layers:
+		for key: String in ["sprite", "glow"]:
+			var gsp: AnimatedSprite2D = gl[key]
+			var has := gsp.sprite_frames.has_animation(anim)
+			if key == "glow":
+				gsp.visible = has and em_on
+			if has:
+				if gsp.animation != anim:
+					gsp.animation = anim
+				gsp.frame = mini(fi, gsp.sprite_frames.get_frame_count(anim) - 1)
 	var acc: AnimatedSprite2D = layers.get(GLOW_LAYER)
 	glow.visible = acc != null and acc.visible and glow.sprite_frames.has_animation(anim) and bool(RenderFX.features().emissive)
 	if glow.visible:

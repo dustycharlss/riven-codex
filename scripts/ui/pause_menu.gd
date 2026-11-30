@@ -18,6 +18,7 @@ const HELP_LINES := [
 	"1-5 spells (press again on the cue) · LMB / F mine · RMB / R place · Q block · E use · C craft · I room · B book · Esc menu",
 	"Touch: left thumb = stick (down = crouch, Down + Jump drops through leaves) · right thumb = JUMP, ATK, CAST, USE, HVY, DODGE, PARRY",
 	"Tap a card to pick it, CAST plays it · tap a tile in reach to mine or place · top right: LOOK, CRAFT, PACK, MENU",
+	"Gear: V / PACK opens the Inventory (Worn, Gear, Pack) · X grapples with the Grapple Vine (touch: tap a far tile) · 6 plays the sixth card",
 ]
 
 func _ready() -> void:
@@ -141,6 +142,9 @@ func show_page(p: String) -> void:
 			_title("Paused" + ("   ·   seed %s" % seed_t if seed_t != "" else ""))
 			_btn("resume", "Resume", close_menu)
 			_btn("spellbook", "Spellbook (B)", open_spellbook)
+			_btn("inventory", "Inventory (V): gear and pack", func():
+				close_menu()
+				main.open_inventory())
 			_btn("comfort", "Comfort", func(): show_page("comfort"))
 			_btn("travel", "Travel", func(): show_page("travel"))
 			_btn("craft", "Craft (C): torches, wood back walls", open_craft)

@@ -5,7 +5,7 @@ extends ListPanel
 func _ready() -> void:
 	skin = "bench"
 	super._ready()
-	set_tabs(["defence", "house", "page"], 14)
+	set_tabs(["defence", "house", "page", "gear"], 14)
 
 var hand_only := false   # C / pause "Craft": only the no-bench recipes (torch, wood back wall)
 
@@ -33,7 +33,28 @@ func header() -> String:
 	var inv: Dictionary = main.player.inventory
 	return "wood %d  stone %d  cutstone %d  ember %d  dirt %d  coin %d" % [int(inv.get("wood", 0)), int(inv.get("stone", 0)), int(inv.get("cutstone", 0)), int(inv.get("ember_ore", 0)), int(inv.get("dirt", 0)), int(inv.get("ash_coin", 0))]
 
+## Which gear station this panel is (Gear.recipes_at): the hand menu, the bench, or the Tinker's Anvil.
+func gear_station() -> String:
+	return "hand" if hand_only else "bench"
+
+func gear_rows() -> Array:
+	var out: Array = []
+	var ch: CharacterData = main.player.character
+	for id: String in Gear.recipes_at(gear_station()):
+		var why := Gear.why_not(main, id, gear_station())
+		var have := int(main.player.inventory.get(id, 0)) + (1 if Gear.is_worn(ch, id) else 0)
+		var info := Gear.stat_line(id)
+		if not Gear.known(ch, id):
+			info = "Recipe: the Peddler sells it"
+		elif why.begins_with("Needs ") and why != "Needs a bench":
+			info = why
+		out.append({"id": id, "name": Gear.name_of(id) + (" (have %d)" % have if have > 0 else ""), "info": info,
+			"price": Gear.cost_text(id), "enabled": why == "", "color": String((Gear.def(id).get("icon", ["#6b5a48"]) as Array)[0])})
+	return out
+
 func rows() -> Array:
+	if tab == "gear":
+		return gear_rows()
 	var out: Array = []
 	for r: Dictionary in Bench.recipes():
 		if (hand_only and not bool(r.get("hand", false))) or (not hand_only and String(r.tab) != tab):
@@ -42,10 +63,12 @@ func rows() -> Array:
 		var have := int(main.player.inventory.get(String(r.id), 0))
 		out.append({"id": r.id, "name": Bench.name_of(String(r.id)), "info": "known" if why == "Known" else ("pack %d" % have if have > 0 else ""),
 			"price": Bench.cost_text(r), "enabled": why == "", "color": "#ffe08a" if tab == "page" else "#8a6a4a"})
+	if hand_only:   # tier-1 gear you can make by hand (data/gear.json station "hand")
+		out.append_array(gear_rows())
 	return out
 
 func _max_qty(id: String) -> int:
-	if id == "" or Bench.recipe(id).has("unlocks"):
+	if id == "" or Gear.is_gear(id) or Bench.recipe(id).has("unlocks"):
 		return 1
 	var n := 1
 	while n < 20 and Bench.why_not(main, id, n + 1) == "":
@@ -53,6 +76,9 @@ func _max_qty(id: String) -> int:
 	return n
 
 func do_confirm(_t: String, id: String, q: int) -> String:
+	if Gear.is_gear(id):
+		var eg := Gear.craft(main, id, gear_station())
+		return eg if eg != "" else "Made %s — wear it from the Inventory (V / PACK)." % Gear.name_of(id)
 	var e := Bench.craft(main, id, q)
 	if e != "":
 		return e

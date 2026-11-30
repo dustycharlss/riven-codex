@@ -725,8 +725,111 @@ func _physics_process(_d: float) -> void:
 					get_viewport().push_input(dr, true)
 			if frame == 60:
 				_save()
+		"gear_ui", "gear_hero", "anvil", "glide", "grapple":   # step 7 gear (Chaz 10:25): see _gear_shot
+			_gear_shot(p)
 		_:
 			if frame == 60:
+				_save()
+
+## Step 7 gear shots. A cleared pad east of spawn. --touch = phone layout (touch controls on).
+##   gear_ui   the Inventory open on Gear, a row tapped (its stat line in the right column)
+##   gear_hero the hero in Squid's pieces (--alt = Keeper's Satchel + Frostgrip Spikes; default Glasswing Cloak,
+##             Cinderstep Boots, Miner's Lamp Cap), evening so the cap's 5-tile lamp reads
+##   anvil     the Tinker's Anvil placed beside the bench (--open = its panel)
+##   glide     mid-glide in the Glasswing Cloak (Jump held); grapple: mid-pull on the Grapple Vine
+func _gear_shot(p: Player) -> void:
+	var args := OS.get_cmdline_user_args()
+	var w: World = main.world
+	var gx: int = w.gen.spawn_cell.x + 6
+	var gy: int = w.surface_y(gx)
+	var ch: CharacterData = p.character
+	if frame == 3:
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if not e is Boss:
+				e.queue_free()
+		for x in range(gx - 12, gx + 14):
+			if shot == "anvil":
+				break   # the anvil goes inside the starter house, beside its bench: no pad
+			w.set_tile(Vector2i(x, gy), WorldGen.CUTSTONE if w.get_tile(Vector2i(x, gy)) == WorldGen.AIR else w.get_tile(Vector2i(x, gy)))
+			for dy in range(1, 14):
+				w.set_tile(Vector2i(x, gy - dy), WorldGen.AIR)
+		Settings.show_touch_controls = "--touch" in args
+		main.touch.visible = Settings.show_touch_controls
+		ch.bosses_beaten = ["embercantor"]
+		ch.gear = Gear.empty()
+		var wear := ["keepers_satchel", "frostgrip_spikes", "miners_lamp_cap", "updraft_charm", "pathfinder_compass"] if "--alt" in args else ["glasswing_cloak", "cinderstep_boots", "miners_lamp_cap", "updraft_charm", "grapple_vine", "raidbell"]
+		for id: String in wear:
+			p.inventory[id] = int(p.inventory.get(id, 0)) + 1
+			Gear.equip(p, id)
+		for id: String in ["ember_sprint", "deepreach_gloves", "ironbark_pick_charm", "frostgrip_spikes", "scribes_clasp"]:
+			p.inventory[id] = int(p.inventory.get(id, 0)) + 1
+		p.inventory["rime_shard"] = 6
+		p.inventory["ember_resin"] = 5
+		p.global_position = World.cell_center(Vector2i(gx, gy - 1)) + Vector2(0, 14)
+		p.spawn_point = p.global_position
+		p.facing = 1
+		w.update_streaming(p.global_position, true)
+		main.camera.snap_to_target()
+		if shot == "gear_hero":
+			main.clock.clock_s = 700.0 if not "--day" in args else 300.0
+			main.clock.set_physics_process(false)
+		if shot == "anvil":
+			p.inventory["tinker_anvil"] = 1
+			p.inventory.merge({"wood": 30, "cutstone": 20, "ember_ore": 12, "ash_coin": 80}, true)
+			var bc := Vector2i(-1, -1)
+			for pc: Node in main.raids.furniture:
+				if is_instance_valid(pc) and pc.kind == "crafting_bench":
+					bc = pc.cell
+			var msg := ""
+			var at := bc
+			for dx: int in [2, 3, -2, -3, 4, -4, 1, -1]:
+				at = bc + Vector2i(dx, 0)
+				msg = main.raids.place_kit("tinker_anvil", at, p.inventory)
+				if msg == "":
+					break
+			print("[shot] bench at %s, anvil at %s: '%s' / room: %s / before: %s" % [bc, at, msg, Housing.query(w, at), Housing.query(w, at)])
+			p.global_position = World.cell_center(at + Vector2i(-2 if at.x > bc.x else 2, 0)) + Vector2(0, 14)
+			p.facing = 1 if at.x > bc.x else -1
+			p.inventory.erase("crafting_bench")
+			w.update_streaming(p.global_position, true)
+			main.camera.snap_to_target()
+	if frame == 8 and shot == "gear_hero":
+		main.light_tint.color = main.light_want()
+	match shot:
+		"gear_ui":
+			if frame == 30:
+				main.open_inventory("worn" if "--worn" in args else "gear")
+			if frame == 34:
+				main.inventory_ui.select("trinket_2" if "--worn" in args else "frostgrip_spikes")
+			if frame == 50:
+				_save()
+		"gear_hero":
+			if frame == 60:
+				print("[shot] hero on screen at ", p.get_global_transform_with_canvas().origin)
+				_save()
+		"anvil":
+			if frame == 30 and "--open" in args:
+				main.anvil_ui.open_anvil()
+				main.anvil_ui.select("glasswing_cloak")
+			if frame == 50:
+				_save()
+		"glide":
+			if frame == 20:
+				p.global_position.y -= World.TILE * 9
+				p.velocity = Vector2(60, 0)
+				p.inject_hold("move_right", true)
+				p.inject_hold("jump", true)
+			if frame == 62:
+				print("[shot] glide v=%.0f gliding=%s" % [p.velocity.y, p.gliding])
+				_save()
+		"grapple":
+			if frame == 20:
+				var tc := World.to_cell(p.global_position) + Vector2i(4, -6)
+				w.set_tile(tc, WorldGen.CUTSTONE)
+				w.set_tile(tc + Vector2i(1, 0), WorldGen.CUTSTONE)
+				print("[shot] grapple start: ", p.start_grapple(tc))
+			if frame == 34:
+				print("[shot] grapple on=%s" % p.grapple_on)
 				_save()
 
 func _teleport_to_cave(p: Player) -> void:

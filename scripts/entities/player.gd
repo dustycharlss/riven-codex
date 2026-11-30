@@ -84,6 +84,58 @@ var use_mouse_aim := false
 var last_result := ""
 var stats := {"parries": 0, "dodges": 0, "jumps": 0, "hits_taken": 0, "casts": 0, "cues": 0, "blocks_mined": 0, "blocks_placed": 0}
 
+# --- gear (data/gear.json via Gear): summed effects of what is worn; recomputed on every equip change ---
+var gfx := {}
+const FALL_SAFE_TILES := 12        # bare feet: falls up to 12 tiles are free; beyond, 4 HP a tile (never lethal)
+const FALL_DMG_PER_TILE := 4.0
+const AIR_JUMP_HEIGHT := 0.7       # Updraft Charm: second jump reaches 70 % of a full jump
+const GLIDE_FALL := MAX_FALL / 3.0 # Glasswing Cloak: fall speed capped at 1/3 while Jump is held
+const GRAPPLE_SPEED := 220.0       # Grapple Vine: moderate pull (px/s), straight line, normal camera follow
+const CLING_SLIDE := 60.0          # Frostgrip Spikes: slide speed once the 1.5 s cling runs out
+var air_jumps := 0
+var fall_peak_y := 0.0
+var _prev_pos := Vector2.ZERO
+var last_fall_tiles := 0.0         # tests: the last landing's fall height (tiles)
+var gliding := false
+var cling_t := 0.0
+var clinging := false
+var dash_cd := 0.0
+var dashing := false
+var grapple_on := false
+var grapple_anchor := Vector2.ZERO
+var grapple_cell := Vector2i(-1, -1)
+var grapple_t := 0.0
+var _grapple_stuck := 0
+var puffs: Array = []              # [{"at": global Vector2, "t": seconds left}] small steady dust puffs (no screen FX)
+var _lamp: PointLight2D
+
+## Re-read the worn gear: effects, lamp, hand size, Charge gain and the paper-doll overlays.
+func gear_changed() -> void:
+	gfx = Gear.fx(character) if character else {}
+	if _lamp:
+		_lamp.enabled = gfx.has("lamp_tiles")
+		_lamp.texture_scale = float(gfx.get("lamp_tiles", 5.0)) * World.TILE / 64.0   # 128 px disc: radius = 64 x scale
+	if deck:
+		deck.gain_mult = 1.0 + float(gfx.get("charge_gain", 0.0))
+		deck.set_hand_size(int(GameData.rule("hand_size", 5)) + int(gfx.get("hand_size", 0)))
+	if doll and doll.has_method("set_gear"):
+		doll.set_gear(Gear.overlays(character))
+	if not gfx.has("grapple_tiles"):
+		grapple_on = false
+
+func g(key: String, fallback := 0.0) -> float:
+	return float(gfx.get(key, fallback))
+
+func has_fx(key: String) -> bool:
+	return gfx.has(key) and (typeof(gfx[key]) != TYPE_BOOL or bool(gfx[key]))
+
+## Mining / placing reach in tiles (Deepreach Gloves +2).
+func mine_reach() -> float:
+	return MINE_REACH + g("reach_tiles")
+
+func _puff(at: Vector2) -> void:
+	puffs.append({"at": at, "t": 0.25})
+
 var _inject_press: Dictionary = {}
 var _inject_hold: Dictionary = {}
 var _light: PointLight2D
@@ -106,6 +158,16 @@ func _ready() -> void:
 	_light.position = Vector2(0, -12)
 	_light.color = Color(1.0, 0.82, 0.62)
 	add_child(_light)
+	_lamp = PointLight2D.new()   # Miner's Lamp Cap: a steady 5-tile light (no flicker, no tween)
+	_lamp.name = "LampCap"
+	_lamp.height = RenderFX.POINT_LIGHT_HEIGHT
+	_lamp.texture = FX.radial_texture(128)
+	_lamp.texture_scale = 2.5
+	_lamp.energy = 1.2
+	_lamp.position = Vector2(0, -16)
+	_lamp.color = Color(1.0, 0.9, 0.72)
+	_lamp.enabled = false
+	add_child(_lamp)
 	z_index = 5
 
 func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
@@ -135,6 +197,9 @@ func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
 		max_hp = float(character.max_hp())
 	hp = max_hp
 	state = S.FREE
+	gear_changed()
+	_prev_pos = global_position
+	fall_peak_y = global_position.y
 	hp_changed.emit(hp, max_hp)
 
 # --- input abstraction ------------------------------------------------------
@@ -204,15 +269,45 @@ func _physics_process(delta: float) -> void:
 			hp_changed.emit(hp, max_hp)
 	var dir := _axis()
 	var on_floor := is_on_floor()
+	dash_cd = maxf(dash_cd - delta, 0.0)
+	for pf: Dictionary in puffs:
+		pf.t = float(pf.t) - delta
+	puffs = puffs.filter(func(pf): return float(pf.t) > 0.0)
+	if grapple_on:
+		_tick_grapple(delta)
+		_inject_press.clear()
+		_update_doll()
+		queue_redraw()
+		return
 
 	# gravity + fast fall
 	if not on_floor:
-		var g := GRAVITY
+		var gv := GRAVITY
 		if _held("move_down") and velocity.y > -50.0:
-			g *= FAST_FALL_MULT
+			gv *= FAST_FALL_MULT
 		if state == S.CAST:
-			g *= 0.45   # brief air stall while casting
-		velocity.y = minf(velocity.y + g * delta, MAX_FALL)
+			gv *= 0.45   # brief air stall while casting
+		velocity.y = minf(velocity.y + gv * delta, MAX_FALL)
+		# Glasswing Cloak: holding Jump while falling glides (fall speed capped at 1/3; no screen effect)
+		gliding = has_fx("glide") and velocity.y > 0.0 and _held("jump") and state in [S.FREE, S.ATTACK, S.CAST]
+		if gliding:
+			velocity.y = minf(velocity.y, GLIDE_FALL)
+		# Frostgrip Spikes: pushing into a wall while falling clings for 1.5 s, then slides slowly
+		clinging = false
+		if g("wall_cling_s") > 0.0 and is_on_wall() and dir != 0.0 and get_wall_normal().x * dir < 0.0 and velocity.y >= 0.0 and state == S.FREE:
+			clinging = true
+			if cling_t < g("wall_cling_s"):
+				cling_t += delta
+				velocity.y = 0.0
+			else:
+				velocity.y = minf(velocity.y, CLING_SLIDE)
+		if gliding or clinging:
+			fall_peak_y = global_position.y   # a glide or a cling lands softly
+	else:
+		gliding = false
+		clinging = false
+		cling_t = 0.0
+		air_jumps = int(g("air_jumps"))
 
 	coyote = COYOTE_TIME if on_floor else coyote - delta
 	jump_buffer = JUMP_BUFFER if _pressed("jump") else jump_buffer - delta
@@ -239,7 +334,7 @@ func _physics_process(delta: float) -> void:
 			_try_jump()
 			_update_attack()
 		S.DODGE:
-			velocity.x = facing * DODGE_SPEED
+			velocity.x = facing * (dash_speed() if dashing else DODGE_SPEED)
 			if state_t >= DODGE_TIME:
 				_set_state(S.DODGE_RECOVER)
 		S.DODGE_RECOVER:
@@ -275,13 +370,36 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= JUMP_CUT
 		jumping = false
 
+	var was_air := not on_floor
 	move_and_slide()
+	_track_fall(was_air)
 	_ice_foley(delta, dir)
 	_inject_press.clear()
 	_update_doll()
 	if world and global_position.y > world.world_size_px().y + 64:
 		_die()
 	queue_redraw()
+
+## Falls: the highest point since leaving the floor; a teleport (> 48 px in a frame) restarts it. Landing more than
+## the safe height (12 tiles, 20 with Cinderstep Boots) costs 4 HP a tile, never the last HP.
+func _track_fall(was_air: bool) -> void:
+	if global_position.distance_to(_prev_pos) > 48.0 or state == S.DEAD:
+		fall_peak_y = global_position.y
+	_prev_pos = global_position
+	if not is_on_floor():
+		fall_peak_y = minf(fall_peak_y, global_position.y)
+		return
+	if was_air:
+		var tiles := (global_position.y - fall_peak_y) / World.TILE
+		last_fall_tiles = tiles
+		var safe := maxf(float(FALL_SAFE_TILES), g("safe_fall_tiles"))
+		if tiles > safe + 0.01 and state != S.DEAD:
+			var dmg := ceilf((tiles - safe) * FALL_DMG_PER_TILE)
+			hp = maxf(hp - dmg, 1.0)
+			hp_changed.emit(hp, max_hp)
+			feedback.emit("-%d" % int(dmg), Color("#ff6b5b"), global_position + Vector2(0, -20))
+			Sfx.play("player_hurt")
+	fall_peak_y = global_position.y
 
 ## A mined block breaks. Ice plays Beans' ice_break (its own level: not block_break's +3.5 dB), the rest block_break.
 func finish_mine(target: Vector2i) -> void:
@@ -333,7 +451,7 @@ func _set_state(s: S) -> void:
 func _move(dir: float, delta: float, control: float) -> void:
 	if dir != 0.0 and control > 0.0 and state in [S.FREE, S.CAST]:
 		facing = 1 if dir > 0.0 else -1
-	var target := dir * run_speed * control * (StatusSet.HASTE_MULT if status.has("haste") else 1.0)
+	var target := dir * run_speed * (1.0 + g("run_speed")) * control * (StatusSet.HASTE_MULT if status.has("haste") else 1.0)
 	var accel := ACCEL_GROUND if is_on_floor() else ACCEL_AIR
 	if dir == 0.0 or control == 0.0:
 		accel = FRICTION if is_on_floor() else ACCEL_AIR * 0.5
@@ -359,6 +477,8 @@ func on_leaf_top() -> bool:
 func floor_friction() -> float:
 	if world == null:
 		return 1.0
+	if has_fx("ice_grip"):
+		return 1.0   # Frostgrip Spikes: no slipping on ice
 	var c := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 + 2.0))
 	return float(GameData.block(world.get_tile(c)).get("friction", 1.0))
 
@@ -368,6 +488,14 @@ func _try_jump() -> void:
 		jump_buffer = 0.0
 		coyote = 0.0
 		jumping = true
+	elif jump_buffer > 0.0 and air_jumps > 0 and not is_on_floor() and _pressed("jump"):
+		# Updraft Charm: one more jump in the air, 70 % of the height (v = sqrt(0.7) x a full jump)
+		velocity.y = JUMP_VELOCITY * sqrt(AIR_JUMP_HEIGHT)
+		air_jumps -= 1
+		jump_buffer = 0.0
+		jumping = true
+		fall_peak_y = global_position.y
+		_puff(global_position + Vector2(0, SIZE.y * 0.5))
 
 func _handle_actions() -> void:
 	if _pressed("light"):
@@ -376,6 +504,8 @@ func _handle_actions() -> void:
 		_start_attack(0, true)
 	elif _pressed("dodge"):
 		_start_dodge()
+	elif _pressed("grapple") and has_fx("grapple_tiles"):
+		start_grapple(grapple_aim())
 	elif _pressed("parry"):
 		_start_parry()
 	else:
@@ -454,10 +584,80 @@ func _start_dodge() -> void:
 		facing = 1 if dir > 0.0 else -1
 	iframes = DODGE_IFRAMES
 	Sfx.play("dodge")
+	dashing = g("dash_tiles") > 0.0 and dash_cd <= 0.0
+	if dashing:   # Ember Sprint: this dodge covers 3 tiles; 1.2 s cooldown (plain dodges in between)
+		dash_cd = g("dash_cd", 1.2)
+		_puff(global_position + Vector2(0, SIZE.y * 0.5))
 	_set_state(S.DODGE)
 
+func dash_speed() -> float:
+	return g("dash_tiles") * World.TILE / DODGE_TIME
+
+# --- Grapple Vine ------------------------------------------------------------------------------------------------
+func grapple_range() -> float:
+	return g("grapple_tiles") * World.TILE
+
+## A solid tile within 8 tiles: the mouse cell (PC), else the first solid cell up the facing diagonal, then straight
+## up, then straight ahead. (-1, -1) = none.
+func grapple_aim() -> Vector2i:
+	if world == null:
+		return Vector2i(-1, -1)
+	if use_mouse_aim:
+		var mc := World.to_cell(get_global_mouse_position())
+		return mc if can_grapple(mc) else Vector2i(-1, -1)
+	var o := global_position + Vector2(0, -SIZE.y * 0.25)
+	for d: Vector2 in [Vector2(facing, -1).normalized(), Vector2(0, -1), Vector2(facing, 0)]:
+		var step := 8.0
+		while step <= grapple_range():
+			var c := World.to_cell(o + d * step)
+			if world.is_solid_cell(c):
+				return c if can_grapple(c) else Vector2i(-1, -1)
+			step += 8.0
+	return Vector2i(-1, -1)
+
+func can_grapple(c: Vector2i) -> bool:
+	return has_fx("grapple_tiles") and world != null and c.x >= 0 and world.is_solid_cell(c) \
+		and (World.cell_center(c) - global_position).length() <= grapple_range() + 0.01
+
+func start_grapple(c: Vector2i) -> bool:
+	if not can_grapple(c) or state != S.FREE:
+		return false
+	grapple_cell = c
+	var cc := World.cell_center(c)
+	# hang just off the tile face nearest the hero (stops beside / under it, not inside)
+	var d := (global_position - cc)
+	var off := Vector2(signf(d.x) * (World.TILE * 0.5 + SIZE.x * 0.5 + 1.0), 0) if absf(d.x) > absf(d.y) else Vector2(0, signf(d.y) * (World.TILE * 0.5 + SIZE.y * 0.5 + 1.0))
+	grapple_anchor = cc + off
+	grapple_on = true
+	grapple_t = 0.0
+	_grapple_stuck = 0
+	jumping = false
+	Sfx.play("dodge")
+	return true
+
+func _tick_grapple(delta: float) -> void:
+	grapple_t += delta
+	var to := grapple_anchor - global_position
+	var before := global_position
+	if to.length() <= 6.0 or _pressed("jump") or _pressed("dodge") or grapple_t > grapple_range() / GRAPPLE_SPEED + 0.5:
+		end_grapple()
+		return
+	velocity = to.normalized() * minf(GRAPPLE_SPEED, to.length() / delta)
+	move_and_slide()
+	_grapple_stuck = _grapple_stuck + 1 if global_position.distance_to(before) < 0.5 else 0
+	if _grapple_stuck >= 3:
+		end_grapple()
+	_prev_pos = global_position
+	fall_peak_y = global_position.y
+
+func end_grapple() -> void:
+	grapple_on = false
+	velocity = Vector2(velocity.x * 0.3, minf(velocity.y, 0.0) * 0.3)
+	fall_peak_y = global_position.y
+	coyote = COYOTE_TIME   # a short window to jump off the vine
+
 func _start_parry() -> void:
-	parry_timer = Settings.parry_window() * parry_mult
+	parry_timer = Settings.parry_window() * parry_mult + g("parry_frames") / 60.0   # Steadyhand Locket: +1 frame
 	_set_state(S.PARRY)
 
 ## Called by an enemy attack whose hitbox overlaps us. Returns "parried"/"dodged"/"jumped"/"hit"/"ignored".
@@ -494,6 +694,9 @@ func receive_attack(atk: Dictionary, attacker: Node) -> String:
 	if mercy > 0.0:
 		return "ignored"
 	take_damage(float(atk.get("damage", 10.0)) * incoming_mult, Vector2(signf(global_position.x - attacker.global_position.x) * 140.0, -120.0))
+	# Bramble Brooch: a little damage back (never to raiders: gear leaves the raid balance alone)
+	if g("thorns") > 0.0 and attacker is Enemy and not (attacker as Enemy).raider and not (attacker as Enemy).is_dead():
+		(attacker as Enemy).take_hit(g("thorns"), Vector2.ZERO, {"source": self, "thorns": true})
 	last_result = "hit"
 	return last_result
 
@@ -537,6 +740,9 @@ func _respawn() -> void:
 	status = StatusSet.new()
 	global_position = spawn_point
 	velocity = Vector2.ZERO
+	grapple_on = false
+	fall_peak_y = spawn_point.y
+	_prev_pos = spawn_point
 	_set_state(S.FREE)
 	hp_changed.emit(hp, max_hp)
 
@@ -606,7 +812,7 @@ func _handle_building(delta: float) -> void:
 				back_t = 0.0
 			world.set_highlight(bwt, true, back_t)
 			if mining:
-				back_t += delta / BACK_WALL_HARDNESS
+				back_t += delta / BACK_WALL_HARDNESS * (1.0 + g("mine_speed"))
 				if back_t >= 1.0:
 					mine_back_wall(bwt)
 					back_t = 0.0
@@ -622,7 +828,7 @@ func _handle_building(delta: float) -> void:
 			ok = false
 		else:
 			var before := mine_t
-			mine_t += delta / maxf(hard, 0.05)
+			mine_t += delta / maxf(hard, 0.05) * (1.0 + g("mine_speed"))   # Ironbark Pick Charm +30 %
 			if int(before * 3.0) != int(mine_t * 3.0) or before == 0.0:   # ~3 pick strikes per block
 				var tid := world.get_tile(target)
 				Sfx.play("pickaxe_stone" if tid in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
@@ -644,7 +850,7 @@ func _aim_dir() -> Vector2i:
 
 func _mouse_cell() -> Vector2i:
 	var c := World.to_cell(get_global_mouse_position())
-	if (World.cell_center(c) - global_position).length() > MINE_REACH * World.TILE:
+	if (World.cell_center(c) - global_position).length() > mine_reach() * World.TILE:
 		return Vector2i(-1, -1)
 	return c
 
@@ -653,13 +859,15 @@ var touch_cell := Vector2i(-1, -1)
 var touch_mining := false
 
 func in_reach(c: Vector2i) -> bool:
-	return c.x >= 0 and (World.cell_center(c) - global_position).length() <= MINE_REACH * World.TILE
+	return c.x >= 0 and (World.cell_center(c) - global_position).length() <= mine_reach() * World.TILE
 
 ## A finger tapped world cell `c`: a solid tile in reach starts a mine job, an empty one places the selected item.
 ## Returns "mine" / "place" / "" (out of reach or nothing to do).
 func touch_tap(c: Vector2i) -> String:
-	if world == null or input_locked or not in_reach(c):
+	if world == null or input_locked:
 		return ""
+	if not in_reach(c):
+		return "grapple" if can_grapple(c) and start_grapple(c) else ""   # Grapple Vine: tap a tile up to 8 tiles away
 	use_mouse_aim = false
 	if world.get_tile(c) != WorldGen.AIR:
 		if float(GameData.block(world.get_tile(c)).get("hardness", 0.5)) < 0.0:
@@ -685,7 +893,7 @@ func auto_aim_cell() -> Vector2i:
 	var me := World.to_cell(global_position)
 	var best := Vector2i(-1, -1)
 	var best_d := INF
-	var r := int(ceil(MINE_REACH))
+	var r := int(ceil(mine_reach()))
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var c := me + Vector2i(dx, dy)
@@ -897,6 +1105,33 @@ func _draw() -> void:
 		draw_rect(Rect2(-8, 8, 16, 5), Color(0.3, 0.3, 0.35, 0.8))
 		return
 	_draw_aoe_preview()
+	var dust := RaidPiece.strip("res://assets/fx/gear/fx_dust_puff.png")
+	for pf: Dictionary in puffs:   # Squid's 3-frame dust puff (12 fps, ~0.25 s, never brightens), pivot bottom centre
+		var at: Vector2 = (pf.at as Vector2) - global_position
+		if dust:
+			var fr := clampi(int((0.25 - float(pf.t)) * 12.0), 0, 2)
+			draw_texture_rect_region(dust, Rect2(at - Vector2(16, 29), Vector2(32, 32)), Rect2(fr * 32, 0, 32, 32))
+		else:
+			for k in 3:
+				draw_rect(Rect2(at + Vector2(-6 + k * 4, -2 - (k % 2) * 2), Vector2(3, 3)), Color(0.78, 0.72, 0.64, 0.5))
+	if grapple_on:   # Squid's vine: the segment tiled along the line (steady, no sway) + the thorn hook at the anchor
+		var o := Vector2(0, -6)
+		var tip := World.cell_center(grapple_cell) - global_position
+		var seg := RaidPiece.strip("res://assets/fx/gear/fx_grapple_vine_seg.png")
+		var hook := RaidPiece.strip("res://assets/fx/gear/fx_grapple_vine_tip.png")
+		var ln := (tip - o).length()
+		if seg and hook and ln > 8.0:
+			draw_set_transform(o, (tip - o).angle(), Vector2.ONE)
+			var x := 0.0
+			while x < ln - 6.0:
+				var w := minf(32.0, ln - 6.0 - x)
+				draw_texture_rect_region(seg, Rect2(x, -4, w, 8), Rect2(0, 0, w, 8))
+				x += 32.0
+			draw_texture_rect_region(hook, Rect2(ln - 6.0, -8, 16, 16), Rect2(0, 0, 16, 16))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_line(o, tip, Color("#5e8a4a"), 1.0)
+
 	if state == S.DODGE:   # afterimages: shape cue, low alpha
 		for i in 3:
 			draw_rect(Rect2(Vector2(-5 - f * (6 + i * 6), -13), Vector2(10, 26)), Color(0.6, 0.8, 1.0, 0.14 - i * 0.04))
@@ -924,9 +1159,9 @@ func _draw() -> void:
 		var fr: int = doll.current_frame() if doll else 0
 		if fr >= 2 and fr <= 4:
 			var palm := cast_glyph_anchor()
-			var g := 2.0 + float(fr - 1)
-			draw_colored_polygon(PackedVector2Array([palm + Vector2(0, -g), palm + Vector2(g, 0), palm + Vector2(0, g), palm + Vector2(-g, 0)]), Color(col, 0.9))
-			draw_arc(palm, g + 2.0, 0, TAU, 12, Color(1, 1, 1, 0.6), 1.0)
+			var gs := 2.0 + float(fr - 1)
+			draw_colored_polygon(PackedVector2Array([palm + Vector2(0, -gs), palm + Vector2(gs, 0), palm + Vector2(0, gs), palm + Vector2(-gs, 0)]), Color(col, 0.9))
+			draw_arc(palm, gs + 2.0, 0, TAU, 12, Color(1, 1, 1, 0.6), 1.0)
 
 ## Doll frame point (44, 30) -> player local space (doll at (0, 13), pivot (32, 56)), mirrored by facing.
 func cast_glyph_anchor() -> Vector2:

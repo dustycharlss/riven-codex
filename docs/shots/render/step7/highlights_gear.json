@@ -1,0 +1,38 @@
+{
+ "cap": 246,
+ "shots": {
+  "gear_hero": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 0,
+   "emissive_px": 79,
+   "first_bad": []
+  },
+  "glide": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 0,
+   "emissive_px": 79,
+   "first_bad": []
+  },
+  "grapple": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 0,
+   "emissive_px": 79,
+   "first_bad": []
+  },
+  "anvil": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 0,
+   "emissive_px": 79,
+   "first_bad": []
+  }
+ },
+ "ok": true
+}

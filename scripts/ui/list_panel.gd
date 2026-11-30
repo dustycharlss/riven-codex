@@ -50,7 +50,10 @@ static func ui_tex(name: String) -> Texture2D:
 	return _ui[name]
 
 static func icon_tex(id: String) -> Texture2D:
-	return ui_tex("res://assets/icons/%s.png" % String(ICON_ALIAS.get(id, id)))
+	if id == "":
+		return null
+	var t := ui_tex("res://assets/icons/%s.png" % String(ICON_ALIAS.get(id, id)))
+	return t if t else ui_tex("res://assets/icons/placeholder/%s.png" % id)   # gear placeholders until Squid's icons land
 
 static func clear_cache() -> void:
 	_ui.clear()
@@ -341,7 +344,7 @@ func _row_button(r: Dictionary) -> Button:
 	b.modulate = Color.WHITE if bool(r.enabled) else Color(0.55, 0.55, 0.58)
 	skin_button(b, "row_44_normal", 6, "row_44_selected", "row_44_dim", "row_44_hover")
 	b.tooltip_text = "%s  %s  %s" % [r.name, r.info, r.price]
-	var itex := icon_tex(String(r.id))
+	var itex := icon_tex(String(r.get("icon_id", r.id)))
 	var icon: Control
 	if itex:   # Squid's 32x32 icons (assets/icons)
 		icon = _icon_rect(itex, Vector2(32, 32))

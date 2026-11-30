@@ -1,0 +1,221 @@
+## Wearables + trinkets (data/gear.json, Chaz milestone 2026-11-30). Three wearable slots (head / body / feet) and two
+## trinket slots, a third after the first boss. Equipped gear lives on the CharacterData (`gear`), owned-but-unworn
+## pieces sit in the pack (inventory, item id = gear id). The same trinket can't be worn twice. Effects (`fx`) are
+## summed into one dictionary the Player, Deck and HUD read; raiders and raid paths never see any of it.
+## Recipes: tier 1 by hand or at the bench, tier 2 at the Tinker's Anvil; "trader" recipes must be learned from the
+## Peddler first (2 seeded per dawn), "requires" needs that item owned (kept).
+class_name Gear
+extends RefCounted
+
+const WEAR := ["head", "body", "feet"]
+const SLOTS := ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3"]
+const MATERIALS := ["rime_shard", "ember_resin"]
+
+static func items() -> Dictionary:
+	return GameData.gear.get("items", {})
+
+static func def(id: String) -> Dictionary:
+	return items().get(id, {})
+
+static func is_gear(id: String) -> bool:
+	return items().has(id)
+
+static func name_of(id: String) -> String:
+	if is_gear(id):
+		return String(def(id).name)
+	if id.begins_with("recipe_") and is_gear(id.trim_prefix("recipe_")):
+		return "%s recipe" % name_of(id.trim_prefix("recipe_"))
+	var m: Dictionary = GameData.gear.get("materials", {}).get(id, {})
+	return String(m.get("name", id.capitalize()))
+
+static func stat_line(id: String) -> String:
+	return String(def(id).get("stat", ""))
+
+static func slot_kind(slot: String) -> String:
+	return "trinket" if slot.begins_with("trinket") else slot
+
+## A fresh equipment table (old saves migrate to this: every slot empty).
+static func empty() -> Dictionary:
+	return {"head": "", "body": "", "feet": "", "trinket_1": "", "trinket_2": "", "trinket_3": ""}
+
+static func trinket_slots(ch: CharacterData) -> int:
+	var g: Dictionary = GameData.gear
+	if ch != null and boss_beaten(ch):
+		return int(g.get("trinket_slots_after_boss", 3))
+	return int(g.get("trinket_slots", 2))
+
+## The first boss (Embercantor) is down: the character's own record, or it learned Downbeat (old saves).
+static func boss_beaten(ch: CharacterData) -> bool:
+	return ch != null and (ch.bosses_beaten.has("embercantor") or ch.collection.has("downbeat"))
+
+static func slot_open(ch: CharacterData, slot: String) -> bool:
+	if slot_kind(slot) != "trinket":
+		return true
+	return int(slot.trim_prefix("trinket_")) <= trinket_slots(ch)
+
+static func worn(ch: CharacterData) -> Array:
+	var out: Array = []
+	if ch == null:
+		return out
+	for s: String in SLOTS:
+		var id := String(ch.gear.get(s, ""))
+		if id != "" and slot_open(ch, s):
+			out.append(id)
+	return out
+
+static func is_worn(ch: CharacterData, id: String) -> bool:
+	return worn(ch).has(id)
+
+## Summed effects of everything worn (numbers add, flags OR).
+static func fx(ch: CharacterData) -> Dictionary:
+	var out := {}
+	for id: String in worn(ch):
+		var f: Dictionary = def(id).get("fx", {})
+		for k: String in f:
+			if typeof(f[k]) == TYPE_BOOL:
+				out[k] = bool(out.get(k, false)) or bool(f[k])
+			else:
+				out[k] = float(out.get(k, 0.0)) + float(f[k])
+	return out
+
+## Put `id` from the pack on. Wearables swap with what is in their slot (it goes back to the pack); a trinket takes the
+## first free open trinket slot. "" or why not.
+static func equip(p: Player, id: String) -> String:
+	var ch := p.character
+	if ch == null or not is_gear(id):
+		return "Not wearable"
+	if int(p.inventory.get(id, 0)) <= 0:
+		return "Not in your pack"
+	var kind := String(def(id).slot)
+	var slot := ""
+	if kind == "trinket":
+		if is_worn(ch, id):
+			return "Already wearing one"
+		for i in range(1, trinket_slots(ch) + 1):
+			if String(ch.gear.get("trinket_%d" % i, "")) == "":
+				slot = "trinket_%d" % i
+				break
+		if slot == "":
+			return "Trinket slots full"
+	else:
+		slot = kind
+		var old := String(ch.gear.get(slot, ""))
+		if old != "":
+			p.add_item(old, 1)
+	p.inventory[id] = int(p.inventory[id]) - 1
+	if int(p.inventory[id]) <= 0:
+		p.inventory.erase(id)
+	ch.gear[slot] = id
+	p.gear_changed()
+	return ""
+
+static func unequip(p: Player, slot: String) -> String:
+	var ch := p.character
+	if ch == null or String(ch.gear.get(slot, "")) == "":
+		return "Nothing there"
+	var id := String(ch.gear[slot])
+	ch.gear[slot] = ""
+	p.add_item(id, 1)
+	p.gear_changed()
+	return ""
+
+## Paper-doll overlays for the worn wearables: [{layer, variant, stops (4 Colors), slot, id}] (Squid's wearables batch:
+## assets/player/layers/<layer>/<variant>, palette = the 4x1 swatch in assets/player/palettes/gear, mirrored in gear.json).
+static func overlays(ch: CharacterData) -> Array:
+	var out: Array = []
+	if ch == null:
+		return out
+	for slot: String in WEAR:
+		var id := String(ch.gear.get(slot, ""))
+		if id == "":
+			continue
+		var d := def(id)
+		var stops: Array = (d.get("palette", ["#222222", "#555555", "#888888", "#bbbbbb"]) as Array).map(func(h): return Color(String(h)))
+		for ov: Array in d.get("overlay", []):
+			out.append({"layer": String(ov[0]), "variant": String(ov[1]), "stops": stops, "slot": slot, "id": id})
+	return out
+
+# --- recipes ----------------------------------------------------------------------------------------------------
+static func station(id: String) -> String:
+	return String(def(id).get("station", "bench"))
+
+static func known(ch: CharacterData, id: String) -> bool:
+	return not bool(def(id).get("trader", false)) or (ch != null and ch.gear_recipes.has(id))
+
+static func owns(p: Player, id: String) -> bool:
+	return int(p.inventory.get(id, 0)) > 0 or (p.character != null and is_worn(p.character, id))
+
+## Recipes a station shows: hand = hand only, bench = hand + bench, anvil = anvil only.
+static func recipes_at(st: String) -> Array:
+	var out: Array = []
+	for id: String in items():
+		var s := station(id)
+		if (st == "anvil" and s == "anvil") or (st == "bench" and s in ["hand", "bench"]) or (st == "hand" and s == "hand"):
+			out.append(id)
+	return out
+
+static func cost_text(id: String) -> String:
+	var parts: Array = []
+	var c: Dictionary = def(id).get("craft", {})
+	for k: String in c:
+		parts.append("%d %s" % [int(c[k]), k])
+	return ", ".join(parts)
+
+## "" if `id` can be made at station `st` now, else why not.
+static func why_not(main: Node, id: String, st: String) -> String:
+	if not is_gear(id):
+		return "Unknown recipe"
+	if main.raids and main.raids.state == "active":
+		return "Not during a raid"
+	if not recipes_at(st).has(id):
+		return "Needs the Tinker's Anvil" if station(id) == "anvil" else "Needs a bench"
+	var p: Player = main.player
+	if not known(p.character, id):
+		return "Recipe unknown (the Peddler sells it)"
+	var req := String(def(id).get("requires", ""))
+	if req != "" and not owns(p, req):
+		return "Needs %s" % name_of(req)
+	var c: Dictionary = def(id).get("craft", {})
+	for k: String in c:
+		if int(p.inventory.get(k, 0)) < int(c[k]):
+			return "Need %d %s" % [int(c[k]), k]
+	return ""
+
+static func craft(main: Node, id: String, st: String) -> String:
+	var why := why_not(main, id, st)
+	if why != "":
+		if Sfx.play("craft_fail") < 0:
+			Sfx.play("ui_click")
+		return why
+	var p: Player = main.player
+	var c: Dictionary = def(id).get("craft", {})
+	for k: String in c:
+		p.inventory[k] = int(p.inventory[k]) - int(c[k])
+		if int(p.inventory[k]) <= 0:
+			p.inventory.erase(k)
+	p.add_item(id, 1)
+	if Sfx.play("craft_succeed") < 0:
+		Sfx.play("ui_click")
+	return ""
+
+# --- the Peddler's recipes (2 seeded per dawn) ----------------------------------------------------------------
+static func trader_pool() -> Array:
+	var out: Array = []
+	for id: String in items():
+		if bool(def(id).get("trader", false)):
+			out.append(id)
+	out.sort()
+	return out
+
+static func recipe_price(id: String) -> int:
+	return int(GameData.gear.get("recipe_price", {}).get(id, 30))
+
+## Two recipe ids for this roll (seeded), skipping ones the visitor already knows when it can.
+static func roll_recipes(rng: RandomNumberGenerator, ch: CharacterData) -> Array:
+	var pool := trader_pool().filter(func(id): return ch == null or not ch.gear_recipes.has(id))
+	if pool.size() < 2:
+		pool = trader_pool()
+	var out: Array = []
+	while out.size() < 2 and not pool.is_empty():
+		out.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
+	return out

@@ -367,6 +367,32 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
 - **Enemy AI** (`Enemy._chase`, data `enemies.json` "ai"): pattern melee / ranged / rusher, a range band and a rest pause; sub-state
   `ai` idle / approach / hold / strafe / retreat / rest inside S.CHASE, WINDUP / RECOVERY for the attack.
 
+## Step 7: gear (`scripts/systems/gear.gd`, `data/gear.json`)
+- **Slots** on `CharacterData.gear`: head / body / feet + trinket_1..3 (the 3rd opens when `bosses_beaten` has the Embercantor
+  or the downbeat card is owned). Unworn pieces live in the pack (inventory ints). One of each trinket at a time.
+  `Gear.equip / unequip` -> `Player.gear_changed()` (lamp, deck gain / hand size, doll overlays). `Gear.fx(ch)` sums
+  numbers and ORs flags; `Player.g(key)` / `has_fx(key)` read them.
+- **Effects** (Player): run_speed, safe_fall_tiles (fall damage is new: safe 12 tiles, 4 HP / tile, never lethal),
+  air_jumps (second jump at 70 % height), glide (Jump held while falling, fall <= MAX_FALL / 3), grapple_tiles (pull to a
+  solid tile <= 8 tiles, 220 px/s, normal camera follow), ice_grip + wall_cling_s, dash_tiles + dash_cd (Ember Sprint),
+  lamp_tiles (steady PointLight2D), reach_tiles, magnet_tiles (Drop), mine_speed, compass (HUD edge arrow,
+  `Settings.compass_mode` home / biome / off, `CharacterData.visited_biomes`), raidbell_s (bell beside the raid pip),
+  hand_size (6 cards -> 52 px chips, same footprint), charge_gain, thorns (non-raider foes only), parry_frames.
+  stack_bonus is data only: the pack has no stack cap yet.
+- **Crafting**: station hand / bench / anvil (`Gear.recipes_at`, `why_not`, `craft`). Bench panel "gear" tab, the C hand menu
+  lists hand gear, `AnvilPanel` = the Tinker's Anvil (slice bench recipe `tinker_anvil`, house tab, 1 per lot, furniture:
+  never part of room validity). Trader recipes: `Shop.roll` adds 2 seeded `recipe_<id>` entries (drawn after the
+  older stock so old shelves keep their seeded counts); each dawn restock replaces them; buying learns
+  `CharacterData.gear_recipes`.
+- **Materials**: rime_shard (natural ice blocks; non-raider Glasschoir 0-1; any non-raider foe dying in the Frost reach 1),
+  ember_resin (1 in 3 Ashwood trunk cells, decided by the cell + seed).
+- **Inventory panel** (`InventoryPanel`, V / touch PACK / Pause > Inventory): tabs Worn / Gear / Pack, 44 px rows, steady
+  stat line in the row and the right column, Equip / Take off / Select, compass arrow toggle.
+- **Doll overlays** (`PaperDoll.set_gear`): Squid's wearables batch in `assets/player/layers/{boots,cape_back,cape_front,pack,headwear}/<id>`
+  (same rig, frames, pivots, body types); boots / cape replace the creator piece while worn, pack goes after top,
+  headwear after hair; item palettes `assets/player/palettes/gear`; _e masks get a steady unshaded twin.
+- **Saves**: old characters load with empty slots; wrong-slot / doubled pieces go back to the pack; unknown ids drop.
+
 ## Tiles
 Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision polygon on TileSet physics layer 1
 (`TilesetBuilder.LEAF_TOP_LAYER` = 8). Only the player's mask has it; down + jump drops through (0.25 s). Ice friction

@@ -14,6 +14,7 @@ var text_scale: float = 1.0           # 0.85 | 1.0 | 1.25 | 1.5 (menus)
 var reduce_motion: bool = false       # creator preview: no auto-turn; outline pulse steady; weather motes off
 var weather_visuals: bool = true      # Relentless weather sheets / motes (F6). Colour lerp stays either way.
 var bloom: float = 0.0                # 0..1 glow slider (comfort menu); default OFF — the user is motion-sick
+var compass_mode: String = "home"   # Pathfinder Compass arrow: home | biome (nearest unexplored) | off
 var light_flicker: bool = false       # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
 var haze: bool = true                 # soft distance haze on the far parallax (ruins / hills) only; the world never hazes
 var gfx_quality: String = "auto"      # auto | full | low. auto = full on desktop, mobile tier on phones (low if over budget)
@@ -24,7 +25,7 @@ var touch_left_handed: bool = false
 var touch_dpad: bool = false
 var touch_auto_aim: bool = false
 var cfg_path := "user://settings.cfg"
-const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim"]
+const SAVED := ["compass_mode", "camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \

@@ -2255,7 +2255,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var hand_ids: Array = (main.bench_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
 	main.bench_ui.close_panel()
 	await frames(1)
-	check("hand crafting (C / pause Craft, no bench): torch + wood back wall only; candle + stone back wall need the bench", hand_why == "" and hand_ids == ["torch", "backwall_wood"] and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
+	check("hand crafting (C / pause Craft, no bench): torch + wood back wall only; candle + stone back wall need the bench", hand_why == "" and hand_ids.filter(func(i): return not Gear.is_gear(i)) == ["torch", "backwall_wood"] and hand_ids.filter(func(i): return Gear.is_gear(i)) == Gear.recipes_at("hand") and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
 	# --- a test room off the lot: torches, candle, back walls ---
 	var rx := w.gen.spawn_cell.x + 40
 	var ry := w.surface_y(rx) - 12
@@ -2393,7 +2393,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	check("raids: holes in a back wall never let raiders in (paths, spawns, solids, built walls, wall holes unchanged; starter house still valid)", before == after and not solid_any and lot_cells.size() > 4 and bool(st_hr.ok), "%s %s" % [before, after])
 	# touch: PUT places the selected back wall, holding DIG takes it down (same actions the touch buttons fire)
 	var tc: CanvasLayer = main.touch
-	var tb_ok: bool = tc.call("button", "use") != null and (tc.call("button", "cycle_block") as TouchScreenButton).action == "cycle_block"
+	var tb_ok: bool = tc.call("button", "use") != null and (tc.call("button", "inventory") as TouchScreenButton).action == "inventory"
 	p.use_mouse_aim = false
 	p.input_locked = false
 	p.facing = 1
@@ -3130,6 +3130,7 @@ func _render_pass(p: Player, w: World) -> void:
 	check("touch: the floating stick base never drops onto the card row / deck readout (origin y <= rest 262, on screen)", so.y <= 262.0 and so.y - 48.0 >= 0.0 and preload("res://scripts/ui/touch_controls.gd").stick_origin(Vector2(10, 200)).x >= 48.0, str(so))
 	await _step6_spells(p)
 	await _step6_ai(p)
+	await _step7_gear(p)
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -4142,7 +4143,7 @@ func _step6_touch(p: Player) -> void:
 	# --- hit areas: a finger on each button's centre presses it, 3 px outside its edge does not
 	var hit_bad: Array = []
 	var n_idx := 10
-	for k: String in ["jump", "light", "dodge", "parry", "heavy", "pause", "cycle_block", "hand_craft", "inspect_room"]:
+	for k: String in ["jump", "light", "dodge", "parry", "heavy", "pause", "inventory", "hand_craft", "inspect_room"]:
 		var r: Rect2 = tc.button_rect(k)
 		var b: TouchScreenButton = tc.call("button", k)
 		_touch(n_idx, r.get_center(), true)
@@ -4603,3 +4604,395 @@ func _step6_ai(p: Player) -> void:
 	p.mercy = 0.0
 	p.hp = p.max_hp
 	await frames(2)
+
+## Step 7 gear (Chaz 10:25): slots, equip / unequip, recipes + the anvil, mobility (double jump, glide, grapple, ice
+## grip, cling, dash), utility (lamp, reach, magnet, compass, Raidbell), combat trinkets, saves, the touch equip UI.
+func _gear_box(p: Player, w: int, h: int) -> Vector2i:
+	var c := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 + 2.0))
+	for x in range(c.x - w, c.x + w + 1):
+		main.world.set_tile(Vector2i(x, c.y), WorldGen.STONE)
+		for dy in range(1, h + 1):
+			main.world.set_tile(Vector2i(x, c.y - dy), WorldGen.AIR)
+	return c
+
+func _land(p: Player) -> void:
+	for i in 90:
+		await frames(1)
+		if p.is_on_floor() and p.velocity.y >= 0.0:
+			break
+
+func _rise(p: Player, double := false) -> float:
+	var y0 := p.global_position.y
+	var top := y0
+	p.inject_hold("jump", true)
+	p.inject_press("jump")
+	var pressed2 := false
+	var y2 := 0.0
+	var top2 := 0.0
+	for i in 120:
+		await frames(1)
+		top = minf(top, p.global_position.y)
+		if double and not pressed2 and p.velocity.y >= 0.0 and i > 3:
+			pressed2 = true
+			y2 = p.global_position.y
+			top2 = y2
+			p.inject_press("jump")
+		elif pressed2:
+			top2 = minf(top2, p.global_position.y)
+		if i > 3 and p.is_on_floor():
+			break
+	p.inject_hold("jump", false)
+	return (y2 - top2) if double else (y0 - top)
+
+func _step7_gear(p: Player) -> void:
+	await _close_ui(p)
+	var ch: CharacterData = p.character
+	var keep_gear: Dictionary = ch.gear.duplicate()
+	var keep_inv: Dictionary = p.inventory.duplicate()
+	var keep_rec: Array = ch.gear_recipes.duplicate()
+	var keep_boss: Array = ch.bosses_beaten.duplicate()
+	var keep_coll: Dictionary = ch.collection.duplicate()
+	var keep_pos := p.global_position
+	var keep_hp := p.hp
+	ch.gear = Gear.empty()
+	ch.bosses_beaten = []
+	ch.collection.erase("downbeat")
+	p.gear_changed()
+	# --- data: 16 items, 3 wearable + 3 trinket slots, every recipe 2-4 existing / new materials, every stat line
+	var known_mats := ["wood", "stone", "cutstone", "ember_ore", "ash_coin", "rime_shard", "ember_resin"]
+	var data_ok := Gear.items().size() == 16
+	var bad: Array = []
+	for id: String in Gear.items():
+		var d := Gear.def(id)
+		var c: Dictionary = d.get("craft", {})
+		var mats_ok := c.size() >= 2 and c.size() <= 4 and c.keys().all(func(k): return k in known_mats)
+		if not mats_ok or String(d.get("stat", "")) == "" or not String(d.slot) in ["head", "body", "feet", "trinket"] or not String(d.station) in ["hand", "bench", "anvil"]:
+			bad.append(id)
+	check("gear: 16 original items, 2-4 ingredients each from existing materials (+ rime shard, ember resin), each with a stat line", data_ok and bad.is_empty(), str(bad))
+	check("gear: slots head / body / feet + trinket 1-2 (3rd locked until the first boss)", Gear.SLOTS == ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3"] and Gear.trinket_slots(ch) == 2 and not Gear.slot_open(ch, "trinket_3"))
+	# --- equip / unequip
+	p.inventory = {"cinderstep_boots": 1, "frostgrip_spikes": 1, "updraft_charm": 2, "raidbell": 1, "deepreach_gloves": 1, "glasswing_cloak": 1, "miners_lamp_cap": 1, "keepers_satchel": 1}
+	var e1 := Gear.equip(p, "cinderstep_boots")
+	var boots_on: bool = e1 == "" and ch.gear.feet == "cinderstep_boots" and not p.inventory.has("cinderstep_boots")
+	var e2 := Gear.equip(p, "frostgrip_spikes")
+	var swap_ok: bool = e2 == "" and ch.gear.feet == "frostgrip_spikes" and int(p.inventory.get("cinderstep_boots", 0)) == 1
+	check("gear: equip a wearable from the pack; a second one in the same slot swaps the first back to the pack", boots_on and swap_ok, "%s / %s" % [e1, e2])
+	var t1 := Gear.equip(p, "updraft_charm")
+	var t2 := Gear.equip(p, "updraft_charm")
+	check("gear: the same trinket can't be worn twice", t1 == "" and t2 != "" and int(p.inventory.get("updraft_charm", 0)) == 1, t2)
+	var t3 := Gear.equip(p, "raidbell")
+	var t4 := Gear.equip(p, "deepreach_gloves")
+	check("gear: two trinket slots before the first boss (a third is refused)", t3 == "" and t4 != "" and ch.gear.trinket_2 == "raidbell", t4)
+	ch.bosses_beaten = ["embercantor"]
+	var t5 := Gear.equip(p, "deepreach_gloves")
+	check("gear: beating the Embercantor opens trinket slot 3", Gear.trinket_slots(ch) == 3 and t5 == "" and ch.gear.trinket_3 == "deepreach_gloves", t5)
+	var u1 := Gear.unequip(p, "trinket_2")
+	check("gear: unequip returns the piece to the pack and frees the slot", u1 == "" and ch.gear.trinket_2 == "" and int(p.inventory.get("raidbell", 0)) == 1, u1)
+	check("gear: Deepreach Gloves add 2 tiles of reach", is_equal_approx(p.mine_reach(), Player.MINE_REACH + 2.0), str(p.mine_reach()))
+	# --- the paper doll: Squid's pieces replace the creator boots / cape; pack + headwear are new layers
+	Gear.equip(p, "glasswing_cloak")
+	Gear.equip(p, "miners_lamp_cap")
+	await frames(2)
+	var doll: PaperDoll = p.doll as PaperDoll
+	var gb := doll.gear_sprite("boots")
+	var doll_ok := gb != null and gb.visible and not (doll.layers["boots"] as AnimatedSprite2D).visible and doll.gear_sprite("cape_back") != null and doll.gear_sprite("cape_front") != null and doll.gear_sprite("headwear") != null
+	var hw_after_hair := doll.gear_sprite("headwear").get_index() > (doll.layers["hair"] as Node).get_index() if doll.gear_sprite("headwear") else false
+	var frames_ok := gb != null and gb.sprite_frames.has_animation(doll.anim) and gb.sprite_frames.get_frame_count(doll.anim) == doll.frame_count()
+	var art_ok := ResourceLoader.exists("res://assets/player/layers/boots/frostgrip_spikes/idle.png") and ResourceLoader.exists("res://assets/player/layers/headwear/miners_lamp_cap/idle.png")
+	check("gear: worn pieces draw on the hero (Squid's layers, same frames + pivot), boots replace the creator boots, the cap sits over the hair", doll_ok and hw_after_hair and frames_ok and art_ok)
+	Gear.unequip(p, "feet")
+	await frames(1)
+	check("gear: taking the boots off brings the creator boots back", doll.gear_sprite("boots") == null and (doll.layers["boots"] as AnimatedSprite2D).visible)
+	var lamp: PointLight2D = p.get("_lamp")
+	check("gear: Miner's Lamp Cap = a steady 5-tile light (no flicker: energy fixed)", lamp != null and lamp.enabled and is_equal_approx(p.g("lamp_tiles"), 5.0))
+	# --- recipes: stations, trader recipes, requires
+	p.inventory = {"wood": 40, "stone": 20, "cutstone": 30, "ember_ore": 20, "ash_coin": 200, "rime_shard": 10, "ember_resin": 10}
+	ch.gear = Gear.empty()
+	ch.gear_recipes = []
+	p.gear_changed()
+	var w_hand := Gear.why_not(main, "updraft_charm", "hand")
+	var w_bench_at_hand := Gear.why_not(main, "cinderstep_boots", "hand")
+	var w_anvil_at_bench := Gear.why_not(main, "glasswing_cloak", "bench")
+	var w_anvil := Gear.why_not(main, "glasswing_cloak", "anvil")
+	check("gear recipes: tier 1 by hand or at the bench, tier 2 only at the Tinker's Anvil", w_hand == "" and w_bench_at_hand != "" and w_anvil_at_bench == "Needs the Tinker's Anvil" and w_anvil == "", "%s|%s|%s|%s" % [w_hand, w_bench_at_hand, w_anvil_at_bench, w_anvil])
+	var w_vine := Gear.why_not(main, "grapple_vine", "bench")
+	Gear.craft(main, "updraft_charm", "hand")
+	var w_vine2 := Gear.why_not(main, "grapple_vine", "bench")
+	check("gear recipes: the Grapple Vine needs an Updraft Charm (kept, not used up)", w_vine.begins_with("Needs Updraft") and w_vine2 == "" and int(p.inventory.get("updraft_charm", 0)) == 1, w_vine)
+	var w_tr := Gear.why_not(main, "scribes_clasp", "anvil")
+	main.world.shop_state["__gear_test"] = {"stock": {"recipe_scribes_clasp": 1}, "restocks": 0}
+	var coins0 := int(p.inventory.ash_coin)
+	var b_ok := Shop.buy(main, "__gear_test", "recipe_scribes_clasp", 1)
+	var w_tr2 := Gear.why_not(main, "scribes_clasp", "anvil")
+	var b_again := Shop.buy(main, "__gear_test", "recipe_scribes_clasp", 1)
+	main.world.shop_state.erase("__gear_test")
+	check("gear recipes: a trader recipe is unknown until bought from the Peddler, then shows at its station", w_tr.begins_with("Recipe unknown") and b_ok == "" and w_tr2 == "" and coins0 - int(p.inventory.ash_coin) == Gear.recipe_price("scribes_clasp") and b_again != "" and Shop.sell_price("recipe_scribes_clasp") < 0, "%s / %s" % [w_tr, b_ok])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var st := Shop.roll(0, rng, ch)
+	var recs := st.keys().filter(func(k): return Shop.is_recipe(String(k)))
+	var rng2 := RandomNumberGenerator.new()
+	rng2.seed = 77
+	var st2 := Shop.roll(0, rng2, ch)
+	var pool_ok := recs.all(func(k): return Gear.trader_pool().has(String(k).trim_prefix("recipe_")))
+	check("gear recipes: the Peddler's shelf rolls 2 seeded trinket recipes (same seed, same recipes)", recs.size() == 2 and st == st2 and pool_ok, str(recs))
+	main.world.shop_state.erase("__gear_dawn")
+	Shop.ensure_stock(main.world, "__gear_dawn", 0, 4242, ch)
+	var before: Array = Shop.stock_of(main.world, "__gear_dawn").keys().filter(func(k): return Shop.is_recipe(String(k)))
+	var after: Array = []
+	var changed := false
+	for i in 6:
+		Shop.restock(main.world, "__gear_dawn", 0, 4242, ch)
+		after = Shop.stock_of(main.world, "__gear_dawn").keys().filter(func(k): return Shop.is_recipe(String(k)))
+		changed = changed or after != before
+	main.world.shop_state.erase("__gear_dawn")
+	check("gear recipes: each dawn replaces the two recipe slots (never more than 2)", after.size() == 2 and changed, "%s -> %s" % [before, after])
+	var cr := Gear.craft(main, "glasswing_cloak", "anvil")
+	check("gear recipes: crafting at the anvil spends the ingredients and puts the piece in the pack", cr == "" and int(p.inventory.get("glasswing_cloak", 0)) == 1 and int(p.inventory.rime_shard) == 6, cr)
+	# --- the Tinker's Anvil: a bench recipe, placeable furniture, never part of room validity
+	var ar := Bench.recipe("tinker_anvil")
+	check("Tinker's Anvil: made at the bench (house tab, 1 per lot), a placeable kit, not a light or a door (rooms ignore it)", not ar.is_empty() and String(ar.tab) == "house" and int(ar.max_per_lot) == 1 and not bool(ar.get("hand", false)) and "tinker_anvil" in RaidDirector.KITS and "tinker_anvil" in RaidPiece.FURNITURE and not "tinker_anvil" in Housing.LIGHT_KINDS)
+	main.anvil_ui.open_anvil()
+	await frames(1)
+	var a_ids: Array = (main.anvil_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
+	var a_small := _small_targets(main.anvil_ui, "anvil")
+	main.anvil_ui.close_panel()
+	await frames(1)
+	check("Tinker's Anvil: its panel lists the tier-2 gear only, every target >= 40 px", a_ids == Gear.recipes_at("anvil") and a_small.is_empty(), str(a_small))
+	# --- materials: natural ice drops a rime shard; Ashwood trunks give ember resin 1 in 3 (seeded)
+	var cc := World.to_cell(p.global_position) + Vector2i(3, -1)
+	main.world.set_tile(cc, WorldGen.ICE)
+	main.world.built.erase(cc)
+	var n0: int = main.world.get_children().filter(func(n): return n.get("item") == "rime_shard").size()
+	main.world.break_tile(cc)
+	var n1: int = main.world.get_children().filter(func(n): return n.get("item") == "rime_shard").size()
+	var rolls := 0
+	for x in 300:
+		rolls += 1 if main.world.resin_roll(Vector2i(x, 40)) else 0
+	check("materials: breaking natural ice drops a rime shard; about 1 in 3 Ashwood trunk cells hold ember resin", n1 == n0 + 1 and rolls > 70 and rolls < 130, "%d->%d, resin %d/300" % [n0, n1, rolls])
+	for n: Node in main.world.get_children():
+		if n.get("item") == "rime_shard":
+			n.queue_free()
+	# --- mobility on a cleared test pad
+	var pad := _gear_box(p, 10, 14)
+	p.global_position = World.cell_center(pad + Vector2i(0, -1)) + Vector2(0, World.TILE * 0.5 - Player.SIZE.y * 0.5 - 1.0)
+	p.velocity = Vector2.ZERO
+	p.state = Player.S.FREE
+	await _land(p)
+	var h1 := await _rise(p)
+	await _land(p)
+	var no_air := await _rise(p, true)
+	await _land(p)
+	ch.gear = Gear.empty()
+	p.inventory["updraft_charm"] = 1
+	Gear.equip(p, "updraft_charm")
+	await _land(p)
+	var h2 := await _rise(p, true)
+	await _land(p)
+	var ratio := h2 / maxf(h1, 1.0)
+	check("Updraft Charm: one extra jump in the air at ~70 % of a full jump (none without it)", no_air < 2.0 and ratio > 0.6 and ratio < 0.8, "full %.0f px, air %.0f px (%.2f), without %.0f" % [h1, h2, ratio, no_air])
+	# glide: hold Jump while falling -> capped at 1/3 of the max fall speed
+	p.inventory["glasswing_cloak"] = 1
+	Gear.equip(p, "glasswing_cloak")
+	var vmax := [0.0, 0.0]
+	for k in 2:
+		p.global_position.y -= World.TILE * 11
+		p.velocity = Vector2.ZERO
+		p.inject_hold("jump", k == 0)
+		for i in 50:
+			await frames(1)
+			if p.is_on_floor():
+				break
+			vmax[k] = maxf(vmax[k], p.velocity.y)
+		p.inject_hold("jump", false)
+		await _land(p)
+	check("Glasswing Cloak: holding Jump while falling glides at <= 1/3 max fall (falls faster without holding)", vmax[0] <= Player.GLIDE_FALL + 0.5 and vmax[0] > 0.0 and vmax[1] > Player.GLIDE_FALL + 20.0, "glide %.0f, plain %.0f, cap %.0f" % [vmax[0], vmax[1], Player.GLIDE_FALL])
+	# grapple: 8 tiles yes, 9 no; it pulls the hero to the tile at a moderate speed; the camera never zooms
+	p.inventory["grapple_vine"] = 1
+	Gear.equip(p, "grapple_vine")
+	await _land(p)
+	var pc := World.to_cell(p.global_position)
+	var k8 := 0
+	for k in range(3, 14):
+		if (World.cell_center(pc + Vector2i(0, -k)) - p.global_position).length() <= 8.0 * World.TILE:
+			k8 = k
+	var in8 := pc + Vector2i(0, -k8)
+	var out9 := pc + Vector2i(0, -(k8 + 1))
+	main.world.set_tile(out9, WorldGen.STONE)
+	var far_ok := p.can_grapple(out9) == false
+	main.world.set_tile(out9, WorldGen.AIR)
+	main.world.set_tile(in8, WorldGen.STONE)
+	var near_ok := p.can_grapple(in8)
+	var zoom0: Vector2 = main.camera.zoom if main.camera and main.camera.get("zoom") != null else Vector2.ONE
+	var g_ok := p.start_grapple(in8)
+	var vmax_g := 0.0
+	var zoom_same := true
+	for i in 120:
+		await frames(1)
+		vmax_g = maxf(vmax_g, p.velocity.length())
+		if main.camera and main.camera.get("zoom") != null:
+			zoom_same = zoom_same and main.camera.zoom == zoom0
+		if not p.grapple_on:
+			break
+	var reach := (World.cell_center(in8) - p.global_position).length()
+	check("Grapple Vine: a tile 8 tiles away can be grappled, 9 can't; the hero is pulled up to it at a moderate speed; the camera never zooms", far_ok and near_ok and g_ok and reach < World.TILE * 1.6 and vmax_g <= Player.GRAPPLE_SPEED + 1.0 and zoom_same, "k8=%d reach %.0f px, v %.0f" % [k8, reach, vmax_g])
+	main.world.set_tile(in8, WorldGen.AIR)
+	p.end_grapple()
+	await _land(p)
+	# ice grip + cling
+	var under := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 + 2.0))
+	main.world.set_tile(under, WorldGen.ICE)
+	ch.gear = Gear.empty()
+	p.gear_changed()
+	var f_plain := p.floor_friction()
+	p.inventory["frostgrip_spikes"] = 1
+	Gear.equip(p, "frostgrip_spikes")
+	var f_grip := p.floor_friction()
+	main.world.set_tile(under, WorldGen.STONE)
+	check("Frostgrip Spikes: no ice slip (full friction on ice) and a 1.5 s wall cling", f_plain < 0.9 and is_equal_approx(f_grip, 1.0) and is_equal_approx(p.g("wall_cling_s"), 1.5), "ice %.2f -> %.2f" % [f_plain, f_grip])
+	# fall damage: safe to 12 tiles; Cinderstep Boots to 20; never the last HP
+	ch.gear = Gear.empty()
+	p.gear_changed()
+	await _land(p)
+	var falls := []
+	for boots: bool in [false, true]:
+		if boots:
+			p.inventory["cinderstep_boots"] = 1
+			Gear.equip(p, "cinderstep_boots")
+		p.hp = p.max_hp
+		p.set("_prev_pos", p.global_position)
+		p.fall_peak_y = p.global_position.y - 15.0 * World.TILE
+		p.call("_track_fall", true)
+		falls.append(p.max_hp - p.hp)
+	p.hp = 3.0
+	p.set("_prev_pos", p.global_position)
+	p.fall_peak_y = p.global_position.y - 40.0 * World.TILE
+	p.call("_track_fall", true)
+	check("falls: 15 tiles costs 12 HP bare and nothing in Cinderstep Boots (safe to 20); a fall never kills", is_equal_approx(float(falls[0]), 12.0) and is_equal_approx(float(falls[1]), 0.0) and p.hp >= 1.0, str(falls))
+	p.hp = p.max_hp
+	check("Cinderstep Boots: +10 % run speed", is_equal_approx(p.g("run_speed"), 0.10))
+	# ember sprint: the dodge covers 3 tiles, then a 1.2 s cooldown
+	ch.gear = Gear.empty()
+	p.inventory["ember_sprint"] = 1
+	Gear.equip(p, "ember_sprint")
+	await _land(p)
+	p.facing = 1
+	var x0 := p.global_position.x
+	p.inject_press("dodge")
+	await frames(int(ceil(Player.DODGE_TIME * 60.0)) + 2)
+	var dx := absf(p.global_position.x - x0)
+	check("Ember Sprint: Dodge also moves ~3 tiles, then a 1.2 s cooldown", dx > World.TILE * 2.5 and dx < World.TILE * 3.6 and p.dash_cd > 0.9, "%.0f px, cd %.2f" % [dx, p.dash_cd])
+	await frames(80)
+	# combat trinkets
+	ch.gear = Gear.empty()
+	ch.bosses_beaten = ["embercantor"]
+	for id: String in ["scribes_clasp", "kindling_band", "steadyhand_locket"]:
+		p.inventory[id] = 1
+		Gear.equip(p, id)
+	await frames(2)
+	check("Scribe's Clasp: +1 hand size; Kindling Band: +10 % Charge gain; Steadyhand Locket: +1 parry frame", p.deck.hand.size() == 6 and is_equal_approx(p.deck.gain_mult, 1.1) and is_equal_approx(p.g("parry_frames"), 1.0), "%d %.2f" % [p.deck.hand.size(), p.deck.gain_mult])
+	var chips_ok := true
+	for i in 6:
+		var r: Rect2 = main.hud.chip_rect(i)
+		chips_ok = chips_ok and r.size.x >= 40.0 and r.position.x >= main.hud.chip_rect(0).position.x
+	var span6: float = main.hud.chip_rect(5).end.x - main.hud.chip_rect(0).position.x
+	check("six cards: the chips narrow to 52 px so the hand keeps its 5-card footprint (touch cluster + plate stay clear)", chips_ok and span6 <= 336.0 and is_equal_approx(main.hud.chip_rect(0).size.x, 52.0), str(span6))
+	Gear.unequip(p, "trinket_1")
+	await frames(1)
+	check("Scribe's Clasp off: back to 5 cards", p.deck.hand.size() == 5)
+	ch.gear = Gear.empty()
+	p.gear_changed()
+	# utility: Raidbell + compass
+	if main.raids:
+		var rs0: String = main.raids.state
+		var rn0: float = main.raids.next_raid_in_s
+		ch.gear["trinket_1"] = "raidbell"
+		p.gear_changed()
+		main.raids.state = "omen"
+		main.raids.next_raid_in_s = 15.0
+		var on15: bool = main.raids.raidbell_on()
+		main.raids.next_raid_in_s = 25.0
+		var on25: bool = main.raids.raidbell_on()
+		ch.gear["trinket_1"] = ""
+		p.gear_changed()
+		main.raids.next_raid_in_s = 15.0
+		var bare15: bool = main.raids.raidbell_on()
+		main.raids.state = rs0
+		main.raids.next_raid_in_s = rn0
+		check("Raidbell: a steady icon from 20 s before a raid (not at 25 s, not without the bell)", on15 and not on25 and not bare15)
+	ch.gear["trinket_1"] = "pathfinder_compass"
+	p.gear_changed()
+	var cm0: String = Settings.compass_mode
+	Settings.compass_mode = "home"
+	var sp0 := p.spawn_point
+	p.spawn_point = p.global_position + Vector2(40 * World.TILE, 0)
+	var arrow: Vector2 = main.hud.compass_pos()
+	Settings.compass_mode = "biome"
+	var tb: Vector2 = main.hud.compass_target()
+	Settings.compass_mode = "off"
+	var off: Vector2 = main.hud.compass_pos()
+	Settings.compass_mode = cm0
+	p.spawn_point = sp0
+	check("Pathfinder Compass: a steady arrow on the right HUD edge toward home, toward the nearest unexplored biome, or off", arrow != Vector2.INF and arrow.x > 600.0 and off == Vector2.INF and tb != Vector2.INF and "compass_mode" in Settings.SAVED, "%s %s" % [arrow, tb])
+	ch.gear = Gear.empty()
+	p.gear_changed()
+	# --- saves: an old character (no gear keys) loads with empty slots; bad entries go back to the pack
+	var old: Dictionary = ch.to_dict()
+	old.erase("gear")
+	old.erase("gear_recipes")
+	old.erase("bosses_beaten")
+	old.erase("visited_biomes")
+	var c_old := CharacterData.from_dict(old)
+	var odd: Dictionary = ch.to_dict()
+	odd["gear"] = {"head": "glasswing_cloak", "feet": "cinderstep_boots", "trinket_1": "raidbell", "trinket_2": "raidbell", "trinket_3": "no_such_thing"}
+	odd["gear_recipes"] = ["scribes_clasp", "bogus"]
+	var c_odd := CharacterData.from_dict(odd)
+	var rt := CharacterData.from_dict(c_odd.to_dict())
+	check("saves: an old character loads with empty gear slots; a wrong-slot or doubled piece goes back to the pack; unknown ids drop", c_old.gear == Gear.empty() and c_old.gear_recipes.is_empty() and c_odd.gear.head == "" and int(c_odd.inventory.get("glasswing_cloak", 0)) >= 1 and c_odd.gear.feet == "cinderstep_boots" and c_odd.gear.trinket_1 == "raidbell" and c_odd.gear.trinket_2 == "" and c_odd.gear.trinket_3 == "" and c_odd.gear_recipes == ["scribes_clasp"] and rt.gear == c_odd.gear, str(c_odd.gear))
+	# --- the touch equip UI: PACK opens the Inventory; every target >= 40 px; tap a row, its stat line stays; Equip
+	var touch_was: bool = Settings.show_touch_controls
+	Settings.show_touch_controls = true
+	main.apply_comfort()
+	await frames(2)
+	p.inventory["updraft_charm"] = 1
+	var tc: Node = main.touch
+	var pr: Rect2 = tc.button_rect("inventory")
+	_touch(11, pr.get_center(), true)
+	await frames(2)
+	_touch(11, pr.get_center(), false)
+	await frames(2)
+	var inv: InventoryPanel = main.inventory_ui
+	var opened := inv.is_open()
+	var small := _small_targets(inv, "inventory")
+	inv.select_tab("gear")
+	await frames(1)
+	inv.select("updraft_charm")
+	await frames(1)
+	var msg_ok := inv.msg == Gear.stat_line("updraft_charm")
+	inv.confirm()
+	await frames(1)
+	var worn_ok := Gear.is_worn(ch, "updraft_charm")
+	inv.select_tab("worn")
+	await frames(1)
+	var worn_rows: int = (inv.rows() as Array).size()
+	var small2 := _small_targets(inv, "inventory worn")
+	inv.select("trinket_1")
+	inv.confirm()
+	var off_ok := not Gear.is_worn(ch, "updraft_charm")
+	inv.close_panel()
+	Settings.show_touch_controls = touch_was
+	main.apply_comfort()
+	check("touch equip UI: PACK opens the Inventory; tap a row (its stat line stays put), Equip / Take off; every target >= 40 px", opened and small.is_empty() and small2.is_empty() and msg_ok and worn_ok and off_ok and worn_rows == 6, "%s %s" % [small, small2])
+	# restore
+	ch.gear = keep_gear
+	ch.gear_recipes = keep_rec
+	ch.bosses_beaten = keep_boss
+	ch.collection = keep_coll
+	p.inventory = keep_inv
+	p.gear_changed()
+	_gear_box(p, 10, 3)
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	p.hp = keep_hp
+	await _close_ui(p)
+	await frames(3)

@@ -98,9 +98,26 @@ func _pay_bonus() -> void:
 			return
 		bonus_draws -= 1
 
+var gain_mult := 1.0   # Kindling Band (gear): Charge gains x1.1 (spending is never scaled)
+
 func add_charge(v: float) -> void:
-	charge = clampf(charge + v, 0.0, charge_max)
+	charge = clampf(charge + (v * gain_mult if v > 0.0 else v), 0.0, charge_max)
 	charge_changed.emit(charge)
+
+## Scribe's Clasp: grow / shrink the hand in place. A new slot draws at once; a removed slot's card goes back on top of
+## the draw pile (never lost). The slot being cast from is never removed.
+func set_hand_size(n: int) -> void:
+	n = clampi(n, 1, 9)
+	if n == hand.size():
+		return
+	while hand.size() > n and hand.size() - 1 != reserved_slot:
+		var c := String(hand.pop_back())
+		if c != "":
+			draw_pile.append(c)
+	while hand.size() < n:
+		hand.append("")
+		_fill_slot(hand.size() - 1)
+	hand_changed.emit()
 
 func update(delta: float) -> void:
 	if reshuffle_timer > 0.0:

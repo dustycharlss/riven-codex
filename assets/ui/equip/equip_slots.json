@@ -1,0 +1,616 @@
+{
+ "note": "Equipment slot frames (inventory panel). 48x48 (>= the 40 px minimum). Draw the item icon (icons_wearables_32) at icon_rect. Use as TextureRect/StyleBoxTexture; margins are for a 9-slice if you want bigger slots. Steady states only (no pulse).",
+ "sheet": "equip_slots_48_sheet.png",
+ "sheet_layout": "columns = head, body, feet, trinket_1..3; rows = empty / filled / selected / locked (trinkets only)",
+ "pieces": {
+  "slot_head_48_empty": {
+   "file": "slot_head_48_empty.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "head",
+   "state": "empty",
+   "region_in_sheet": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "head: miners_lamp_cap"
+  },
+  "slot_head_48_filled": {
+   "file": "slot_head_48_filled.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "head",
+   "state": "filled",
+   "region_in_sheet": [
+    0,
+    48,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "head: miners_lamp_cap"
+  },
+  "slot_head_48_selected": {
+   "file": "slot_head_48_selected.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "head",
+   "state": "selected",
+   "region_in_sheet": [
+    0,
+    96,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "head: miners_lamp_cap"
+  },
+  "slot_body_48_empty": {
+   "file": "slot_body_48_empty.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "body",
+   "state": "empty",
+   "region_in_sheet": [
+    48,
+    0,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "body: glasswing_cloak / keepers_satchel"
+  },
+  "slot_body_48_filled": {
+   "file": "slot_body_48_filled.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "body",
+   "state": "filled",
+   "region_in_sheet": [
+    48,
+    48,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "body: glasswing_cloak / keepers_satchel"
+  },
+  "slot_body_48_selected": {
+   "file": "slot_body_48_selected.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "body",
+   "state": "selected",
+   "region_in_sheet": [
+    48,
+    96,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "body: glasswing_cloak / keepers_satchel"
+  },
+  "slot_feet_48_empty": {
+   "file": "slot_feet_48_empty.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "feet",
+   "state": "empty",
+   "region_in_sheet": [
+    96,
+    0,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "feet: cinderstep_boots / frostgrip_spikes"
+  },
+  "slot_feet_48_filled": {
+   "file": "slot_feet_48_filled.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "feet",
+   "state": "filled",
+   "region_in_sheet": [
+    96,
+    48,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "feet: cinderstep_boots / frostgrip_spikes"
+  },
+  "slot_feet_48_selected": {
+   "file": "slot_feet_48_selected.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "wearable",
+   "slot": "feet",
+   "state": "selected",
+   "region_in_sheet": [
+    96,
+    96,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "feet: cinderstep_boots / frostgrip_spikes"
+  },
+  "slot_trinket_1_48_empty": {
+   "file": "slot_trinket_1_48_empty.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_1",
+   "state": "empty",
+   "region_in_sheet": [
+    144,
+    0,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_1_48_filled": {
+   "file": "slot_trinket_1_48_filled.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_1",
+   "state": "filled",
+   "region_in_sheet": [
+    144,
+    48,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_1_48_selected": {
+   "file": "slot_trinket_1_48_selected.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_1",
+   "state": "selected",
+   "region_in_sheet": [
+    144,
+    96,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_1_48_locked": {
+   "file": "slot_trinket_1_48_locked.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_1",
+   "state": "locked",
+   "region_in_sheet": [
+    144,
+    144,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_2_48_empty": {
+   "file": "slot_trinket_2_48_empty.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_2",
+   "state": "empty",
+   "region_in_sheet": [
+    192,
+    0,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_2_48_filled": {
+   "file": "slot_trinket_2_48_filled.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_2",
+   "state": "filled",
+   "region_in_sheet": [
+    192,
+    48,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_2_48_selected": {
+   "file": "slot_trinket_2_48_selected.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_2",
+   "state": "selected",
+   "region_in_sheet": [
+    192,
+    96,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_2_48_locked": {
+   "file": "slot_trinket_2_48_locked.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_2",
+   "state": "locked",
+   "region_in_sheet": [
+    192,
+    144,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_3_48_empty": {
+   "file": "slot_trinket_3_48_empty.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_3",
+   "state": "empty",
+   "region_in_sheet": [
+    240,
+    0,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_3_48_filled": {
+   "file": "slot_trinket_3_48_filled.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_3",
+   "state": "filled",
+   "region_in_sheet": [
+    240,
+    48,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_3_48_selected": {
+   "file": "slot_trinket_3_48_selected.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_3",
+   "state": "selected",
+   "region_in_sheet": [
+    240,
+    96,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  },
+  "slot_trinket_3_48_locked": {
+   "file": "slot_trinket_3_48_locked.png",
+   "size": [
+    48,
+    48
+   ],
+   "group": "trinket",
+   "slot": "trinket_3",
+   "state": "locked",
+   "region_in_sheet": [
+    240,
+    144,
+    48,
+    48
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "note": "any trinket"
+  }
+ }
+}

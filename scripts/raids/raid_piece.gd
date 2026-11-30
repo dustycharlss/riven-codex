@@ -9,7 +9,7 @@ signal broke(piece: RaidPiece)
 
 var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
-const FURNITURE := ["bed", "crafting_bench", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
+const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
 ## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
 ## only runs behind Settings.light_flicker (comfort, default off). The light itself never changes.
 const FLAME_KINDS := ["torch_wall", "torch_ground", "candle"]
@@ -291,7 +291,7 @@ func to_dict() -> Dictionary:
 	return d
 
 # --- 32 px atlas art -----------------------------------------------------------------------------------------
-const SHEETS := {"house": "res://assets/house/house_32.png", "stone": "res://assets/stone/stone_32.png", "def": "res://assets/defences/defences_32.png"}
+const SHEETS := {"anvil": "res://assets/house/tinker_anvil_32.png", "house": "res://assets/house/house_32.png", "stone": "res://assets/stone/stone_32.png", "def": "res://assets/defences/defences_32.png"}
 ## kind -> state -> [sheet, col, row]; size comes from size_tiles. Missing state falls back to "intact".
 const ART := {
 	"plank_door": {"intact": ["house", 0, 3], "open": ["house", 1, 3], "damaged": ["house", 2, 3], "broken": ["house", 3, 3]},
@@ -306,6 +306,7 @@ const ART := {
 	"banner": {"intact": ["house", 4, 3]},
 	"bed": {"intact": ["house", 5, 3]},
 	"crafting_bench": {"intact": ["house", 5, 4]},
+	"tinker_anvil": {"intact": ["anvil", 0, 0]},   # Squid's 1x1 (tinker_anvil_32 col 0); the 2x1 "wide" one is in cols 1-2
 	"spike_trap": {"intact": ["def", 0, 0], "damaged": ["def", 1, 0], "broken": ["def", 2, 0]},
 	"ward_totem": {"intact": ["def", 0, 1], "damaged": ["def", 1, 1], "broken": ["def", 2, 1]},
 	"barricade": {"intact": ["def", 3, 1], "damaged": ["def", 4, 1], "broken": ["def", 5, 1]},
@@ -444,6 +445,13 @@ func _draw() -> void:
 		"banner":
 			draw_rect(Rect2(r.position.x + 3, r.position.y, r.size.x - 6, r.size.y - 3), Color("#8a2d3a"))
 			draw_rect(Rect2(r.position.x + 6, r.position.y + 4, r.size.x - 12, 3), Color("#d8b46a"))
+		"tinker_anvil":   # placeholder until Squid's piece: dark iron horn + face on a wood stump, steady ember seam
+			draw_rect(Rect2(r.position.x + 10, r.end.y - 12, 12, 12), wood)
+			draw_rect(Rect2(r.position.x + 9, r.end.y - 12, 14, 2), wood.darkened(0.3))
+			draw_rect(Rect2(r.position.x + 5, r.end.y - 19, 22, 7), Color("#3a3438"))
+			draw_colored_polygon(PackedVector2Array([Vector2(r.position.x + 5, r.end.y - 19), Vector2(r.position.x - 1, r.end.y - 17), Vector2(r.position.x + 5, r.end.y - 15)]), Color("#3a3438"))
+			draw_rect(Rect2(r.position.x + 5, r.end.y - 19, 22, 2), Color("#6a6670"))
+			draw_rect(Rect2(r.position.x + 7, r.end.y - 13, 18, 1), ember.darkened(0.35))
 		"potted_fern":
 			draw_rect(Rect2(r.position.x + 4, r.end.y - 6, r.size.x - 8, 6), Color("#9a5a3a"))
 			for k in 3:

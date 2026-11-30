@@ -344,14 +344,24 @@ func break_tile(c: Vector2i, with_drop := true) -> String:
 	if id == WorldGen.AIR or float(b.get("hardness", 0.0)) < 0.0:
 		return ""
 	var was_built := built.has(c)
+	var was_temp := temp_tiles.has(c)
 	built.erase(c)
 	set_tile(c, WorldGen.AIR)
 	var item: String = b.get("drop", "")
+	if with_drop and not was_built and not was_temp:   # gear materials (data/gear.json): tier-2 gates
+		if id == WorldGen.ICE:
+			spawn_drop("rime_shard", cell_center(c), 1)   # natural ice only (not a spell's temporary ice)
+		elif id == WorldGen.TRUNK and biome_name_at(cell_center(c)) == "Ashwood" and resin_roll(c):
+			spawn_drop("ember_resin", cell_center(c), 1)
 	if with_drop and item != "":
 		# 32 px tiles hold 4x the 16 px volume: natural tiles yield double (Chaz) so totals stay about the same;
 		# a tile the player placed gives back exactly the 1 it cost.
 		spawn_drop(item, cell_center(c), 1 if was_built else int(b.get("drop_count", 2)))
 	return item
+
+## Ember resin: 1 in 3 Ashwood trunk cells, decided by the cell (same world, same trees, same resin).
+func resin_roll(c: Vector2i) -> bool:
+	return absi(hash(Vector3i(c.x, c.y, gen.settings.seed_value + 3301))) % 3 == 0
 
 func spawn_drop(item: String, at: Vector2, count := 1) -> void:
 	for i in count:

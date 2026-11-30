@@ -1,0 +1,82 @@
+{
+ "tile_size": [
+  32,
+  32
+ ],
+ "columns": 3,
+ "rows": 1,
+ "atlas": "tinker_anvil_32.png",
+ "normal": "tinker_anvil_32_n.png",
+ "emissive": null,
+ "note": "Own sheet (riven_tiles_32 untouched). Kit id tinker_anvil (data/slice.json). Placeable like house_32 furniture/crafting_bench. No _e: nothing glows.",
+ "tiles": [
+  {
+   "id": 0,
+   "name": "furniture/tinker_anvil",
+   "kit": "tinker_anvil",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "top",
+   "collision_polygon": [
+    -16,
+    -3,
+    16,
+    -3,
+    16,
+    1,
+    -16,
+    1
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "face_y": 13,
+   "note": "1x1: drops into the current 1x1 tinker_anvil footprint (raid_piece / raid_director); one-way top on the anvil face (y 13)"
+  },
+  {
+   "id": 1,
+   "name": "furniture/tinker_anvil_wide",
+   "kit": "tinker_anvil",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "size_in_atlas": [
+    2,
+    1
+   ],
+   "texture_origin": [
+    -16,
+    0
+   ],
+   "collision": "top",
+   "collision_polygon": [
+    -16,
+    -8,
+    48,
+    -8,
+    48,
+    -4,
+    -16,
+    -4
+   ],
+   "sprite_pivot": [
+    32,
+    31
+   ],
+   "face_y": 8,
+   "note": "2x1 option with tongs + gear (needs tinker_anvil in the 2x1 lists next to bed / crafting_bench); one-way top on the face (y 8)"
+  }
+ ]
+}

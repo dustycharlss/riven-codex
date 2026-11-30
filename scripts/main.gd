@@ -20,6 +20,8 @@ var clock: WorldClock
 var weather: Weather
 var shop: ShopPanel
 var bench_ui: BenchPanel
+var anvil_ui: AnvilPanel
+var inventory_ui: InventoryPanel
 var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
 var env: WorldEnvironment
@@ -112,6 +114,12 @@ func _ready() -> void:
 	bench_ui = BenchPanel.new()
 	bench_ui.main = self
 	ui.add_child(bench_ui)
+	anvil_ui = AnvilPanel.new()
+	anvil_ui.main = self
+	ui.add_child(anvil_ui)
+	inventory_ui = InventoryPanel.new()
+	inventory_ui.main = self
+	ui.add_child(inventory_ui)
 	spellbook = SpellbookPanel.new()
 	spellbook.main = self
 	ui.add_child(spellbook)
@@ -333,6 +341,11 @@ func open_hand_craft() -> String:
 		return ""
 	return bench_ui.open_hand()
 
+## Inventory: pack, gear and the six worn slots (V, touch PACK, Pause > Inventory).
+func open_inventory(t := "worn") -> void:
+	if inventory_ui and not inventory_ui.is_open():
+		inventory_ui.open_inventory(t)
+
 ## Comfort settings that live outside their readers: bloom (emissive halos), the render tier and the touch layer.
 func apply_comfort() -> void:
 	if env:
@@ -455,6 +468,8 @@ func _physics_process(delta: float) -> void:
 			spawn_float(why_b, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
 	if Input.is_action_just_pressed("inspect_room") and not player.input_locked:
 		inspect_room()
+	if Input.is_action_just_pressed("inventory") and not player.input_locked:
+		open_inventory()
 	if Input.is_action_just_pressed("hand_craft") and not player.input_locked:
 		var why_c := open_hand_craft()
 		if why_c != "":

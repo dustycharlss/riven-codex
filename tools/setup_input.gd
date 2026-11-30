@@ -51,6 +51,9 @@ func _init() -> void:
 		"spellbook": [_key(KEY_B)],
 		"inspect_room": [_key(KEY_I)],   # Chaz: keep I (Q is block cycle)
 		"hand_craft": [_key(KEY_C)],     # torches + wood back walls without a bench (Chaz)
+		"grapple": [_key(KEY_X)],        # Grapple Vine (gear): pull to the aimed tile
+		"inventory": [_key(KEY_V)],      # Inventory: pack + gear + worn slots
+		"spell_6": [_key(KEY_6)],        # Scribe's Clasp: the sixth hand slot
 	}
 	for action in map.keys():
 		for ev in map[action]:

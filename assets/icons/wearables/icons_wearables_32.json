@@ -1,0 +1,275 @@
+{
+ "tile_size": [
+  32,
+  32
+ ],
+ "columns": 8,
+ "rows": 2,
+ "atlas": "icons_wearables_32.png",
+ "normal": "icons_wearables_32_n.png",
+ "emissive": "icons_wearables_32_e.png",
+ "note": "Separate sheet: icons/icons_32 is untouched (no coordinate moved). AtlasTexture region = [x, y, w, h] in px. Filter: nearest. Ids match data/gear.json (items + materials) in the codex working tree.",
+ "icons": [
+  {
+   "id": "cinderstep_boots",
+   "group": "wearable",
+   "slot": "feet",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "emissive": true,
+   "note": "Cinderstep Boots (ember seam glows; _e)"
+  },
+  {
+   "id": "frostgrip_spikes",
+   "group": "wearable",
+   "slot": "feet",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Frostgrip Spikes"
+  },
+  {
+   "id": "glasswing_cloak",
+   "group": "wearable",
+   "slot": "body",
+   "atlas_coords": [
+    2,
+    0
+   ],
+   "region": [
+    64,
+    0,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Glasswing Cloak"
+  },
+  {
+   "id": "keepers_satchel",
+   "group": "wearable",
+   "slot": "body",
+   "atlas_coords": [
+    3,
+    0
+   ],
+   "region": [
+    96,
+    0,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Keeper's Satchel"
+  },
+  {
+   "id": "miners_lamp_cap",
+   "group": "wearable",
+   "slot": "head",
+   "atlas_coords": [
+    4,
+    0
+   ],
+   "region": [
+    128,
+    0,
+    32,
+    32
+   ],
+   "emissive": true,
+   "note": "Miner's Lamp Cap (lens glows; _e)"
+  },
+  {
+   "id": "updraft_charm",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    5,
+    0
+   ],
+   "region": [
+    160,
+    0,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Updraft Charm"
+  },
+  {
+   "id": "grapple_vine",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    6,
+    0
+   ],
+   "region": [
+    192,
+    0,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Grapple Vine"
+  },
+  {
+   "id": "ember_sprint",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    7,
+    0
+   ],
+   "region": [
+    224,
+    0,
+    32,
+    32
+   ],
+   "emissive": true,
+   "note": "Ember Sprint (a ring; gem glows; _e). single/ember_sprint_ring.png is a legacy copy for list_panel ICON_ALIAS"
+  },
+  {
+   "id": "deepreach_gloves",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "region": [
+    0,
+    32,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Deepreach Gloves (trinket per data/gear.json; no hero overlay)"
+  },
+  {
+   "id": "ironbark_pick_charm",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "region": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Ironbark Pick Charm"
+  },
+  {
+   "id": "pathfinder_compass",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    2,
+    1
+   ],
+   "region": [
+    64,
+    32,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Pathfinder Compass"
+  },
+  {
+   "id": "raidbell",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    3,
+    1
+   ],
+   "region": [
+    96,
+    32,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Raidbell"
+  },
+  {
+   "id": "scribes_clasp",
+   "group": "trinket",
+   "slot": "trinket",
+   "atlas_coords": [
+    4,
+    1
+   ],
+   "region": [
+    128,
+    32,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "Scribe's Clasp"
+  },
+  {
+   "id": "rime_shard",
+   "group": "material",
+   "slot": null,
+   "atlas_coords": [
+    5,
+    1
+   ],
+   "region": [
+    160,
+    32,
+    32,
+    32
+   ],
+   "emissive": false,
+   "note": "material: rime shard"
+  },
+  {
+   "id": "ember_resin",
+   "group": "material",
+   "slot": null,
+   "atlas_coords": [
+    6,
+    1
+   ],
+   "region": [
+    192,
+    32,
+    32,
+    32
+   ],
+   "emissive": true,
+   "note": "material: ember resin (core glows; _e)"
+  }
+ ],
+ "aliases": {
+  "ember_sprint_ring": {
+   "use": "ember_sprint",
+   "note": "earlier draft name; single/ember_sprint_ring.png kept as a copy"
+  }
+ }
+}

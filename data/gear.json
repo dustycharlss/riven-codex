@@ -1,0 +1,411 @@
+{
+  "_doc": "Wearables + trinkets (Chaz milestone 2026-11-30). slot: head | body | feet | trinket. station: hand | bench | anvil (tier 2, the Tinker's Anvil). trader: the recipe is sold by the Peddler (2 seeded each dawn) and must be learned first. requires: an item you must own (kept, not used up). fx: effect keys read by Player / Deck / HUD (Gear.fx). overlay: Squid's wearables layers [layer, variant] (assets/player/layers; boots / cape replace the creator piece, pack after top, headwear after hair). palette: Squid's 4x1 item swatch (assets/player/palettes/gear). icon: fallback colours [fill, rim] where no 32 px icon exists.",
+  "trinket_slots": 2,
+  "trinket_slots_after_boss": 3,
+  "recipe_price": {
+    "pathfinder_compass": 28,
+    "raidbell": 24,
+    "scribes_clasp": 40,
+    "kindling_band": 34,
+    "bramble_brooch": 30,
+    "steadyhand_locket": 36
+  },
+  "items": {
+    "cinderstep_boots": {
+      "name": "Cinderstep Boots",
+      "slot": "feet",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "wood": 4,
+        "ember_ore": 4,
+        "cutstone": 4
+      },
+      "fx": {
+        "run_speed": 0.1,
+        "safe_fall_tiles": 20
+      },
+      "stat": "+10% run speed · no fall damage up to 20 tiles",
+      "overlay": [
+        [
+          "boots",
+          "cinderstep_boots"
+        ]
+      ],
+      "palette": [
+        "#1b1218",
+        "#4a2a26",
+        "#8a3a2b",
+        "#ef9f4a"
+      ],
+      "icon": [
+        "#c2552b",
+        "#3a2016"
+      ]
+    },
+    "updraft_charm": {
+      "name": "Updraft Charm",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "hand",
+      "craft": {
+        "wood": 6,
+        "ember_ore": 2,
+        "ash_coin": 10
+      },
+      "fx": {
+        "air_jumps": 1
+      },
+      "stat": "Double jump (second jump 70% height)",
+      "icon": [
+        "#b9d8e8",
+        "#3a4a5a"
+      ]
+    },
+    "glasswing_cloak": {
+      "name": "Glasswing Cloak",
+      "slot": "body",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "rime_shard": 4,
+        "wood": 6,
+        "ash_coin": 20
+      },
+      "fx": {
+        "glide": true
+      },
+      "stat": "Hold Jump while falling to glide (fall speed 1/3)",
+      "overlay": [
+        [
+          "cape_back",
+          "glasswing_cloak"
+        ],
+        [
+          "cape_front",
+          "glasswing_cloak"
+        ]
+      ],
+      "palette": [
+        "#17162a",
+        "#3e4474",
+        "#8a9ed0",
+        "#dce8f0"
+      ],
+      "icon": [
+        "#8fb4d8",
+        "#2a3a4a"
+      ]
+    },
+    "grapple_vine": {
+      "name": "Grapple Vine",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "wood": 10,
+        "ember_ore": 2,
+        "ash_coin": 8
+      },
+      "requires": "updraft_charm",
+      "fx": {
+        "grapple_tiles": 8
+      },
+      "stat": "Tap a tile up to 8 tiles away (X) to be pulled to it",
+      "icon": [
+        "#5e8a4a",
+        "#2a3a22"
+      ]
+    },
+    "frostgrip_spikes": {
+      "name": "Frostgrip Spikes",
+      "slot": "feet",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "rime_shard": 3,
+        "cutstone": 4,
+        "ember_ore": 2
+      },
+      "fx": {
+        "ice_grip": true,
+        "wall_cling_s": 1.5
+      },
+      "stat": "No slipping on ice · 1.5 s wall cling",
+      "overlay": [
+        [
+          "boots",
+          "frostgrip_spikes"
+        ]
+      ],
+      "palette": [
+        "#141a26",
+        "#3a4c62",
+        "#7290ac",
+        "#d2e4ee"
+      ],
+      "icon": [
+        "#8fd3ff",
+        "#2a3a4a"
+      ]
+    },
+    "ember_sprint": {
+      "name": "Ember Sprint",
+      "slot": "trinket",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "ember_resin": 3,
+        "ember_ore": 4,
+        "ash_coin": 15
+      },
+      "fx": {
+        "dash_tiles": 3,
+        "dash_cd": 1.2
+      },
+      "stat": "Dodge also dashes 3 tiles (1.2 s cooldown)",
+      "icon": [
+        "#e8642c",
+        "#4a2016"
+      ]
+    },
+    "miners_lamp_cap": {
+      "name": "Miner's Lamp Cap",
+      "slot": "head",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "cutstone": 3,
+        "ember_ore": 3,
+        "wood": 2
+      },
+      "fx": {
+        "lamp_tiles": 5
+      },
+      "stat": "Steady light, 5-tile radius",
+      "overlay": [
+        [
+          "headwear",
+          "miners_lamp_cap"
+        ]
+      ],
+      "palette": [
+        "#171220",
+        "#5a4636",
+        "#8a7050",
+        "#f2d27e"
+      ],
+      "icon": [
+        "#d8b46a",
+        "#4a3420"
+      ]
+    },
+    "deepreach_gloves": {
+      "name": "Deepreach Gloves",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "wood": 4,
+        "stone": 6,
+        "ash_coin": 6
+      },
+      "fx": {
+        "reach_tiles": 2
+      },
+      "stat": "+2 tiles mining / placing reach",
+      "icon": [
+        "#9a7a5a",
+        "#3a2a1a"
+      ]
+    },
+    "keepers_satchel": {
+      "name": "Keeper's Satchel",
+      "slot": "body",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "ember_resin": 2,
+        "wood": 10,
+        "ash_coin": 10
+      },
+      "fx": {
+        "stack_bonus": 10,
+        "magnet_tiles": 4
+      },
+      "stat": "+10 stack size · 4-tile pickup magnet",
+      "overlay": [
+        [
+          "pack",
+          "keepers_satchel"
+        ]
+      ],
+      "palette": [
+        "#1c1216",
+        "#5c3d34",
+        "#8f6440",
+        "#e2b04a"
+      ],
+      "icon": [
+        "#7a5236",
+        "#2a1a10"
+      ]
+    },
+    "ironbark_pick_charm": {
+      "name": "Ironbark Pick Charm",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "hand",
+      "craft": {
+        "wood": 8,
+        "stone": 4
+      },
+      "fx": {
+        "mine_speed": 0.3
+      },
+      "stat": "+30% mining speed",
+      "icon": [
+        "#8a8790",
+        "#3a3438"
+      ]
+    },
+    "pathfinder_compass": {
+      "name": "Pathfinder Compass",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "bench",
+      "trader": true,
+      "craft": {
+        "cutstone": 4,
+        "ember_ore": 1,
+        "ash_coin": 12
+      },
+      "fx": {
+        "compass": true
+      },
+      "stat": "HUD-edge arrow to home or the nearest unexplored biome (toggle)",
+      "icon": [
+        "#d8b46a",
+        "#2a3a4a"
+      ]
+    },
+    "raidbell": {
+      "name": "Raidbell",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "bench",
+      "trader": true,
+      "craft": {
+        "cutstone": 2,
+        "ember_ore": 2,
+        "ash_coin": 6
+      },
+      "fx": {
+        "raidbell_s": 20
+      },
+      "stat": "Steady bell icon 20 s before a raid",
+      "icon": [
+        "#e8c070",
+        "#4a3420"
+      ]
+    },
+    "scribes_clasp": {
+      "name": "Scribe's Clasp",
+      "slot": "trinket",
+      "tier": 2,
+      "station": "anvil",
+      "trader": true,
+      "craft": {
+        "ember_resin": 2,
+        "cutstone": 6,
+        "ash_coin": 18
+      },
+      "fx": {
+        "hand_size": 1
+      },
+      "stat": "+1 card hand size",
+      "icon": [
+        "#f1e4c4",
+        "#5a4a3a"
+      ]
+    },
+    "kindling_band": {
+      "name": "Kindling Band",
+      "slot": "trinket",
+      "tier": 2,
+      "station": "anvil",
+      "trader": true,
+      "craft": {
+        "ember_resin": 2,
+        "ember_ore": 3,
+        "ash_coin": 12
+      },
+      "fx": {
+        "charge_gain": 0.1
+      },
+      "stat": "+10% Charge gain",
+      "icon": [
+        "#ff9a3c",
+        "#4a2a16"
+      ]
+    },
+    "bramble_brooch": {
+      "name": "Bramble Brooch",
+      "slot": "trinket",
+      "tier": 2,
+      "station": "anvil",
+      "trader": true,
+      "craft": {
+        "rime_shard": 2,
+        "wood": 6,
+        "ash_coin": 10
+      },
+      "fx": {
+        "thorns": 3
+      },
+      "stat": "Thorns: 3 damage back to a foe that hits you",
+      "icon": [
+        "#6a8a4a",
+        "#2a3a1a"
+      ]
+    },
+    "steadyhand_locket": {
+      "name": "Steadyhand Locket",
+      "slot": "trinket",
+      "tier": 2,
+      "station": "anvil",
+      "trader": true,
+      "craft": {
+        "rime_shard": 2,
+        "ember_resin": 1,
+        "ash_coin": 14
+      },
+      "fx": {
+        "parry_frames": 1
+      },
+      "stat": "Parry window +1 frame",
+      "icon": [
+        "#ffe08a",
+        "#4a3a20"
+      ]
+    }
+  },
+  "materials": {
+    "rime_shard": {
+      "name": "Rime shard",
+      "from": "natural ice blocks (1 each) and Glasschoir (0-1)",
+      "icon": [
+        "#bfe6f6",
+        "#3a5a6a"
+      ]
+    },
+    "ember_resin": {
+      "name": "Ember resin",
+      "from": "Ashwood tree trunks (1 in 3)",
+      "icon": [
+        "#e8803a",
+        "#4a2a14"
+      ]
+    }
+  }
+}

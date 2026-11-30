@@ -20,7 +20,8 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("item_pickup")
 			queue_free()
 			return
-		if d.length() < 48.0:
+		var mag := maxf(48.0, float(p.get("gfx").get("magnet_tiles", 0.0)) * World.TILE) if p.get("gfx") != null else 48.0   # Keeper's Satchel: 4 tiles
+		if d.length() < mag:
 			velocity = velocity.lerp(d.normalized() * 220.0, 0.2)
 			global_position += velocity * delta
 			return
@@ -48,6 +49,8 @@ func _draw() -> void:
 		"wood": col = Color("#9c6b3d")
 		"ember_ore": col = Color("#ff7a2f")
 		"ash_coin": col = Color("#f2d16b")
+		"rime_shard": col = Color("#bfe6f6")
+		"ember_resin": col = Color("#e8803a")
 	var bob := sin(age * 4.0) * 1.0
 	draw_rect(Rect2(-3, -3 + bob, 6, 6), col)
 	draw_rect(Rect2(-3, -3 + bob, 6, 6), col.lightened(0.4), false, 1.0)

@@ -74,3 +74,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Touch controls with Squid's art (DODGE / PARRY / HVY art landed 10:13), left-handed, d-pad, size / opacity
 - [x] 11 new cards (ranges, areas, buffs, debuffs), status icons, area preview, starter decks + loot rebalanced
 - [x] Enemy range bands + state machine (melee plant, Pitchurn keeps / retreats, Cinderhide rushes, rest after attacks)
+
+## Step 7: gear (2026-11-30)
+- [x] 3 wearable + 2 trinket slots (3rd after the first boss), equip from the Inventory (V / PACK), steady stat lines
+- [x] 16 original items: 6 mobility, 6 utility, 4 light combat trinkets; no doubles; raiders unaffected
+- [x] Crafting by hand / bench / Tinker's Anvil; rime shard + ember resin; 2 seeded trader recipes each dawn
+- [x] Squid's wearables (5 pieces x 8 clips x 3 body types) + 15 icons wired; 3 trinket icons + the anvil still placeholder
+- [x] Old saves migrate with empty slots; tests for equip, gating, double jump, glide, grapple, ice grip, saves, touch UI

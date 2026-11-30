@@ -517,6 +517,12 @@ func _die() -> void:
 			var n := rng.randi_range(int(r[0]), int(r[1]))
 			if n > 0:
 				world.spawn_drop(item, global_position, n)
+		# gear material: there is no dedicated frost foe yet, so the glass Glasschoir (0-1) and any foe that falls in
+		# the Frost reach (1) drop a rime shard. Raiders never drop gear materials.
+		if not raider and (kind == "glasschoir" or world.biome_name_at(global_position) == "Frost reach"):
+			var rs := 1 if world.biome_name_at(global_position) == "Frost reach" else rng.randi_range(0, 1)
+			if rs > 0:
+				world.spawn_drop("rime_shard", global_position, rs)
 
 # --- placeholder pixel art, one branch per body; glyphs are shared ------------
 func pose() -> String:

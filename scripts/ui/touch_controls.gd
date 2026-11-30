@@ -32,7 +32,7 @@ const STICK_REST := Vector2(84, 262)   # Squid: (84, 276); 14 px up so the 96 px
 const JUMP_C := Vector2(600, 320)
 const DPAD_C := Vector2(76, 248)        # d-pad centre: its 128 px drawing ends at x 140 / y 312, clear of the first card and the deck plate
 const MENU_Y := 24.0
-const MENU_X := {"inspect_room": 472.0, "hand_craft": 520.0, "cycle_block": 568.0, "pause": 616.0}
+const MENU_X := {"inspect_room": 472.0, "hand_craft": 520.0, "inventory": 568.0, "pause": 616.0}
 const STICK_ZONE := 0.40
 const AXIS_ON := 0.38          # a direction is held when its share of the (out-of-dead-zone) push is over this
 const OPACITY_DEFAULT := 0.55
@@ -45,7 +45,7 @@ const ART := "res://assets/touch/single/"
 const SPEC := {
 	"jump": ["JUMP", "jump", "btn_jump"], "light": ["ATK", "btn", "btn_attack"], "cast": ["CAST", "btn", "btn_cast"],
 	"use": ["USE", "btn", "btn_use"], "dodge": ["DODGE", "btn", "btn_dodge"], "parry": ["PARRY", "btn", "btn_parry"], "heavy": ["HVY", "btn", "btn_heavy"],
-	"pause": ["MENU", "small", "btn_pause"], "cycle_block": ["PACK", "small", "btn_inventory"],
+	"pause": ["MENU", "small", "btn_pause"], "inventory": ["PACK", "small", "btn_inventory"],
 	"hand_craft": ["CRAFT", "small", "btn_craft"], "inspect_room": ["LOOK", "small", "btn_inspect"],
 	"move_left": ["", "dpad", ""], "move_right": ["", "dpad", ""], "move_up": ["", "dpad", ""], "move_down": ["", "dpad", ""],
 }

@@ -1,0 +1,3491 @@
+{
+ "note": "Squid wearables batch 2026-11-30. Ids match data/gear.json (items, materials) and data/slice.json (tinker_anvil). region = [x, y, w, h] px in the named file; pivot in px inside that region. Filter nearest. Nothing above 246; every glow steady.",
+ "pieces": [
+  {
+   "id": "cinderstep_boots",
+   "name": "Cinderstep Boots",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/cinderstep_boots.png",
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "feet",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": "icons/icons_wearables_32_e.png"
+  },
+  {
+   "id": "frostgrip_spikes",
+   "name": "Frostgrip Spikes",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/frostgrip_spikes.png",
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "feet",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "glasswing_cloak",
+   "name": "Glasswing Cloak",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/glasswing_cloak.png",
+   "region": [
+    64,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "body",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "keepers_satchel",
+   "name": "Keeper's Satchel",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/keepers_satchel.png",
+   "region": [
+    96,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "body",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "miners_lamp_cap",
+   "name": "Miner's Lamp Cap",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/miners_lamp_cap.png",
+   "region": [
+    128,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "head",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": "icons/icons_wearables_32_e.png"
+  },
+  {
+   "id": "updraft_charm",
+   "name": "Updraft Charm",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/updraft_charm.png",
+   "region": [
+    160,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "grapple_vine",
+   "name": "Grapple Vine",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/grapple_vine.png",
+   "region": [
+    192,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "ember_sprint",
+   "name": "Ember Sprint",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/ember_sprint.png",
+   "region": [
+    224,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": "icons/icons_wearables_32_e.png"
+  },
+  {
+   "id": "deepreach_gloves",
+   "name": "Deepreach Gloves",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/deepreach_gloves.png",
+   "region": [
+    0,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "ironbark_pick_charm",
+   "name": "Ironbark Pick Charm",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/ironbark_pick_charm.png",
+   "region": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "pathfinder_compass",
+   "name": "Pathfinder Compass",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/pathfinder_compass.png",
+   "region": [
+    64,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "raidbell",
+   "name": "Raidbell",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/raidbell.png",
+   "region": [
+    96,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "scribes_clasp",
+   "name": "Scribe's Clasp",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/scribes_clasp.png",
+   "region": [
+    128,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "trinket",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "rime_shard",
+   "name": "Rime shard",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/rime_shard.png",
+   "region": [
+    160,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "material",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": null
+  },
+  {
+   "id": "ember_resin",
+   "name": "Ember resin",
+   "kind": "icon",
+   "file": "icons/icons_wearables_32.png",
+   "single": "icons/single/ember_resin.png",
+   "region": [
+    192,
+    32,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    16
+   ],
+   "slot": "material",
+   "normal": "icons/icons_wearables_32_n.png",
+   "emissive": "icons/icons_wearables_32_e.png"
+  },
+  {
+   "id": "cinderstep_boots",
+   "name": "Cinderstep Boots",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "boots",
+   "z": 2,
+   "replaces": "boots",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/boots/cinderstep_boots/",
+    "compact": "hero/layers/boots/cinderstep_boots/compact/",
+    "tall": "hero/layers/boots/cinderstep_boots/tall/"
+   },
+   "palette": "hero/palettes/cinderstep_boots.png",
+   "stops4": [
+    "#1b1218",
+    "#4a2a26",
+    "#8a3a2b",
+    "#ef9f4a"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/boots/cinderstep_boots/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/idle_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/idle_e.png"
+    },
+    "turn": {
+     "file": "hero/layers/boots/cinderstep_boots/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/turn_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/turn_e.png"
+    },
+    "run": {
+     "file": "hero/layers/boots/cinderstep_boots/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/run_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/run_e.png"
+    },
+    "jump": {
+     "file": "hero/layers/boots/cinderstep_boots/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/jump_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/jump_e.png"
+    },
+    "dodge": {
+     "file": "hero/layers/boots/cinderstep_boots/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/dodge_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/dodge_e.png"
+    },
+    "parry": {
+     "file": "hero/layers/boots/cinderstep_boots/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/parry_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/parry_e.png"
+    },
+    "light_attack": {
+     "file": "hero/layers/boots/cinderstep_boots/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/light_attack_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/light_attack_e.png"
+    },
+    "cast": {
+     "file": "hero/layers/boots/cinderstep_boots/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/cinderstep_boots/cast_n.png",
+     "emissive": "hero/layers/boots/cinderstep_boots/cast_e.png"
+    }
+   }
+  },
+  {
+   "id": "frostgrip_spikes",
+   "name": "Frostgrip Spikes",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "boots",
+   "z": 2,
+   "replaces": "boots",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/boots/frostgrip_spikes/",
+    "compact": "hero/layers/boots/frostgrip_spikes/compact/",
+    "tall": "hero/layers/boots/frostgrip_spikes/tall/"
+   },
+   "palette": "hero/palettes/frostgrip_spikes.png",
+   "stops4": [
+    "#141a26",
+    "#3a4c62",
+    "#7290ac",
+    "#d2e4ee"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/boots/frostgrip_spikes/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/boots/frostgrip_spikes/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/boots/frostgrip_spikes/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/boots/frostgrip_spikes/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/boots/frostgrip_spikes/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/boots/frostgrip_spikes/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/boots/frostgrip_spikes/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/boots/frostgrip_spikes/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/boots/frostgrip_spikes/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "glasswing_cloak",
+   "name": "Glasswing Cloak",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "cape_back",
+   "z": 0,
+   "replaces": "cape_back",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/cape_back/glasswing_cloak/",
+    "compact": "hero/layers/cape_back/glasswing_cloak/compact/",
+    "tall": "hero/layers/cape_back/glasswing_cloak/tall/"
+   },
+   "palette": "hero/palettes/glasswing_cloak.png",
+   "stops4": [
+    "#17162a",
+    "#3e4474",
+    "#8a9ed0",
+    "#dce8f0"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/cape_back/glasswing_cloak/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/cape_back/glasswing_cloak/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/cape_back/glasswing_cloak/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/cape_back/glasswing_cloak/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/cape_back/glasswing_cloak/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/cape_back/glasswing_cloak/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/cape_back/glasswing_cloak/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/cape_back/glasswing_cloak/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_back/glasswing_cloak/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "glasswing_cloak",
+   "name": "Glasswing Cloak",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "cape_front",
+   "z": 10,
+   "replaces": "cape_front",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/cape_front/glasswing_cloak/",
+    "compact": "hero/layers/cape_front/glasswing_cloak/compact/",
+    "tall": "hero/layers/cape_front/glasswing_cloak/tall/"
+   },
+   "palette": "hero/palettes/glasswing_cloak.png",
+   "stops4": [
+    "#17162a",
+    "#3e4474",
+    "#8a9ed0",
+    "#dce8f0"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/cape_front/glasswing_cloak/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/cape_front/glasswing_cloak/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/cape_front/glasswing_cloak/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/cape_front/glasswing_cloak/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/cape_front/glasswing_cloak/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/cape_front/glasswing_cloak/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/cape_front/glasswing_cloak/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/cape_front/glasswing_cloak/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/cape_front/glasswing_cloak/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "keepers_satchel",
+   "name": "Keeper's Satchel",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "pack",
+   "z": 4.5,
+   "replaces": null,
+   "after": "top",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/pack/keepers_satchel/",
+    "compact": "hero/layers/pack/keepers_satchel/compact/",
+    "tall": "hero/layers/pack/keepers_satchel/tall/"
+   },
+   "palette": "hero/palettes/keepers_satchel.png",
+   "stops4": [
+    "#1c1216",
+    "#5c3d34",
+    "#8f6440",
+    "#e2b04a"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/pack/keepers_satchel/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/pack/keepers_satchel/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/pack/keepers_satchel/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/pack/keepers_satchel/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/pack/keepers_satchel/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/pack/keepers_satchel/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/pack/keepers_satchel/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/pack/keepers_satchel/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/pack/keepers_satchel/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "miners_lamp_cap",
+   "name": "Miner's Lamp Cap",
+   "kind": "hero_overlay",
+   "slot": "head",
+   "layer": "headwear",
+   "z": 9.5,
+   "replaces": null,
+   "after": "hair",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/headwear/miners_lamp_cap/",
+    "compact": "hero/layers/headwear/miners_lamp_cap/compact/",
+    "tall": "hero/layers/headwear/miners_lamp_cap/tall/"
+   },
+   "palette": "hero/palettes/miners_lamp_cap.png",
+   "stops4": [
+    "#171220",
+    "#5a4636",
+    "#8a7050",
+    "#f2d27e"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/headwear/miners_lamp_cap/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/idle_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/idle_e.png"
+    },
+    "turn": {
+     "file": "hero/layers/headwear/miners_lamp_cap/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/turn_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/turn_e.png"
+    },
+    "run": {
+     "file": "hero/layers/headwear/miners_lamp_cap/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/run_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/run_e.png"
+    },
+    "jump": {
+     "file": "hero/layers/headwear/miners_lamp_cap/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/jump_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/jump_e.png"
+    },
+    "dodge": {
+     "file": "hero/layers/headwear/miners_lamp_cap/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/dodge_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/dodge_e.png"
+    },
+    "parry": {
+     "file": "hero/layers/headwear/miners_lamp_cap/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/parry_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/parry_e.png"
+    },
+    "light_attack": {
+     "file": "hero/layers/headwear/miners_lamp_cap/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/light_attack_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/light_attack_e.png"
+    },
+    "cast": {
+     "file": "hero/layers/headwear/miners_lamp_cap/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/miners_lamp_cap/cast_n.png",
+     "emissive": "hero/layers/headwear/miners_lamp_cap/cast_e.png"
+    }
+   }
+  },
+  {
+   "id": "tinker_anvil",
+   "name": "Tinker's Anvil",
+   "kind": "tile",
+   "kit": "tinker_anvil",
+   "slot": "furniture",
+   "file": "tiles/tinker_anvil_32.png",
+   "normal": "tiles/tinker_anvil_32_n.png",
+   "tres": "tiles/tinker_anvil_32.tres",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "top",
+   "collision_polygon": [
+    -16,
+    -3,
+    16,
+    -3,
+    16,
+    1,
+    -16,
+    1
+   ],
+   "note": "1x1: drops into the current 1x1 tinker_anvil footprint (raid_piece / raid_director); one-way top on the anvil face (y 13)"
+  },
+  {
+   "id": "tinker_anvil_wide",
+   "name": "Tinker's Anvil (2x1)",
+   "kind": "tile",
+   "kit": "tinker_anvil",
+   "slot": "furniture",
+   "file": "tiles/tinker_anvil_32.png",
+   "normal": "tiles/tinker_anvil_32_n.png",
+   "tres": "tiles/tinker_anvil_32.tres",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "size_in_atlas": [
+    2,
+    1
+   ],
+   "region": [
+    32,
+    0,
+    64,
+    32
+   ],
+   "pivot": [
+    32,
+    31
+   ],
+   "collision": "top",
+   "collision_polygon": [
+    -16,
+    -8,
+    48,
+    -8,
+    48,
+    -4,
+    -16,
+    -4
+   ],
+   "note": "2x1 option with tongs + gear (needs tinker_anvil in the 2x1 lists next to bed / crafting_bench); one-way top on the face (y 8)"
+  },
+  {
+   "id": "fx_dust_puff",
+   "name": "dust puff (double jump + dash)",
+   "kind": "fx",
+   "slot": "fx",
+   "file": "fx/fx_dust_puff.png",
+   "frames": 3,
+   "fps": 12,
+   "frame_regions": [
+    [
+     0,
+     0,
+     32,
+     32
+    ],
+    [
+     32,
+     0,
+     32,
+     32
+    ],
+    [
+     64,
+     0,
+     32,
+     32
+    ]
+   ],
+   "pivot": [
+    16,
+    29
+   ],
+   "note": "3 frames, ~0.25 s, then gone. Pivot = bottom centre (feet for the double jump; for the dash put it at the heel, flip_h to the dash direction). Brightness never rises."
+  },
+  {
+   "id": "fx_grapple_vine_seg",
+   "name": "grapple vine line segment",
+   "kind": "fx",
+   "slot": "fx",
+   "file": "fx/fx_grapple_vine_seg.png",
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "pivot": [
+    0,
+    4
+   ],
+   "note": "Seamless along x (period 16). Line2D: texture_mode = TILE, width 8, texture_repeat enabled; or stretch a TextureRect/NinePatch along x. Runs player -> anchor."
+  },
+  {
+   "id": "fx_grapple_vine_tip",
+   "name": "grapple vine thorn hook",
+   "kind": "fx",
+   "slot": "fx",
+   "file": "fx/fx_grapple_vine_tip.png",
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "pivot": [
+    0,
+    8
+   ],
+   "note": "Points +x; the vine end meets x 0..6 at y 7..8. Rotate to the line angle at the anchor."
+  },
+  {
+   "id": "slot_head_48_empty",
+   "kind": "ui_slot",
+   "slot": "head",
+   "state": "empty",
+   "file": "ui/slot_head_48_empty.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_head_48_filled",
+   "kind": "ui_slot",
+   "slot": "head",
+   "state": "filled",
+   "file": "ui/slot_head_48_filled.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    0,
+    48,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_head_48_selected",
+   "kind": "ui_slot",
+   "slot": "head",
+   "state": "selected",
+   "file": "ui/slot_head_48_selected.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    0,
+    96,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_body_48_empty",
+   "kind": "ui_slot",
+   "slot": "body",
+   "state": "empty",
+   "file": "ui/slot_body_48_empty.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    48,
+    0,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_body_48_filled",
+   "kind": "ui_slot",
+   "slot": "body",
+   "state": "filled",
+   "file": "ui/slot_body_48_filled.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    48,
+    48,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_body_48_selected",
+   "kind": "ui_slot",
+   "slot": "body",
+   "state": "selected",
+   "file": "ui/slot_body_48_selected.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    48,
+    96,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_feet_48_empty",
+   "kind": "ui_slot",
+   "slot": "feet",
+   "state": "empty",
+   "file": "ui/slot_feet_48_empty.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    96,
+    0,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_feet_48_filled",
+   "kind": "ui_slot",
+   "slot": "feet",
+   "state": "filled",
+   "file": "ui/slot_feet_48_filled.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    96,
+    48,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_feet_48_selected",
+   "kind": "ui_slot",
+   "slot": "feet",
+   "state": "selected",
+   "file": "ui/slot_feet_48_selected.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    96,
+    96,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_1_48_empty",
+   "kind": "ui_slot",
+   "slot": "trinket_1",
+   "state": "empty",
+   "file": "ui/slot_trinket_1_48_empty.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    144,
+    0,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_1_48_filled",
+   "kind": "ui_slot",
+   "slot": "trinket_1",
+   "state": "filled",
+   "file": "ui/slot_trinket_1_48_filled.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    144,
+    48,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_1_48_selected",
+   "kind": "ui_slot",
+   "slot": "trinket_1",
+   "state": "selected",
+   "file": "ui/slot_trinket_1_48_selected.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    144,
+    96,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_1_48_locked",
+   "kind": "ui_slot",
+   "slot": "trinket_1",
+   "state": "locked",
+   "file": "ui/slot_trinket_1_48_locked.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    144,
+    144,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_2_48_empty",
+   "kind": "ui_slot",
+   "slot": "trinket_2",
+   "state": "empty",
+   "file": "ui/slot_trinket_2_48_empty.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    192,
+    0,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_2_48_filled",
+   "kind": "ui_slot",
+   "slot": "trinket_2",
+   "state": "filled",
+   "file": "ui/slot_trinket_2_48_filled.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    192,
+    48,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_2_48_selected",
+   "kind": "ui_slot",
+   "slot": "trinket_2",
+   "state": "selected",
+   "file": "ui/slot_trinket_2_48_selected.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    192,
+    96,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_2_48_locked",
+   "kind": "ui_slot",
+   "slot": "trinket_2",
+   "state": "locked",
+   "file": "ui/slot_trinket_2_48_locked.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    192,
+    144,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_3_48_empty",
+   "kind": "ui_slot",
+   "slot": "trinket_3",
+   "state": "empty",
+   "file": "ui/slot_trinket_3_48_empty.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    240,
+    0,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_3_48_filled",
+   "kind": "ui_slot",
+   "slot": "trinket_3",
+   "state": "filled",
+   "file": "ui/slot_trinket_3_48_filled.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    240,
+    48,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_3_48_selected",
+   "kind": "ui_slot",
+   "slot": "trinket_3",
+   "state": "selected",
+   "file": "ui/slot_trinket_3_48_selected.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    240,
+    96,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  },
+  {
+   "id": "slot_trinket_3_48_locked",
+   "kind": "ui_slot",
+   "slot": "trinket_3",
+   "state": "locked",
+   "file": "ui/slot_trinket_3_48_locked.png",
+   "sheet": "ui/equip_slots_48_sheet.png",
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "region_in_sheet": [
+    240,
+    144,
+    48,
+    48
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "icon_rect": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   }
+  }
+ ]
+}

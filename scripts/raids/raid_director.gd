@@ -11,7 +11,7 @@ signal raid_ended(won: bool)
 
 const UNIQUE_PREFIXES := ["ward_key", "card_", "quest_"]
 const DEF_KINDS := ["spike_trap", "ward_totem", "barricade"]
-const RESOURCE_ITEMS := ["wood", "stone", "cutstone", "dirt", "ember_ore", "ash_coin", "ash_soil", "ice"]
+const RESOURCE_ITEMS := ["wood", "stone", "cutstone", "dirt", "ember_ore", "ash_coin", "ash_soil", "ice", "rime_shard", "ember_resin"]
 
 var main: Node
 var world: World
@@ -77,7 +77,7 @@ var hold_t := -1.0                  # interact held on a piece (0.8 s = pack up)
 var hold_piece: RaidPiece = null
 var hold_done := false
 var selected_kit := ""
-const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "wall_lantern", "banner", "potted_fern", "torch", "candle"]
+const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "tinker_anvil", "wall_lantern", "banner", "potted_fern", "torch", "candle"]
 
 # ---------------------------------------------------------------- pure rules (unit-tested)
 static func _rules() -> Dictionary:
@@ -1266,6 +1266,13 @@ func interact(p: Player) -> String:
 		if main.has_method("inspect_room"):
 			main.inspect_room()   # the bench also inspects the room it stands in (Chaz)
 		return "bench"
+	if pc.kind == "tinker_anvil":   # tier-2 gear (Gear, station "anvil")
+		if state == "active":
+			main.spawn_float("Not during a raid", Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
+			return "raid"
+		if main.get("anvil_ui"):
+			main.anvil_ui.open_anvil()
+		return "anvil"
 	if pc.kind == "bed":
 		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
 		main.spawn_float("Spawn set", Color("#ffe0a8"), p.global_position + Vector2(0, -34))
@@ -1357,6 +1364,21 @@ func _draw_side_arrow(c: Vector2, side: String) -> void:
 	hud.draw_rect(Rect2(c + Vector2(-5, -1.5), Vector2(10, 3)), col)
 	hud.draw_colored_polygon(PackedVector2Array([c + Vector2(9 * d, 0), c + Vector2(3 * d, -5), c + Vector2(3 * d, 5)]), col)
 
+## Raidbell (gear): a steady bell beside the raid pip from `raidbell_s` (20 s) before the raid; never flashes or rings.
+func raidbell_on() -> bool:
+	var pl: Player = main.player if main else null
+	if pl == null or state not in ["omen", "warning"]:
+		return false
+	var lead := float(pl.g("raidbell_s"))
+	return lead > 0.0 and next_raid_in_s <= lead
+
+func _draw_bell(c: Vector2) -> void:
+	var col := Color("#c9a66b")
+	hud.draw_circle(c + Vector2(0, -6), 1.5, col)
+	hud.draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -5), c + Vector2(3, -5), c + Vector2(5, 3), c + Vector2(-5, 3)]), col)
+	hud.draw_rect(Rect2(c + Vector2(-6, 3), Vector2(12, 2)), col)
+	hud.draw_circle(c + Vector2(0, 6), 1.5, col.darkened(0.3))
+
 func _draw_ui() -> void:
 	var f := ThemeDB.fallback_font
 	if state in ["omen", "warning", "active"]:
@@ -1370,6 +1392,8 @@ func _draw_ui() -> void:
 		hud.draw_string(f, at + Vector2(-60, 6), label, HORIZONTAL_ALIGNMENT_RIGHT, 48, 8, Color(1, 0.92, 0.8))
 		if arrow_visible():
 			_draw_side_arrow(at + Vector2(-70, 2), upcoming_side())
+		if raidbell_on():
+			_draw_bell(at + Vector2(-88, 1))
 	var pl: Player = main.player
 	if pl and on_lot(World.to_cell(pl.global_position)):
 		var kits := kits_in_pack(pl.inventory)

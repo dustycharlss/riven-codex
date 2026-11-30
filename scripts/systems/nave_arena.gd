@@ -141,6 +141,8 @@ func _on_won() -> void:
 	nave["defeated"] = true
 	unseal()
 	reward = ""
+	if main.player and main.player.character and not main.player.character.bosses_beaten.has("embercantor"):
+		main.player.character.bosses_beaten.append("embercantor")   # the third trinket slot opens (Gear)
 	if main.player and main.player.character and not main.player.character.collection.has("downbeat"):
 		reward = Unlocks.grant_card(main, "downbeat")   # collection + deck (< 100), else the house chest
 	banner("THE NAVE FALLS QUIET" if reward == "" else "THE NAVE FALLS QUIET  ·  DOWNBEAT LEARNED", 4.0)

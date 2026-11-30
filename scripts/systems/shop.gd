@@ -9,12 +9,17 @@ const PAGES := ["cinder_snap", "gale_lift", "glass_bind", "ember_fan", "quicken"
 static func cfg() -> Dictionary:
 	return GameData.slice.get("shop", {})
 
+static func is_recipe(item: String) -> bool:
+	return item.begins_with("recipe_") and Gear.is_gear(item.trim_prefix("recipe_"))
+
 static func buy_price(item: String) -> int:
+	if is_recipe(item):
+		return Gear.recipe_price(item.trim_prefix("recipe_"))
 	return int(cfg().get("buy", {}).get(item, -1))
 
 ## -1 = the Peddler will not buy it; 0 = buys for nothing (shown dim).
 static func sell_price(item: String) -> int:
-	if item in cfg().get("no_sell", []) or item.begins_with("card_") or RaidDirector.is_unique(item):
+	if is_recipe(item) or item in cfg().get("no_sell", []) or item.begins_with("card_") or RaidDirector.is_unique(item):
 		return -1
 	var ex: Dictionary = cfg().get("sell_exceptions", {})
 	if ex.has(item):
@@ -32,6 +37,8 @@ static func display_name(item: String) -> String:
 		return "%s page" % String(GameData.cards.get(item, {}).get("name", item))
 	if item == "stone_door_kit":
 		return "Stone door kit"
+	if is_recipe(item) or Gear.is_gear(item) or item in Gear.MATERIALS:
+		return Gear.name_of(item)
 	return item.capitalize()
 
 static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData) -> Dictionary:
@@ -47,6 +54,8 @@ static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData
 		if k in PAGES and character and character.collection.has(k):
 			n = 0   # a page the visitor already owns leaves the slot empty this cycle
 		out[k] = n
+	for id: String in Gear.roll_recipes(rng, character):   # gear: 2 seeded trinket recipes per roll (drawn last: the
+		out["recipe_" + id] = 1                         # older shelves keep their exact seeded counts)
 	return out
 
 static func ensure_stock(w: World, key: String, tier: int, p_seed: int, character: CharacterData) -> void:
@@ -65,8 +74,13 @@ static func restock(w: World, key: String, tier: int, p_seed: int, character: Ch
 	rng.seed = p_seed * 7919 + key.hash() + int(st.restocks) * 104729
 	var fresh := roll(tier, rng, character)
 	var stock: Dictionary = st.stock
+	for k: String in stock.keys():
+		if is_recipe(k):
+			stock.erase(k)   # dawn: the two recipe slots are replaced, not topped up
 	for k: String in fresh.keys():
-		if k in PAGES or k == "stone_door_kit":
+		if is_recipe(k):
+			stock[k] = fresh[k]
+		elif k in PAGES or k == "stone_door_kit":
 			if int(stock.get(k, 0)) <= 0:
 				stock[k] = fresh[k]
 		else:
@@ -81,9 +95,9 @@ static func buy(main: Node, key: String, item: String, qty: int) -> String:
 	var price := buy_price(item)
 	if price < 0 or int(stock.get(item, 0)) < qty or qty <= 0:
 		return "Out of stock"
-	if item in PAGES:
+	if item in PAGES or is_recipe(item):
 		qty = 1
-		if Unlocks.knows(main, item):
+		if (item in PAGES and Unlocks.knows(main, item)) or (is_recipe(item) and p.character.gear_recipes.has(item.trim_prefix("recipe_"))):
 			return "Already known"
 	var cost := price * qty
 	if int(p.inventory.get("ash_coin", 0)) < cost:
@@ -92,6 +106,8 @@ static func buy(main: Node, key: String, item: String, qty: int) -> String:
 	stock[item] = int(stock[item]) - qty
 	if item in PAGES:
 		Unlocks.grant_card(main, item)
+	elif is_recipe(item):
+		p.character.gear_recipes.append(item.trim_prefix("recipe_"))   # learned: shows at its station
 	elif item == "stone_door_kit":
 		p.add_item("stone_door", qty)   # the crafted stone door (placeable kit)
 	else:

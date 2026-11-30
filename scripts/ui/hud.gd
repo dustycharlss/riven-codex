@@ -65,6 +65,7 @@ func selected_label() -> String:
 	return it
 
 func _process(d: float) -> void:
+	note_biome()
 	if hint_t < HINT_SHOW + HINT_FADE:
 		hint_t += d
 		if hint_t >= HINT_SHOW:
@@ -168,9 +169,9 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 		out.append(line.call(Vector2(8, 46), "%s  ·  seed %s" % [bl, seed_text] if legacy else bl, true))
 	var d := player.deck
 	var n := d.hand.size()
-	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
+	var x0 := vs.x * 0.5 - (chip_w(n) * n + 4 * (n - 1)) * 0.5
 	var y0 := vs.y - 48.0
-	out.append(Rect2(x0, y0, 64.0 * n + 4 * (n - 1), 40))
+	out.append(Rect2(x0, y0, chip_w(n) * n + 4 * (n - 1), 40))
 	out.append(deck_plate_rect(vs))
 	if legacy:
 		var lines: Array = inventory_lines()
@@ -192,18 +193,116 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 ## corner (Chaz review of 50d734e: ATK sat over the counts).
 func deck_plate_rect(vs := Vector2(640, 360)) -> Rect2:
 	var n: int = player.deck.hand.size() if player and player.deck else 5
-	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
+	var x0 := vs.x * 0.5 - (chip_w(n) * n + 4 * (n - 1)) * 0.5
 	var y0 := vs.y - 48.0
 	if touch_on() and Settings.touch_left_handed:
-		return Rect2(x0 + 68.0 * n + 4.0, y0 + 3, 50, 28)
+		return Rect2(x0 + (chip_w(n) + 4.0) * n + 4.0, y0 + 3, 50, 28)
 	return Rect2(x0 - 58, y0 + 3, 50, 28)
+
+## --- gear (step 7) ---
+## Pathfinder Compass: where its arrow points (Settings.compass_mode home | biome | off), or Vector2.INF for no arrow.
+## "biome" = the nearest column of a biome this character hasn't stood in on this world (CharacterData.visited_biomes).
+func compass_target() -> Vector2:
+	if player == null or world == null or not player.has_fx("compass") or Settings.compass_mode == "off":
+		return Vector2.INF
+	if Settings.compass_mode == "home":
+		return player.spawn_point
+	var seen: Array = player.character.visited_biomes.get(world_key(), [])
+	var cx := int(floor(player.global_position.x / World.TILE))
+	var w: int = world.gen.width
+	for dx in range(0, w, 4):
+		for sx: int in ([cx + dx, cx - dx] if dx > 0 else [cx]):
+			if sx >= 0 and sx < w and not seen.has(world.gen.biome_at(sx)):
+				return Vector2(sx * World.TILE + World.TILE * 0.5, player.global_position.y)
+	return Vector2.INF
+
+func world_key() -> String:
+	return String(world.gen.settings.world_id) if world and world.gen and world.gen.settings else ""
+
+## Mark the biome under the hero as visited (once per biome per world; cheap: one int compare most frames).
+func note_biome() -> void:
+	if player == null or world == null or world.gen == null or player.character == null:
+		return
+	var b: int = world.gen.biome_at(int(floor(player.global_position.x / World.TILE)))
+	var k := world_key()
+	var seen: Array = player.character.visited_biomes.get(k, [])
+	if not seen.has(b):
+		seen.append(b)
+		player.character.visited_biomes[k] = seen
+
+## Where the compass arrow sits: on the screen edge toward the target (steady; the camera never reacts), or INF.
+func compass_pos(vs := Vector2(640, 360)) -> Vector2:
+	var t := compass_target()
+	if t == Vector2.INF:
+		return Vector2.INF
+	var dv := t - player.global_position
+	if dv.length() < World.TILE * 3:
+		return Vector2.INF   # already there
+	var c := vs * 0.5
+	var dir := dv.normalized()
+	var half := c - Vector2(22, 70)   # clear of the top plates and the hand row
+	var k := minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
+	return c + dir * k
+
+func _draw_compass(vs: Vector2) -> void:
+	var at := compass_pos(vs)
+	if at == Vector2.INF:
+		return
+	var dir := (compass_target() - player.global_position).normalized()
+	var side := dir.orthogonal()
+	var col := Color("#c9a66b")   # brass, steady
+	draw_circle(at, 9.0, Color(0.08, 0.06, 0.09, 0.7))
+	draw_colored_polygon(PackedVector2Array([at + dir * 7.0, at - dir * 4.0 + side * 5.0, at - dir * 1.5, at - dir * 4.0 - side * 5.0]), col)
+	_plain(at + Vector2(-12, 19), "home" if Settings.compass_mode == "home" else "new", 7, Color(0.85, 0.8, 0.7))
+
+## Worn trinkets as small steady icons right of the biome name (Squid's 32 px icons scaled, or the placeholder square).
+func trinket_icon_rects() -> Array:
+	var out: Array = []
+	if player == null or player.character == null or world == null:
+		return out
+	var x := 8.0 + _font.get_string_size(world.biome_name_at(player.global_position), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8.0
+	for slot: String in ["trinket_1", "trinket_2", "trinket_3"]:
+		var id := String(player.character.gear.get(slot, ""))
+		if id != "":
+			out.append({"id": id, "rect": Rect2(x, 37, 11, 11)})
+			x += 14.0
+	return out
+
+func _draw_trinkets() -> void:
+	for t: Dictionary in trinket_icon_rects():
+		var r: Rect2 = t.rect
+		var tex := ListPanel.icon_tex(String(t.id))
+		if tex:
+			draw_texture_rect(tex, r, false)
+		else:
+			var ic: Array = Gear.def(String(t.id)).get("icon", ["#6b5a48", "#c9a66b"])
+			draw_rect(r, Color(String(ic[0])))
+			draw_rect(r, Color(String(ic[1])), false, 1.0)
+
+## Chip width: 64 px up to 5 cards; Scribe's Clasp's 6th card narrows them to 52 so the hand keeps its footprint
+## (5x64+4x4 = 336 vs 6x52+5x4 = 332) and the touch cluster / deck plate never overlap it. Still >= 40 px wide.
+static func chip_w(n: int) -> float:
+	return 64.0 if n <= 5 else 52.0
+
+var _chip_sb: Dictionary = {}
+func _chip_frame(name: String, r: Rect2) -> void:
+	if is_equal_approx(r.size.x, 64.0):
+		draw_texture(_ui(name), r.position)
+		return
+	if not _chip_sb.has(name):   # 9-slice the 64x40 frame for narrow chips (6 px corners)
+		var sb := StyleBoxTexture.new()
+		sb.texture = _ui(name)
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			sb.set_texture_margin(side, 6)
+		_chip_sb[name] = sb
+	draw_style_box(_chip_sb[name], r)
 
 ## Touch (step 6): the hand slot CAST plays (tap a chip), drawn as a steady brass frame; -1 = none.
 var touch_sel := 0
 func chip_rect(i: int, vs := Vector2(640, 360)) -> Rect2:
 	var n: int = player.deck.hand.size() if player else 0
-	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
-	return Rect2(x0 + i * 68.0, vs.y - 48.0, 64.0, 40.0)
+	var x0 := vs.x * 0.5 - (chip_w(n) * n + 4 * (n - 1)) * 0.5
+	return Rect2(x0 + i * (chip_w(n) + 4.0), vs.y - 48.0, chip_w(n), 40.0)
 
 ## Hand slot under a screen point (640x360), or -1.
 func chip_at(pos: Vector2) -> int:
@@ -322,10 +421,12 @@ func _draw() -> void:
 	# biome / seed
 	if world:
 		_text(Vector2(8, 46), world.biome_name_at(player.global_position), 8, Color(0.85, 0.85, 0.9))   # seed + tier: pause menu title
+	_draw_trinkets()
+	_draw_compass(vs)
 	# hand of 3 cards, bottom centre
-	var cw := 64.0
-	var ch := 40.0
 	var n := d.hand.size()
+	var cw := chip_w(n)
+	var ch := 40.0
 	var x0 := vs.x * 0.5 - (cw * n + 4 * (n - 1)) * 0.5
 	var y0 := vs.y - ch - 8
 	for i in d.hand.size():
@@ -350,7 +451,7 @@ func _draw() -> void:
 					draw_rect(Rect2(r.position.x + k * 7, r.position.y, 7, ch), Color(0.05, 0.04, 0.07, 0.78 - k * 0.11))
 			draw_rect(Rect2(r.position, Vector2(4, ch)), col)
 			var cue_now := casting and absf(player.state_t - player.cue_time()) <= player.cue_window()
-			draw_texture(_ui("hud_chip_frame_64x40_cue" if cue_now else ("hud_chip_frame_64x40_normal" if afford or casting else "hud_chip_frame_64x40_dim")), r.position)   # Squid step 4: replaces the 1 px outline and the white cue flash
+			_chip_frame("hud_chip_frame_64x40_cue" if cue_now else ("hud_chip_frame_64x40_normal" if afford or casting else "hud_chip_frame_64x40_dim"), r)   # Squid step 4: replaces the 1 px outline and the white cue flash
 			_text(r.position + Vector2(7, 11), String(def.get("name", id)), 8, Color("#f1e4c4") if afford or casting else Color(0.6, 0.6, 0.6))
 			_text(r.position + Vector2(7, 22), String(def.get("tag", "")), 8, col)
 			for k in int(def.get("cost", 1)):

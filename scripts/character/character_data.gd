@@ -28,12 +28,19 @@ var last_world_id = null
 var spawn = null
 @export var playtime_s := 0.0
 @export var worlds_visited: Array = []
+## Gear (data/gear.json): slot -> gear id ("" = empty), learned Peddler recipes, bosses this character has beaten.
+## Old saves have none of these keys and load with every slot empty (Gear.empty()).
+@export var gear := {}
+@export var gear_recipes: Array = []
+@export var bosses_beaten: Array = []
+@export var visited_biomes: Dictionary = {}   # world_id -> [WorldGen.Biome ints] (Pathfinder Compass "nearest unexplored")
 
 func _init() -> void:
 	id = new_uuid()
 	created_at = Time.get_datetime_string_from_system(true) + "Z"
 	updated_at = created_at
 	appearance = default_appearance()
+	gear = Gear.empty()
 
 static func new_uuid() -> String:
 	var b := PackedByteArray()
@@ -152,6 +159,7 @@ func to_dict() -> Dictionary:
 		"deck": deck, "collection": collection, "inventory": inventory, "selected_item": selected_item,
 		"play_stats": play_stats, "house": house, "last_world_id": last_world_id, "spawn": spawn,
 		"playtime_s": playtime_s, "worlds_visited": worlds_visited,
+		"gear": gear, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
 	}
 
 static func from_dict(d: Dictionary) -> CharacterData:
@@ -204,4 +212,28 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.spawn = d.get("spawn", null)
 	c.playtime_s = float(d.get("playtime_s", 0.0))
 	c.worlds_visited = d.get("worlds_visited", [])
+	# gear migration: unknown ids and bad slots are dropped (back to the pack if the id is real), a repeated trinket
+	# keeps its first copy
+	c.gear = Gear.empty()
+	var g: Dictionary = d.get("gear", {}) if typeof(d.get("gear", {})) == TYPE_DICTIONARY else {}
+	var seen := {}
+	for slot: String in Gear.SLOTS:
+		var gid := String(g.get(slot, ""))
+		if gid == "" or not Gear.is_gear(gid):
+			continue
+		if String(Gear.def(gid).slot) != Gear.slot_kind(slot) or seen.has(gid):
+			c.inventory[gid] = int(c.inventory.get(gid, 0)) + 1
+			continue
+		seen[gid] = true
+		c.gear[slot] = gid
+	c.gear_recipes = []
+	for r in d.get("gear_recipes", []):
+		if Gear.is_gear(String(r)) and not c.gear_recipes.has(String(r)):
+			c.gear_recipes.append(String(r))
+	c.bosses_beaten = (d.get("bosses_beaten", []) as Array).duplicate()
+	var vb: Variant = d.get("visited_biomes", {})
+	if vb is Dictionary:
+		for k in vb:
+			if vb[k] is Array:
+				c.visited_biomes[String(k)] = (vb[k] as Array).map(func(b): return int(b))
 	return c

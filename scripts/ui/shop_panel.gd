@@ -41,8 +41,8 @@ func rows() -> Array:
 		for k: String in keys:
 			var n := int(stock[k])
 			var pr := Shop.buy_price(k)
-			var known: bool = k in Shop.PAGES and Unlocks.knows(main, k)
-			out.append({"id": k, "name": Shop.display_name(k), "info": "known" if known else "x%d" % n, "price": "%d c" % pr,
+			var known: bool = (k in Shop.PAGES and Unlocks.knows(main, k)) or (Shop.is_recipe(k) and main.player.character.gear_recipes.has(k.trim_prefix("recipe_")))
+			out.append({"id": k, "name": Shop.display_name(k), "info": "known" if known else (Gear.stat_line(k.trim_prefix("recipe_")) if Shop.is_recipe(k) and n > 0 else "x%d" % n), "icon_id": k.trim_prefix("recipe_"), "price": "%d c" % pr,
 				"enabled": n > 0 and coins() >= pr and not known, "color": _col(k)})
 	else:
 		var inv: Dictionary = main.player.inventory
@@ -59,6 +59,8 @@ func rows() -> Array:
 func _col(k: String) -> String:
 	if k in Shop.PAGES:
 		return String(GameData.cards.get(k, {}).get("color", "#ffe08a"))
+	if Shop.is_recipe(k) or Gear.is_gear(k):
+		return String((Gear.def(k.trim_prefix("recipe_")).get("icon", ["#6b5a48"]) as Array)[0])
 	return {"wood": "#8a5a3a", "stone": "#7c7a80", "dirt": "#6a4a32", "cutstone": "#a8a29a", "ember_ore": "#ff8a3c"}.get(k, "#6b5a48")
 
 func _max_qty(id: String) -> int:
@@ -67,7 +69,7 @@ func _max_qty(id: String) -> int:
 	if tab == "buy":
 		var n := int(Shop.stock_of(main.world, trader.camp_key).get(id, 0))
 		var pr := maxi(Shop.buy_price(id), 1)
-		return 1 if id in Shop.PAGES else mini(n, coins() / pr)
+		return 1 if id in Shop.PAGES or Shop.is_recipe(id) else mini(n, coins() / pr)
 	return int(main.player.inventory.get(id, 0))
 
 func do_confirm(t: String, id: String, q: int) -> String:

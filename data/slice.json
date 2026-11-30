@@ -207,6 +207,17 @@
    "max_per_lot": 1
   },
   {
+   "id": "tinker_anvil",
+   "tab": "house",
+   "craft": {
+    "cutstone": 10,
+    "ember_ore": 4,
+    "stone": 6
+   },
+   "max_per_lot": 1,
+   "note": "tier-2 gear station (data/gear.json, station anvil); furniture only: never counts toward room validity"
+  },
+  {
    "id": "wall_lantern",
    "tab": "house",
    "craft": {
