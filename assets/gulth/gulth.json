@@ -1,0 +1,367 @@
+{
+ "note": "Gulth batch 2026-11-30 (Chaz 11:40). No \"gulth\" id existed in the codex (read only: data/*, gear.json, shop / list_panel / hud / drop / raid_piece); the live currency id is ash_coin. New ids: gulth, gulth_pile, hud_gulth_16 / _12, chest_cutstone / chest_ashwood / chest_frost. tab_sell reuses the live tab icon id. region = [x, y, w, h] px in file; pivot px inside one frame. Filter nearest. Nothing above 246; no _e (every glint is a painted, steady pixel).",
+ "res_root": "res://assets/gulth/",
+ "pieces": [
+  {
+   "id": "gulth",
+   "kind": "world_pickup",
+   "name": "Gulth (world pickup)",
+   "file": "world/gulth_pickup_16.png",
+   "normal": "world/gulth_pickup_16_n.png",
+   "emissive": null,
+   "region": [
+    0,
+    0,
+    48,
+    16
+   ],
+   "frame_size": [
+    16,
+    16
+   ],
+   "frames": 3,
+   "fps": 6,
+   "loop": "pingpong",
+   "play_order": [
+    0,
+    1,
+    2,
+    1
+   ],
+   "frame_regions": [
+    [
+     0,
+     0,
+     16,
+     16
+    ],
+    [
+     16,
+     0,
+     16,
+     16
+    ],
+    [
+     32,
+     0,
+     16,
+     16
+    ]
+   ],
+   "pivot": [
+    8,
+    8
+   ],
+   "still_frame": 0,
+   "note": "Replaces drop.gd's 6x6 square for item \"gulth\": centre pivot (the drop bobs around it). 0 face, 1 three-quarter, 2 near edge-on; ping-pong at 6 fps (0.67 s a turn). Same glint pixel value in every frame; mean brightness per coin pixel within 5% across frames (QA.txt). Reduce-motion: show still_frame only."
+  },
+  {
+   "id": "gulth_pile",
+   "kind": "world_pickup",
+   "name": "Gulth pile (big drop)",
+   "file": "world/gulth_pile_32.png",
+   "normal": "world/gulth_pile_32_n.png",
+   "emissive": null,
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "note": "One still sprite for a big drop (Fern picks the threshold). Bottom-centre pivot sits on the floor."
+  },
+  {
+   "id": "gulth",
+   "kind": "icon",
+   "name": "Gulth",
+   "file": "icons/icons_gulth_32.png",
+   "single": "icons/single/gulth.png",
+   "normal": "icons/icons_gulth_32_n.png",
+   "emissive": null,
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    16
+   ],
+   "note": "32 px inventory / hotbar / shop-row icon, icons_32 rules (28x28 box, top-left light, selective outline)."
+  },
+  {
+   "id": "hud_gulth_16",
+   "kind": "hud",
+   "name": "Gulth HUD icon 16 px",
+   "file": "hud/hud_gulth_16.png",
+   "normal": null,
+   "emissive": null,
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "note": "16: list_panel coin slot (header + price column, 16x16 rect) and HUD counters. Full ink outline like hud_charge / hud_pip."
+  },
+  {
+   "id": "hud_gulth_12",
+   "kind": "hud",
+   "name": "Gulth HUD icon 12 px",
+   "file": "hud/hud_gulth_12.png",
+   "normal": null,
+   "emissive": null,
+   "region": [
+    0,
+    0,
+    12,
+    12
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    6,
+    6
+   ],
+   "note": "12: inline with 8 px HUD text (9 px lines), e.g. the count on the hotbar or a loot toast. Full ink outline like hud_charge / hud_pip."
+  },
+  {
+   "id": "tab_sell",
+   "kind": "ui_icon",
+   "name": "Sell tab icon",
+   "file": "icons/icons_gulth_32.png",
+   "single": "icons/single/tab_sell.png",
+   "normal": null,
+   "emissive": null,
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    16
+   ],
+   "note": "Same id as the live tab_sell (list_panel icon_tex(\"tab_\" + t)); sits at x 6..38 in shop_tab_idle / _active / _hover."
+  },
+  {
+   "id": "chest_cutstone",
+   "state": "closed",
+   "kind": "chest",
+   "name": "chest_cutstone/closed",
+   "file": "chests/chests_32.png",
+   "normal": "chests/chests_32_n.png",
+   "emissive": null,
+   "tres": "chests/chests_32.tres",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "one_way_top",
+   "collision_polygon": [
+    -13,
+    -6,
+    13,
+    -6,
+    13,
+    -2,
+    -13,
+    -2
+   ],
+   "note": "ruin stone, Cutstone palette. One-way top on the lid (y 10): hop on it, walk through it; interact swaps to /open."
+  },
+  {
+   "id": "chest_cutstone",
+   "state": "open",
+   "kind": "chest",
+   "name": "chest_cutstone/open",
+   "file": "chests/chests_32.png",
+   "normal": "chests/chests_32_n.png",
+   "emissive": null,
+   "tres": "chests/chests_32.tres",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "none",
+   "collision_polygon": null,
+   "note": "ruin stone, Cutstone palette. Open: lid swung back, hoard inside. No collision (lid up), like the house chest."
+  },
+  {
+   "id": "chest_ashwood",
+   "state": "closed",
+   "kind": "chest",
+   "name": "chest_ashwood/closed",
+   "file": "chests/chests_32.png",
+   "normal": "chests/chests_32_n.png",
+   "emissive": null,
+   "tres": "chests/chests_32.tres",
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "region": [
+    0,
+    32,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "one_way_top",
+   "collision_polygon": [
+    -13,
+    -9,
+    13,
+    -9,
+    13,
+    -5,
+    -13,
+    -5
+   ],
+   "note": "ashwood planks, Ashwood palette. One-way top on the lid (y 7): hop on it, walk through it; interact swaps to /open."
+  },
+  {
+   "id": "chest_ashwood",
+   "state": "open",
+   "kind": "chest",
+   "name": "chest_ashwood/open",
+   "file": "chests/chests_32.png",
+   "normal": "chests/chests_32_n.png",
+   "emissive": null,
+   "tres": "chests/chests_32.tres",
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "region": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "none",
+   "collision_polygon": null,
+   "note": "ashwood planks, Ashwood palette. Open: lid swung back, hoard inside. No collision (lid up), like the house chest."
+  },
+  {
+   "id": "chest_frost",
+   "state": "closed",
+   "kind": "chest",
+   "name": "chest_frost/closed",
+   "file": "chests/chests_32.png",
+   "normal": "chests/chests_32_n.png",
+   "emissive": null,
+   "tres": "chests/chests_32.tres",
+   "atlas_coords": [
+    0,
+    2
+   ],
+   "region": [
+    0,
+    64,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "one_way_top",
+   "collision_polygon": [
+    -13,
+    -9,
+    13,
+    -9,
+    13,
+    -5,
+    -13,
+    -5
+   ],
+   "note": "rime-bound timber, Frost palette. One-way top on the lid (y 7): hop on it, walk through it; interact swaps to /open."
+  },
+  {
+   "id": "chest_frost",
+   "state": "open",
+   "kind": "chest",
+   "name": "chest_frost/open",
+   "file": "chests/chests_32.png",
+   "normal": "chests/chests_32_n.png",
+   "emissive": null,
+   "tres": "chests/chests_32.tres",
+   "atlas_coords": [
+    1,
+    2
+   ],
+   "region": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "collision": "none",
+   "collision_polygon": null,
+   "note": "rime-bound timber, Frost palette. Open: lid swung back, hoard inside. No collision (lid up), like the house chest."
+  }
+ ]
+}

@@ -41,7 +41,7 @@ var coin_header := false   # shop: the header is the coin count, shown in the ri
 
 var skin := "shop"           # Squid's frame set: shop_* or bench_* (assets/ui)
 static var _ui: Dictionary = {}
-const ICON_ALIAS := {"torch": "torch_wall", "cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit"}   # stone_wall has its own icon (Squid, 32 px)
+const ICON_ALIAS := {"ash_coin": "res://assets/gulth/icons/single/gulth.png", "tab_sell": "res://assets/gulth/icons/single/tab_sell.png", "torch": "torch_wall", "cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit"}   # stone_wall has its own icon (Squid, 32 px)
 
 static func ui_tex(name: String) -> Texture2D:
 	if not _ui.has(name):
@@ -52,7 +52,8 @@ static func ui_tex(name: String) -> Texture2D:
 static func icon_tex(id: String) -> Texture2D:
 	if id == "":
 		return null
-	return ui_tex("res://assets/icons/%s.png" % String(ICON_ALIAS.get(id, id)))
+	var a := String(ICON_ALIAS.get(id, id))
+	return ui_tex(a if a.begins_with("res://") else "res://assets/icons/%s.png" % a)
 
 static func clear_cache() -> void:
 	_ui.clear()
@@ -107,7 +108,7 @@ func _ready() -> void:
 	add_child(_panel)
 	# Squid's step-4 layout (previews/step4/hud_mock_after): tabs + Close sit on the frame's top edge, the title under
 	# them, rows on the left, the steppers / quantity / Confirm in a right column.
-	_title = _label(Vector2(12, 16), 10, Color("#ffe0a8"))
+	_title = _label(Vector2(12, 16), 10, Color("#f6d8a2"))
 	_header = _label(Vector2(12, 31), 8, Color(0.9, 0.88, 0.82))   # own row under the tabs (never clipped by them)
 	_header.size = Vector2(PANEL.x - 24, 12)
 	_header.clip_text = true
@@ -117,7 +118,7 @@ func _ready() -> void:
 	_coin.alignment = BoxContainer.ALIGNMENT_CENTER
 	_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_coin.visible = false
-	_coin_icon = _icon_rect(icon_tex("ash_coin"), Vector2(16, 16))
+	_coin_icon = _icon_rect(ui_tex(Gulth.HUD16), Vector2(16, 16))
 	_coin.add_child(_coin_icon)
 	_coin_lbl = Label.new()
 	_coin_lbl.add_theme_font_size_override("font_size", 10)
@@ -187,7 +188,7 @@ func _label(at: Vector2, fs: int, col: Color) -> Label:
 	var l := Label.new()
 	l.position = at
 	l.add_theme_font_size_override("font_size", fs)
-	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_color", RenderFX.ui_col(col))
 	_panel.add_child(l)
 	return l
 
@@ -366,7 +367,7 @@ func _row_button(r: Dictionary) -> Button:
 	if coin:   # coin icon left of the number (Squid's mock)
 		pl.size.x = pw - 18
 		pl.position.x = ROW_W - pw + 10
-		var ci := _icon_rect(icon_tex("ash_coin"), Vector2(16, 16))
+		var ci := _icon_rect(ui_tex(Gulth.HUD16), Vector2(16, 16))
 		ci.position = Vector2(ROW_W - pw - 8, 14)
 		b.add_child(ci)
 	b.add_child(pl)
@@ -382,7 +383,7 @@ func _row_label(text: String, at: Vector2, sz: Vector2, fs: int, col: Color) -> 
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.add_theme_font_size_override("font_size", fs)
-	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_color", RenderFX.ui_col(col))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 

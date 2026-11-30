@@ -3317,6 +3317,11 @@ func _refine_step2(p: Player, w: World) -> void:
 	if hj_ok:
 		for k: String in hj.shots:
 			hj_ok = hj_ok and int(hj.shots[k].non_flame_over) == 0 and int(hj.shots[k].max_non_flame) <= 246
+	var hh_ok := typeof(hj) == TYPE_DICTIONARY and (hj as Dictionary).has("hud") and (hj.hud as Dictionary).size() >= 6
+	if hh_ok:
+		for k: String in hj.hud:
+			hh_ok = hh_ok and int(hj.hud[k].over) == 0 and int(hj.hud[k].max) <= 246
+	check("highlights: text counts too — HUD / pack / Sell tab / bench / chest / cast / gear shots with every layer on have 0 pixels above 246", hh_ok, str(hj.get("hud", {}) if typeof(hj) == TYPE_DICTIONARY else hj))
 	check("highlights: tools/check_highlights.sh record — no non-flame pixel above 246 in forest, frost_cave and torch_room (sun 0.8)", hj_ok, str(hj))
 	var amb_day: Color = main.light_want()
 	check("lit sun: the day ambient drops toward Squid's cool ambient while the 0.8 sun is up (lit faces read, shadow sides fall back)", RenderFX.sun_energy() < 0.5 or amb_day.r < 0.95 or main.sun_want() < 0.1, str(amb_day))
@@ -4962,6 +4967,7 @@ func _step7_gear(p: Player) -> void:
 	check("saves: an old character loads with empty gear slots; a wrong-slot or doubled piece goes back to the pack; unknown ids drop", c_old.gear == Gear.empty() and c_old.gear_recipes.is_empty() and c_odd.gear.head == "" and int(c_odd.inventory.get("glasswing_cloak", 0)) >= 1 and c_odd.gear.feet == "cinderstep_boots" and c_odd.gear.trinket_1 == "raidbell" and c_odd.gear.trinket_2 == "" and c_odd.gear.trinket_3 == "" and c_odd.gear_recipes == ["scribes_clasp"] and rt.gear == c_odd.gear, str(c_odd.gear))
 	await _pack_tests(p, ch)
 	await _gulth_tests(p, ch)
+	await _comfort_text_tests(p)
 	# --- Chaz review of a5ade03: Fall damage toggle (Comfort, on by default, saved)
 	ch.gear = Gear.empty()
 	p.gear_changed()
@@ -5088,7 +5094,7 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	Settings.show_touch_controls = true
 	main.apply_comfort()
 	await frames(2)
-	# --- hotbar select: tap, Ctrl+1-8 (never casts), the wheel, Q
+	# --- hotbar select: tap, Shift+1-8 (never casts), the wheel, [ ], Q; Ctrl+digit does nothing
 	_pack_reset(p, {"dirt": 40, "stone": 30, "wood": 12, "torch": 5})
 	var t_ok := true
 	var hr: Rect2 = hud.hot_rect(2)
@@ -5100,18 +5106,30 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	var hand0: Array = p.deck.hand.duplicate()
 	var cast_before: int = int(p.stats.casts)
 	var ck := InputEventKey.new()
-	ck.keycode = KEY_CTRL
-	ck.physical_keycode = KEY_CTRL
+	ck.keycode = KEY_SHIFT
+	ck.physical_keycode = KEY_SHIFT
 	ck.pressed = true
 	Input.parse_input_event(ck)
 	var k1 := InputEventKey.new()
 	k1.keycode = KEY_1
 	k1.physical_keycode = KEY_1
-	k1.ctrl_pressed = true
+	k1.shift_pressed = true
 	k1.pressed = true
 	Input.parse_input_event(k1)
 	await frames(3)
 	var k_ok: bool = p.hot_sel == 0 and p.selected_item == "dirt" and int(p.stats.casts) == cast_before and p.cast_slot < 0
+	# Ctrl+3 no longer picks a slot (dropped, Chaz 11:54)
+	var c3 := InputEventKey.new()
+	c3.keycode = KEY_3
+	c3.physical_keycode = KEY_3
+	c3.ctrl_pressed = true
+	c3.pressed = true
+	get_viewport().push_input(c3, true)
+	await frames(1)
+	var c_ok: bool = p.hot_sel == 0
+	var c3u := c3.duplicate() as InputEventKey
+	c3u.pressed = false
+	get_viewport().push_input(c3u, true)
 	var k1u := k1.duplicate() as InputEventKey
 	k1u.pressed = false
 	Input.parse_input_event(k1u)
@@ -5126,13 +5144,27 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	get_viewport().push_input(wh, true)
 	await frames(1)
 	var w_ok: bool = p.hot_sel == 1 and p.selected_item == "stone"
+	var br := InputEventKey.new()
+	br.keycode = KEY_BRACKETRIGHT
+	br.physical_keycode = KEY_BRACKETRIGHT
+	br.pressed = true
+	get_viewport().push_input(br, true)
+	await frames(1)
+	var bl := br.duplicate() as InputEventKey
+	bl.keycode = KEY_BRACKETLEFT
+	bl.physical_keycode = KEY_BRACKETLEFT
+	get_viewport().push_input(bl, true)
+	await frames(1)
+	var b_ok: bool = p.hot_sel == 1
+	await frames(40)   # Shift is also parry: let that parry finish before Q
+	var help_ok: bool = "Shift+1-8" in hud.HINT_2 and "[ ]" in hud.HINT_2 and not "Ctrl" in hud.HINT_2
 	Input.action_press("cycle_block")
 	await frames(1)
 	Input.action_release("cycle_block")
 	await frames(1)
 	var q_ok: bool = p.hot_sel == 2
-	check("pack: hotbar slot picked by tap, Ctrl+1-8 (no spell cast: 1-6 alone stay the spell keys), the wheel and Q; it sets what PUT places",
-		t_ok and k_ok and w_ok and q_ok and Pack.HOT == 8, "%s %s %s %s sel %d %s hand %s" % [t_ok, k_ok, w_ok, q_ok, p.hot_sel, p.selected_item, hand0 == p.deck.hand])
+	check("pack: hotbar slot picked by tap, Shift+1-8 (no spell cast: 1-6 alone stay the spell keys; Ctrl+digit does nothing), the wheel, [ ] and Q; help text says so; it sets what PUT places",
+		t_ok and k_ok and c_ok and w_ok and b_ok and help_ok and q_ok and Pack.HOT == 8, "t%s k%s c%s w%s b%s h%s q%s sel %d %s hand %s" % [t_ok, k_ok, c_ok, w_ok, b_ok, help_ok, q_ok, p.hot_sel, p.selected_item, hand0 == p.deck.hand])
 	# --- hit areas: the hotbar clears the card hand and every touch control (both hands, both sizes, stick / d-pad)
 	var TC: GDScript = tc.get_script()
 	var ov: Array = []
@@ -5534,3 +5566,77 @@ func _gulth_tests(p: Player, ch: CharacterData) -> void:
 	p.slots.clear()
 	p.global_position = keep_pos
 	await frames(1)
+
+## User 11:53: text and HUD under the 246 cap with 4.5:1 contrast; Squid's Gulth art wired; Chaz 11:54 old-world note.
+func _comfort_text_tests(p: Player) -> void:
+	var hud: Control = main.hud
+	# --- the cap helper and the themes
+	var capw := RenderFX.ui_col(Color.WHITE)
+	var capb := RenderFX.ui_col(Color("#8fd3ff"))
+	var th_ok := true
+	var th_bad := []
+	for th: Theme in [ThemeDB.get_default_theme(), UiKit.make_theme()]:
+		for t in th.get_color_type_list():
+			for cn in th.get_color_list(t):
+				var v := th.get_color(cn, t)
+				if maxf(v.r, maxf(v.g, v.b)) > 246.5 / 255.0:
+					th_ok = false
+					th_bad.append("%s/%s" % [t, cn])
+	check("text cap: UI colours scale to <= 246 with the hue kept (white -> 246, #8fd3ff -> blue 246); no theme colour (Godot default or ours) is above 246",
+		roundi(capw.r * 255.0) == 246 and roundi(capb.b * 255.0) == 246 and absf(capb.r / capb.b - 143.0 / 255.0) < 0.01 and th_ok, "%s %s %s" % [capw, capb, th_bad.slice(0, 6)])
+	var src_ok: bool = FileAccess.get_file_as_string("res://scripts/ui/hud.gd").contains("size, RenderFX.ui_col(col))") and FileAccess.get_file_as_string("res://scripts/entities/float_text.gd").contains("RenderFX.ui_col(color)") and FileAccess.get_file_as_string("res://scripts/ui/list_panel.gd").contains("RenderFX.ui_col(col)")
+	check("text cap: HUD text, card tags, floats and panel labels all draw through the cap", src_ok)
+	# --- contrast >= 4.5:1 for the capped text on its plates
+	var pairs := [
+		[RenderFX.ui_col(Color.WHITE), Color(0.08, 0.07, 0.1), "HP / white on chip"],
+		[RenderFX.ui_col(Color("#f1e4c4")), Color(0.08, 0.07, 0.1), "card name"],
+		[RenderFX.ui_col(Color("#8fd3ff")), Color(0.08, 0.07, 0.1), "Bind tag"],
+		[RenderFX.ui_col(Color("#7fb0ff")), Color(0.08, 0.07, 0.1), "Step tag"],
+		[RenderFX.ui_col(Color("#f6d8a2")), Color("#2a1e30"), "panel title"],
+		[hud.NOTE_COL, Color(0.08, 0.06, 0.1), "chest note"],
+		[Color("f1e4c4"), Color("#2a1e30"), "Sell tab text"],
+	]
+	var worst := 99.0
+	var worst_n := ""
+	for pr: Array in pairs:
+		var cr := _contrast(pr[0], pr[1])
+		if cr < worst:
+			worst = cr
+			worst_n = String(pr[2])
+	check("text cap: every capped text colour keeps >= 4.5:1 on its plate (worst %s %.1f:1)" % [worst_n, worst], worst >= 4.5)
+	# --- Squid's Gulth art in place (copied into assets/gulth; incoming untouched)
+	var ic := ListPanel.icon_tex("ash_coin")
+	var ts := ListPanel.icon_tex("tab_sell")
+	var art_ok: bool = ic != null and ic.resource_path.contains("assets/gulth/") and ts != null and ts.resource_path.contains("assets/gulth/") and Gulth.tex(Gulth.PICKUP) != null and Gulth.tex(Gulth.CHESTS) != null and Gulth.tex(Gulth.HUD12) != null and Gulth.tex(Gulth.HUD16) != null
+	var dsrc := FileAccess.get_file_as_string("res://scripts/entities/drop.gd")
+	var still_ok := dsrc.contains("Rect2(0, 0, 16, 16)") and not dsrc.contains("Gulth.PICKUP, age")
+	var rows_ok: bool = Gulth.CHEST_ROW.get("cutstone") == 0 and Gulth.CHEST_ROW.get("ashwood") == 1 and Gulth.CHEST_ROW.get("frost") == 2
+	check("Gulth art: Squid's coin icon / 16 + 12 px HUD coins / Sell tab icon / biome chests are wired from assets/gulth; the world coin shows its still face only (no spin)", art_ok and still_ok and rows_ok, "%s %s %s" % [art_ok, still_ok, rows_ok])
+	# --- Chaz 11:54: a v7-or-older world says "Chests appear in new worlds." once, steadily, and remembers it
+	var w: World = main.world
+	var keep_v: int = w.gen.settings.gen_version
+	var keep_shown: bool = w.chest_note_shown
+	w.chest_note_shown = false
+	w.gen.settings.gen_version = 7
+	var first: bool = main.old_world_chest_note()
+	var txt_ok: bool = hud.note_text == "Chests appear in new worlds."
+	var r0: Rect2 = hud.note_rect()
+	await frames(20)
+	var steady_ok: bool = hud.note_text == "Chests appear in new worlds." and hud.note_rect() == r0 and not FileAccess.get_file_as_string("res://scripts/ui/hud.gd").contains("note_t / ")
+	var second: bool = main.old_world_chest_note()
+	var wd := Saves.world_to_dict(w)
+	var w2 := World.new()
+	var jd: Dictionary = JSON.parse_string(JSON.stringify(wd))
+	w2.chest_note_shown = bool(jd.get("chest_note_shown", false))
+	var saved_ok: bool = bool(jd.get("chest_note_shown", false)) and FileAccess.get_file_as_string("res://scripts/save/saves.gd").contains("w.chest_note_shown = bool(d.get(\"chest_note_shown\"")
+	w2.free()
+	w.gen.settings.gen_version = 8
+	w.chest_note_shown = false
+	var new_world: bool = main.old_world_chest_note()
+	var clear_ok: bool = not hud.note_rect().intersects(hud.hotbar_rect())
+	hud.note_text = ""
+	hud.note_t = 0.0
+	w.gen.settings.gen_version = keep_v
+	w.chest_note_shown = keep_shown
+	check("old worlds: a v7 world shows a steady \"Chests appear in new worlds.\" once (not again, saved with the world); v8 worlds never do; clear of the hotbar",
+		first and txt_ok and steady_ok and not second and saved_ok and not new_world and clear_ok, "%s %s %s %s %s %s %s" % [first, txt_ok, steady_ok, second, saved_ok, new_world, clear_ok])

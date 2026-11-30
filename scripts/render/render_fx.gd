@@ -18,6 +18,30 @@ const CAVE_GRADE_FULL := 8
 ## 1.28); 0.4 keeps its glow-moss lift with less indigo.
 const CAVE_GRADE_STRENGTH := 0.4
 const LUT_SIZE := 16
+const UI_CAP := 246.0 / 255.0   # comfort rule for every screen pixel, text and HUD included (user 2026-11-30 11:53)
+
+## A UI / text colour held at the cap: the brightest channel scaled down to 246, hue kept (alpha untouched).
+static func ui_col(c: Color) -> Color:
+	var m := maxf(c.r, maxf(c.g, c.b))
+	if m <= UI_CAP:
+		return c
+	var k := UI_CAP / m
+	return Color(c.r * k, c.g * k, c.b * k, c.a)
+
+## Every colour item of a theme held at the cap (Godot's default theme draws pressed / hover-pressed button text and
+## selections at pure white). Returns how many it changed.
+static func cap_theme(th: Theme) -> int:
+	if th == null:
+		return 0
+	var n := 0
+	for t in th.get_color_type_list():
+		for c in th.get_color_list(t):
+			var v := th.get_color(c, t)
+			var w := ui_col(v)
+			if w != v:
+				th.set_color(c, t, w)
+				n += 1
+	return n
 const FRAME_BUDGET_MS := 16.7                          # 60 fps target on phones
 const FALLBACK_MS := 22.0                              # avg over FALLBACK_WINDOW_S above this -> low tier (once)
 const FALLBACK_WINDOW_S := 5.0

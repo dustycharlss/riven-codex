@@ -50,5 +50,47 @@
    "first_bad": []
   }
  },
+ "hud": {
+  "hud_overview": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_touch": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_pack": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_sell": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_bench": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_chest": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_cast": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_gear": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  }
+ },
  "ok": true
 }

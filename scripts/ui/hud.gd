@@ -36,6 +36,9 @@ var room_cells := {}         # cells of the inspected room (shown while the play
 var room_anchor := Vector2i(-1, -1)
 var _room_t := 0.0
 var _room_was_valid := false   # room_valid plays once when the check first becomes "Valid room" (not on the 0.5 s re-check)
+var note_text := ""           # one steady plate note (e.g. the old-world chest note): shown whole for note_t s, then gone
+var note_t := 0.0
+const NOTE_Y := 124.0
 var saved_t := 0.0           # autosave note: a steady "Saved" in the bottom-right corner while > 0 (no fade, no blink)
 
 ## Show the inspect check for the room at `cell`. It stays on, steady (no blink, no fade), while the player is in
@@ -64,12 +67,28 @@ func selected_label() -> String:
 		return it.trim_prefix("backwall_") + " back wall"
 	return it
 
+const NOTE_COL := Color("#f1e4c4")
+## A steady note on a plate, centred under the hotbar: no fade, no motion, no flash; it simply goes after `secs`.
+func show_note(text: String, secs := 6.0) -> void:
+	note_text = text
+	note_t = secs
+	queue_redraw()
+
+func note_rect(vs := Vector2(640, 360)) -> Rect2:
+	var w := (_font.get_string_size(note_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x if _font else 6.0 * note_text.length()) + 16.0
+	return Rect2(roundf(vs.x * 0.5 - w * 0.5), NOTE_Y, roundf(w), 18)
+
 func _process(d: float) -> void:
 	note_biome()
 	if hint_t < HINT_SHOW + HINT_FADE:
 		hint_t += d
 		if hint_t >= HINT_SHOW:
 			queue_redraw()   # the 1 s fade (and the final clear)
+	if note_t > 0.0:
+		note_t = maxf(note_t - d, 0.0)
+		if note_t == 0.0:
+			note_text = ""
+			queue_redraw()
 	if saved_t > 0.0:
 		saved_t = maxf(saved_t - d, 0.0)
 		if saved_t == 0.0:
@@ -97,11 +116,11 @@ func _process(d: float) -> void:
 const OUTLINE_PX := 2   # outline_size: 1 px of dark edge each side
 func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE, fade := 1.0) -> void:
 	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, OUTLINE_PX, Color(0, 0, 0, 0.75 * fade))
-	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, RenderFX.ui_col(col))
 
 ## On a plate: no outline, the plate is the contrast (and one draw per line instead of two).
 func _plain(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
-	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, RenderFX.ui_col(col))
 
 ## Squid's inventory plate (previews/step4/hud_mock_after): hud_plate_9s_24 (2 px border) behind the pack list, top
 ## right, sized to its text (3 px inset, 9 px lines) so it sits on no more of the play area than the old floating
@@ -332,7 +351,7 @@ func chip_at(pos: Vector2) -> int:
 
 const HINT_Y := 102.0   # under the hotbar and the biome line
 const HINT_1 := "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry"
-const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/Q/Ctrl+1-8 hotbar · V pack · E use · C craft · I room · Esc menu"
+const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/[ ] cycle · Shift+1-8 slot · V pack · E use · C craft · I room · Esc menu"
 
 ## Area (px) of the union of the footprint rects inside the view.
 func footprint_area(vs: Vector2, legacy := false) -> int:
@@ -448,7 +467,7 @@ func _draw() -> void:
 			_text(r.position + Vector2(4, 22), "drawing..." if d.reshuffle_timer > 0 else "empty", 8, Color(0.6, 0.6, 0.65))
 		else:
 			var def: Dictionary = GameData.cards.get(id, {})
-			var col := Color(String(def.get("color", "#ffffff")))
+			var col := RenderFX.ui_col(Color(String(def.get("color", "#ffffff"))))
 			var afford := d.charge + 0.001 >= float(def.get("cost", 1))
 			draw_rect(r, Color(0.08, 0.07, 0.1, 0.85))
 			var chip := chip_texture(id)
@@ -478,10 +497,15 @@ func _draw() -> void:
 	_plain(dp.position + Vector2(4, 23), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
 	if d.reshuffle_timer > 0.0:
 		var p := 1.0 - d.reshuffle_timer / d.reshuffle_windup
-		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), Color("#8fd3ff"))
+		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), RenderFX.ui_col(Color("#8fd3ff")))
 	if not _pack_open():
 		_draw_hotbar()
 		_draw_gulth()
+	if note_text != "":
+		var nr := note_rect(vs)
+		draw_rect(nr, Color(0.08, 0.06, 0.1, 0.9))
+		draw_rect(nr, Color("#c9a66b"), false, 1.0)
+		_plain(nr.position + Vector2(8, 13), note_text, 8, NOTE_COL)
 	if saved_t > 0.0:
 		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
 	var ha := hint_alpha()
@@ -520,7 +544,11 @@ func gulth_rect() -> Rect2:
 	return Rect2(GULTH_AT - Vector2(5, 6), Vector2(12 + _str_w(str(Gulth.count(player))) + 2, 12))
 
 func _draw_gulth() -> void:
-	draw_circle(GULTH_AT, 4.0, Color8(150, 112, 40))
-	draw_circle(GULTH_AT, 3.0, Gulth.COL)
-	draw_rect(Rect2(GULTH_AT + Vector2(-2, -2), Vector2(1, 1)), Gulth.GLINT)
+	var ht := Gulth.tex(Gulth.HUD12)
+	if ht:   # Squid's 12 px HUD coin (full ink ring), centred where the drawn disc was
+		draw_texture(ht, GULTH_AT - Vector2(6, 6))
+	else:
+		draw_circle(GULTH_AT, 4.0, Color8(150, 112, 40))
+		draw_circle(GULTH_AT, 3.0, Gulth.COL)
+		draw_rect(Rect2(GULTH_AT + Vector2(-2, -2), Vector2(1, 1)), Gulth.GLINT)
 	_text(GULTH_AT + Vector2(7, 4), str(Gulth.count(player)), 8, Color(0.95, 0.9, 0.72))

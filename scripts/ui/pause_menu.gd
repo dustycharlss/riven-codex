@@ -83,7 +83,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _title(t: String) -> void:
-	var l := UiKit.label(t, 12, Color("#ffe0a8"))
+	var l := UiKit.label(t, 12, Color("#f6d8a2"))
 	_box.add_child(l)
 
 func _btn(name: String, text: String, cb: Callable) -> Button:

@@ -395,7 +395,7 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   (still counted), `Player.trash` = the trash slot (not counted). A full grid leaves drops on the ground
   (`Player.room_for`). Saved as `CharacterData.pack_slots` + `hot_sel`; old saves migrate in sort order.
 - **Hotbar** (HUD, top left x 8-356 / y 36-76, 40 px slots 4 px apart): steady 1 px ring, icon, count; the selected slot
-  a steady 2 px brass frame. Select: tap, wheel, Q (next filled slot), Ctrl+1-8 (1-6 alone stay the spell keys; Ctrl
+  a steady 2 px brass frame. Select: tap, wheel, [ ] or Q (next filled slot), Shift+1-8 (Chaz 11:54; 1-6 alone stay the spell keys; Shift
   blocks the cast). It replaced the top-right pack plate; biome line / trinket icons / hint lines moved under it.
 - **Inventory panel** (`InventoryPanel`, V / touch PACK / Pause > Inventory; replaces the Worn / Gear / Pack tabs): the
   grid opens under the hotbar row in place; Head / Body / Feet + trinket column (Squid's 48 px equip frames 9-sliced
@@ -414,7 +414,13 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   camps or in water. Loot rolled at gen from the seed (15-45 Gulth, deep 40-60; biome material; recipe 12 % / 25 %
   deep, card page 10 % / 15 % deep; known ones turn into +15 Gulth). `WorldChest` nodes, E / touch USE opens once
   (`World.opened_chests`, saved as `chests_opened`). v7 and older worlds keep their terrain and get no chests (the
-  whole map is generated at creation, so there are no ungenerated chunks to add them to).
+  whole map is generated at creation, so there are no ungenerated chunks to add them to); such a world shows a steady
+  one-time "Chests appear in new worlds." plate (`HUD.show_note`, `World.chest_note_shown`, saved). Art: Squid's
+  `assets/gulth` (biome chest rows Cutstone / Ashwood / Frost, coin face frame 0 only: nothing spins; 12 / 16 px HUD
+  coins; Sell tab icon). The coin pile sprite is in but unused (coins drop one by one).
+- **Text cap** (`RenderFX.ui_col` / `cap_theme`): every UI colour (HUD text, card tags, labels, floats, Godot's default
+  and our themes) is scaled to <= 246 with the hue kept; `tools/check_highlights.sh` also renders 8 HUD-on shots where
+  nothing at all may pass 246.
 - **Doll overlays** (`PaperDoll.set_gear`): Squid's wearables batch in `assets/player/layers/{boots,cape_back,cape_front,pack,headwear}/<id>`
   (same rig, frames, pivots, body types); boots / cape replace the creator piece while worn, pack goes after top,
   headwear after hair; item palettes `assets/player/palettes/gear`; _e masks get a steady unshaded twin.

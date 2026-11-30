@@ -7,7 +7,7 @@ static func make_theme() -> Theme:
 	th.default_font_size = int(round(10 * Settings.text_scale))
 	var normal := _box(Color(0.10, 0.08, 0.13, 0.95), Color(0.45, 0.35, 0.3, 0.9), 1)
 	var hover := _box(Color(0.16, 0.12, 0.2, 0.95), Color(0.75, 0.6, 0.45, 1), 1)
-	var pressed := _box(Color(0.28, 0.18, 0.14, 1), Color(1, 0.85, 0.55, 1), 2)
+	var pressed := _box(Color(0.28, 0.18, 0.14, 1), Color(0.96, 0.82, 0.53, 1), 2)
 	var focus := _box(Color(0, 0, 0, 0), Color(0.95, 0.95, 1.0, 1), 2)
 	var disabled := _box(Color(0.07, 0.06, 0.08, 0.8), Color(0.25, 0.25, 0.28, 0.8), 1)
 	for t in ["Button", "OptionButton", "CheckBox"]:
@@ -63,7 +63,7 @@ static func label(text: String, size := 10, col := Color(0.92, 0.9, 0.95)) -> La
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", int(round(size * Settings.text_scale)))
-	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_color", RenderFX.ui_col(col))
 	return l
 
 static func draw_backdrop(ci: CanvasItem, size: Vector2) -> void:

@@ -1,0 +1,230 @@
+{
+ "tile_size": [
+  32,
+  32
+ ],
+ "columns": 2,
+ "rows": 3,
+ "atlas": "chests_32.png",
+ "normal": "chests_32_n.png",
+ "emissive": null,
+ "note": "Loot chests, one row per biome (world_gen BIOME_NAMES order: Cutstone, Ashwood, Frost -> rows 0, 1, 2 here); col 0 closed, col 1 open. The house-core chest (house_32 chest/closed, chest/open) is untouched.",
+ "tiles": [
+  {
+   "id": 0,
+   "name": "chest_cutstone/closed",
+   "kit": "chest_cutstone",
+   "state": "closed",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "one_way_top",
+   "collision_polygon": [
+    -13,
+    -6,
+    13,
+    -6,
+    13,
+    -2,
+    -13,
+    -2
+   ],
+   "top_y": 10,
+   "note": "ruin stone, Cutstone palette. One-way top on the lid (y 10): hop on it, walk through it; interact swaps to /open."
+  },
+  {
+   "id": 1,
+   "name": "chest_cutstone/open",
+   "kit": "chest_cutstone",
+   "state": "open",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "none",
+   "top_y": 3,
+   "note": "ruin stone, Cutstone palette. Open: lid swung back, hoard inside. No collision (lid up), like the house chest."
+  },
+  {
+   "id": 2,
+   "name": "chest_ashwood/closed",
+   "kit": "chest_ashwood",
+   "state": "closed",
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    0,
+    32,
+    32,
+    32
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "one_way_top",
+   "collision_polygon": [
+    -13,
+    -9,
+    13,
+    -9,
+    13,
+    -5,
+    -13,
+    -5
+   ],
+   "top_y": 7,
+   "note": "ashwood planks, Ashwood palette. One-way top on the lid (y 7): hop on it, walk through it; interact swaps to /open."
+  },
+  {
+   "id": 3,
+   "name": "chest_ashwood/open",
+   "kit": "chest_ashwood",
+   "state": "open",
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "none",
+   "top_y": 2,
+   "note": "ashwood planks, Ashwood palette. Open: lid swung back, hoard inside. No collision (lid up), like the house chest."
+  },
+  {
+   "id": 4,
+   "name": "chest_frost/closed",
+   "kit": "chest_frost",
+   "state": "closed",
+   "atlas_coords": [
+    0,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    0,
+    64,
+    32,
+    32
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "one_way_top",
+   "collision_polygon": [
+    -13,
+    -9,
+    13,
+    -9,
+    13,
+    -5,
+    -13,
+    -5
+   ],
+   "top_y": 7,
+   "note": "rime-bound timber, Frost palette. One-way top on the lid (y 7): hop on it, walk through it; interact swaps to /open."
+  },
+  {
+   "id": 5,
+   "name": "chest_frost/open",
+   "kit": "chest_frost",
+   "state": "open",
+   "atlas_coords": [
+    1,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "region": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "sprite_pivot": [
+    16,
+    31
+   ],
+   "texture_origin": [
+    0,
+    0
+   ],
+   "collision": "none",
+   "top_y": 2,
+   "note": "rime-bound timber, Frost palette. Open: lid swung back, hoard inside. No collision (lid up), like the house chest."
+  }
+ ]
+}

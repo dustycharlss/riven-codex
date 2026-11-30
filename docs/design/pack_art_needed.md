@@ -14,7 +14,7 @@ The Terraria-style pack ships on existing art. Placeholders / stand-ins to repla
 
 Steady states only (no pulse), nothing above 246 per channel, as with the rest of the UI kit.
 
-## Gulth (2026-11-30 11:41): placeholders until Squid's batch lands
+## Gulth (2026-11-30 11:41): LANDED 11:48 and wired (assets/gulth); kept below for the record
 8. **Gulth coin icon** (32 px, for the grid / shop / costs): `assets/icons/ash_coin.png` (Squid's old ash coin) stands
    in; the coin drop and HUD counter are drawn (gold disc, darker rim, one fixed glint pixel).
 9. **Chests, closed / open, 2 biome variants**: the house chest cells of `house_32.png` (col 3 / 4, row 2) stand in

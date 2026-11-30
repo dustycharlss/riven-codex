@@ -17,6 +17,8 @@ var slice: Dictionary = {}     # data/slice.json: SLICE_GAPS.md blocks (clock, w
 
 func _ready() -> void:
 	reload()
+	RenderFX.cap_theme(ThemeDB.get_default_theme())   # comfort: no UI text / selection above 246
+	RenderFX.cap_theme(ThemeDB.get_project_theme())
 
 func reload() -> void:
 	var c := _load_json("res://data/cards.json")

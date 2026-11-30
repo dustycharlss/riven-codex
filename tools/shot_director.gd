@@ -260,6 +260,12 @@ func _physics_process(_d: float) -> void:
 				main.camera.snap_to_target()
 			if frame == 40 and "--open" in OS.get_cmdline_user_args():
 				main.open_world_chest(get_meta("chest"))
+			if frame == 20 and "--coins" in OS.get_cmdline_user_args():   # a coin drop resting on the ruin floor, out of magnet reach
+				p.global_position = World.cell_center(get_meta("chest").cell + Vector2i(-6, 0)) + Vector2(0, 14)
+				main.camera.snap_to_target()
+				var at: Vector2 = World.cell_center(get_meta("chest").cell + Vector2i(-1, 0))
+				for i in 5:
+					main.world.spawn_drop(Gulth.ID, at + Vector2(i * 5 - 10, 0))
 			if frame == (52 if "--open" in OS.get_cmdline_user_args() else 70):
 				_save()
 		"breach":   # east night raid: the 2-tile (64 px) door is broken and a Keywarden walks in (32 px grid)

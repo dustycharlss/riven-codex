@@ -53,7 +53,11 @@ func _draw() -> void:
 		"ash_coin": col = Color("#f2d16b")
 		"rime_shard": col = Color("#bfe6f6")
 		"ember_resin": col = Color("#e8803a")
-	if item == Gulth.ID:   # a Gulth coin: a steady 6 px disc, darker rim, one fixed glint pixel (no bob, no blink)
+	if item == Gulth.ID:   # a Gulth coin: Squid's coin face (frame 0 only, one painted glint; no spin, no bob, no blink)
+		var ct := Gulth.tex(Gulth.PICKUP)
+		if ct:
+			draw_texture_rect_region(ct, Rect2(-8, -11, 16, 16), Rect2(0, 0, 16, 16))   # bottom row 14 sits on the floor (+3)
+			return
 		draw_circle(Vector2.ZERO, 3.5, Color8(150, 112, 40))
 		draw_circle(Vector2.ZERO, 2.6, Gulth.COL)
 		draw_rect(Rect2(-2, -2, 1, 1), Gulth.GLINT)

@@ -84,7 +84,7 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Old saves migrate with empty slots; tests for equip, gating, double jump, glide, grapple, ice grip, saves, touch UI
 
 ## Pack rework (user 2026-11-30 11:14)
-- [x] Terraria-style 8-slot hotbar (tap / wheel / Q / Ctrl+1-8), steady brass selection; clear of the hand and both clusters
+- [x] Terraria-style 8-slot hotbar (tap / wheel / [ ] / Q / Shift+1-8), steady brass selection; clear of the hand and both clusters
 - [x] Grid pack (4 rows) with armor + trinket columns, Sort, Split, trash, held stack, nearby-station crafting list
 - [x] Tap pick / place / swap, long-press / Split half, double-tap quick-equip; desktop click / Shift+click / right-click
 - [x] Stacks 999 (gear 1); full grid leaves drops; old saves fill the grid in order; layout saves as is
@@ -94,4 +94,7 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Gulth replaces ash_coin on screen (id kept: saves 1:1); HUD counter by the hotbar; stacks in the grid
 - [x] Enemy drops by toughness as steady coins; Peddler buys at base, sells ~3x; recipes rebalanced (3.0 raids)
 - [x] Seeded worldgen chests (ruins, caves, deep caves; Frost / Ashwood / Cutstone), open once per world, v8 worlds only
-- [ ] Squid's Gulth coin, biome chests (closed / open x 2) and Sell tab icon: placeholders in use until they land
+- [x] Squid's Gulth batch wired (assets/gulth): coin icon, 16 / 12 px HUD coins, still world coin (face frame only), Cutstone / Ashwood / Frost chests closed / open, Sell tab icon
+- [x] Text counts toward the 246 cap: HUD text, card tags, panels, floats and every theme colour capped (hue kept, >= 4.5:1); check_highlights now also renders 8 HUD-on shots (0 px over)
+- [x] Hotbar keys (Chaz 11:54): wheel and [ ] cycle, Shift+1-8 picks; Ctrl combos dropped; cards keep 1-6
+- [x] v7-and-older worlds: a one-time steady "Chests appear in new worlds." note, remembered per world

@@ -80,6 +80,7 @@ static func apply(th: Theme) -> Theme:
 	th.set_stylebox("grabber_highlight", "VScrollBar", tex_box("scroll_grabber_9s_12x24_hover", 4, 6, 4, 6, Vector4(6, 6, 6, 6)))
 	th.set_stylebox("grabber_pressed", "VScrollBar", tex_box("scroll_grabber_9s_12x24_pressed", 4, 6, 4, 6, Vector4(6, 6, 6, 6)))
 	th.set_color("font_color", "Label", CREAM)
+	RenderFX.cap_theme(th)
 	return th
 
 # helpers for code that sets per-button overrides today (character_creator.gd tab row + chosen option):

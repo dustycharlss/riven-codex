@@ -13,10 +13,20 @@ for s in $SHOTS; do
     -- --seed=4242 --shot=$s --out="$TMP/$s.png" --clean >/dev/null 2>&1
   [ -s "$TMP/$s.png" ] || { echo "no clean shot for $s"; exit 1; }
 done
-python3 - "$TMP" $SHOTS <<'PY'
+# Text counts too (user 2026-11-30 11:53): the same scenes with the HUD / panels / touch layer on, where nothing at all
+# may go over the cap (text, card tags, chips, plates, Sell tab, chest float). HUD_SHOTS entries are name:shot:flags (flags +-joined).
+HUD_SHOTS=${HUD_SHOTS:-"hud_overview:overview: hud_touch:pack:--touch hud_pack:pack:--touch+--open hud_sell:shop:--touch+--sell hud_bench:bench: hud_chest:chest:--touch+--open hud_cast:cast: hud_gear:gear_ui:--touch"}
+for e in $HUD_SHOTS; do
+  IFS=: read -r name shot flags <<< "$e"
+  xvfb-run -a -s "-screen 0 1280x720x24" timeout 120 godot --path . res://scenes/main.tscn --rendering-driver opengl3 \
+    -- --seed=4242 --after-fade --shot=$shot --out="$TMP/$name.png" ${flags//+/ } >/dev/null 2>&1
+  [ -s "$TMP/$name.png" ] || { echo "no hud shot for $name"; exit 1; }
+done
+HUD_NAMES=$(for e in $HUD_SHOTS; do echo -n "${e%%:*} "; done)
+python3 - "$TMP" "$HUD_NAMES" $SHOTS <<'PY'
 import json, os, sys
 from PIL import Image
-tmp, shots = sys.argv[1], sys.argv[2:]
+tmp, hud_names, shots = sys.argv[1], sys.argv[2].split(), sys.argv[3:]
 CAP = 246
 res = {"cap": CAP, "shots": {}}
 ok = True
@@ -36,6 +46,14 @@ for s in shots:
     res["shots"][s] = {"non_flame_over": len(bad), "flame_over": len(over) - len(bad), "max_non_flame": mx, "flames": len(flames), "emissive_px": em_px, "first_bad": bad[:5]}
     ok = ok and not bad
     print(f"{s:11s} max non-flame {mx:3d}  non-flame > {CAP}: {len(bad):5d}  flame px > {CAP}: {len(over) - len(bad)}  ({len(flames)} flames, {em_px} emissive px)")
+res["hud"] = {}
+for s in hud_names:   # HUD on: every pixel counts, text included; no flame / emissive allowance
+    im = Image.open(f"{tmp}/{s}.png").convert("RGB"); px = im.load(); W, H = im.size
+    over = [(x, y) for y in range(H) for x in range(W) if max(px[x, y]) > CAP]
+    mx = max(max(px[x, y]) for y in range(H) for x in range(W))
+    res["hud"][s] = {"over": len(over), "max": mx, "first_bad": over[:5]}
+    ok = ok and not over
+    print(f"{s:11s} HUD on: max {mx:3d}  px > {CAP}: {len(over):5d}" + (f"  e.g. {over[:3]}" if over else ""))
 res["ok"] = ok
 # The committed record (read by the smoke test) only comes from the default shot set; a custom SHOTS run writes
 # <tmp>/highlights.json instead, so checking extra scenes can't drop forest / frost_cave / torch_room from the record.

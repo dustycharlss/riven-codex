@@ -1,6 +1,6 @@
 ## A worldgen Gulth chest (WorldGen.chests): sits on its floor cell, closed until the hero opens it (E / touch USE),
-## then stays open for good (World.opened_chests). Art: Squid's house chest (closed / open) as the placeholder until
-## the biome chest set lands; steady, no glow, no motion.
+## then stays open for good (World.opened_chests). Art: Squid's biome chest set (assets/gulth/chests, closed / open per
+## Cutstone / Ashwood / Frost); the house chest stays as the fallback. Steady, no glow, no motion.
 class_name WorldChest
 extends Node2D
 
@@ -22,6 +22,11 @@ func rect() -> Rect2:
 	return Rect2(position, Vector2(World.TILE, World.TILE))
 
 func _draw() -> void:
+	var gs := Gulth.tex(Gulth.CHESTS)
+	if gs:   # Squid's biome chests: row by biome (Cutstone / Ashwood / Frost), col 0 closed, col 1 open; same footprint
+		var row := int(Gulth.CHEST_ROW.get(String(data.get("biome", "cutstone")), 0))
+		draw_texture_rect_region(gs, Rect2(Vector2.ZERO, Vector2(32, 32)), Rect2(Vector2((1 if opened else 0) * 32, row * 32), Vector2(32, 32)))
+		return
 	if _sheet == null and ResourceLoader.exists("res://assets/house/house_32.png"):
 		_sheet = load("res://assets/house/house_32.png")
 	if _sheet:

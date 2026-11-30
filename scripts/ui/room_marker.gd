@@ -18,7 +18,7 @@ func _draw() -> void:
 	draw_line(Vector2(r.end.x - 4, 0), Vector2(r.end.x - 4, -3), Color("#6b4a2e"), 1.0)
 	draw_rect(r, Color("#3a2a1e"))
 	draw_rect(r, Color("#c9a66b"), false, 1.0)
-	draw_string(f, Vector2(r.position.x + 6, 10), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#ffe0a8"))
+	draw_string(f, Vector2(r.position.x + 6, 10), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f6d8a2"))
 
 ## Pixel spot for a room's plaque: the underside of the ceiling above the stand cell (centred on the cell).
 static func spot(w: World, stand: Vector2i) -> Vector2:

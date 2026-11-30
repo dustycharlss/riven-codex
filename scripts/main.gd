@@ -255,6 +255,7 @@ func _after_world_ready(ms: int) -> void:
 	if auto_spawn:
 		spawn_enemy_at(world.gen.spawn_cell.x + 7)
 	spawn_world_chests()
+	old_world_chest_note()
 	for stc in world.gen.structures:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
@@ -439,14 +440,18 @@ func save_all(quiet := false) -> void:
 		spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
 
 func _unhandled_input(event: InputEvent) -> void:
-	# hotbar: the wheel steps, Ctrl+1-8 picks (1-6 alone stay the spell keys)
+	# hotbar (Chaz 11:54): the wheel and [ ] step, Shift+1-8 picks (1-6 alone stay the spell keys); no Ctrl combos
 	if player and not player.input_locked:
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			player.hot_step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 			get_viewport().set_input_as_handled()
 			return
-		if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode >= KEY_1 and event.keycode < KEY_1 + Pack.HOT:
-			player.hot_select(int(event.keycode - KEY_1))
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT] and not event.ctrl_pressed:
+			player.hot_step(-1 if event.physical_keycode == KEY_BRACKETLEFT else 1)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.pressed and not event.echo and event.shift_pressed and not event.ctrl_pressed and event.physical_keycode >= KEY_1 and event.physical_keycode < KEY_1 + Pack.HOT:
+			player.hot_select(int(event.physical_keycode - KEY_1))
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:
@@ -641,7 +646,7 @@ func perf_watch(delta: float) -> void:
 	if avg_ms > RenderFX.FALLBACK_MS:
 		RenderFX.auto_low = true
 		apply_comfort()
-		spawn_float("Low graphics on (phone over budget)", Color("#ffe0a8"), player.global_position + Vector2(0, -30))
+		spawn_float("Low graphics on (phone over budget)", Color("#f6d8a2"), player.global_position + Vector2(0, -30))
 
 func light_want() -> Color:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
@@ -700,6 +705,16 @@ static func pick_kind(biome_idx: int, roll: float) -> String:
 
 
 # --- Gulth chests (WorldGen.chests, 11:41) ----------------------------------------------------------------------
+const CHEST_NOTE := "Chests appear in new worlds."
+## Chaz 11:54: a world made before chests (gen v7 or older) says so once, steadily; the world remembers it was shown.
+func old_world_chest_note() -> bool:
+	if world == null or world.gen == null or world.chest_note_shown or world.gen.settings.gen_version >= WorldGen.CHEST_VERSION:
+		return false
+	world.chest_note_shown = true
+	if hud:
+		hud.show_note(CHEST_NOTE, 6.0)
+	return true
+
 func spawn_world_chests() -> void:
 	for n: Node in get_tree().get_nodes_in_group("world_chests"):
 		n.remove_from_group("world_chests")

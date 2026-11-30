@@ -1153,14 +1153,14 @@ func _handle_input() -> void:
 		var kits := kits_in_pack(p.inventory)
 		if not kits.is_empty():
 			selected_kit = String(kits[(kits.find(selected_kit) + 1) % kits.size()])
-			main.spawn_float(selected_kit.capitalize(), Color("#ffe0a8"), p.global_position + Vector2(0, -34))
+			main.spawn_float(selected_kit.capitalize(), Color("#f6d8a2"), p.global_position + Vector2(0, -34))
 	if Input.is_action_just_pressed("defence_place"):
 		var kits2 := kits_in_pack(p.inventory)
 		if selected_kit == "" or not selected_kit in kits2:
 			selected_kit = String(kits2[0]) if not kits2.is_empty() else ""
 		var c := kit_target_cell(p)
 		var why := place_kit(selected_kit, c, p.inventory) if selected_kit != "" else "Craft defences at the bench"
-		main.spawn_float(why if why != "" else "Placed", Color("#ffe0a8") if why == "" else Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
+		main.spawn_float(why if why != "" else "Placed", Color("#f6d8a2") if why == "" else Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
 	if Input.is_action_just_pressed("interact"):
 		var pc := _piece_near(p)
 		if pc:
@@ -1275,7 +1275,7 @@ func interact(p: Player) -> String:
 		return "anvil"
 	if pc.kind == "bed":
 		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
-		main.spawn_float("Spawn set", Color("#ffe0a8"), p.global_position + Vector2(0, -34))
+		main.spawn_float("Spawn set", Color("#f6d8a2"), p.global_position + Vector2(0, -34))
 		return "bed"
 	if pc.kind == "chest":
 		var box := pc
@@ -1292,7 +1292,7 @@ func interact(p: Player) -> String:
 			box.items.clear()
 		box.chest_open = false
 		box.queue_redraw()
-		main.spawn_float("Stashed %d" % moved if moved > 0 else "Took all", Color("#ffe0a8"), p.global_position + Vector2(0, -34))
+		main.spawn_float("Stashed %d" % moved if moved > 0 else "Took all", Color("#f6d8a2"), p.global_position + Vector2(0, -34))
 		return "chest"
 	return ""
 

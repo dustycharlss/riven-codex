@@ -1,0 +1,40 @@
+{
+ "tile_size": 32,
+ "columns": 2,
+ "rows": 1,
+ "atlas": "icons_gulth_32.png",
+ "normal": "icons_gulth_32_n.png",
+ "emissive": null,
+ "icons": [
+  {
+   "id": "gulth",
+   "group": "item",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "currency: inventory / hotbar / shop rows"
+  },
+  {
+   "id": "tab_sell",
+   "group": "ui",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "note": "shop Sell tab icon (list_panel loads icon_tex(\"tab_sell\"))"
+  }
+ ]
+}
