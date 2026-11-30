@@ -130,23 +130,41 @@ func extra_line() -> String:
 		return ""
 	return "> %s %d" % [selected_label(), int(player.inventory.get(player.selected_item, 0))]
 
-func inventory_rect(vs: Vector2, lines: Array) -> Rect2:
-	var w := 0.0
-	for l: String in lines:
-		w = maxf(w, _str_w(l))
-	w = ceilf(w + INV_PAD * 2.0 + 2.0)
-	return Rect2(vs.x - w - 6.0, plate_top(), w, INV_LINE * lines.size() + INV_PAD * 2.0 + 1.0)
+## Terraria-style hotbar (user steer 2026-11-30 11:14; replaces the top-right pack plate): Pack.HOT slots of 40x40
+## (the tap target), 4 px apart, top left under HP / CHARGE (x 8-356, y 36-76): clear of the touch menu row (x >= 452),
+## the card hand (y >= 312) and both thumb clusters in either hand. Closed it is light on the scene: a steady 1 px ring
+## per slot, the item's 32 px icon and its count; the selected slot gets a steady 2 px brass frame. Nothing animates.
+## Opening the pack (V / PACK) draws the same row in place as the top of the grid.
+const HOT_X := 8.0
+const HOT_Y := 36.0
+const HOT_PX := 40.0
+const HOT_GAP := 4.0
+const UNDER_HOT := 90.0   # baseline of the biome line, under the hotbar
+func hot_rect(i: int) -> Rect2:
+	return Rect2(HOT_X + i * (HOT_PX + HOT_GAP), HOT_Y, HOT_PX, HOT_PX)
 
-## Touch (step 6): Squid's menu row sits top right at y 4-44, so the pack plate drops under it (y 52) while the
-## touch controls show; the keyboard help lines hide then (they live in Pause > Help).
-const INV_TOP_TOUCH := 52.0
+func hotbar_rect() -> Rect2:
+	return Rect2(HOT_X, HOT_Y, Pack.HOT * (HOT_PX + HOT_GAP) - HOT_GAP, HOT_PX)
+
+## Hotbar slot under a screen point (640x360), or -1 (none while the pack is open: the grid takes the taps).
+func hot_at(pos: Vector2) -> int:
+	if player == null or _pack_open():
+		return -1
+	for i in Pack.HOT:
+		if hot_rect(i).has_point(pos):
+			return i
+	return -1
+
+func _pack_open() -> bool:
+	var m := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
+	var iu: Variant = m.get("inventory_ui") if m else null
+	return iu != null and (iu as Control).visible
+
+## Touch (step 6): Squid's menu row sits top right at y 4-44 (the hotbar stays clear of it in both hands).
 func touch_on() -> bool:
 	var m := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
 	var t: Variant = m.get("touch") if m else null
 	return t != null and (t as CanvasLayer).visible
-
-func plate_top() -> float:
-	return INV_TOP_TOUCH if touch_on() else INV_TOP
 
 ## Every rect the HUD draws on (640x360 px): text lines at their glyph box (+1 px outline each side), bars, plates,
 ## chips. `legacy` = the pre-step-5 floating inventory list (x = width - 92, 10 px lines, outlined) for the test.
@@ -166,7 +184,7 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 	out.append(line.call(Vector2(76, 29), "CHARGE", true))
 	if world:
 		var bl := world.biome_name_at(player.global_position)
-		out.append(line.call(Vector2(8, 46), "%s  ·  seed %s" % [bl, seed_text] if legacy else bl, true))
+		out.append(line.call(Vector2(8, 46 if legacy else UNDER_HOT), "%s  ·  seed %s" % [bl, seed_text] if legacy else bl, true))
 	var d := player.deck
 	var n := d.hand.size()
 	var x0 := vs.x * 0.5 - (chip_w(n) * n + 4 * (n - 1)) * 0.5
@@ -180,13 +198,11 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 		for j in lines.size():
 			out.append(line.call(Vector2(vs.x - 92, 14 + j * 10), lines[j], true))
 	else:
-		var ir := inventory_rect(vs, inventory_lines())
-		out.append(ir)
-		if extra_line() != "":
-			out.append(line.call(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), extra_line(), true))
+		for i in Pack.HOT:
+			out.append(hot_rect(i))
 	if hint_alpha() > 0.0:
-		out.append(line.call(Vector2(8, 58), HINT_1, true))
-		out.append(line.call(Vector2(8, 68), HINT_2, true))
+		out.append(line.call(Vector2(8, HINT_Y), HINT_1, true))
+		out.append(line.call(Vector2(8, HINT_Y + 10), HINT_2, true))
 	return out
 
 ## Deck / discard readout plate: left of the hand; right of it when the left-handed touch cluster takes the bottom-left
@@ -264,7 +280,7 @@ func trinket_icon_rects() -> Array:
 	for slot: String in ["trinket_1", "trinket_2", "trinket_3"]:
 		var id := String(player.character.gear.get(slot, ""))
 		if id != "":
-			out.append({"id": id, "rect": Rect2(x, 37, 11, 11)})
+			out.append({"id": id, "rect": Rect2(x, UNDER_HOT - 9.0, 11, 11)})
 			x += 14.0
 	return out
 
@@ -313,19 +329,9 @@ func chip_at(pos: Vector2) -> int:
 			return i
 	return -1
 
-## Pack item under a screen point on the plate (tap a line to pick it), or "".
-func plate_item_at(pos: Vector2) -> String:
-	if player == null:
-		return ""
-	var lines := inventory_lines()
-	var ir := inventory_rect(Vector2(640, 360), lines)
-	if not ir.has_point(pos):
-		return ""
-	var j := clampi(int((pos.y - ir.position.y - INV_PAD) / INV_LINE), 0, INV_ITEMS.size() - 1)
-	return INV_ITEMS[j]
-
+const HINT_Y := 102.0   # under the hotbar and the biome line
 const HINT_1 := "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry"
-const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · C craft · I room · B book · Esc menu"
+const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/Q/Ctrl+1-8 hotbar · V pack · E use · C craft · I room · Esc menu"
 
 ## Area (px) of the union of the footprint rects inside the view.
 func footprint_area(vs: Vector2, legacy := false) -> int:
@@ -420,7 +426,7 @@ func _draw() -> void:
 		_text(Vector2(box.position.x + 10, 21), room_text, 9, Color("#c9f5c4") if ok else Color("#ffd8a8"))
 	# biome / seed
 	if world:
-		_text(Vector2(8, 46), world.biome_name_at(player.global_position), 8, Color(0.85, 0.85, 0.9))   # seed + tier: pause menu title
+		_text(Vector2(8, UNDER_HOT), world.biome_name_at(player.global_position), 8, Color(0.85, 0.85, 0.9))   # seed + tier: pause menu title
 	_draw_trinkets()
 	_draw_compass(vs)
 	# hand of 3 cards, bottom centre
@@ -472,19 +478,35 @@ func _draw() -> void:
 	if d.reshuffle_timer > 0.0:
 		var p := 1.0 - d.reshuffle_timer / d.reshuffle_windup
 		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), Color("#8fd3ff"))
-	# inventory (top right) on Squid's plate; the lines sit inside it without outlines
-	var lines := inventory_lines()
-	var ir := inventory_rect(vs, lines)
-	draw_style_box(_plate(), ir)
-	for j in lines.size():
-		var sel := String(lines[j]).begins_with(">")
-		_plain(ir.position + Vector2(INV_PAD + 1.0, INV_PAD + 7.0 + j * INV_LINE), lines[j], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
-	var xl := extra_line()
-	if xl != "":
-		_text(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), xl, 8, Color("#ffe08a"))
+	if not _pack_open():
+		_draw_hotbar()
 	if saved_t > 0.0:
 		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
 	var ha := hint_alpha()
 	if ha > 0.0:
-		_text(Vector2(8, 58), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
-		_text(Vector2(8, 68), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
+		_text(Vector2(8, HINT_Y), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
+		_text(Vector2(8, HINT_Y + 10), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
+
+const HOT_RING := Color(0.07, 0.05, 0.08, 0.85)
+const HOT_RING_IN := Color(0.79, 0.65, 0.42, 0.35)
+const HOT_BRASS := Color("#c9a66b")
+func _draw_hotbar() -> void:
+	var sl: Array = player.pack()
+	for i in Pack.HOT:
+		var r := hot_rect(i)
+		var sel := i == player.hot_sel
+		if sel:
+			draw_rect(r.grow(-1.0), HOT_BRASS, false, 2.0)   # steady brass frame (same brass as the touch card pick)
+		else:
+			draw_rect(r.grow(-0.5), HOT_RING, false, 1.0)
+		var s: Dictionary = sl[i]
+		if s.is_empty():
+			continue
+		var tex := ListPanel.icon_tex(String(s.id))
+		if tex:
+			draw_texture_rect(tex, Rect2(r.position + Vector2(4, 4), Vector2(32, 32)), false)
+		else:
+			_plain(r.position + Vector2(4, 22), String(s.id).left(5), 8, Color(0.9, 0.88, 0.82))
+		if int(s.n) > 1:
+			var t := str(int(s.n))
+			_text(Vector2(r.end.x - 2.0 - _str_w(t), r.end.y - 3.0), t, 8, Color(0.95, 0.93, 0.88))

@@ -3774,28 +3774,32 @@ func _step5_hud(p: Player) -> void:
 	var keep_hint: bool = hud.hint
 	var keep_hint_t: float = hud.hint_t
 	hud.hint_t = 0.0
-	var rows: Array = []
-	var ok := true
-	for case: Array in [[false, true, "dirt", 20], [true, true, "dirt", 20], [false, true, "backwall_wood", 3], [false, false, "ash_coin", 9999]]:
-		Settings.show_touch_controls = bool(case[0])
-		hud.hint = bool(case[1])
-		p.selected_item = String(case[2])
-		for it in ["dirt", "stone", "cutstone", "wood", "ember_ore", "ash_coin"]:
-			p.inventory[it] = int(case[3])
-		p.inventory[String(case[2])] = int(case[3])
-		var a_new: int = hud.footprint_area(vs)
-		var a_old: int = hud.footprint_area(vs, true)
-		rows.append("%d<=%d" % [a_new, a_old])
-		ok = ok and a_new <= a_old
+	# Terraria hotbar (user 11:14) replaces the plate: Pack.HOT slots of 40 px, 4 px apart, top left under CHARGE; the
+	# pixel coverage gate (tools/check_hud_cover.sh) measures what it really paints
+	var hot_bad: Array = []
+	var others: Array = [Rect2(8, 8, 130, 24)]
+	others.append(hud.deck_plate_rect(vs))
+	for i in p.deck.hand.size():
+		others.append(hud.chip_rect(i, vs))
+	for i in Pack.HOT:
+		var r: Rect2 = hud.hot_rect(i)
+		if r.size.x < 40.0 or r.size.y < 40.0 or not Rect2(Vector2.ZERO, vs).encloses(r):
+			hot_bad.append([i, r])
+		for o: Rect2 in others:
+			if r.intersects(o):
+				hot_bad.append([i, o])
+		if i > 0 and r.position.x - hud.hot_rect(i - 1).end.x < 4.0:
+			hot_bad.append([i, "gap"])
+	check("HUD hotbar: %d slots of 40x40, 4 px apart, top left (x 8-%d, y 36-76), clear of HP / CHARGE, the hand and the deck plate" % [Pack.HOT, int(hud.hotbar_rect().end.x)],
+		Pack.HOT >= 8 and hot_bad.is_empty() and hud.hotbar_rect().end.y <= 80.0, str(hot_bad))
 	Settings.show_touch_controls = keep_touch
 	hud.hint = keep_hint
 	hud.hint_t = keep_hint_t
 	p.inventory = keep_inv
 	p.selected_item = keep_sel
-	check("HUD step 5: Squid's inventory plate covers no more of the 640x360 play area than the old floating list (footprint, 4 states)", ok, ", ".join(rows))
 	var hs := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
-	check("HUD step 5: the plate adds no per-frame work (one stylebox; its lines drop the outline pass, widths cached)",
-		hs.contains("draw_style_box(_plate(), ir)") and hs.contains("_plain(ir.position") and hs.contains("_w_cache"))
+	check("HUD hotbar: steady and cheap (no per-frame text measuring: widths cached; icons from the shared cache; no timers or tweens)",
+		hs.contains("_w_cache") and hs.contains("ListPanel.icon_tex(String(s.id))") and not hs.contains("create_tween"))
 	# --- shop: Squid's rows + steppers, smaller footprint, 40 px targets, keyboard / pad path
 	var sp: ShopPanel = main.shop
 	var fp := sp.footprint()
@@ -3956,10 +3960,6 @@ func _step6_plate(p: Player) -> void:
 		alphas.size() == 1 and float(alphas.keys()[0]) >= 0.80 and float(alphas.keys()[0]) <= 0.85 and hud.PLATE_ALPHA >= 0.80
 		and hud.material == null and sb.modulate_color == Color.WHITE, str(alphas.keys()))
 	check("step 6: the plate texture is built once (cached style box), not per frame", hud._plate() == sb)
-	var lines: Array = hud.inventory_lines()
-	var ir: Rect2 = hud.inventory_rect(Vector2(640, 360), lines)
-	check("step 6: the plate is not slimmer (9 px lines, 3 px inset, %d lines -> %d px tall)" % [lines.size(), int(ir.size.y)],
-		hud.INV_LINE == 9.0 and hud.INV_PAD == 3.0 and ir.size.y == 9.0 * lines.size() + 7.0)
 	var worst := 1e9
 	for bg: Color in [Color8(246, 246, 246), Color8(239, 159, 74), Color8(120, 140, 170), Color.BLACK]:
 		var under := Color(fill.r * fill.a + bg.r * (1.0 - fill.a), fill.g * fill.a + bg.g * (1.0 - fill.a), fill.b * fill.a + bg.b * (1.0 - fill.a))
@@ -3999,8 +3999,8 @@ func _step6_touch(p: Player) -> void:
 		chips.append(Rect2(vs.x * 0.5 - (64.0 * 5 + 16.0) * 0.5 + i * 68.0, vs.y - 48.0, 64.0, 40.0))
 	var keep_vis: bool = tc.visible
 	tc.visible = true
-	var plate: Rect2 = main.hud.inventory_rect(vs, main.hud.inventory_lines())
-	var plate_moved: bool = plate.position.y >= 52.0
+	var plate: Rect2 = main.hud.hotbar_rect()   # the Terraria hotbar (top left) replaced the pack plate
+	var plate_moved: bool = plate.end.x <= 452.0 - 8.0 and plate.position.y >= 32.0
 	tc.visible = keep_vis
 	for sc: float in [1.0, 1.15]:
 		for left: bool in [false, true]:
@@ -4031,7 +4031,7 @@ func _step6_touch(p: Player) -> void:
 							gap_ok = not ra.grow(3.99).intersects(rb.grow(3.99))
 						if not gap_ok:
 							bad.append([keys[a], keys[b], sc, left, dp])
-	check("touch: JUMP 64 px, ATK / CAST / USE / DODGE / PARRY / HVY >= 48 px with 8 px gaps, MENU / PACK / CRAFT / LOOK 40 px (y 24 row); on screen, clear of the cards and the pack plate (moved under the row); sizes 100 / 115 %, both hands, stick / d-pad", bad.is_empty() and plate_moved, str(bad.slice(0, 6)))
+	check("touch: JUMP 64 px, ATK / CAST / USE / DODGE / PARRY / HVY >= 48 px with 8 px gaps, MENU / PACK / CRAFT / LOOK 40 px (y 24 row); on screen, clear of the cards and the hotbar (top left, both hands); sizes 100 / 115 %, both hands, stick / d-pad", bad.is_empty() and plate_moved, str(bad.slice(0, 6)))
 	# --- Chaz review of 50d734e: no button over the hand row or any card hit area (8 px clear, circle hit areas measured
 	# as circles), the right-thumb cluster tucked into its corner, the d-pad drawing clear of the first card
 	var ov: Array = []
@@ -4953,40 +4953,7 @@ func _step7_gear(p: Player) -> void:
 	var c_odd := CharacterData.from_dict(odd)
 	var rt := CharacterData.from_dict(c_odd.to_dict())
 	check("saves: an old character loads with empty gear slots; a wrong-slot or doubled piece goes back to the pack; unknown ids drop", c_old.gear == Gear.empty() and c_old.gear_recipes.is_empty() and c_odd.gear.head == "" and int(c_odd.inventory.get("glasswing_cloak", 0)) >= 1 and c_odd.gear.feet == "cinderstep_boots" and c_odd.gear.trinket_1 == "raidbell" and c_odd.gear.trinket_2 == "" and c_odd.gear.trinket_3 == "" and c_odd.gear_recipes == ["scribes_clasp"] and rt.gear == c_odd.gear, str(c_odd.gear))
-	# --- the touch equip UI: PACK opens the Inventory; every target >= 40 px; tap a row, its stat line stays; Equip
-	var touch_was: bool = Settings.show_touch_controls
-	Settings.show_touch_controls = true
-	main.apply_comfort()
-	await frames(2)
-	p.inventory["updraft_charm"] = 1
-	var tc: Node = main.touch
-	var pr: Rect2 = tc.button_rect("inventory")
-	_touch(11, pr.get_center(), true)
-	await frames(2)
-	_touch(11, pr.get_center(), false)
-	await frames(2)
-	var inv: InventoryPanel = main.inventory_ui
-	var opened := inv.is_open()
-	var small := _small_targets(inv, "inventory")
-	inv.select_tab("gear")
-	await frames(1)
-	inv.select("updraft_charm")
-	await frames(1)
-	var msg_ok := inv.msg == Gear.stat_line("updraft_charm")
-	inv.confirm()
-	await frames(1)
-	var worn_ok := Gear.is_worn(ch, "updraft_charm")
-	inv.select_tab("worn")
-	await frames(1)
-	var worn_rows: int = (inv.rows() as Array).size()
-	var small2 := _small_targets(inv, "inventory worn")
-	inv.select("trinket_1")
-	inv.confirm()
-	var off_ok := not Gear.is_worn(ch, "updraft_charm")
-	inv.close_panel()
-	Settings.show_touch_controls = touch_was
-	main.apply_comfort()
-	check("touch equip UI: PACK opens the Inventory; tap a row (its stat line stays put), Equip / Take off; every target >= 40 px", opened and small.is_empty() and small2.is_empty() and msg_ok and worn_ok and off_ok and worn_rows == 6, "%s %s" % [small, small2])
+	await _pack_tests(p, ch)
 	# --- Chaz review of a5ade03: Fall damage toggle (Comfort, on by default, saved)
 	ch.gear = Gear.empty()
 	p.gear_changed()
@@ -5068,3 +5035,322 @@ func _step7_gear(p: Player) -> void:
 	p.hp = keep_hp
 	await _close_ui(p)
 	await frames(3)
+
+
+## Terraria-style pack (user steer 2026-11-30 11:14): hotbar, grid, tap moves, split, stacks, trash, sort, quick-equip,
+## saves, layout.
+func _pack_slot(p: Player, id: String) -> int:
+	var sl: Array = p.pack()
+	for i in sl.size():
+		if not (sl[i] as Dictionary).is_empty() and String(sl[i].id) == id:
+			return i
+	return -1
+
+func _pack_reset(p: Player, inv: Dictionary) -> void:
+	p.inventory = inv
+	p.slots.clear()
+	p.cursor = {}
+	p.trash = {}
+	p.pack()
+
+func _slot_click(btn: Control, right := false, shift := false, hold_frames := 0) -> void:
+	var at := btn.get_global_rect().get_center()
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_RIGHT if right else MOUSE_BUTTON_LEFT
+	e.position = at
+	e.global_position = at
+	e.pressed = true
+	e.shift_pressed = shift
+	get_viewport().push_input(e, true)
+	await frames(1 + hold_frames)
+	var u := e.duplicate() as InputEventMouseButton
+	u.pressed = false
+	get_viewport().push_input(u, true)
+	await frames(1)
+
+func _pack_tests(p: Player, ch: CharacterData) -> void:
+	var keep := {"inv": p.inventory, "slots": p.slots.duplicate(true), "sel": p.selected_item, "hot": p.hot_sel, "gear": ch.gear.duplicate(), "touch": Settings.show_touch_controls, "left": Settings.touch_left_handed}
+	var vs := Vector2(640, 360)
+	var hud: Control = main.hud
+	var tc: Node = main.touch
+	var inv: InventoryPanel = main.inventory_ui
+	ch.gear = Gear.empty()
+	p.gear_changed()
+	inv.close_panel()   # an earlier touch sweep may have left it up behind a forced unlock
+	Settings.show_touch_controls = true
+	main.apply_comfort()
+	await frames(2)
+	# --- hotbar select: tap, Ctrl+1-8 (never casts), the wheel, Q
+	_pack_reset(p, {"dirt": 40, "stone": 30, "wood": 12, "torch": 5})
+	var t_ok := true
+	var hr: Rect2 = hud.hot_rect(2)
+	_touch(12, hr.get_center(), true)
+	await frames(1)
+	_touch(12, hr.get_center(), false)
+	await frames(1)
+	t_ok = p.hot_sel == 2 and p.selected_item == String(p.pack()[2].id)
+	var hand0: Array = p.deck.hand.duplicate()
+	var cast_before: int = int(p.stats.casts)
+	var ck := InputEventKey.new()
+	ck.keycode = KEY_CTRL
+	ck.physical_keycode = KEY_CTRL
+	ck.pressed = true
+	Input.parse_input_event(ck)
+	var k1 := InputEventKey.new()
+	k1.keycode = KEY_1
+	k1.physical_keycode = KEY_1
+	k1.ctrl_pressed = true
+	k1.pressed = true
+	Input.parse_input_event(k1)
+	await frames(3)
+	var k_ok: bool = p.hot_sel == 0 and p.selected_item == "dirt" and int(p.stats.casts) == cast_before and p.cast_slot < 0
+	var k1u := k1.duplicate() as InputEventKey
+	k1u.pressed = false
+	Input.parse_input_event(k1u)
+	var cku := ck.duplicate() as InputEventKey
+	cku.pressed = false
+	Input.parse_input_event(cku)
+	await frames(1)
+	var wh := InputEventMouseButton.new()
+	wh.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wh.pressed = true
+	wh.position = Vector2(320, 180)
+	get_viewport().push_input(wh, true)
+	await frames(1)
+	var w_ok: bool = p.hot_sel == 1 and p.selected_item == "stone"
+	Input.action_press("cycle_block")
+	await frames(1)
+	Input.action_release("cycle_block")
+	await frames(1)
+	var q_ok: bool = p.hot_sel == 2
+	check("pack: hotbar slot picked by tap, Ctrl+1-8 (no spell cast: 1-6 alone stay the spell keys), the wheel and Q; it sets what PUT places",
+		t_ok and k_ok and w_ok and q_ok and Pack.HOT == 8, "%s %s %s %s sel %d %s hand %s" % [t_ok, k_ok, w_ok, q_ok, p.hot_sel, p.selected_item, hand0 == p.deck.hand])
+	# --- hit areas: the hotbar clears the card hand and every touch control (both hands, both sizes, stick / d-pad)
+	var TC: GDScript = tc.get_script()
+	var ov: Array = []
+	for sc: float in [1.0, 1.15]:
+		for left: bool in [false, true]:
+			for dp: bool in [false, true]:
+				var rs: Dictionary = TC.layout_rects(vs, sc, left, dp)
+				for k: String in rs:
+					for i in Pack.HOT:
+						if (rs[k] as Rect2).grow(4.0).intersects(hud.hot_rect(i)):
+							ov.append([k, i, sc, left, dp])
+	for i in Pack.HOT:
+		for c in p.deck.hand.size():
+			if hud.hot_rect(i).intersects(hud.chip_rect(c, vs)):
+				ov.append(["card", c, i])
+		if hud.hot_rect(i).intersects(hud.deck_plate_rect(vs)):
+			ov.append(["deck plate", i])
+	var stick_ok: bool = TC.stick_origin(hud.hot_rect(0).get_center()).y >= 64.0
+	check("pack: hotbar hit areas clear of every card and every touch control (4 px+, both hands, 100 / 115 %, stick / d-pad)", ov.is_empty() and stick_ok, str(ov.slice(0, 6)))
+	# --- PACK opens the grid; every target >= 40 px, inside the frame, clear of the hand; the camera never moves
+	var cam_before: Vector2 = (main.camera.get_screen_center_position() - p.global_position) if main.camera else Vector2.ZERO
+	_touch(13, hud.hot_rect(0).get_center(), true)   # the keys above hid the touch layer; a touch brings it back
+	await frames(1)
+	_touch(13, hud.hot_rect(0).get_center(), false)
+	await frames(1)
+	var pr: Rect2 = tc.button_rect("inventory")
+	_touch(11, pr.get_center(), true)
+	await frames(2)
+	_touch(11, pr.get_center(), false)
+	await frames(3)
+	var opened := inv.is_open()
+	var small := _small_targets(inv, "pack")
+	var cam_after: Vector2 = (main.camera.get_screen_center_position() - p.global_position) if main.camera else Vector2.ZERO
+	var lay_bad: Array = []
+	var ctrls: Array = inv.slot_btns + inv.equip_btns.values() + [inv.sort_btn, inv.split_btn, inv.trash_btn, inv.held_btn, inv.close_btn, inv.up_btn, inv.down_btn, inv.compass_btn] + inv.craft_btns
+	for a in ctrls.size():
+		var ra: Rect2 = (ctrls[a] as Control).get_global_rect()
+		if not InventoryPanel.PLATE.encloses(ra) or ra.end.y > 304.0:
+			lay_bad.append([ctrls[a].name, ra])
+		for b in range(a + 1, ctrls.size()):
+			if ra.intersects((ctrls[b] as Control).get_global_rect()):
+				lay_bad.append([ctrls[a].name, ctrls[b].name])
+	var row_ok := true
+	for i in Pack.HOT:
+		row_ok = row_ok and InventoryPanel.slot_rect(i) == hud.hot_rect(i)
+	check("pack: PACK opens the grid (hotbar row in place + 4 backpack rows, armor / trinket columns, sort / split / trash, crafting); every target >= 40 px, nothing overlaps, all above the card hand (y < 304); the camera does not move",
+		opened and small.is_empty() and lay_bad.is_empty() and row_ok and cam_after.distance_to(cam_before) <= 2.0 and not FileAccess.get_file_as_string("res://scripts/ui/inventory_panel.gd").contains("main.camera") and Pack.SIZE == 40, "%s %s %s %s" % [small, lay_bad.slice(0, 4), cam_before, cam_after])
+	# --- tap pick / place / swap (through real clicks on the slot buttons)
+	_pack_reset(p, {"dirt": 50, "stone": 30})
+	inv.refresh()
+	var d0 := _pack_slot(p, "dirt")
+	var s0 := _pack_slot(p, "stone")
+	await _slot_click(inv.slot_btns[d0])
+	var picked: bool = String(p.cursor.get("id", "")) == "dirt" and int(p.cursor.n) == 50 and (p.pack()[d0] as Dictionary).is_empty()
+	await _slot_click(inv.slot_btns[12])
+	var placed: bool = p.cursor.is_empty() and String(p.pack()[12].id) == "dirt" and int(p.pack()[12].n) == 50
+	await _slot_click(inv.slot_btns[s0])
+	await _slot_click(inv.slot_btns[12])
+	var swapped: bool = String(p.pack()[12].id) == "stone" and String(p.cursor.get("id", "")) == "dirt"
+	await _slot_click(inv.slot_btns[s0])
+	var counts_ok: bool = p.inventory == {"dirt": 50, "stone": 30} and p.cursor.is_empty() and String(p.pack()[s0].id) == "dirt"
+	check("pack: tap a stack to pick it, tap a slot to place it, tap another stack to swap (no drag); counts never change", picked and placed and swapped and counts_ok, "%s %s %s %s" % [picked, placed, swapped, counts_ok])
+	# --- split: right-click, long-press (0.45 s), the Split button
+	_pack_reset(p, {"dirt": 50})
+	inv.refresh()
+	var di := _pack_slot(p, "dirt")
+	await _slot_click(inv.slot_btns[di], true)
+	var rc_ok: bool = int(p.cursor.get("n", 0)) == 25 and int(p.pack()[di].n) == 25
+	inv.put_back()
+	_pack_reset(p, {"dirt": 50})
+	inv.refresh()
+	await _slot_click(inv.slot_btns[di], false, false, 40)
+	var lp_ok: bool = int(p.cursor.get("n", 0)) == 25 and int(p.pack()[di].n) == 25
+	inv.put_back()
+	_pack_reset(p, {"dirt": 7})
+	inv.refresh()
+	inv.toggle_split()
+	inv.tap_slot(_pack_slot(p, "dirt"))
+	var sb_ok: bool = int(p.cursor.get("n", 0)) == 3 and int(p.pack()[_pack_slot(p, "dirt")].n) == 4 and not inv.split_armed
+	inv.put_back()
+	var back_ok: bool = int(p.pack()[_pack_slot(p, "dirt")].n) == 7 and p.cursor.is_empty()
+	check("pack: half a stack by right-click, long-press (0.45 s, no motion) or Split + tap; it goes back whole", rc_ok and lp_ok and sb_ok and back_ok, "%s %s %s %s" % [rc_ok, lp_ok, sb_ok, back_ok])
+	# --- stacks: 999 cap, merge, gear 1
+	_pack_reset(p, {"stone": 1500, "grapple_vine": 2})
+	var sl: Array = p.pack()
+	var stone_stacks: Array = []
+	var vine_slots := 0
+	for x: Dictionary in sl:
+		if not x.is_empty() and String(x.id) == "stone":
+			stone_stacks.append(int(x.n))
+		if not x.is_empty() and String(x.id) == "grapple_vine":
+			vine_slots += 1
+	var a999 := sl.find({"id": "stone", "n": 999})
+	var a501 := sl.find({"id": "stone", "n": 501})
+	inv.tap_slot(a501)
+	inv.tap_slot(a999)
+	var full_ok: bool = int(p.pack()[a999].n) == 999 and int(p.cursor.get("n", 0)) == 501
+	inv.put_back()
+	_pack_reset(p, {"dirt": 600})
+	var dd := _pack_slot(p, "dirt")
+	inv.half_slot(dd)
+	inv.tap_slot(20)
+	inv.tap_slot(20)
+	inv.tap_slot(dd)
+	var merge_ok: bool = int(p.pack()[dd].n) == 600 and p.cursor.is_empty()
+	p.add_item("dirt", 500)
+	var over_ok: bool = int(p.pack()[dd].n) == 999 and p.pack().has({"id": "dirt", "n": 101})
+	check("pack: stacks cap at 999 (1500 stone = 999 + 501; a full stack refuses more), halves merge back, pickups overflow to a new stack; gear stacks 1",
+		stone_stacks == [999, 501] and vine_slots == 2 and full_ok and merge_ok and over_ok and Pack.cap("keepers_satchel") == 1 and Pack.MAX_STACK == 999, "%s %d %s %s %s" % [stone_stacks, vine_slots, full_ok, merge_ok, over_ok])
+	# --- a full grid: room_for 0, a drop stays on the ground
+	var fullinv := {}
+	for i in Pack.SIZE:
+		fullinv["kindling_band" if i == 0 else "x_%d" % i] = 1
+	_pack_reset(p, fullinv)
+	var room_ok: bool = p.room_for("dirt") == 0 and p.room_for("x_3") == 998
+	# --- trash
+	_pack_reset(p, {"dirt": 9, "wood": 4})
+	inv.tap_slot(_pack_slot(p, "dirt"))
+	inv.tap_trash()
+	var tr_ok: bool = not p.inventory.has("dirt") and String(p.trash.get("id", "")) == "dirt" and p.cursor.is_empty() and _pack_slot(p, "dirt") < 0
+	inv.tap_trash()
+	var tr_back: bool = int(p.inventory.get("dirt", 0)) == 9 and int(p.cursor.get("n", 0)) == 9 and p.trash.is_empty()
+	inv.put_back()
+	check("pack: the trash takes the held stack out of the pack (tap it again to take it back); a full grid has no room (drops wait)", tr_ok and tr_back and room_ok, "%s %s %s" % [tr_ok, tr_back, room_ok])
+	# --- sort: backpack rows merge + order; the hotbar stays
+	_pack_reset(p, {"wood": 10})
+	var ssl: Array = p.pack()
+	ssl[0] = {"id": "wood", "n": 10}
+	p.inventory = {"wood": 10, "ember_resin": 7, "dirt": 300, "keepers_satchel": 1}
+	ssl[30] = {"id": "dirt", "n": 100}
+	ssl[22] = {"id": "dirt", "n": 200}
+	ssl[9] = {"id": "keepers_satchel", "n": 1}
+	ssl[15] = {"id": "ember_resin", "n": 7}
+	inv.sort_pack()
+	var after: Array = p.pack()
+	var sort_ok: bool = after[0] == {"id": "wood", "n": 10} and after[8] == {"id": "dirt", "n": 300} and after[9] == {"id": "ember_resin", "n": 7} and after[10] == {"id": "keepers_satchel", "n": 1} and (after[11] as Dictionary).is_empty()
+	check("pack: Sort merges and orders the backpack rows (blocks, materials, gear) and leaves the hotbar as set", sort_ok, str(after.slice(8, 12)))
+	# --- quick-equip: double-tap, Shift+click; the old piece lands where the new one was; shift-click moves blocks
+	_pack_reset(p, {"glasswing_cloak": 1, "dirt": 5, "kindling_band": 1})
+	inv.refresh()
+	var gi := _pack_slot(p, "glasswing_cloak")
+	inv.tap_slot(gi)
+	inv.tap_slot(gi)
+	var dt_ok: bool = ch.gear.body == "glasswing_cloak" and _pack_slot(p, "glasswing_cloak") < 0 and p.cursor.is_empty()
+	p.add_item("glasswing_cloak", 0)
+	ch.gear.body = "glasswing_cloak"
+	p.inventory["glasswing_cloak"] = 1
+	p.inventory.erase("glasswing_cloak")
+	var ki := _pack_slot(p, "kindling_band")
+	await _slot_click(inv.slot_btns[ki], false, true)
+	var sh_ok: bool = Gear.is_worn(ch, "kindling_band") and _pack_slot(p, "kindling_band") < 0
+	var dsl := _pack_slot(p, "dirt")
+	inv.quick_move(dsl)
+	var qm_ok: bool = (dsl < Pack.HOT) == (_pack_slot(p, "dirt") >= Pack.HOT)
+	p.inventory["miners_lamp_cap"] = 1
+	p.inventory["cinderstep_boots"] = 1
+	var cap_i := _pack_slot(p, "miners_lamp_cap")
+	inv.quick_equip(cap_i)
+	p.inventory["frostgrip_spikes"] = 1
+	var fi := _pack_slot(p, "frostgrip_spikes")
+	inv.quick_equip(_pack_slot(p, "cinderstep_boots"))
+	inv.quick_equip(fi)
+	var swap_ok: bool = ch.gear.feet == "frostgrip_spikes" and _pack_slot(p, "cinderstep_boots") == fi and ch.gear.head == "miners_lamp_cap"
+	inv.tap_equip("head")
+	var off_ok: bool = ch.gear.head == "" and _pack_slot(p, "miners_lamp_cap") >= 0
+	check("pack: double-tap or Shift+click a gear piece wears it (the replaced piece takes its slot); tap a worn slot to take it off; Shift+click moves a stack hotbar <-> backpack",
+		dt_ok and sh_ok and qm_ok and swap_ok and off_ok, "%s %s %s %s %s" % [dt_ok, sh_ok, qm_ok, swap_ok, off_ok])
+	# --- the compass arrow toggle moved here from the old Worn tab (shows while the compass is worn)
+	ch.gear["trinket_2"] = "pathfinder_compass"
+	p.gear_changed()
+	inv.refresh()
+	var cm_keep: String = Settings.compass_mode
+	Settings.compass_mode = "home"
+	inv.toggle_compass()
+	var cmp_ok: bool = inv.compass_btn.visible and Settings.compass_mode == "biome" and inv.compass_btn.size == Vector2(40, 40)
+	Settings.compass_mode = cm_keep
+	ch.gear["trinket_2"] = ""
+	p.gear_changed()
+	inv.refresh()
+	check("pack: the Pathfinder Compass arrow toggle (home / new / off) sits in the grid while the compass is worn, 40 px", cmp_ok and not inv.compass_btn.visible)
+	# --- crafting at the stations in reach (hand here)
+	_pack_reset(p, {"wood": 3, "ember_ore": 2})
+	inv.refresh()
+	var st: Array = inv.stations()
+	var cr: Array = inv.craftable()
+	var torch_k := -1
+	for k in cr.size():
+		if String(cr[k].id) == "torch":
+			torch_k = k
+	if torch_k >= 0:
+		inv.craft_page = torch_k / InventoryPanel.CRAFT_ROWS
+		inv.craft_row(torch_k % InventoryPanel.CRAFT_ROWS)
+	var craft_ok: bool = torch_k >= 0 and int(p.inventory.get("torch", 0)) > 0 and _pack_slot(p, "torch") >= 0
+	check("pack: the crafting list shows what the stations in reach can make now (hand: %s); tap a row to make it, it lands in the grid" % ", ".join(st), craft_ok and st.has("hand"), str(cr.map(func(e): return e.id)))
+	inv.close_panel()
+	await frames(2)
+	# --- saves: old saves migrate in order, worn stays worn; the layout round-trips
+	var old := ch.to_dict()
+	old.erase("pack_slots")
+	old.erase("hot_sel")
+	old["inventory"] = {"ember_resin": 3, "keepers_satchel": 1, "torch": 4, "dirt": 1200, "ash_coin": 50, "stone": 20}
+	old["gear"] = {"head": "miners_lamp_cap", "body": "", "feet": "", "trinket_1": "raidbell", "trinket_2": "", "trinket_3": ""}
+	var mc := CharacterData.from_dict(old)
+	var ids: Array = []
+	for x: Dictionary in mc.pack_slots:
+		ids.append("" if x.is_empty() else "%s:%d" % [x.id, int(x.n)])
+	var mig_ok: bool = ids.slice(0, 7) == ["dirt:999", "dirt:201", "stone:20", "torch:4", "ember_resin:3", "ash_coin:50", "keepers_satchel:1"] and mc.gear.head == "miners_lamp_cap" and mc.gear.trinket_1 == "raidbell"
+	var sl2: Array = mc.pack_slots
+	var tmp: Dictionary = sl2[0]
+	sl2[0] = sl2[30]
+	sl2[30] = tmp
+	var rt := CharacterData.from_dict(JSON.parse_string(JSON.stringify(mc.to_dict())))
+	var rt_ok: bool = rt.pack_slots == mc.pack_slots and (rt.pack_slots[30] as Dictionary).get("n", 0) == 999
+	check("saves: an old character's pack fills the grid in order (blocks, kits, materials, coins, gear; 999 stacks), worn gear stays worn; the grid layout saves and loads as is",
+		mig_ok and rt_ok, "%s %s" % [ids.slice(0, 8), rt_ok])
+	# restore
+	Settings.show_touch_controls = keep.touch
+	Settings.touch_left_handed = keep.left
+	main.apply_comfort()
+	p.inventory = keep.inv
+	p.slots.clear()
+	p.slots.append_array(keep.slots)
+	p.cursor = {}
+	p.trash = {}
+	p.hot_sel = keep.hot
+	p.selected_item = keep.sel
+	ch.gear = keep.gear
+	p.gear_changed()
+	await frames(1)

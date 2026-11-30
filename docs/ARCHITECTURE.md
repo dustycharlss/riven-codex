@@ -388,8 +388,21 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   `CharacterData.gear_recipes`.
 - **Materials**: rime_shard (natural ice blocks; non-raider Glasschoir 0-1; any non-raider foe dying in the Frost reach 1),
   ember_resin (1 in 3 Ashwood trunk cells, decided by the cell + seed).
-- **Inventory panel** (`InventoryPanel`, V / touch PACK / Pause > Inventory): tabs Worn / Gear / Pack, 44 px rows, steady
-  stat line in the row and the right column, Equip / Take off / Select, compass arrow toggle.
+- **Pack** (`Pack`, user steer 2026-11-30 11:14, Terraria-style): 40 slots = the hotbar row (slots 0-7) + 4 backpack
+  rows of 8; `Player.inventory` (id -> count) stays the one truth every system reads, `Player.slots` is its layout,
+  reconciled by `Pack.sync` on read (gains top up that id's stacks, then the first empty slot, hotbar first; spends come
+  off the selected hotbar slot, then from the back). Stacks 999, gear 1. `Player.cursor` = the stack held while moving
+  (still counted), `Player.trash` = the trash slot (not counted). A full grid leaves drops on the ground
+  (`Player.room_for`). Saved as `CharacterData.pack_slots` + `hot_sel`; old saves migrate in sort order.
+- **Hotbar** (HUD, top left x 8-356 / y 36-76, 40 px slots 4 px apart): steady 1 px ring, icon, count; the selected slot
+  a steady 2 px brass frame. Select: tap, wheel, Q (next filled slot), Ctrl+1-8 (1-6 alone stay the spell keys; Ctrl
+  blocks the cast). It replaced the top-right pack plate; biome line / trinket icons / hint lines moved under it.
+- **Inventory panel** (`InventoryPanel`, V / touch PACK / Pause > Inventory; replaces the Worn / Gear / Pack tabs): the
+  grid opens under the hotbar row in place; Head / Body / Feet + trinket column (Squid's 48 px equip frames 9-sliced
+  to 40), Sort (backpack rows only), Split, trash, held stack, compass arrow toggle, and a crafting list of what the
+  stations in reach (hand; bench / anvil within 4 tiles) can make now. Tap pick / place / merge / swap, long-press
+  (0.45 s) / Split / right-click = half, double-tap or Shift+click gear = wear (the replaced piece takes its slot),
+  Shift+click = hotbar <-> backpack. Touches are handled as presses; Godot's emulated mouse copies are skipped.
 - **Doll overlays** (`PaperDoll.set_gear`): Squid's wearables batch in `assets/player/layers/{boots,cape_back,cape_front,pack,headwear}/<id>`
   (same rig, frames, pivots, body types); boots / cape replace the creator piece while worn, pack goes after top,
   headwear after hair; item palettes `assets/player/palettes/gear`; _e masks get a steady unshaded twin.

@@ -90,6 +90,8 @@ func _ready() -> void:
 	player.name = "Player"
 	player.character = Session.character
 	player.inventory = Session.character.inventory
+	player.slots = Session.character.pack_slots
+	player.hot_sel = Session.character.hot_sel
 	add_child(player)
 	player.feedback.connect(spawn_float)
 
@@ -416,6 +418,9 @@ func _hook_web_autosave() -> void:
 func save_all(quiet := false) -> void:
 	if player.character:
 		player.character.inventory = player.inventory
+		player.pack()
+		player.character.pack_slots = player.slots
+		player.character.hot_sel = player.hot_sel
 		print("[save] character -> ", Saves.save_character(player.character))
 	if raids:
 		world.raid_state = raids.to_dict()
@@ -431,6 +436,16 @@ func save_all(quiet := false) -> void:
 		spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
 
 func _unhandled_input(event: InputEvent) -> void:
+	# hotbar: the wheel steps, Ctrl+1-8 picks (1-6 alone stay the spell keys)
+	if player and not player.input_locked:
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			player.hot_step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode >= KEY_1 and event.keycode < KEY_1 + Pack.HOT:
+			player.hot_select(int(event.keycode - KEY_1))
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:
 		save_all()
 

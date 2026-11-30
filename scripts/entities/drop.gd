@@ -15,13 +15,14 @@ func _physics_process(delta: float) -> void:
 	var p: Node2D = get_tree().get_first_node_in_group("player")
 	if p and age > 0.25:
 		var d := p.global_position - global_position
-		if d.length() < 10.0:
+		var room: bool = not p.has_method("room_for") or int(p.room_for(item)) > 0   # a full pack leaves it on the ground
+		if d.length() < 10.0 and room:
 			p.add_item(item)
 			Sfx.play("item_pickup")
 			queue_free()
 			return
 		var mag := maxf(48.0, float(p.get("gfx").get("magnet_tiles", 0.0)) * World.TILE) if p.get("gfx") != null else 48.0   # Keeper's Satchel: 4 tiles
-		if d.length() < mag:
+		if d.length() < mag and room:
 			velocity = velocity.lerp(d.normalized() * 220.0, 0.2)
 			global_position += velocity * delta
 			return

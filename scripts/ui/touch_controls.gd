@@ -7,8 +7,8 @@
 ##    Settings swap it for Squid's d-pad (stretched on its 32 px margins, 40 px hit cells).
 ##  - Right thumb: an arc round JUMP (64 px): ATK / CAST / USE inside, HVY / DODGE / PARRY outside, all 52 px frames,
 ##    8 px apart on their hit areas (tested). CAST plays the card tapped in the hand (tap-to-select, never drag).
-##  - Top right row (Squid, y 24): LOOK (inspect room) / CRAFT / PACK (next pack item) / MENU, 40 px each. The pack
-##    plate moves under it while touch is shown.
+##  - Top right row (Squid, y 24): LOOK (inspect room) / CRAFT / PACK (opens the pack grid) / MENU, 40 px each. The
+##    hotbar (top left, y 36-76) takes taps before the stick.
 ##  - Tap a tile in reach: mines it (keeps going until it breaks) or places the selected item; the tile cursor snaps
 ##    there (steady warm off-white). USE with nothing to use mines the aimed tile (auto-aim: nearest tile ahead).
 ##  - Comfort: steady states (pressed = Squid's steady brass ring, glyph 1 px lower), 55 % opacity, nearest filter,
@@ -317,11 +317,11 @@ func _input(event: InputEvent) -> void:
 					select_card(ci)
 					_taps[idx] = "card"
 					return
-			if hud and hud.has_method("plate_item_at"):
-				var it: String = hud.plate_item_at(pos)
-				if it != "":
-					p.selected_item = it
-					_taps[idx] = "plate"
+			if hud and hud.has_method("hot_at"):
+				var hi: int = hud.hot_at(pos)
+				if hi >= 0:
+					p.hot_select(hi)   # tap a hotbar slot: it is what PUT places
+					_taps[idx] = "hotbar"
 					return
 			if not Settings.touch_dpad and _in_stick_zone(pos) and stick.index < 0:
 				stick.index = idx

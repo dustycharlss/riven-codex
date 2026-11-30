@@ -82,3 +82,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Squid's wearables final (5 pieces x 8 clips x 3 body types, 15 icons, 2x1 anvil, dust puff, vine, slot frames);
       Kindling Band / Bramble Brooch / Steadyhand Locket icons landed 11:06 (sheet 256x96); no gear placeholders left
 - [x] Old saves migrate with empty slots; tests for equip, gating, double jump, glide, grapple, ice grip, saves, touch UI
+
+## Pack rework (user 2026-11-30 11:14)
+- [x] Terraria-style 8-slot hotbar (tap / wheel / Q / Ctrl+1-8), steady brass selection; clear of the hand and both clusters
+- [x] Grid pack (4 rows) with armor + trinket columns, Sort, Split, trash, held stack, nearby-station crafting list
+- [x] Tap pick / place / swap, long-press / Split half, double-tap quick-equip; desktop click / Shift+click / right-click
+- [x] Stacks 999 (gear 1); full grid leaves drops; old saves fill the grid in order; layout saves as is
+- [x] Fall damage toggle (Comfort, on by default); Keeper's Satchel 15 % seeded bonus drop; 1x1 Tinker's Anvil

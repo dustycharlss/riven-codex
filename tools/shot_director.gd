@@ -725,7 +725,7 @@ func _physics_process(_d: float) -> void:
 					get_viewport().push_input(dr, true)
 			if frame == 60:
 				_save()
-		"gear_ui", "gear_hero", "anvil", "glide", "grapple":   # step 7 gear (Chaz 10:25): see _gear_shot
+		"gear_ui", "gear_hero", "anvil", "glide", "grapple", "pack":   # step 7 gear (Chaz 10:25): see _gear_shot
 			_gear_shot(p)
 		_:
 			if frame == 60:
@@ -736,6 +736,8 @@ func _physics_process(_d: float) -> void:
 ##   gear_hero the hero in Squid's pieces (--alt = Keeper's Satchel + Frostgrip Spikes; default Glasswing Cloak,
 ##             Cinderstep Boots, Miner's Lamp Cap), evening so the cap's 5-tile lamp reads
 ##   anvil     the Tinker's Anvil placed beside the bench (--open = its panel)
+##   pack      the Terraria-style pack (user 11:14): closed = the hotbar over play; --open = the grid with a stack
+##             held; --touch phone layout, --left left-handed
 ##   glide     mid-glide in the Glasswing Cloak (Jump held); grapple: mid-pull on the Grapple Vine
 func _gear_shot(p: Player) -> void:
 	var args := OS.get_cmdline_user_args()
@@ -754,7 +756,9 @@ func _gear_shot(p: Player) -> void:
 			for dy in range(1, 14):
 				w.set_tile(Vector2i(x, gy - dy), WorldGen.AIR)
 		Settings.show_touch_controls = "--touch" in args
+		Settings.touch_left_handed = "--left" in args
 		main.touch.visible = Settings.show_touch_controls
+		main.touch.relayout()
 		ch.bosses_beaten = ["embercantor"]
 		ch.gear = Gear.empty()
 		var wear := ["keepers_satchel", "frostgrip_spikes", "miners_lamp_cap", "updraft_charm", "pathfinder_compass"] if "--alt" in args else ["glasswing_cloak", "cinderstep_boots", "miners_lamp_cap", "updraft_charm", "grapple_vine", "raidbell"]
@@ -765,6 +769,13 @@ func _gear_shot(p: Player) -> void:
 			p.inventory[id] = int(p.inventory.get(id, 0)) + 1
 		p.inventory["rime_shard"] = 6
 		p.inventory["ember_resin"] = 5
+		if shot == "pack":   # a played-in pack: two stone stacks (999 cap), blocks on the hotbar, gear in the backpack
+			for k: String in {"dirt": 240, "stone": 1130, "cutstone": 64, "wood": 87, "torch": 12, "backwall_wood": 20, "ember_ore": 9, "ash_coin": 143, "candle": 2}.keys():
+				p.inventory[k] = {"dirt": 240, "stone": 1130, "cutstone": 64, "wood": 87, "torch": 12, "backwall_wood": 20, "ember_ore": 9, "ash_coin": 143, "candle": 2}[k]
+			p.slots.clear()
+			p.cursor = {}
+			p.pack()
+			p.hot_select(1)
 		p.global_position = World.cell_center(Vector2i(gx, gy - 1)) + Vector2(0, 14)
 		p.spawn_point = p.global_position
 		p.facing = 1
@@ -801,7 +812,22 @@ func _gear_shot(p: Player) -> void:
 			if frame == 30:
 				main.open_inventory("worn" if "--worn" in args else "gear")
 			if frame == 34:
-				main.inventory_ui.select("trinket_2" if "--worn" in args else "bramble_brooch")
+				var sl: Array = p.pack()
+				for i in sl.size():
+					if not (sl[i] as Dictionary).is_empty() and String(sl[i].id) == "bramble_brooch":
+						main.inventory_ui.tap_slot(i)   # held in the cursor: its stat line shows
+						break
+			if frame == 50:
+				_save()
+		"pack":
+			if frame == 30 and "--open" in args:
+				main.open_inventory()
+			if frame == 34 and "--open" in args:
+				var sl2: Array = p.pack()
+				for i in sl2.size():
+					if not (sl2[i] as Dictionary).is_empty() and String(sl2[i].id) == "bramble_brooch":
+						main.inventory_ui.tap_slot(i)
+						break
 			if frame == 50:
 				_save()
 		"gear_hero":

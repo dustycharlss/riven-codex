@@ -22,6 +22,8 @@ const PALETTES := ["skin", "hair", "iris", "cloth_top", "cloth_bottom", "boots",
 @export var collection := {}          # card id -> owned count (includes copies in the deck)
 @export var inventory := {}
 @export var selected_item := "dirt"
+@export var pack_slots: Array = []   # Pack layout (40 slots) of `inventory`; old saves migrate in order
+@export var hot_sel := 0
 @export var play_stats := {}
 var house = null              # {"world_id": uuid, "cell": {"x":, "y":}} or null
 var last_world_id = null
@@ -156,7 +158,7 @@ func to_dict() -> Dictionary:
 		"save_version": SAVE_VERSION, "schema": 1, "id": id, "created_at": created_at, "updated_at": updated_at,
 		"identity": {"name": char_name, "pronouns": pronouns, "voice": voice},
 		"appearance": appearance, "origin": origin, "difficulty": difficulty, "modifiers": modifiers,
-		"deck": deck, "collection": collection, "inventory": inventory, "selected_item": selected_item,
+		"deck": deck, "collection": collection, "inventory": inventory, "selected_item": selected_item, "pack_slots": Pack.to_save(pack_slots), "hot_sel": hot_sel,
 		"play_stats": play_stats, "house": house, "last_world_id": last_world_id, "spawn": spawn,
 		"playtime_s": playtime_s, "worlds_visited": worlds_visited,
 		"gear": gear, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
@@ -236,4 +238,6 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		for k in vb:
 			if vb[k] is Array:
 				c.visited_biomes[String(k)] = (vb[k] as Array).map(func(b): return int(b))
+	c.pack_slots = Pack.from_save(d.get("pack_slots", []), c.inventory)   # old saves: the pack fills the grid in order
+	c.hot_sel = clampi(int(d.get("hot_sel", 0)), 0, Pack.HOT - 1)
 	return c

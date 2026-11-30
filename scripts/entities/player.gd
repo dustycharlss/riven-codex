@@ -42,6 +42,12 @@ var world: World
 var deck := Deck.new()
 var inventory: Dictionary = {}
 var selected_item := "dirt"
+## Terraria-style pack (Pack): the slot layout of `inventory`, the selected hotbar slot, the stack held in the
+## inventory cursor (still counted in `inventory`) and the trash slot (no longer counted).
+var slots: Array = []
+var hot_sel := 0
+var cursor := {}
+var trash := {}
 var spawn_point := Vector2.ZERO
 var parry_mult := 1.0   # from character difficulty only (never world tier)
 var run_speed := RUN_SPEED
@@ -225,6 +231,8 @@ func empower_mult() -> float:
 var input_locked := false   # a shop / bench panel is open: keys and pads go to the panel (tests still inject)
 
 func _pressed(a: String) -> bool:
+	if a.begins_with("spell_") and not _inject_press.has(a) and Input.is_key_pressed(KEY_CTRL):
+		return false   # Ctrl+1-8 picks a hotbar slot, never casts
 	return _inject_press.has(a) or (not input_locked and Input.is_action_just_pressed(a))
 
 func _held(a: String) -> bool:
@@ -996,6 +1004,8 @@ func try_place(c: Vector2i) -> bool:
 		return place_back_wall(c)
 	if c.x < 0 or world.get_tile(c) != WorldGen.AIR:
 		return false
+	if selected_item == "":
+		return false   # empty hotbar slot: nothing in hand
 	var tile_id: int = int(GameData.placeable.get(selected_item, -1))
 	if tile_id < 0 or int(inventory.get(selected_item, 0)) <= 0:
 		feedback.emit("No %s" % selected_item, Color("#aaaaaa"), global_position + Vector2(0, -26))
@@ -1009,7 +1019,33 @@ func try_place(c: Vector2i) -> bool:
 	stats.blocks_placed += 1
 	return true
 
+## The slot grid, reconciled with `inventory` (Pack.sync). Spent counts come off `prefer` first (the hotbar slot).
+func pack(prefer := -1) -> Array:
+	if slots.is_empty():
+		slots.append_array(Pack.migrate(inventory))   # in place: the character holds the same array
+	Pack.sync(inventory, slots, cursor, hot_sel if prefer < 0 else prefer)
+	return slots
+
+## Pick hotbar slot `i` (tap, Ctrl+1-8, the wheel, Q): its item is what R / PUT places ("" = empty hand).
+func hot_select(i: int) -> void:
+	hot_sel = clampi(i, 0, Pack.HOT - 1)
+	var s: Dictionary = pack()[hot_sel]
+	selected_item = "" if s.is_empty() else String(s.id)
+
+func hot_step(d: int) -> void:
+	hot_select((hot_sel + d + Pack.HOT) % Pack.HOT)
+
+func room_for(item: String) -> int:
+	return Pack.room_for(pack(), item)
+
+## Q / BLK: the next hotbar slot that holds something (an all-empty hotbar walks the placeables as before).
 func cycle_item() -> void:
+	var sl := pack()
+	for step in range(1, Pack.HOT + 1):
+		var j := (hot_sel + step) % Pack.HOT
+		if not (sl[j] as Dictionary).is_empty():
+			hot_select(j)
+			return
 	var keys: Array = GameData.placeable.keys() + World.BACK_WALL_ITEMS.keys()
 	var i := keys.find(selected_item)
 	for step in range(1, keys.size() + 1):
