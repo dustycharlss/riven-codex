@@ -1,0 +1,525 @@
+{
+ "tile_size": [
+  32,
+  32
+ ],
+ "columns": 8,
+ "rows": 5,
+ "atlas": "icons_32.png",
+ "note": "AtlasTexture region = [x, y, w, h] in px. Filter: nearest. Keys match data ids (blocks.json drops, bench_recipes ids, shop ids).",
+ "icons": [
+  {
+   "id": "dirt",
+   "group": "item",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "shop + recipe material"
+  },
+  {
+   "id": "wood",
+   "group": "item",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "region": [
+    32,
+    0,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "stone",
+   "group": "item",
+   "atlas_coords": [
+    2,
+    0
+   ],
+   "region": [
+    64,
+    0,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "cutstone",
+   "group": "item",
+   "atlas_coords": [
+    3,
+    0
+   ],
+   "region": [
+    96,
+    0,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "ember_ore",
+   "group": "item",
+   "atlas_coords": [
+    4,
+    0
+   ],
+   "region": [
+    128,
+    0,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "ash_coin",
+   "group": "item",
+   "atlas_coords": [
+    5,
+    0
+   ],
+   "region": [
+    160,
+    0,
+    32,
+    32
+   ],
+   "note": "currency (header + price column)"
+  },
+  {
+   "id": "stone_door_kit",
+   "group": "item",
+   "atlas_coords": [
+    6,
+    0
+   ],
+   "region": [
+    192,
+    0,
+    32,
+    32
+   ],
+   "note": "shop kit (Wild / Riven); also the stone_door recipe until the stone set is drawn"
+  },
+  {
+   "id": "ember_page",
+   "group": "page",
+   "atlas_coords": [
+    7,
+    0
+   ],
+   "region": [
+    224,
+    0,
+    32,
+    32
+   ],
+   "note": "bench recipe -> cinder_snap; also the shop cinder_snap page row"
+  },
+  {
+   "id": "glass_page",
+   "group": "page",
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "region": [
+    0,
+    32,
+    32,
+    32
+   ],
+   "note": "bench recipe -> glass_bind; also the shop glass_bind page row"
+  },
+  {
+   "id": "gale_page",
+   "group": "page",
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "region": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "note": "extra: the shop gale_lift page row (same wrap family)"
+  },
+  {
+   "id": "plank_door",
+   "group": "house",
+   "atlas_coords": [
+    2,
+    1
+   ],
+   "region": [
+    64,
+    32,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "window",
+   "group": "house",
+   "atlas_coords": [
+    3,
+    1
+   ],
+   "region": [
+    96,
+    32,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "plank_wall",
+   "group": "house",
+   "atlas_coords": [
+    4,
+    1
+   ],
+   "region": [
+    128,
+    32,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "wall_lantern",
+   "group": "house",
+   "atlas_coords": [
+    5,
+    1
+   ],
+   "region": [
+    160,
+    32,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "banner",
+   "group": "house",
+   "atlas_coords": [
+    6,
+    1
+   ],
+   "region": [
+    192,
+    32,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "potted_fern",
+   "group": "house",
+   "atlas_coords": [
+    7,
+    1
+   ],
+   "region": [
+    224,
+    32,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "bed",
+   "group": "house",
+   "atlas_coords": [
+    0,
+    2
+   ],
+   "region": [
+    0,
+    64,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "chest",
+   "group": "house",
+   "atlas_coords": [
+    1,
+    2
+   ],
+   "region": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "crafting_bench",
+   "group": "house",
+   "atlas_coords": [
+    2,
+    2
+   ],
+   "region": [
+    64,
+    64,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "spike_trap",
+   "group": "defence",
+   "atlas_coords": [
+    3,
+    2
+   ],
+   "region": [
+    96,
+    64,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "ward_totem",
+   "group": "defence",
+   "atlas_coords": [
+    4,
+    2
+   ],
+   "region": [
+    128,
+    64,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "barricade",
+   "group": "defence",
+   "atlas_coords": [
+    5,
+    2
+   ],
+   "region": [
+    160,
+    64,
+    32,
+    32
+   ],
+   "note": ""
+  },
+  {
+   "id": "tab_buy",
+   "group": "tab",
+   "atlas_coords": [
+    6,
+    2
+   ],
+   "region": [
+    192,
+    64,
+    32,
+    32
+   ],
+   "note": "Buy tab mark (on the 72x40 tab in ui/)"
+  },
+  {
+   "id": "tab_sell",
+   "group": "tab",
+   "atlas_coords": [
+    7,
+    2
+   ],
+   "region": [
+    224,
+    64,
+    32,
+    32
+   ],
+   "note": "Sell tab mark"
+  },
+  {
+   "id": "tab_defence",
+   "group": "tab",
+   "atlas_coords": [
+    0,
+    3
+   ],
+   "region": [
+    0,
+    96,
+    32,
+    32
+   ],
+   "note": "bench tab \"defence\""
+  },
+  {
+   "id": "tab_house",
+   "group": "tab",
+   "atlas_coords": [
+    1,
+    3
+   ],
+   "region": [
+    32,
+    96,
+    32,
+    32
+   ],
+   "note": "bench tab \"house\""
+  },
+  {
+   "id": "tab_page",
+   "group": "tab",
+   "atlas_coords": [
+    2,
+    3
+   ],
+   "region": [
+    64,
+    96,
+    32,
+    32
+   ],
+   "note": "bench tab \"page\""
+  },
+  {
+   "id": "stone_wall",
+   "group": "house",
+   "atlas_coords": [
+    3,
+    3
+   ],
+   "region": [
+    96,
+    96,
+    32,
+    32
+   ],
+   "note": "bench recipe stone_wall (added 2026-11-30, matches stone/stone_32)"
+  },
+  {
+   "id": "torch_wall",
+   "group": "house",
+   "atlas_coords": [
+    4,
+    3
+   ],
+   "region": [
+    128,
+    96,
+    32,
+    32
+   ],
+   "note": "added 2026-11-30: house_32 decor/torch_wall_*"
+  },
+  {
+   "id": "torch_ground",
+   "group": "house",
+   "atlas_coords": [
+    5,
+    3
+   ],
+   "region": [
+    160,
+    96,
+    32,
+    32
+   ],
+   "note": "added 2026-11-30: house_32 decor/torch_ground_* (1x2 post)"
+  },
+  {
+   "id": "candle",
+   "group": "house",
+   "atlas_coords": [
+    6,
+    3
+   ],
+   "region": [
+    192,
+    96,
+    32,
+    32
+   ],
+   "note": "added 2026-11-30: house_32 decor/candle_*"
+  },
+  {
+   "id": "backwall_wood",
+   "group": "house",
+   "atlas_coords": [
+    7,
+    3
+   ],
+   "region": [
+    224,
+    96,
+    32,
+    32
+   ],
+   "note": "added 2026-11-30: house_32 backwall/wood_* (swatch shown 1.45x brighter so it reads in the UI)"
+  },
+  {
+   "id": "backwall_stone",
+   "group": "house",
+   "atlas_coords": [
+    0,
+    4
+   ],
+   "region": [
+    0,
+    128,
+    32,
+    32
+   ],
+   "note": "added 2026-11-30: stone_32 backwall/* (swatch shown 1.45x brighter)"
+  }
+ ],
+ "aliases": {
+  "stone_door": {
+   "use": "stone_door_kit",
+   "note": "the bench recipe result is the same door the kit gives; reuse the kit icon (no separate stone_door icon was requested)"
+  },
+  "cinder_snap_page": {
+   "use": "ember_page",
+   "note": "shop row"
+  },
+  "glass_bind_page": {
+   "use": "glass_page",
+   "note": "shop row"
+  },
+  "gale_lift_page": {
+   "use": "gale_page",
+   "note": "shop row"
+  }
+ }
+}

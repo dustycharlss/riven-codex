@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 9,
+ "rows": 11,
  "note": "id order = list order; multi-cell pieces use size_in_atlas (cells) and are placed on their bottom-left (floor) cell",
  "hole_lookup": {
   "top": {
@@ -1085,6 +1085,270 @@
    ],
    "collision": "full",
    "note": "east end (under the door column)"
+  },
+  {
+   "id": 62,
+   "name": "backwall/wood_a",
+   "atlas_coords": [
+    0,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "interior wood back wall (darker, lower contrast than wall/*); sits beside stone_32 backwall/*"
+  },
+  {
+   "id": 63,
+   "name": "backwall/wood_b",
+   "atlas_coords": [
+    1,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "variant with a timber stud"
+  },
+  {
+   "id": 64,
+   "name": "backwall/wood_wainscot",
+   "atlas_coords": [
+    2,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "floor-level row: lower panel + rail"
+  },
+  {
+   "id": 65,
+   "name": "decor/torch_wall_0",
+   "atlas_coords": [
+    4,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "1x1; paint on a wall or back-wall cell (decor layer); passable",
+   "anim": {
+    "frame_time": 0.7,
+    "frames": 2,
+    "note": "slow 2-frame flame: frames differ by 1 px of flame shape only; keep 0.6-0.8 s per frame",
+    "of": "decor/torch_wall_0",
+    "index": 0
+   },
+   "light": {
+    "texture": "lights/light_torch_wall_256.png",
+    "flame_px": [
+     16,
+     8
+    ],
+    "offset_from_painted_cell_centre": [
+     0,
+     -8
+    ],
+    "energy": 2.0,
+    "texture_scale": 1.0,
+    "blend_mode": "ADD",
+    "shadow": false,
+    "note": "steady energy: no flicker, no tween on energy"
+   }
+  },
+  {
+   "id": 66,
+   "name": "decor/torch_wall_1",
+   "atlas_coords": [
+    5,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "animation frame 1 of decor/torch_wall_0 (do not place on its own)",
+   "anim": {
+    "frame_time": 0.7,
+    "frames": 2,
+    "note": "slow 2-frame flame: frames differ by 1 px of flame shape only; keep 0.6-0.8 s per frame",
+    "of": "decor/torch_wall_0",
+    "index": 1
+   },
+   "light": {
+    "texture": "lights/light_torch_wall_256.png",
+    "flame_px": [
+     16,
+     8
+    ],
+    "offset_from_painted_cell_centre": [
+     0,
+     -8
+    ],
+    "energy": 2.0,
+    "texture_scale": 1.0,
+    "blend_mode": "ADD",
+    "shadow": false,
+    "note": "steady energy: no flicker, no tween on energy"
+   }
+  },
+  {
+   "id": 67,
+   "name": "decor/torch_ground_0",
+   "atlas_coords": [
+    6,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "none",
+   "note": "1x2 post, bottom-left anchored: paint on the AIR cell directly above a floor; passable",
+   "anim": {
+    "frame_time": 0.7,
+    "frames": 2,
+    "note": "slow 2-frame flame: frames differ by 1 px of flame shape only; keep 0.6-0.8 s per frame",
+    "of": "decor/torch_ground_0",
+    "index": 0
+   },
+   "light": {
+    "texture": "lights/light_torch_ground_256.png",
+    "flame_px": [
+     16,
+     12
+    ],
+    "offset_from_painted_cell_centre": [
+     0,
+     -36
+    ],
+    "energy": 2.2,
+    "texture_scale": 1.15,
+    "blend_mode": "ADD",
+    "shadow": false,
+    "note": "steady energy: no flicker, no tween on energy"
+   }
+  },
+  {
+   "id": 68,
+   "name": "decor/torch_ground_1",
+   "atlas_coords": [
+    7,
+    9
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "none",
+   "note": "animation frame 1 of decor/torch_ground_0 (do not place on its own)",
+   "anim": {
+    "frame_time": 0.7,
+    "frames": 2,
+    "note": "slow 2-frame flame: frames differ by 1 px of flame shape only; keep 0.6-0.8 s per frame",
+    "of": "decor/torch_ground_0",
+    "index": 1
+   },
+   "light": {
+    "texture": "lights/light_torch_ground_256.png",
+    "flame_px": [
+     16,
+     12
+    ],
+    "offset_from_painted_cell_centre": [
+     0,
+     -36
+    ],
+    "energy": 2.2,
+    "texture_scale": 1.15,
+    "blend_mode": "ADD",
+    "shadow": false,
+    "note": "steady energy: no flicker, no tween on energy"
+   }
+  },
+  {
+   "id": 69,
+   "name": "decor/candle_0",
+   "atlas_coords": [
+    0,
+    10
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "1x1; paint on the AIR cell directly above a floor or a furniture top; passable",
+   "anim": {
+    "frame_time": 0.7,
+    "frames": 2,
+    "note": "slow 2-frame flame: frames differ by 1 px of flame shape only; keep 0.6-0.8 s per frame",
+    "of": "decor/candle_0",
+    "index": 0
+   },
+   "light": {
+    "texture": "lights/light_candle_128.png",
+    "flame_px": [
+     16,
+     15
+    ],
+    "offset_from_painted_cell_centre": [
+     0,
+     -1
+    ],
+    "energy": 1.1,
+    "texture_scale": 1.0,
+    "blend_mode": "ADD",
+    "shadow": false,
+    "note": "steady energy: no flicker, no tween on energy"
+   }
+  },
+  {
+   "id": 70,
+   "name": "decor/candle_1",
+   "atlas_coords": [
+    1,
+    10
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "animation frame 1 of decor/candle_0 (do not place on its own)",
+   "anim": {
+    "frame_time": 0.7,
+    "frames": 2,
+    "note": "slow 2-frame flame: frames differ by 1 px of flame shape only; keep 0.6-0.8 s per frame",
+    "of": "decor/candle_0",
+    "index": 1
+   },
+   "light": {
+    "texture": "lights/light_candle_128.png",
+    "flame_px": [
+     16,
+     15
+    ],
+    "offset_from_painted_cell_centre": [
+     0,
+     -1
+    ],
+    "energy": 1.1,
+    "texture_scale": 1.0,
+    "blend_mode": "ADD",
+    "shadow": false,
+    "note": "steady energy: no flicker, no tween on energy"
+   }
   }
  ]
 }
