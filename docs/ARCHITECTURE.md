@@ -41,6 +41,12 @@
 - World: `user://worlds/<world_id>.json` = settings (regenerates the world) + tile diff (`cells`/`ids`) + houses + traders +
   nave state + raids (`enabled:false` when `raid_frequency <= 0`). Temporary ice is cleared before save.
 
+Robustness (beta): the `.tmp` must parse back at full length before it replaces anything, and the previous good file is
+kept as `.bak`. `Saves._read` falls back to the `.bak` (quiet JSON parse, noted in `Saves.recovered` and shown on
+character select). Autosave (`main.autosave`): every 120 s at a calm moment (no raid / sealed nave / temp tiles /
+downed), and forced on window close, Android pause and the web tab going hidden (`visibilitychange`). It shows a steady
+"Saved" note on the HUD. See docs/BETA_CHECKLIST.md.
+
 ## Combat
 - Player states: FREE, ATTACK (3-hit string + heavy), DODGE (0.20 s i-frames), PARRY (0.13 s, 0.20 with assist ×difficulty), CAST, HURT.
 - Answers: parry +2 Charge and a card draw (queued if the only free slot is the one being cast), dodge +1, jump a low +1.
@@ -226,6 +232,6 @@ Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision p
 ## Tests
 Test and shot runs save into `user://scratch/run-<pid>/` (`Saves.root`) and delete it when they finish.
 `tools/publish_web.sh` exports, runs `tools/web_smoke.js` (headless Chromium, phone landscape, touch: title -> character
--> world -> in game -> MENU -> BOOK; any console error or timeout fails) against the local build, deploys to gh-pages,
+-> world -> in game -> MENU -> BOOK -> tab hidden autosaves -> reload keeps the character + world; any console error or timeout fails) against the local build, deploys to gh-pages,
 waits for Pages to serve the new `version.txt`, then runs the same smoke against the live URL.
-`tools/test.sh` (headless, `--fixed-fps 60`, 336 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 345 checks; duels run on a flat stone pad), `tools/check.sh` (boot main and the title screen, 120 frames each), `tools/shots.sh` (xvfb screenshots).

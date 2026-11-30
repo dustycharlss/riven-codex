@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Guarded web publish: export the single-threaded Web build, smoke it in headless Chromium (phone landscape, touch:
-# title -> character -> world -> in game -> MENU -> BOOK; tools/web_smoke.js), and only then push it to gh-pages.
+# title -> character -> world -> in game -> MENU -> BOOK -> hidden-tab autosave -> reload; tools/web_smoke.js), and only then push it to gh-pages.
 # After GitHub Pages rebuilds, the same smoke runs against the live URL. Any export error, console/script error or
 # step timeout stops the deploy (exit 1). Staging lives outside the project in /workspace/riven-web-publish.
 #   SKIP_LIVE=1  skip the post-deploy live smoke      SMOKE_SHOTS=dir  save step screenshots

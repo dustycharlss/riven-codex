@@ -1,6 +1,7 @@
 // Headless Chromium smoke for the web build (tools/publish_web.sh runs it before and after every deploy).
 // Phone landscape 915x412 @2.625, touch. Title -> New character (Randomize, Confirm) -> Play > -> Create & Play ->
-// in game -> tap MENU (pause opens) -> Resume -> tap BOOK (spellbook opens). Taps real buttons by label using the
+// in game -> tap MENU (pause opens) -> Resume -> tap BOOK (spellbook opens) -> tab hidden autosaves -> reload
+// -> the character and world are still there. Taps real buttons by label using the
 // game's ?smoke=1 hook (scripts/autoload/web_smoke.gd). Fails on any console error / page error / SCRIPT ERROR line,
 // or when a step times out. Usage: node tools/web_smoke.js <url> [shot_dir]
 const path = require('path');
@@ -88,6 +89,22 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   await tapTouch('spellbook');
   await waitFor('spellbook open', s => s.book_open);
   await shot('spellbook');
+  // beta: hiding the tab (phone app switch / tab close) autosaves, and the save survives a page reload
+  await p.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await waitFor('autosave on tab hidden', s => s.last_save === 'hidden' && s.autosaves >= 1);
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); });
+  await p.waitForTimeout(1500);   // let the IndexedDB sync land
+  if (errors.length) await fail('console error: ' + errors[0]);
+  await p.reload({ waitUntil: 'load' });
+  await waitFor('title after reload', s => s.buttons.some(x => x.text.trim() === 'Play'));
+  await tapButton('Play');
+  await waitFor('saved character after reload', s => s.buttons.some(x => x.text.trim() === 'Rename'));
+  await tapButton('Play  >');
+  await waitFor('saved world after reload', s => s.buttons.some(x => x.text.includes('\n') && x.text.includes(' · ')));
+  await shot('reload_saved');
   await p.waitForTimeout(1000);
   if (errors.length) await fail('console error: ' + errors[0]);
   console.log(`SMOKE PASS ${url0} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

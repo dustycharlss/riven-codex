@@ -17,6 +17,7 @@ var room_text := ""          # the steady room inspect line (Housing.inspect_tex
 var room_cells := {}         # cells of the inspected room (shown while the player stays inside)
 var room_anchor := Vector2i(-1, -1)
 var _room_t := 0.0
+var saved_t := 0.0           # autosave note: a steady "Saved" in the bottom-right corner while > 0 (no fade, no blink)
 
 ## Show the inspect check for the room at `cell`. It stays on, steady (no blink, no fade), while the player is in
 ## that room, and re-checks every 0.5 s so it updates as walls / doors / lights go in. Leaving the room hides it.
@@ -29,7 +30,18 @@ func room_check(text: String, cell: Vector2i) -> void:
 			room_cells[c] = true
 	_room_t = 0.5
 
+## Short name for the selected pack item ("backwall_wood" -> "wood back wall").
+func selected_label() -> String:
+	var it := String(player.selected_item)
+	if it.begins_with("backwall_"):
+		return it.trim_prefix("backwall_") + " back wall"
+	return it
+
 func _process(d: float) -> void:
+	if saved_t > 0.0:
+		saved_t = maxf(saved_t - d, 0.0)
+		if saved_t == 0.0:
+			queue_redraw()
 	if room_text != "" and player and world:
 		var pc := World.to_cell(player.global_position + Vector2(0, -8))
 		var inside := room_cells.has(pc) if not room_cells.is_empty() else pc.distance_to(room_anchor) <= 3.0
@@ -148,6 +160,10 @@ func _draw() -> void:
 		var it: String = items[j]
 		var sel := it == player.selected_item
 		_text(Vector2(ix, 14 + j * 10), ("> " if sel else "  ") + "%s %d" % [it, int(player.inventory.get(it, 0))], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
+	if not player.selected_item in items:   # Q / BLK picked something off the list (a back wall): show it too
+		_text(Vector2(ix, 14 + items.size() * 10), "> %s %d" % [selected_label(), int(player.inventory.get(player.selected_item, 0))], 8, Color("#ffe08a"))
+	if saved_t > 0.0:
+		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
 	if hint and not Settings.show_touch_controls:
 		_text(Vector2(8, 58), "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry", 8, Color(0.8, 0.8, 0.85, 0.8))
 		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · C craft · I room · B book · Esc menu", 8, Color(0.8, 0.8, 0.85, 0.8))

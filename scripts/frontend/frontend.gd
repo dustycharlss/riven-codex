@@ -19,8 +19,9 @@ func _ready() -> void:
 	theme = UiKit.make_theme()
 	args = UiKit.user_args()
 	Sfx.set_weather_bed(0.0)
-	Sfx.set_ambience("menu_loop")   # Beans: the -24 LUFS menu_loop is the default (menu_loop_m18 is the alternate)
 	var shot := String(args.get("shot", ""))
+	if shot == "":   # screenshot runs stay silent: a real audio driver could still hold the loop's playback at quit
+		Sfx.set_ambience("menu_loop")   # Beans: the -24 LUFS menu_loop is the default (menu_loop_m18 is the alternate)
 	if shot == "select" or shot == "worlds":
 		_seed_demo_characters()
 	if Session.has_meta("select_id"):
@@ -36,7 +37,7 @@ func _ready() -> void:
 		await get_tree().create_timer(0.6).timeout
 		await RenderingServer.frame_post_draw
 		UiKit.save_shot(get_viewport(), String(args.get("out", "docs/shots/%s.png" % shot)))
-		get_tree().quit()
+		Sfx.clean_quit()   # stop the menu loop + drain first (no "resources still in use")
 
 func _draw() -> void:
 	UiKit.draw_backdrop(self, size)
@@ -59,11 +60,15 @@ func _place(c: Control, pos: Vector2) -> Control:
 	return c
 
 # ------------------------------------------------------------- title
+## Title version line from project settings (one source of truth for bug reports).
+static func version_text() -> String:
+	return "v%s · Godot %d.%d" % [String(ProjectSettings.get_setting("application/config/version", "?")), Engine.get_version_info().major, Engine.get_version_info().minor]
+
 func _show_title() -> void:
 	_new_page("")
 	var t := UiKit.label("RIVEN CODEX", 32, Color("#ffcf8a"))
 	_place(t, Vector2(200, 90))
-	_place(UiKit.label("prototype 0.1 · Godot 4.7", 8, Color(0.7, 0.7, 0.75)), Vector2(262, 136))
+	_place(UiKit.label(version_text(), 8, Color(0.7, 0.7, 0.75)), Vector2(262, 136))
 	var play := UiKit.button("Play", _show_select, Vector2(160, 40))
 	_place(play, Vector2(240, 180))
 	var quit := UiKit.button("Quit", func(): get_tree().quit(), Vector2(160, 40))
@@ -82,6 +87,9 @@ func _show_select() -> void:
 			selected = c
 	if selected == null and characters.size() > 0:
 		selected = characters[0]
+	if not Saves.recovered.is_empty():   # a save was unreadable and came back from its last good copy
+		_place(UiKit.label("Recovered %d save(s) from backup." % Saves.recovered.size(), 8, Color("#ffd9a0")), Vector2(330, 22))
+		Saves.recovered.clear()
 	var list_panel := Panel.new()
 	list_panel.size = Vector2(300, 272)
 	_place(list_panel, Vector2(16, 40))

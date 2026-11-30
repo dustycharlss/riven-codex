@@ -64,26 +64,50 @@ static func slug(s: String) -> String:
 		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
 	return out if out != "" else "unnamed"
 
-## Atomic write: serialize to <path>.tmp, flush/close, then rename over the destination.
+## Atomic write: serialize to <path>.tmp, flush/close, check it parses back, keep the previous file as <path>.bak,
+## then rename the .tmp over the destination. A crash mid-write leaves the old file (or its .bak) intact.
 static func _write(path: String, data: Dictionary) -> int:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var text := JSON.stringify(data, "\t")
+	if text == "" or typeof(JSON.parse_string(text)) != TYPE_DICTIONARY:
+		return ERR_INVALID_DATA
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify(data, "\t"))
+	f.store_string(text)
 	f.flush()
 	f.close()
+	if FileAccess.get_file_as_string(tmp).length() != text.length():
+		DirAccess.remove_absolute(tmp)
+		return ERR_FILE_CORRUPT   # short write (disk full / quota): keep the old save
 	var da := DirAccess.open(path.get_base_dir())
 	if da == null:
 		return ERR_CANT_OPEN
+	if da.file_exists(path.get_file()) and _parse(path).size() > 0:
+		da.copy(path, path + BAK)   # the last good save, for _read to fall back on
 	return da.rename(tmp.get_file(), path.get_file())
 
-static func _read(path: String) -> Dictionary:
+const BAK := ".bak"
+## Paths whose main file was unreadable and that loaded from their .bak instead (shown once, then cleared).
+static var recovered: Array = []
+
+static func _parse(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
-	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return v if typeof(v) == TYPE_DICTIONARY else {}
+	var j := JSON.new()   # quiet parse: a corrupt save is expected input here, not an engine error
+	if j.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {}
+	return j.data if typeof(j.data) == TYPE_DICTIONARY else {}
+
+## The save at `path`; if it is missing, empty or corrupt, its last good backup (and the path is noted in `recovered`).
+static func _read(path: String) -> Dictionary:
+	var d := _parse(path)
+	if d.is_empty() and FileAccess.file_exists(path + BAK):
+		d = _parse(path + BAK)
+		if not d.is_empty() and not path in recovered:
+			recovered.append(path)
+	return d
 
 static func character_path(id: String) -> String:
 	return "%s/%s.json" % [char_dir(), id]
@@ -99,6 +123,8 @@ static func delete_character(id: String) -> void:
 	var da := DirAccess.open(char_dir())
 	if da and da.file_exists(id + ".json"):
 		da.remove(id + ".json")
+	if da and da.file_exists(id + ".json" + BAK):
+		da.remove(id + ".json" + BAK)
 	_update_index()
 
 static func list_characters() -> Array[CharacterData]:
@@ -136,6 +162,8 @@ static func list_saves(dir: String) -> Array:
 		for f in da.get_files():
 			if f.ends_with(".json") and f != "index.json":
 				out.append(dir + "/" + f)
+			elif f.ends_with(".json" + BAK) and f != "index.json" + BAK and not da.file_exists(f.trim_suffix(BAK)):
+				out.append(dir + "/" + f.trim_suffix(BAK))   # the main file was lost mid-write: list it from its backup
 	return out
 
 ## World save = settings (to regenerate) + diff of edited tiles + world-owned state.

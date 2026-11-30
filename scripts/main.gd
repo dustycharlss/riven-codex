@@ -102,6 +102,7 @@ func _ready() -> void:
 	env.environment.glow_hdr_threshold = 0.75
 	add_child(env)
 	apply_comfort()
+	_hook_web_autosave()
 
 	touch = preload("res://scripts/ui/touch_controls.gd").new()
 	add_child(touch)
@@ -317,7 +318,62 @@ func apply_comfort() -> void:
 		for pc in get_tree().get_nodes_in_group("raid_pieces"):
 			pc.queue_redraw()        # flame flicker toggle: back to the still _0 frame at once
 
-func save_all() -> void:
+## Autosave (beta): every AUTOSAVE_S of play when nothing temporary is on the map (no raid, sealed nave, spell ice or
+## downed player: retried a few seconds later), and always when the window closes, the app is backgrounded (Android)
+## or the browser tab is hidden (web). Quiet: a small steady "Saved" note, no float, no flash.
+const AUTOSAVE_S := 120.0
+const AUTOSAVE_RETRY_S := 5.0
+var autosave_t := 0.0
+var autosaves := 0
+var last_save_reason := ""
+var _js_hidden_cb: Variant = null
+
+func can_autosave() -> bool:
+	if raids and raids.state == "active":
+		return false
+	if arena and arena.sealed:
+		return false
+	if player == null or player.state == Player.S.DEAD:
+		return false
+	return world.temp_tiles.is_empty() and world.arena_tiles.is_empty()
+
+## `force` (closing / backgrounding) saves whatever the state; the timer waits for a calm moment.
+func autosave(reason: String, force := false) -> bool:
+	if world == null or player == null:
+		return false
+	if not force and not can_autosave():
+		autosave_t = AUTOSAVE_S - AUTOSAVE_RETRY_S
+		return false
+	save_all(true)
+	autosave_t = 0.0
+	autosaves += 1
+	last_save_reason = reason
+	return true
+
+func _tick_autosave(delta: float) -> void:
+	autosave_t += delta
+	if autosave_t >= AUTOSAVE_S:
+		autosave("timer")
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			autosave("close", true)
+		NOTIFICATION_APPLICATION_PAUSED:
+			autosave("pause", true)
+
+## Web: the tab going hidden (switching apps on a phone, closing the tab) saves first.
+func _hook_web_autosave() -> void:
+	if not OS.has_feature("web"):
+		return
+	_js_hidden_cb = JavaScriptBridge.create_callback(func(_a: Array) -> void:
+		if String(JavaScriptBridge.eval("document.visibilityState", true)) == "hidden":
+			autosave("hidden", true))
+	var doc: JavaScriptObject = JavaScriptBridge.get_interface("document")
+	if doc:
+		doc.addEventListener("visibilitychange", _js_hidden_cb)
+
+func save_all(quiet := false) -> void:
 	if player.character:
 		player.character.inventory = player.inventory
 		print("[save] character -> ", Saves.save_character(player.character))
@@ -327,7 +383,12 @@ func save_all() -> void:
 	print("[save] world -> ", Saves.save_world(world))
 	if arena and arena.sealed:
 		arena.seal_gates()   # saving restores arena tiles; put the gates back
-	spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
+	autosave_t = 0.0
+	if quiet:
+		if hud:
+			hud.set("saved_t", 2.0)   # a small steady note in the corner (no float, no flash)
+	else:
+		spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:
@@ -356,6 +417,7 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
+	_tick_autosave(delta)
 	if Input.is_action_just_pressed("new_world"):
 		var why := travel_new(randi() % 1000000)
 		if why != "":

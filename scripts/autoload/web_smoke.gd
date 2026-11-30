@@ -1,5 +1,5 @@
 ## Web smoke hook (tools/web_smoke.js). Only on the web build and only with `?smoke=1` in the URL: every 0.2 s it
-## publishes `window.rivenSmoke` = {scene, ingame, menu_open, book_open, buttons: [{text, x, y}], touch: [{action, x, y}]}
+## publishes `window.rivenSmoke` = {scene, ingame, menu_open, book_open, autosaves, last_save, buttons: [{text, x, y}], touch: [{action, x, y}]}
 ## with centres in window pixels, so the smoke taps real buttons by label instead of guessed coordinates.
 ## Never touches gameplay. Duck-typed (no Main class_name) so it compiles before the other autoloads.
 extends Node
@@ -34,6 +34,8 @@ func snapshot() -> Dictionary:
 		out.menu_open = pm != null and (pm as Control).visible
 		var sb: Variant = main.get("spellbook")
 		out.book_open = sb != null and (sb as Control).visible
+		out["autosaves"] = int(main.get("autosaves"))
+		out["last_save"] = String(main.get("last_save_reason"))
 	var st := get_viewport().get_screen_transform()
 	for b: Node in get_tree().root.find_children("*", "BaseButton", true, false):
 		var bb := b as BaseButton

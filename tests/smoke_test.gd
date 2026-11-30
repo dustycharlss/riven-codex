@@ -2118,6 +2118,7 @@ func _late_features(p: Player, w: World) -> void:
 
 	await _frost_art_and_touch(p, w)
 	await _lights_backwalls_biomes(p, w)
+	await _beta_hardening(p, w)
 
 	# --- world travel, end to end ---
 	var wa_id: String = w.gen.settings.world_id
@@ -2450,3 +2451,72 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	p.global_position = keep_pos
 	p.velocity = Vector2.ZERO
 	await frames(2)
+
+
+## Beta hardening: save backups + recovery, autosave (timer / calm-only / close / pause), HUD selected item, version.
+func _beta_hardening(p: Player, w: World) -> void:
+	var dir := Saves.root() + "beta_test"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := dir + "/slot.json"
+	var e1 := Saves._write(path, {"n": 1})
+	var e2 := Saves._write(path, {"n": 2})
+	check("saves: atomic write keeps the previous good save as .bak", e1 == OK and e2 == OK and int(Saves._parse(path).get("n", 0)) == 2 and int(Saves._parse(path + Saves.BAK).get("n", 0)) == 1 and not FileAccess.file_exists(path + ".tmp"))
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{\"n\": 3, \"trunc")   # a write cut off mid-way (power loss / tab killed)
+	f.close()
+	Saves.recovered.clear()
+	var rd := Saves._read(path)
+	check("saves: a corrupt / truncated save loads its last good backup and is reported once", int(rd.get("n", 0)) == 1 and Saves.recovered == [path])
+	Saves.recovered.clear()
+	DirAccess.remove_absolute(path)
+	var listed := Saves.list_saves(dir)
+	check("saves: a save whose main file is gone still lists (from its .bak)", listed == [path] and int(Saves._read(path).get("n", 0)) == 1, str(listed))
+	Saves.recovered.clear()
+	var junk := Saves.char_dir() + "/junk.json"
+	var jf := FileAccess.open(junk, FileAccess.WRITE)
+	jf.store_string("not json at all")
+	jf.close()
+	var chars := Saves.list_characters()
+	var junk_in := false
+	for c: CharacterData in chars:
+		if c.id == "" or c.char_name == "":
+			junk_in = true
+	DirAccess.remove_absolute(junk)
+	check("saves: a garbage file in the characters folder is skipped, the rest still list", not junk_in and chars.size() >= 1)
+	Saves._rm_tree(dir)
+	# autosave
+	var before: int = main.autosaves
+	main.autosave_t = main.AUTOSAVE_S - 0.01
+	await frames(3)
+	var timer_ok: bool = main.autosaves == before + 1 and main.last_save_reason == "timer" and float(main.hud.get("saved_t")) > 0.0 and main.autosave_t < 1.0
+	check("autosave: every 120 s of play, quietly (a steady corner note, no float or flash)", timer_ok and is_equal_approx(main.AUTOSAVE_S, 120.0), "%d %s" % [main.autosaves - before, main.last_save_reason])
+	var keep_state: String = main.raids.state
+	main.raids.state = "active"
+	main.autosave_t = main.AUTOSAVE_S - 0.01
+	await frames(3)
+	var raid_skip: bool = main.autosaves == before + 1 and main.autosave_t > main.AUTOSAVE_S - main.AUTOSAVE_RETRY_S - 0.5
+	main.raids.state = keep_state
+	var ice_c := Vector2i(w.gen.spawn_cell.x + 3, w.surface_y(w.gen.spawn_cell.x + 3) - 3)
+	w.set_temp_tile(ice_c, WorldGen.ICE, 30.0)
+	var ice_skip: bool = not main.autosave("timer") and w.get_tile(ice_c) == WorldGen.ICE
+	w.clear_temp_tiles()
+	check("autosave waits for a calm moment: not mid-raid (retries in 5 s), never wipes live spell ice", raid_skip and ice_skip)
+	main.autosave_t = 0.0
+	var n0: int = main.autosaves
+	main._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var close_ok: bool = main.autosaves == n0 + 1 and main.last_save_reason == "close"
+	main._notification(MainLoop.NOTIFICATION_APPLICATION_PAUSED)
+	var pause_ok: bool = main.autosaves == n0 + 2 and main.last_save_reason == "pause"
+	var saved_world := false
+	for wd: Dictionary in Saves.list_worlds():
+		if String(wd.settings.get("world_id", "")) == w.gen.settings.world_id:
+			saved_world = true
+	check("autosave: closing the window / backgrounding the app saves first (web: tab hidden; hook is a no-op off web)", close_ok and pause_ok and saved_world and main._js_hidden_cb == null)
+	# HUD: a back wall picked with Q / BLK shows in the pack list
+	var keep_sel := p.selected_item
+	p.selected_item = "backwall_wood"
+	var lbl: String = main.hud.call("selected_label")
+	p.selected_item = keep_sel
+	check("HUD: the selected item always shows, even off the basic list (Q / BLK onto a back wall)", lbl == "wood back wall")
+	var fe: GDScript = load("res://scripts/frontend/frontend.gd")
+	check("title shows the project version (one source for bug reports)", String(fe.call("version_text")).contains(String(ProjectSettings.get_setting("application/config/version"))))

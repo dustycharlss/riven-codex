@@ -4,6 +4,9 @@ cd "$(dirname "$0")/.." || exit 1
 FRAMES=${1:-120}
 # The game quits itself at FRAMES through Sfx.clean_quit (audio released first); --quit-after is only a backstop.
 OUT=$(timeout 120 godot --headless --path . res://scenes/main.tscn --quit-after $((FRAMES + 600)) -- --seed=4242 --quit-frames="$FRAMES" 2>&1)
+# The title screen too (main scene = frontend, menu loop playing): it must also quit without leaks.
+OUT="$OUT
+$(timeout 120 godot --headless --path . --quit-after $((FRAMES + 600)) -- --quit-frames="$FRAMES" 2>&1)"
 echo "$OUT" | grep -E "SCRIPT ERROR|ERROR|WARNING|RivenCodex|at: " | head -40
 if echo "$OUT" | grep -qE "SCRIPT ERROR|^ERROR"; then echo "CHECK: FAIL"; exit 1; fi
 echo "CHECK: PASS"
