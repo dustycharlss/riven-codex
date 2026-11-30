@@ -44,7 +44,11 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Per-biome LUT grade shader on the world tile layers, identity by default.
 - [x] Bloom = steady emissive halos only, still off by default; Haze toggle (far parallax only).
 - [x] Tiers + Low graphics toggle + phone watchdog; `tools/perf_render.sh` perf check.
-- [ ] Squid's refined tiles / sprites / normal maps / LUTs (waiting on Chaz's okay of the mock).
+- [x] Squid's refine step 2 (tiles): variant rows, `_n` normal maps, `_e` emissive layer, painted parallax, LUTs
+  (+ caves), mining cursor, sun 0.8 + highlight cap 246 (`tools/check_highlights.sh`).
+- [ ] Tile gaps vs Squid's previews: no 1-wide column pieces for forest / cave; the builder uses fill / top cells
+  only, so leaf edge / corner pieces (incl. edge_s_b), cliff side lips and snow_dirt fill_c are unused (canopy reads blocky).
+- [ ] Near parallax 0.3 vs Squid's 0.4: Chaz to decide.
 - [ ] Perf on a real phone (box numbers are llvmpipe).
 
 ## Chaz's calls (2026-11-30, kept and locked by tests)

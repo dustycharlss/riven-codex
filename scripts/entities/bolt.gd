@@ -14,6 +14,7 @@ var _light: PointLight2D
 func _ready() -> void:
 	z_index = 6
 	_light = PointLight2D.new()
+	_light.height = RenderFX.POINT_LIGHT_HEIGHT   # lights normal-mapped art from above, not edge-on
 	_light.texture = FX.radial_texture(64)
 	_light.color = tint
 	_light.energy = 0.9

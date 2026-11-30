@@ -1,9 +1,16 @@
-[gd_resource type="TileSet" load_steps=3 format=3]
+[gd_resource type="TileSet" load_steps=5 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/tiles/stone_32.png" id="1_stone"]
 
+[ext_resource type="Texture2D" path="res://assets/tiles/stone_32_n.png" id="2_stone_n"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_stone"]
+diffuse_texture = ExtResource("1_stone")
+normal_texture = ExtResource("2_stone_n")
+texture_filter = 1
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_stone"]
-texture = ExtResource("1_stone")
+texture = SubResource("CanvasTexture_stone")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
@@ -240,6 +247,20 @@ texture_region_size = Vector2i(32, 32)
 6:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
 7:7/0 = 0
 7:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:8/0 = 0
+1:8/0 = 0
+2:8/0 = 0
+2:8/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:8/0/terrain_set = 0
+2:8/0/terrain = 0
+2:8/0/terrains_peering_bit/top_side = 0
+2:8/0/terrains_peering_bit/bottom_side = 0
+2:8/0/terrains_peering_bit/left_side = 0
+2:8/0/terrains_peering_bit/right_side = 0
+2:8/0/terrains_peering_bit/top_left_corner = 0
+2:8/0/terrains_peering_bit/top_right_corner = 0
+2:8/0/terrains_peering_bit/bottom_left_corner = 0
+2:8/0/terrains_peering_bit/bottom_right_corner = 0
 
 [resource]
 tile_size = Vector2i(32, 32)

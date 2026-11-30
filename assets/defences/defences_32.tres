@@ -1,9 +1,16 @@
-[gd_resource type="TileSet" load_steps=3 format=3]
+[gd_resource type="TileSet" load_steps=5 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/tiles/defences_32.png" id="1_defences"]
 
+[ext_resource type="Texture2D" path="res://assets/tiles/defences_32_n.png" id="2_defences_n"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_defences"]
+diffuse_texture = ExtResource("1_defences")
+normal_texture = ExtResource("2_defences_n")
+texture_filter = 1
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_defences"]
-texture = ExtResource("1_defences")
+texture = SubResource("CanvasTexture_defences")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 1:0/0 = 0

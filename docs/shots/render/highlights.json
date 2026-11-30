@@ -1,0 +1,27 @@
+{
+ "cap": 246,
+ "shots": {
+  "forest": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 0,
+   "first_bad": []
+  },
+  "frost_cave": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 1,
+   "first_bad": []
+  },
+  "torch_room": {
+   "non_flame_over": 0,
+   "flame_over": 0,
+   "max_non_flame": 246,
+   "flames": 3,
+   "first_bad": []
+  }
+ },
+ "ok": true
+}

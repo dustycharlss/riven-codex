@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 29,
+ "rows": 33,
  "tiles": [
   {
    "id": 0,
@@ -3144,6 +3144,436 @@
    "name": "prop/frost/rime_rock",
    "collision": "none",
    "note": "sits on y 31: the air cell directly above solid ground; decor, passable"
+  },
+  {
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 232,
+   "atlas_coords": [
+    0,
+    29
+   ],
+   "name": "forest/fill_c",
+   "note": "refine variant of forest/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 233,
+   "atlas_coords": [
+    1,
+    29
+   ],
+   "name": "forest/fill_d",
+   "note": "refine variant of forest/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 0,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 234,
+   "atlas_coords": [
+    2,
+    29
+   ],
+   "name": "forest/edge_n_b",
+   "note": "refine variant of forest/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 0,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 235,
+   "atlas_coords": [
+    3,
+    29
+   ],
+   "name": "forest/edge_n_c",
+   "note": "refine variant of forest/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 236,
+   "atlas_coords": [
+    4,
+    29
+   ],
+   "name": "cave/fill_c",
+   "note": "refine variant of cave/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 237,
+   "atlas_coords": [
+    5,
+    29
+   ],
+   "name": "cave/fill_d",
+   "note": "refine variant of cave/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 1,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 238,
+   "atlas_coords": [
+    6,
+    29
+   ],
+   "name": "cave/edge_n_b",
+   "note": "refine variant of cave/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 239,
+   "atlas_coords": [
+    7,
+    29
+   ],
+   "name": "ash_soil/fill_c",
+   "note": "refine variant of ash_soil/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 240,
+   "atlas_coords": [
+    0,
+    30
+   ],
+   "name": "ash_soil/edge_n_b",
+   "note": "refine variant of ash_soil/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 241,
+   "atlas_coords": [
+    1,
+    30
+   ],
+   "name": "leaves/fill_c",
+   "note": "refine variant of leaves/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ],
+   "id": 242,
+   "atlas_coords": [
+    2,
+    30
+   ],
+   "name": "leaves/edge_s_b",
+   "note": "refine variant of leaves/edge_s (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   },
+   "id": 243,
+   "atlas_coords": [
+    3,
+    30
+   ],
+   "name": "ice/fill_c",
+   "note": "refine variant of ice/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   },
+   "id": 244,
+   "atlas_coords": [
+    4,
+    30
+   ],
+   "name": "ice/fill_d",
+   "note": "refine variant of ice/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 5,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 245,
+   "atlas_coords": [
+    5,
+    30
+   ],
+   "name": "snow_grass/edge_n_b",
+   "note": "refine variant of snow_grass/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 5,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 246,
+   "atlas_coords": [
+    6,
+    30
+   ],
+   "name": "snow_grass/edge_n_c",
+   "note": "refine variant of snow_grass/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 6,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 247,
+   "atlas_coords": [
+    7,
+    30
+   ],
+   "name": "snow_dirt/edge_n_b",
+   "note": "refine variant of snow_dirt/edge_n (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "terrain": 6,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 248,
+   "atlas_coords": [
+    0,
+    31
+   ],
+   "name": "snow_dirt/fill_c",
+   "note": "refine variant of snow_dirt/fill_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "collision": "none",
+   "id": 249,
+   "atlas_coords": [
+    1,
+    31
+   ],
+   "name": "trunk/mid_c",
+   "note": "refine variant of trunk/mid_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 250,
+   "atlas_coords": [
+    2,
+    31
+   ],
+   "name": "bg/forest_soil_b",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 251,
+   "atlas_coords": [
+    3,
+    31
+   ],
+   "name": "bg/forest_soil_c",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 252,
+   "atlas_coords": [
+    4,
+    31
+   ],
+   "name": "bg/cave_rock_c",
+   "note": "refine variant of bg/cave_rock_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 253,
+   "atlas_coords": [
+    5,
+    31
+   ],
+   "name": "bg/cave_rock_d",
+   "note": "refine variant of bg/cave_rock_a (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 254,
+   "atlas_coords": [
+    6,
+    31
+   ],
+   "name": "bg/frost_soil_a",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 255,
+   "atlas_coords": [
+    7,
+    31
+   ],
+   "name": "bg/frost_soil_b",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 256,
+   "atlas_coords": [
+    0,
+    32
+   ],
+   "name": "bg/ash_a",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 257,
+   "atlas_coords": [
+    1,
+    32
+   ],
+   "name": "bg/ash_b",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 258,
+   "atlas_coords": [
+    2,
+    32
+   ],
+   "name": "bg/ice_a",
+   "note": "refine variant of bg/forest_soil (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 259,
+   "atlas_coords": [
+    3,
+    32
+   ],
+   "name": "bg/forest_roots_b",
+   "note": "refine variant of bg/forest_roots (same terrain + peering: Godot terrain paint picks between them)"
   }
  ],
  "terrain_set_0": {
@@ -3158,5 +3588,19 @@
    "snow_dirt": 6
   }
  },
- "note": "rows 0-9 unchanged since the first drop; rows 10-19 added 2026-11-30 (trunk, ash_soil, leaves, ice); rows 20-28 added 2026-11-30 (snow_grass, snow_dirt, frozen pond, frost props). collision: missing = full square (or slope); \"none\" = passable; \"poly\" = the listed polygon (tile-centre space)."
+ "note": "rows 0-9 unchanged since the first drop; rows 10-19 added 2026-11-30 (trunk, ash_soil, leaves, ice); rows 20-28 added 2026-11-30 (snow_grass, snow_dirt, frozen pond, frost props). collision: missing = full square (or slope); \"none\" = passable; \"poly\" = the listed polygon (tile-centre space).",
+ "refine": {
+  "step": 2,
+  "date": "2026-11-30",
+  "normal_map": "riven_tiles_32_n.png",
+  "emissive_mask": "riven_tiles_32_e.png",
+  "new_rows": [
+   29,
+   30,
+   31,
+   32
+  ],
+  "backup": "_pre_refine_backup/tiles/riven_tiles_32.png",
+  "note": "all cells repainted in place (ids / coords unchanged) except props; variants on rows 29-32"
+ }
 }

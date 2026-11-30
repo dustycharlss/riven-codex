@@ -1,5 +1,7 @@
-## Dusk parallax backdrop drawn procedurally (placeholder for HD-2D painted layers).
-## Parallax factors are low so the background drifts slowly (motion-comfort).
+## Sky + parallax backdrop. Squid's per-biome layers (assets/bg/<biome>_{far,mid,near}.png, 640x360, wrap horizontally,
+## no baked haze) when present, else the old procedural ruins / hills. Comfort: slow fixed scroll (far 0.08, mid 0.2,
+## near 0.3 — capped below Squid's 0.4 suggestion for the user), whole-pixel offsets, a 2 s cross-fade between biomes,
+## haze drawn in code on far / mid only (Settings.haze), nothing animates.
 extends Node2D
 
 var camera: Camera2D
@@ -41,8 +43,147 @@ func _ready() -> void:
 	for i in 2048:
 		_hills[i] = n.get_noise_1d(i)
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	_update_bg(d)
 	queue_redraw()
+
+# ------------------------------------------------------------------ painted parallax (refine step 2)
+const BG_DIR := "res://assets/bg/"
+const BG_W := 640.0
+const BG_H := 360.0
+const BG_SCROLL := {"far": 0.08, "mid": 0.2, "near": 0.3}   # near: Squid suggested 0.4; capped at 0.3 for comfort
+const BG_VSCROLL := {"far": 0.03, "mid": 0.06, "near": 0.1}  # gentle vertical drift, clamped to +-BG_VMAX
+const BG_VMAX := 40.0
+const BG_FADE_S := 2.0
+const NEAR_GLOW := Color(0.37, 0.71, 0.6)   # glow-moss (caves_near_e) halo tint, Bloom only
+var bg_key := ""          # current surface biome set
+var bg_prev := ""         # the set fading out
+var bg_fade := 1.0        # 0 -> 1 over BG_FADE_S
+var _bg: Dictionary = {}  # "biome/layer" -> Texture2D (only the sets in use stay loaded)
+var _sil: Dictionary = {} # "biome/layer" -> white silhouette (same alpha) for the code haze
+var _glow: Node2D
+
+static func biome_key(bio: int) -> String:
+	match bio:
+		WorldGen.Biome.CUTSTONE: return "cutstone"
+		WorldGen.Biome.FROST: return "frost"
+	return "ashwood"
+
+func has_bg() -> bool:
+	return ResourceLoader.exists(BG_DIR + "ashwood_far.png")
+
+## Whole-pixel horizontal offset of a layer (the camera is snapped too, so nothing shimmers).
+static func layer_offset(cam_x: float, layer: String) -> float:
+	return -fposmod(floorf(cam_x * float(BG_SCROLL[layer])), BG_W)
+
+func layer_tex(biome: String, layer: String) -> Texture2D:
+	var k := biome + "/" + layer
+	if not _bg.has(k):
+		var p := BG_DIR + "%s_%s.png" % [biome, layer]
+		_bg[k] = load(p) if ResourceLoader.exists(p) else null
+	return _bg[k]
+
+func _silhouette(biome: String, layer: String) -> Texture2D:
+	var k := biome + "/" + layer
+	if not _sil.has(k):
+		var t := layer_tex(biome, layer)
+		if t == null:
+			_sil[k] = null
+		else:
+			var img := t.get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			img.adjust_bcs(1000.0, 1.0, 0.0)   # rgb -> white (Squid's art has no pure black), alpha untouched
+			_sil[k] = ImageTexture.create_from_image(img)
+	return _sil[k]
+
+## Biome sets currently held in memory (tests: only the sets on screen stay loaded).
+func loaded_sets() -> Array:
+	var out: Array = []
+	for k: String in _bg.keys():
+		var b := k.get_slice("/", 0)
+		if not b in out:
+			out.append(b)
+	return out
+
+func _update_bg(d: float) -> void:
+	if world == null or camera == null or not has_bg():
+		return
+	var cx := clampi(int(camera.global_position.x / World.TILE), 0, world.gen.width - 1)
+	var want := biome_key(world.gen.biome_at(cx))
+	if bg_key == "":
+		bg_key = want
+	elif want != bg_key:
+		bg_prev = bg_key
+		bg_key = want
+		bg_fade = 0.0
+	if bg_fade < 1.0:
+		bg_fade = minf(bg_fade + d / BG_FADE_S, 1.0)
+		if bg_fade >= 1.0:
+			bg_prev = ""
+	var keep := [bg_key, bg_prev, "caves"]
+	for k: String in _bg.keys():
+		if not k.get_slice("/", 0) in keep:
+			_bg.erase(k)
+			_sil.erase(k)
+
+func _draw_layer(biome: String, layer: String, vs: Vector2, cam: Vector2, surf_px: float, mod: Color, haze: float, horizon: Color) -> void:
+	var t := layer_tex(biome, layer)
+	if t == null or mod.a <= 0.003:
+		return
+	var vy := 0.0 if biome == "caves" else roundf(clampf((surf_px - cam.y) * float(BG_VSCROLL[layer]), -BG_VMAX, BG_VMAX))
+	var y := vs.y - BG_H + vy
+	var x := layer_offset(cam.x, layer)
+	var sil := _silhouette(biome, layer) if haze > 0.001 else null
+	while x < vs.x:
+		draw_texture(t, Vector2(x, y), mod)
+		if sil:   # code haze: lerp toward the horizon colour where the layer is opaque (toggle-able, static)
+			draw_texture(sil, Vector2(x, y), Color(horizon.r, horizon.g, horizon.b, haze * mod.a))
+		x += BG_W
+
+func _draw_bg_layers(vs: Vector2, cam: Vector2, depth: float, horizon: Color) -> void:
+	var cx := clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)
+	var surf_px := float(world.gen.surface[cx] * World.TILE)
+	var day := WorldClock.surface_color(clock.clock_s) if clock else Color.WHITE
+	var surf_a := 1.0 - depth
+	last_far = Color(0, 0, 0, 0)
+	for layer: String in ["far", "mid", "near"]:
+		var hz := RenderFX.haze_amount(layer) * (1.0 - depth)
+		if bg_prev != "" and bg_fade < 1.0:
+			_draw_layer(bg_prev, layer, vs, cam, surf_px, Color(day.r, day.g, day.b, surf_a * (1.0 - bg_fade)), hz, horizon)
+		_draw_layer(bg_key, layer, vs, cam, surf_px, Color(day.r, day.g, day.b, surf_a * (bg_fade if bg_prev != "" else 1.0)), hz, horizon)
+		if depth > 0.0:
+			_draw_layer("caves", layer, vs, cam, surf_px, Color(1, 1, 1, depth), RenderFX.haze_amount(layer) * 0.5 * depth, Color(0.1, 0.09, 0.14))
+		if layer == "far":
+			last_far = Color(horizon, hz)
+		elif layer == "mid":
+			last_mid = Color(horizon, hz)
+	_update_glow(vs, cam, depth)
+
+## Glow-moss halo on the caves near layer (caves_near_e): additive, steady, Bloom-only, off on the low tier.
+func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
+	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and depth > 0.0 and ResourceLoader.exists(BG_DIR + "caves_near_e.png")
+	if _glow == null:
+		_glow = Node2D.new()
+		_glow.name = "NearGlow"
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_glow.material = m
+		_glow.draw.connect(func():
+			var t: Texture2D = layer_tex("caves", "near_e")
+			if t == null:
+				return
+			var gx := layer_offset(camera.global_position.x if camera else 0.0, "near")
+			var gvs := get_viewport_rect().size
+			while gx < gvs.x:
+				_glow.draw_texture(t, Vector2(gx, gvs.y - BG_H), Color(NEAR_GLOW, 1.0))
+				gx += BG_W)
+		add_child(_glow)
+	_glow.visible = on
+	if on:
+		_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * clampf(Settings.bloom, 0.0, 1.0) * depth)
+		_glow.queue_redraw()
 
 func _draw() -> void:
 	var vs := get_viewport_rect().size
@@ -98,6 +239,9 @@ func _draw() -> void:
 				while x < vs.x:
 					draw_texture(t2, Vector2(x, float(layer[2])), Color(mod.r, mod.g, mod.b, ow))
 					x += w
+	if has_bg():
+		_draw_bg_layers(vs, cam, depth, top.lerp(bot, 0.55))
+		return
 	# far ruins (0.08 parallax). Offsets are whole pixels (no sub-pixel shimmer); haze lifts only these far layers
 	# toward the horizon colour (Settings.haze, comfort toggle) — static, nothing moves or pulses.
 	var horizon := top.lerp(bot, 0.55)   # aerial perspective: the far layers drift toward the sky between band and horizon

@@ -11,14 +11,40 @@
 class_name RenderFX
 extends RefCounted
 
-const BIOME_LUTS := ["ashwood", "cutstone", "frost"]   # LUT rows follow WorldGen.Biome order
+const BIOME_LUTS := ["ashwood", "cutstone", "frost", "caves"]   # rows 0-2 follow WorldGen.Biome order; 3 = caves (by depth)
+const CAVE_GRADE_FROM := 3   # cells below the column's surface where the caves grade starts / is full
+const CAVE_GRADE_FULL := 8
 const LUT_SIZE := 16
 const FRAME_BUDGET_MS := 16.7                          # 60 fps target on phones
 const FALLBACK_MS := 22.0                              # avg over FALLBACK_WINDOW_S above this -> low tier (once)
 const FALLBACK_WINDOW_S := 5.0
-const SUN_ENERGY := 0.14                               # soft: a touch of top-left light, never a flash
-const SUN_COLOR := Color(1.0, 0.93, 0.82)
-const SUN_HEIGHT := 0.55
+## Chaz (item 3): with Squid's normal maps in, the top-left key light is ~0.8 (#ffeecc, height 0.6) over a cooler,
+## lower day ambient (Squid's #8088ad idea), so lit faces read and shadow sides fall back. Without normal maps it stays
+## the old soft 0.14 over the full ambient (flat art would just wash out).
+const SUN_ENERGY_FLAT := 0.14
+const SUN_ENERGY_LIT := 0.8
+const SUN_COLOR := Color(1.0, 0.933, 0.8)
+const SUN_HEIGHT := 0.6
+const SUN_AMBIENT := Color(0.56, 0.58, 0.70)   # day ambient multiplier while the full sun is up (lerped by sun strength)
+## PointLight2D height over normal-mapped art (px). At the default 0 a light skims flat faces (N.L = 0) and the
+## refined fills go dark; at 2.5 tiles flat faces keep most of the light and bevels still read.
+const POINT_LIGHT_HEIGHT := 80.0
+const HIGHLIGHT_CAP := 246                      # Squid's light budget: no non-flame pixel above this on screen
+
+## CPU reference of shaders/highlight_cap.gdshader (tests): the brightest channel eased into [knee, cap], hue kept.
+const CAP_KNEE := 0.86
+static func cap_color(c: Color) -> Color:
+	var cap := HIGHLIGHT_CAP / 255.0
+	var m := maxf(c.r, maxf(c.g, c.b))
+	if m <= CAP_KNEE:
+		return c
+	var t := (m - CAP_KNEE) / (1.0 - CAP_KNEE)
+	var y := minf(CAP_KNEE + (cap - CAP_KNEE) * (1.0 - (1.0 - t) * (1.0 - t)), cap)
+	return Color(c.r * y / m, c.g * y / m, c.b * y / m, c.a)
+
+## The sun's full energy for this build: 0.8 once the terrain has normal maps, else the soft 0.14.
+static func sun_energy() -> float:
+	return SUN_ENERGY_LIT if TilesetBuilder.has_normals() else SUN_ENERGY_FLAT
 const SUN_ROTATION := -PI * 0.25  # DirectionalLight2D shines along +Y; -PI/4 turns that to down-right = light from the top left
 
 static var auto_low := false      # set by the perf watchdog (auto tier on a phone that ran over budget)
@@ -42,9 +68,17 @@ static func is_mobile_platform() -> bool:
 		return true
 	return OS.has_feature("web") and (OS.has_feature("web_android") or OS.has_feature("web_ios"))
 
+static var _arg_tier := "?"
 static func tier() -> String:
 	if force_tier != "":
 		return force_tier
+	if _arg_tier == "?":   # scripted shots / perf: --gfx=full|mobile|low
+		_arg_tier = ""
+		for a in OS.get_cmdline_user_args():
+			if String(a).begins_with("--gfx="):
+				_arg_tier = String(a).substr(6)
+	if _arg_tier != "":
+		return _arg_tier
 	match String(Settings.gfx_quality):
 		"low": return "low"
 		"full": return "full"
@@ -55,7 +89,7 @@ static func tier() -> String:
 static func features(t := "") -> Dictionary:
 	var tt := tier() if t == "" else t
 	var rich: bool = tt != "low"
-	return {"tier": tt, "normals": rich, "bloom": rich, "lut": rich, "sun": rich}
+	return {"tier": tt, "normals": rich, "bloom": rich, "lut": rich, "sun": rich, "emissive": rich, "cap": rich}
 
 # ------------------------------------------------------------------ normal maps
 ## Normal map path for an art file: foo.png -> foo_n.png.
@@ -144,7 +178,8 @@ static func _bilerp(img: Image, ox: int, oy: int, x: float, y: float) -> Color:
 	var bot := img.get_pixel(ox + x0, oy + y1).lerp(img.get_pixel(ox + x1, oy + y1), x - x0)
 	return top.lerp(bot, y - y0)
 
-## Per-column biome weights (R = Ashwood, G = Cutstone, B = Frost), softened over BLEND_COLS so a border cross-fades.
+## Per-column biome weights (R = Ashwood, G = Cutstone, B = Frost), softened over BLEND_COLS so a border cross-fades;
+## A = the column's surface row / 255 (the shader blends to the caves LUT by depth below it).
 const BLEND_COLS := 6
 static func biome_weights(gen: WorldGen) -> Image:
 	var w := gen.width
@@ -156,7 +191,7 @@ static func biome_weights(gen: WorldGen) -> Image:
 			var xx := clampi(x + dx, 0, w - 1)
 			acc[clampi(int(gen.biome[xx]), 0, 2)] += 1.0
 			n += 1
-		img.set_pixel(x, 0, Color(acc[0] / n, acc[1] / n, acc[2] / n, 1.0))
+		img.set_pixel(x, 0, Color(acc[0] / n, acc[1] / n, acc[2] / n, clampf(gen.surface[x] / 255.0, 0.0, 1.0)))
 	return img
 
 static func any_real_lut() -> bool:
@@ -166,16 +201,19 @@ static func any_real_lut() -> bool:
 	return false
 
 ## The world grade material (shared by every chunk layer), or null when the tier skips it.
-static func grade_material(gen: WorldGen) -> ShaderMaterial:
+static func grade_material(gen: WorldGen, emissive := false) -> ShaderMaterial:
 	if not features().lut:
 		return null
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/world_grade.gdshader")
+	m.shader = preload("res://shaders/world_grade_emissive.gdshader") if emissive else preload("res://shaders/world_grade.gdshader")
 	m.set_shader_parameter("lut_atlas", ImageTexture.create_from_image(lut_atlas()))
 	m.set_shader_parameter("biome_map", ImageTexture.create_from_image(biome_weights(gen)))
 	m.set_shader_parameter("world_px_width", float(gen.width * World.TILE))
 	m.set_shader_parameter("lut_rows", float(BIOME_LUTS.size()))
 	m.set_shader_parameter("strength", 1.0)
+	m.set_shader_parameter("tile_px", float(World.TILE))
+	m.set_shader_parameter("cave_from", float(CAVE_GRADE_FROM))
+	m.set_shader_parameter("cave_full", float(CAVE_GRADE_FULL))
 	return m
 
 # ------------------------------------------------------------------ bloom (emissive masks only)

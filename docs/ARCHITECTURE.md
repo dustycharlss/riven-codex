@@ -273,11 +273,29 @@ Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, piv
   allows), else the plain texture. Used by the terrain atlas (the `_n` sheets composed cell for cell, flat normal
   elsewhere), wall / frost sources, RaidPiece, HeroLayers and CreatureArt. Sprite caches pick up a tier change on the
   next load; tiles switch at once (`TilesetBuilder.apply_tier`).
-- Sun: one `DirectionalLight2D` (main.sun) from the top left, energy `SUN_ENERGY` 0.14 by day on the surface, fading
-  with depth / night, eased over seconds. Raise it when the normal-mapped art lands (Squid suggests ~0.8).
+- Sun: one `DirectionalLight2D` (main.sun) from the top left, eased over seconds, fading with depth / night. With the
+  normal-mapped atlas it runs at `SUN_ENERGY_LIT` 0.8 (Chaz) and the surface ambient tints toward `SUN_AMBIENT` so
+  shadowed faces stay cool; without normals it stays at 0.14. Point lights sit at `POINT_LIGHT_HEIGHT` 80 so they still
+  light normal-mapped faces.
+- Highlight cap (Chaz, 246): `shaders/highlight_cap.gdshader` on CanvasLayer 3 (above the world, below the HUD), a
+  static soft knee from 0.86 that keeps hue and never lets a channel pass 246. `tools/check_highlights.sh` renders
+  forest / frost_cave / torch_room clean (`--clean`: no HUD / cursor, flame rects in `<shot>.json`) and fails on any
+  non-flame pixel above 246 -> `docs/shots/render/highlights.json`.
+- Emissive (`_e` masks): a sparse unshaded `Emissive_x_y` TileMapLayer per chunk mirrors the fg cells whose `_e` mask
+  has lit pixels (`TilesetBuilder.emissive_tileset`, CanvasTexture specular = mask, `world_grade_emissive.gdshader`),
+  so ore glints read in the dark. Off on the low tier; a chunk loaded on low gets its layer when the tier returns.
+- Refine step 2 variants: atlas rows 6-9 come from Squid's rows 29-32 (`TilesetBuilder.EXTRA`), picked by
+  `FILL_ROWS` / `TOP_ROWS`; stone / wood / house back walls hash over fill_a-d. Dug-out surface back walls use the
+  biome walls (frost 14, ice 16 under pools, ash 15 in Cutstone); deeper caves keep the cobble (Chaz).
 - Biome grade: `world_grade.gdshader` on every chunk TileMapLayer; `assets/luts/<ashwood|cutstone|frost>.png` (256x16,
   16 slices of 16x16, x = b*16 + r, y = g) or identity (neutral default). A per-column weight map blends borders over
-  13 columns. Static (no TIME).
+  13 columns. Static (no TIME). `caves.png` blends in by depth (from 3 to 8 tiles under the surface, via the weight
+  map alpha).
+- Painted parallax (`scripts/ui/backdrop.gd`, `assets/bg/`): far 0.08 / mid 0.2 (Chaz) / near 0.3 (Squid suggests 0.4,
+  pending Chaz), whole-pixel scroll, 2 s crossfade between biomes, caves set by depth. The haze is drawn at runtime on
+  the far layers (silhouette tint), so the Haze toggle still works; `caves_near_e` adds a steady halo with Bloom only.
+  The procedural ruins / hills are the fallback when a set is missing.
+- Mining cursor: `assets/ui/cursor_tile_32(_blocked).png` plus a 30x3 progress strip under the cell, steady (no pulse).
 - Haze: `Settings.haze` (default on, comfort toggle) lifts only the far ruins (35 %) and hills (16 %) toward the sky.
 - Tiers: `RenderFX.tier()` = full (desktop) / mobile (phones, same features) / low (no normal maps, bloom, grade or sun).
   `Settings.gfx_quality` auto | full | low ("Low graphics" toggle). On a phone in auto, `main.perf_watch` drops to low

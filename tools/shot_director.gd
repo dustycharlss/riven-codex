@@ -523,6 +523,41 @@ func _physics_process(_d: float) -> void:
 				print("[shot] frost target ", target, " player ", World.to_cell(p.global_position), " tint ", main.light_tint.color)
 			if frame == 70:
 				_save()
+		"cutstone":   # Cutstone surface by day (ash soil, cut blocks, the biome's parallax / grade)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var g4: WorldGen = main.world.gen
+				var bx := -1
+				var bs := 0
+				var nv4: Dictionary = g4.find_structure("nave")
+				var full4: Array = []
+				for x in range(12, g4.width - 12):
+					if not nv4.is_empty() and x > int(nv4.x0) - 14 and x < int(nv4.x1) + 14:
+						continue
+					var n4 := 0
+					for dx in range(-10, 11):
+						if g4.biome_at(x + dx) == WorldGen.Biome.CUTSTONE:
+							n4 += 1
+					if n4 > bs:
+						bs = n4
+						full4.clear()
+					if n4 == bs:
+						full4.append(x)
+				if not full4.is_empty():
+					bx = full4[full4.size() / 2]   # the middle of the widest Cutstone stretch, away from the world edge
+				if bx < 0:
+					bx = g4.spawn_cell.x
+				p.global_position = World.cell_center(Vector2i(bx, g4.surface[bx] - 2))
+				p.spawn_point = p.global_position
+				p.facing = 1
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+				print("[shot] cutstone at ", bx, " biome cols ", bs)
+			if frame == 70:
+				_save()
 		"cave":
 			if frame == 2:
 				_teleport_to_cave(p)
@@ -555,13 +590,45 @@ func _teleport_to_cave(p: Player) -> void:
 					main.camera.snap_to_target()
 					return
 
+## --clean: hide the HUD / touch layers for the shot and write <out>.json with the screen rects of every flame
+## (steady light pieces), so tools/check_highlights.py can test "no non-flame pixel above 246".
+func _clean() -> bool:
+	return "--clean" in OS.get_cmdline_user_args()
+
+func _prepare_clean() -> void:
+	for n: Node in main.get_children():
+		if n is CanvasLayer and (n as CanvasLayer).layer >= 5:   # HUD / pause (10); keeps the cap (3) and weather (4)
+			(n as CanvasLayer).visible = false
+	if main.touch:
+		main.touch.visible = false
+	main.world.cursor_hidden = true
+	main.world.overlay.queue_redraw()
+
+func _flame_rects() -> Array:
+	var out: Array = []
+	var xf: Transform2D = get_viewport().get_canvas_transform()
+	for l: Node in get_tree().get_nodes_in_group(Lights.GROUP):
+		var pc := l.get_parent()
+		if pc is Node2D:
+			var c: Vector2 = xf * (l as Node2D).global_position
+			out.append([roundi(c.x) - 14, roundi(c.y) - 20, 28, 40, String(l.get_meta("kind", ""))])
+	return out
+
 func _save() -> void:
+	main.settle_light()   # the scene's settled light (tint + sun), not mid-ease
+	if _clean():
+		_prepare_clean()
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	var path := out_path
 	if not path.begins_with("res://") and not path.begins_with("user://") and not path.begins_with("/"):
 		path = ProjectSettings.globalize_path("res://") + path
 	var err := img.save_png(path)
+	if _clean():
+		var jf := FileAccess.open(path.get_basename() + ".json", FileAccess.WRITE)
+		jf.store_string(JSON.stringify({"shot": shot, "flames": _flame_rects()}))
+		jf.close()
 	print("[shot] %s -> %s (%dx%d) err=%d" % [shot, path, img.get_width(), img.get_height(), err])
 	Sfx.shutdown()   # let the audio thread drop its streams before quitting
 	await get_tree().process_frame

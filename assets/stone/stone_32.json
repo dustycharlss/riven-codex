@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 8,
+ "rows": 9,
  "note": "id order = list order. Multi-cell pieces use size_in_atlas and are placed on their bottom-left (floor) cell. peering = Godot terrain bits that are \"same terrain\" (set 0, mode Match Corners and Sides).",
  "hole_lookup": {
   "top": {
@@ -1019,6 +1019,71 @@
    ],
    "collision": "full",
    "note": "east end (under the door column)"
+  },
+  {
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "id": 64,
+   "atlas_coords": [
+    0,
+    8
+   ],
+   "name": "backwall/c",
+   "note": "refine variant of backwall/a"
+  },
+  {
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "id": 65,
+   "atlas_coords": [
+    1,
+    8
+   ],
+   "name": "backwall/d",
+   "note": "refine variant of backwall/a"
+  },
+  {
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 66,
+   "atlas_coords": [
+    2,
+    8
+   ],
+   "name": "stone_wall/fill_c",
+   "note": "refine variant of stone_wall/fill_a"
   }
- ]
+ ],
+ "refine": {
+  "step": 2,
+  "date": "2026-11-30",
+  "normal_map": "stone_32_n.png",
+  "emissive_mask": "stone_32_e.png",
+  "new_cells": [
+   "backwall/c",
+   "backwall/d",
+   "stone_wall/fill_c"
+  ],
+  "backup": "_pre_refine_backup/stone/stone_32.png"
+ }
 }

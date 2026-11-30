@@ -129,5 +129,12 @@
    "collision": "none",
    "note": "1x2; passable"
   }
- ]
+ ],
+ "refine": {
+  "step": 2,
+  "date": "2026-11-30",
+  "normal_map": "defences_32_n.png",
+  "emissive_mask": "defences_32_e.png",
+  "note": "barricade re-skinned; traps / totems unchanged"
+ }
 }

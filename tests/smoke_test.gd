@@ -832,7 +832,7 @@ func _run() -> void:
 	var stone_wain: Array = main.world.back_art(wain_c)
 	for hc: Vector2i in stoned:
 		main.world.set_tile(hc, WorldGen.PLANK)
-	check("stone house: back wall switches to stone_32 backwall (a/b, wainscot on the floor row) and back to plank", int(plank_back[0]) == TilesetBuilder.SRC_PLANK and int(stone_back[0]) == TilesetBuilder.SRC_STONE and stone_back[1] in [sbk.a, sbk.b] and stone_wain == [TilesetBuilder.SRC_STONE, sbk.wainscot] and main.world.back_art(back_c) == plank_back, "%s %s %s" % [plank_back, stone_back, stone_wain])
+	check("stone house: back wall switches to stone_32 backwall (a-d hashed, wainscot on the floor row) and back to plank", int(plank_back[0]) == TilesetBuilder.SRC_PLANK and int(stone_back[0]) == TilesetBuilder.SRC_STONE and stone_back[1] in [sbk.a, sbk.b, sbk.get("c"), sbk.get("d")] and stone_wain == [TilesetBuilder.SRC_STONE, sbk.wainscot] and main.world.back_art(back_c) == plank_back, "%s %s %s" % [plank_back, stone_back, stone_wain])
 	main.world.update_streaming(p.global_position, true)
 	await frames(30)
 	var pack_before: Dictionary = p.inventory.duplicate()
@@ -1713,7 +1713,7 @@ func _frost_art_and_touch(p: Player, w: World) -> void:
 				fade_ok = false
 	w.update_streaming(World.cell_center(snow_c), true)
 	var sa := w.cell_art(snow_c)
-	check("frost art: grass tops in the frost reach wear snow (snow_grass edge_n), ending in fade_e / fade_w at plain grass", snow_c.x >= 0 and sa[0] == TilesetBuilder.SRC_FROST and sa[1] == Vector2i(2, 20) and fade_ok, str(sa))
+	check("frost art: grass tops in the frost reach wear snow (snow_grass edge_n / _b / _c hashed), ending in fade_e / fade_w at plain grass", snow_c.x >= 0 and sa[0] == TilesetBuilder.SRC_FROST and sa[1] in [TilesetBuilder.frost_coord("snow_grass/edge_n"), TilesetBuilder.frost_coord("snow_grass/edge_n_b"), TilesetBuilder.frost_coord("snow_grass/edge_n_c")] and fade_ok, str(sa))
 	var pl := Vector2i(-1, -1)
 	for c: Vector2i in g.pool:
 		if String(g.pool[c]) == "top" and g.pool_join.has(c + Vector2i(-1, 0)) and g.get_t(c.x - 1, c.y) == WorldGen.STONE:
@@ -2990,7 +2990,7 @@ func _render_pass(p: Player, w: World) -> void:
 	RenderFX._lit_cache.clear()
 	check("normal maps: <name>_n.png -> CanvasTexture (nearest); no normal map -> the plain texture; low tier -> flat", ct_ok and plain != null and not plain is CanvasTexture and low_probe != null and not low_probe is CanvasTexture)
 	var s0 := w.tileset.get_source(0) as TileSetAtlasSource
-	check("normal maps: terrain atlas is flat until Squid ships riven_tiles_32_n.png (then composed cell-for-cell); the _n atlas defaults to a flat normal", (s0.texture is CanvasTexture) == TilesetBuilder.has_normals() and (_cdist(TilesetBuilder.atlas_image(true).get_pixel(3, 3), TilesetBuilder.FLAT_NORMAL) < 0.01) == not TilesetBuilder.has_normals() and TilesetBuilder.atlas_image(true).get_size() == TilesetBuilder.atlas_image().get_size())
+	check("normal maps: terrain atlas is a CanvasTexture exactly when riven_tiles_32_n.png exists, composed cell-for-cell (non-flat bevels present; flat everywhere without it)", (s0.texture is CanvasTexture) == TilesetBuilder.has_normals() and (_non_flat(TilesetBuilder.atlas_image(true)) > 2000) == TilesetBuilder.has_normals() and TilesetBuilder.atlas_image(true).get_size() == TilesetBuilder.atlas_image().get_size())
 	# sprite loaders route through lit()
 	var src_ok := FileAccess.get_file_as_string("res://scripts/raids/raid_piece.gd").contains("RenderFX.load_lit") and FileAccess.get_file_as_string("res://scripts/character/hero_layers.gd").contains("RenderFX.load_lit") and FileAccess.get_file_as_string("res://scripts/entities/creature_art.gd").contains("RenderFX.load_lit")
 	check("normal maps: raid pieces, hero layers and creatures load through RenderFX (flat until _n art lands)", src_ok and RaidPiece.strip("res://assets/house/lights/light_candle_128.png") != null)
@@ -2998,7 +2998,7 @@ func _render_pass(p: Player, w: World) -> void:
 	var sun: DirectionalLight2D = main.sun
 	var dir := Vector2(0, 1).rotated(sun.rotation)
 	var sw: float = main.sun_want()
-	check("sun: DirectionalLight2D from the top left (points down-right), soft (<= 0.15), no shadows, eases slowly", sun != null and dir.x > 0.5 and dir.y > 0.5 and RenderFX.SUN_ENERGY <= 0.15 and sw <= RenderFX.SUN_ENERGY + 0.001 and not sun.shadow_enabled and sun.visible, "%s %f" % [dir, sw])
+	check("sun: DirectionalLight2D from the top left (points down-right), ~0.8 #ffeecc now that the normal maps are in (0.14 without), no shadows, eases slowly", sun != null and dir.x > 0.5 and dir.y > 0.5 and is_equal_approx(RenderFX.sun_energy(), RenderFX.SUN_ENERGY_LIT if TilesetBuilder.has_normals() else RenderFX.SUN_ENERGY_FLAT) and absf(RenderFX.SUN_ENERGY_LIT - 0.8) < 0.05 and sw <= RenderFX.sun_energy() + 0.001 and not sun.shadow_enabled and sun.visible, "%s %f" % [dir, sw])
 	var keep_pos := p.global_position
 	p.global_position = Vector2(keep_pos.x, (w.gen.surface[clampi(World.to_cell(keep_pos).x, 0, w.gen.width - 1)] + 30) * World.TILE)
 	main.cave_open = 0.0
@@ -3030,7 +3030,7 @@ func _render_pass(p: Player, w: World) -> void:
 		var cw := bw_img.get_pixel(x, 0)
 		sums_ok = sums_ok and absf(cw.r + cw.g + cw.b - 1.0) < 0.02
 		blended = blended or (cw.r > 0.05 and cw.r < 0.95)
-	check("biome grade: a shader on every world tile layer, one LUT row per biome, soft per-column blend at borders, time-independent", gm != null and lay_ok and RenderFX.lut_atlas().get_height() == RenderFX.LUT_SIZE * 3 and sums_ok and blended and not gm.shader.code.contains("TIME"))
+	check("biome grade: a shader on every world tile layer, one LUT row per biome, soft per-column blend at borders, time-independent", gm != null and lay_ok and RenderFX.lut_atlas().get_height() == RenderFX.LUT_SIZE * 4 and sums_ok and blended and not gm.shader.code.contains("TIME"))
 	var probe_lights: Array = []
 	for kind: String in ["candle", "torch_wall"]:
 		var pl := Lights.make(kind)
@@ -3090,6 +3090,7 @@ func _render_pass(p: Player, w: World) -> void:
 	var off_amt := RenderFX.haze_amount("far")
 	Settings.haze = true
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
+	await _refine_step2(p, w)
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -3100,3 +3101,175 @@ func _render_pass(p: Player, w: World) -> void:
 
 func _cdist(a: Color, b: Color) -> float:
 	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)
+
+## Pixels of a composed normal atlas that are not the flat (128,128,255) normal.
+func _non_flat(img: Image) -> int:
+	var n := 0
+	for y in range(0, img.get_height(), 2):
+		for x in range(0, img.get_width(), 2):
+			if _cdist(img.get_pixel(x, y), TilesetBuilder.FLAT_NORMAL) > 0.04:
+				n += 1
+	return n
+
+## Squid's refine step 2 (tiles): variants on the hash hooks, dug back walls, normal / emissive maps, parallax, LUTs,
+## mining cursor, the lit sun with its highlight cap, lights over normal maps.
+func _refine_step2(p: Player, w: World) -> void:
+	var atl := TilesetBuilder.atlas_image()
+	var rows_ok := true
+	for id: int in TilesetBuilder.FILL_ROWS:
+		for r: int in TilesetBuilder.FILL_ROWS[id]:
+			rows_ok = rows_ok and not atl.get_region(Rect2i(id * 32, r * 32, 32, 32)).is_invisible()
+	for id: int in TilesetBuilder.TOP_ROWS:
+		for r: int in TilesetBuilder.TOP_ROWS[id]:
+			rows_ok = rows_ok and not atl.get_region(Rect2i(id * 32, r * 32, 32, 32)).is_invisible()
+	var seen1 := {}
+	var seen2 := {}
+	var seen5 := {}
+	for i in 400:
+		var c := Vector2i(i * 3 + 7, i % 37 + 40)
+		seen1[TilesetBuilder.coord_for(1, c, false).y] = true
+		seen2[TilesetBuilder.coord_for(2, c, true).y] = true
+		seen5[TilesetBuilder.trunk_coord(c, true, true, false).y] = true
+	check("refine variants: Squid's new rows composed into atlas rows 6-9 and the hash reaches them (dirt fill a-d, grass caps a-c, trunk mid a-c)", rows_ok and TilesetBuilder.VARIANTS >= 10 and seen1.size() == 4 and seen2.size() == 3 and seen5.size() == 3 and 6 in seen1 and 9 in seen2 and 6 in seen5, "%s %s %s" % [seen1.keys(), seen2.keys(), seen5.keys()])
+	var sbk: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_STONE).back
+	var pbk: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).back
+	var stone_seen := {}
+	var wood_seen := {}
+	var fill_seen := {}
+	for i in 300:
+		var c := Vector2i(i * 5 + 3, 20 + i % 11)
+		if not GameData.is_solid(w.gen.get_t(c.x, c.y + 1)):
+			stone_seen[w._back_piece(c, false)] = true
+			wood_seen[w._back_piece(c, true)] = true
+		fill_seen[TilesetBuilder.wall_piece(TilesetBuilder.SRC_STONE, 15, c)] = true
+	check("refine variants: stone back walls hash over a-d, wood over wood_a-c, wall fills over fill_a-c (new rows)", sbk.has("c") and sbk.has("d") and pbk.has("wood_c") and stone_seen.has("c") and stone_seen.has("d") and wood_seen.has("wood_c") and fill_seen.size() == 3, "%s %s %d" % [stone_seen.keys(), wood_seen.keys(), fill_seen.size()])
+	var fi := TilesetBuilder.frost_info()
+	var frost_only := true
+	for nm: String in fi:
+		frost_only = frost_only and TilesetBuilder.FROST_PREFIXES.any(func(pf: String) -> bool: return nm.begins_with(pf))
+	check("frost_info: source 3 stays frost-only (rows 29-32 forest / cave / bg variants filtered by name), snow cap variants included", frost_only and fi.has("snow_grass/edge_n_b") and fi.has("snow_grass/edge_n_c") and not fi.has("forest/fill_c") and not fi.has("bg/ash_a"))
+	var dug := {}
+	for x in range(0, w.gen.width, 3):
+		dug[w.gen.biome_at(x)] = w.dug_back_id(Vector2i(x, w.gen.surface[x] + 2)) if not w.gen.pool.has(Vector2i(x, w.gen.surface[x] + 2)) else dug.get(w.gen.biome_at(x), -1)
+	var dug_ok: bool = dug.get(WorldGen.Biome.ASHWOOD, TilesetBuilder.BACKWALL_EARTH) == TilesetBuilder.BACKWALL_EARTH and dug.get(WorldGen.Biome.FROST, TilesetBuilder.BACKWALL_FROST) == TilesetBuilder.BACKWALL_FROST and dug.get(WorldGen.Biome.CUTSTONE, TilesetBuilder.BACKWALL_ASH) == TilesetBuilder.BACKWALL_ASH
+	for id: int in [TilesetBuilder.BACKWALL_FROST, TilesetBuilder.BACKWALL_ASH, TilesetBuilder.BACKWALL_ICE]:
+		dug_ok = dug_ok and not atl.get_region(Rect2i(id * 32, 0, 32, 32)).is_invisible()
+	check("dug back walls: per biome near the surface (forest soil / frost soil / ash; ice behind pool ice), cave cobble deeper (Chaz)", dug_ok and dug.size() >= 2, str(dug))
+	# normal maps on every atlas
+	var n_ok := true
+	for base: String in ["res://assets/tiles/riven_tiles_32", "res://assets/stone/stone_32", "res://assets/house/house_32", "res://assets/defences/defences_32"]:
+		var dt: Texture2D = load(base + ".png")
+		var nt: Texture2D = load(base + "_n.png") if ResourceLoader.exists(base + "_n.png") else null
+		n_ok = n_ok and nt != null and nt.get_size() == dt.get_size()
+	var src_lit := true
+	for sid: int in [0, TilesetBuilder.SRC_PLANK, TilesetBuilder.SRC_STONE, TilesetBuilder.SRC_FROST]:
+		src_lit = src_lit and (w.tileset.get_source(sid) as TileSetAtlasSource).texture is CanvasTexture
+	check("normal maps: all four atlases ship _n.png at their own size; every tile source draws as a CanvasTexture (flat on the low tier)", n_ok and src_lit and TilesetBuilder.has_normals())
+	var lh := true
+	for l: Node in get_tree().get_nodes_in_group(Lights.GROUP):
+		lh = lh and is_equal_approx((l as PointLight2D).height, RenderFX.POINT_LIGHT_HEIGHT)
+	var pl := Lights.make("candle")
+	lh = lh and is_equal_approx(pl.height, RenderFX.POINT_LIGHT_HEIGHT) and RenderFX.POINT_LIGHT_HEIGHT >= 48.0
+	pl.free()
+	check("lights over normal maps: every PointLight2D sits above the art (height), so flat refined fills still take the light", lh)
+	# emissive
+	var mask := TilesetBuilder._sheet(TilesetBuilder.emissive_path(TilesetBuilder.TERRAIN))
+	var fast := TilesetBuilder.emissive_cells(mask)
+	var brute := {}
+	for cy in mask.get_height() / 32:
+		for cx in mask.get_width() / 32:
+			var hit := false
+			for yy in range(0, 32):
+				for xx in range(0, 32):
+					if mask.get_pixel(cx * 32 + xx, cy * 32 + yy).r > 0.0:
+						hit = true
+						break
+				if hit:
+					break
+			if hit:
+				brute[Vector2i(cx, cy)] = true
+	check("emissive: _e masks find every emissive cell (fast mip test == per-pixel), ember ore is emissive, plain dirt is not", fast.size() == brute.size() and fast.keys().all(func(k: Vector2i) -> bool: return brute.has(k)) and TilesetBuilder.is_emissive(0, Vector2i(7, 0)) and not TilesetBuilder.is_emissive(0, Vector2i(1, 0)), "%d vs %d" % [fast.size(), brute.size()])
+	var any_em: TileMapLayer = null
+	for ck: Dictionary in w.chunks.values():
+		if ck.get("em") != null:
+			any_em = ck.em
+	var ore_cell := Vector2i(-1, -1)
+	for ck: Vector2i in w.chunks:
+		var fgl: TileMapLayer = w.chunks[ck].fg
+		for uc: Vector2i in fgl.get_used_cells():
+			if fgl.get_cell_source_id(uc) == 0 and fgl.get_cell_atlas_coords(uc).x == 7:
+				ore_cell = uc
+				break
+		if ore_cell.x >= 0:
+			break
+	var mirrored := true
+	if ore_cell.x >= 0:
+		var emk: TileMapLayer = null
+		for ck: Dictionary in w.chunks.values():
+			if (ck.fg as TileMapLayer).get_cell_source_id(ore_cell) >= 0:
+				emk = ck.em
+		mirrored = emk != null and emk.get_cell_source_id(ore_cell) == 0
+	var em_shader: Shader = (any_em.material as ShaderMaterial).shader if any_em and any_em.material is ShaderMaterial else null
+	check("emissive: a sparse unshaded layer per chunk mirrors emissive cells (ore glints read in the dark), static, graded like the terrain", any_em != null and em_shader != null and em_shader.code.contains("unshaded") and not em_shader.code.contains("TIME") and mirrored, "ore %s" % ore_cell)
+	# LUTs
+	var luts_real := true
+	var luts_cap := true
+	for b: String in RenderFX.BIOME_LUTS:
+		var r: Array = RenderFX.biome_lut(b)
+		luts_real = luts_real and bool(r[1])
+		var li: Image = r[0]
+		for yy in range(0, 16, 3):
+			for xx in range(0, 256, 5):
+				var lc := li.get_pixel(xx, yy)
+				luts_cap = luts_cap and maxf(lc.r, maxf(lc.g, lc.b)) <= 246.5 / 255.0
+	var idf: Image = (load("res://assets/luts/identity.png") as Texture2D).get_image()
+	idf.convert(Image.FORMAT_RGBA8)
+	var id_same := _cdist(idf.get_pixel(37, 9), RenderFX.identity_lut().get_pixel(37, 9)) < 0.02 and _cdist(idf.get_pixel(250, 2), RenderFX.identity_lut().get_pixel(250, 2)) < 0.02
+	var bwi := RenderFX.biome_weights(w.gen)
+	var surf_a := absf(bwi.get_pixel(20, 0).a * 255.0 - w.gen.surface[20]) < 0.6
+	check("LUTs: Squid's ashwood / cutstone / frost / caves grades load (caves by depth below the surface, map alpha), capped at 246; identity.png matches the built-in identity", luts_real and luts_cap and id_same and surf_a and RenderFX.BIOME_LUTS.size() == 4 and w.grade.shader.code.length() > 0)
+	# parallax
+	var bd: Node = main.backdrop
+	var whole := true
+	for i in 100:
+		var cxp := i * 173.37
+		for ly: String in ["far", "mid", "near"]:
+			whole = whole and bd.layer_offset(cxp, ly) == roundf(bd.layer_offset(cxp, ly))
+	var sets: Array = bd.loaded_sets()
+	var sets_ok := true
+	for st: String in sets:
+		sets_ok = sets_ok and st in [bd.bg_key, bd.bg_prev, "caves"]
+	check("parallax: Squid's per-biome far / mid / near layers at 0.08 / 0.2 / <= 0.3 (comfort cap, Squid suggested 0.4), whole-pixel offsets, only the sets on screen loaded, 2 s biome cross-fade", bd.has_bg() and is_equal_approx(bd.BG_SCROLL.far, 0.08) and is_equal_approx(bd.BG_SCROLL.mid, 0.2) and float(bd.BG_SCROLL.near) <= 0.3 and whole and sets_ok and bd.bg_key != "" and bd.BG_FADE_S >= 1.5, "%s" % [sets])
+	check("parallax haze: drawn in code on far / mid only (no baked haze in the art); the near layer never hazes; the toggle still clears it", RenderFX.haze_amount("near") == 0.0 and RenderFX.haze_amount("far") > 0.0 and RenderFX.haze_amount("mid") > 0.0)
+	# cursor
+	var ct: Texture2D = w.cursor_tex("cursor_tile_32")
+	var cimg := ct.get_image() if ct else null
+	var cmax := 0.0
+	if cimg:
+		cimg.convert(Image.FORMAT_RGBA8)
+		for yy in 32:
+			for xx in 32:
+				var cc := cimg.get_pixel(xx, yy)
+				if cc.a > 0.0:
+					cmax = maxf(cmax, maxf(cc.r, maxf(cc.g, cc.b)))
+	check("mining cursor: Squid's brackets (ok / blocked) + 30x3 progress strip replace the white box; max 241, steady", ct != null and w.cursor_tex("cursor_tile_32_blocked") != null and w.cursor_tex("cursor_progress_30x3") != null and w.cursor_tex("cursor_progress_bg_30x3") != null and cmax <= 241.5 / 255.0 and not FileAccess.get_file_as_string("res://scripts/systems/world.gd").contains("Color(1, 0.95, 0.8, 0.9)"), "%f" % (cmax * 255.0))
+	# lit sun + highlight cap
+	var mono := true
+	var prev := 0.0
+	for i in 101:
+		var v := i / 100.0
+		var y := RenderFX.cap_color(Color(v, v * 0.8, v * 0.5)).r
+		mono = mono and y >= prev - 0.0001
+		prev = y
+	var white := RenderFX.cap_color(Color.WHITE)
+	var below := RenderFX.cap_color(Color(0.5, 0.4, 0.3))
+	var hue := RenderFX.cap_color(Color(1.0, 0.5, 0.25))
+	check("highlight cap: a static soft knee keeps every channel <= 246 (hue kept), leaves colours under the knee alone, monotonic; on for full / mobile", white.r <= 246.5 / 255.0 and below.is_equal_approx(Color(0.5, 0.4, 0.3)) and mono and absf(hue.g / hue.r - 0.5) < 0.01 and main.highlight_cap.visible and not (main.highlight_cap.material as ShaderMaterial).shader.code.contains("TIME"), "%s %s %s %s %s" % [white, below, mono, hue, main.highlight_cap.visible])
+	var hj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/shots/render/highlights.json")) if FileAccess.file_exists("res://docs/shots/render/highlights.json") else null
+	var hj_ok := typeof(hj) == TYPE_DICTIONARY and bool(hj.ok) and (hj.shots as Dictionary).has("forest") and (hj.shots as Dictionary).has("frost_cave") and (hj.shots as Dictionary).has("torch_room")
+	if hj_ok:
+		for k: String in hj.shots:
+			hj_ok = hj_ok and int(hj.shots[k].non_flame_over) == 0 and int(hj.shots[k].max_non_flame) <= 246
+	check("highlights: tools/check_highlights.sh record — no non-flame pixel above 246 in forest, frost_cave and torch_room (sun 0.8)", hj_ok, str(hj))
+	var amb_day: Color = main.light_want()
+	check("lit sun: the day ambient drops toward Squid's cool ambient while the 0.8 sun is up (lit faces read, shadow sides fall back)", RenderFX.sun_energy() < 0.5 or amb_day.r < 0.95 or main.sun_want() < 0.1, str(amb_day))

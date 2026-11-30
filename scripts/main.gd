@@ -60,6 +60,19 @@ func _ready() -> void:
 	clock.name = "Clock"
 	add_child(clock)
 	clock.day_began.connect(_on_day_began)
+	var cap_layer := CanvasLayer.new()   # highlight cap over world + backdrop, under the weather sheets and the UI
+	cap_layer.layer = 3
+	cap_layer.name = "HighlightCap"
+	add_child(cap_layer)
+	highlight_cap = ColorRect.new()
+	highlight_cap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	highlight_cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var capm := ShaderMaterial.new()
+	capm.shader = preload("res://shaders/highlight_cap.gdshader")
+	capm.set_shader_parameter("knee", RenderFX.CAP_KNEE)
+	capm.set_shader_parameter("cap", RenderFX.HIGHLIGHT_CAP / 255.0)
+	highlight_cap.material = capm
+	cap_layer.add_child(highlight_cap)
 	var wx_layer := CanvasLayer.new()
 	wx_layer.layer = 4
 	add_child(wx_layer)
@@ -532,7 +545,7 @@ func _update_light(delta: float) -> void:
 		Sfx.set_loop("crackle", "torch_crackle" if crackle_wanted() else "")
 	light_tint.color = light_tint.color.lerp(light_want(), 1.0 - exp(-2.0 * delta))
 	if sun:
-		sun.energy = lerpf(sun.energy, sun_want(), 1.0 - exp(-1.0 * delta))   # slow, steady ease (seconds)
+		sun.energy = lerpf(sun.energy, sun_want(), 1.0 - exp(-2.0 * delta))   # slow, steady ease, in step with the tint
 
 ## The CanvasModulate the light lerps toward at the player's spot. Clock (+ Relentless weather) lights the surface;
 ## caves keep their own dark. min() so night never multiplies cave dark a second time (SLICE_GAPS §3.3), and the cave
@@ -540,6 +553,7 @@ func _update_light(delta: float) -> void:
 ## Render tier (RenderFX.tier): full / mobile get normal maps, the biome grade, bloom halos and the sun; low skips
 ## them. Re-applied on a settings change or a perf fallback, never per frame.
 var sun: DirectionalLight2D
+var highlight_cap: ColorRect
 var render_tier := ""
 func apply_render_tier() -> void:
 	var f := RenderFX.features()
@@ -549,8 +563,10 @@ func apply_render_tier() -> void:
 		world.set_grade(RenderFX.grade_material(world.gen) if f.lut else null)
 	if sun:
 		sun.visible = bool(f.sun)
+	if highlight_cap:
+		highlight_cap.visible = bool(f.cap)
 
-## The sun's energy at the player's spot: SUN_ENERGY by day on the surface, fading with depth and at night.
+## The sun's energy at the player's spot: RenderFX.sun_energy() by day on the surface, fading with depth and at night.
 func sun_want() -> float:
 	if player == null or not RenderFX.features().sun:
 		return 0.0
@@ -558,7 +574,15 @@ func sun_want() -> float:
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var day := 1.0 - WorldClock.night_amount(clock.clock_s)
 	var open := maxf(1.0 - depth, CAVE_OPEN_LIFT * cave_open)
-	return RenderFX.SUN_ENERGY * day * open
+	return RenderFX.sun_energy() * day * open
+
+## Snap the ambient tint and the sun to where they are easing (scripted shots, travel): no lerp-in.
+func settle_light() -> void:
+	if arena and arena.tint_on:
+		return
+	light_tint.color = light_want()
+	if sun:
+		sun.energy = sun_want()
 
 ## Phone perf watchdog (auto tier only): a sustained average frame time over RenderFX.FALLBACK_MS drops to the low
 ## tier once and says so quietly. Never switches back mid-session (no toggling = no visible popping).
@@ -586,6 +610,8 @@ func light_want() -> Color:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var surf := WorldClock.surface_color(clock.clock_s) * weather.tint()
+	if RenderFX.sun_energy() > RenderFX.SUN_ENERGY_FLAT + 0.01:   # the lit sun carries the day: a cooler, lower ambient
+		surf *= Color.WHITE.lerp(RenderFX.SUN_AMBIENT, clampf(sun_want() / RenderFX.sun_energy(), 0.0, 1.0))
 	var cave := Color(0.92, 0.86, 0.84).lerp(cave_floor_color(cx), depth * (1.0 - CAVE_OPEN_LIFT * cave_open))
 	return Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
 

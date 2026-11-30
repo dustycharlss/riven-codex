@@ -4,7 +4,7 @@
   "ok": "ghost_house_32.png",
   "blocked": "ghost_house_32_blocked.png",
   "index": "same as house/house_32.json",
-  "tiles": 54
+  "tiles": 74
  },
  "defences": {
   "source": "defences/defences_32.png",
@@ -18,7 +18,7 @@
   "ok": "ghost_stone_32.png",
   "blocked": "ghost_stone_32_blocked.png",
   "index": "same as stone/stone_32.json",
-  "tiles": 42
+  "tiles": 56
  },
  "lift": {
   "channel_s": 0.8,

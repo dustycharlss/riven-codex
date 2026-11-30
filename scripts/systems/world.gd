@@ -69,6 +69,7 @@ func setup_with(st: WorldSettings) -> void:
 		tileset = TilesetBuilder.build()
 	TilesetBuilder.apply_tier(tileset)
 	grade = RenderFX.grade_material(gen)   # this world's biome map; null on the low tier
+	grade_em = RenderFX.grade_material(gen, true)
 	_build_bounds()
 	if overlay == null:
 		overlay = Node2D.new()
@@ -79,11 +80,46 @@ func setup_with(st: WorldSettings) -> void:
 
 ## Per-biome grade (RenderFX.grade_material) on every chunk tile layer; null = ungraded (low tier).
 var grade: ShaderMaterial
+var grade_em: ShaderMaterial   # the unshaded twin for the emissive layer
 func set_grade(m: ShaderMaterial) -> void:
 	grade = m
+	grade_em = RenderFX.grade_material(gen, true) if m != null else null
 	for c: Dictionary in chunks.values():
 		for k: String in ["bg", "bw", "fg"]:
 			(c[k] as TileMapLayer).material = m
+		if c.get("em") == null and RenderFX.features().emissive:
+			_add_em(c)   # a chunk loaded on the low tier gets its emissive layer when the tier comes back
+		if c.get("em") != null:
+			(c.em as TileMapLayer).material = em_material()
+			(c.em as TileMapLayer).visible = bool(RenderFX.features().emissive)
+
+func _new_em_layer(name: String) -> TileMapLayer:
+	var em := TileMapLayer.new()   # emissive pixels, unshaded: they read in the dark; skipped on the low tier
+	em.name = name
+	em.tile_set = TilesetBuilder.emissive_tileset()
+	em.collision_enabled = false
+	em.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	em.material = em_material()
+	return em
+
+func _add_em(c: Dictionary) -> void:
+	var fg: TileMapLayer = c.fg
+	var em := _new_em_layer(String(fg.name).replace("Chunk", "Emissive"))
+	fg.set_meta("em", em)
+	add_child(em)
+	c["em"] = em
+	for uc: Vector2i in fg.get_used_cells():
+		var sid := fg.get_cell_source_id(uc)
+		var ac := fg.get_cell_atlas_coords(uc)
+		if TilesetBuilder.is_emissive(sid, ac):
+			em.set_cell(uc, sid, ac)
+
+func em_material() -> Material:
+	if grade_em != null:
+		return grade_em
+	var emm := ShaderMaterial.new()
+	emm.shader = preload("res://shaders/emissive.gdshader")
+	return emm
 
 func world_size_px() -> Vector2:
 	return Vector2(gen.width * TILE, gen.height * TILE)
@@ -218,10 +254,18 @@ func remove_back_wall(c: Vector2i) -> String:
 func _back_piece(c: Vector2i, wood: bool) -> String:
 	if GameData.is_solid(gen.get_t(c.x, c.y + 1)):
 		return "wood_wainscot" if wood else "wainscot"
-	var b := ((c.x * 7 + c.y * 3) % 3) == 0
-	if wood:
-		return "wood_b" if b else "wood_a"
-	return "b" if b else "a"
+	var sid := TilesetBuilder.SRC_PLANK if wood else TilesetBuilder.SRC_STONE
+	var opts: Array = BACK_WOOD if wood else BACK_STONE
+	return _hash_piece(TilesetBuilder.wall_info(sid).back, opts, c, 201)
+
+## Squid's refine back-wall variants (stone a-d: chip / crack / missing brick; wood a-c), by position hash; only the
+## pieces the sheet actually has.
+const BACK_STONE := ["a", "b", "c", "d"]
+const BACK_WOOD := ["wood_a", "wood_b", "wood_c"]
+const BACK_HOUSE := ["a", "b", "c"]
+func _hash_piece(have: Dictionary, opts: Array, c: Vector2i, salt: int) -> String:
+	var ok: Array = opts.filter(func(n: String) -> bool: return have.has(n))
+	return String(opts[0]) if ok.is_empty() else String(ok[RenderFX.pick(c, ok.size(), salt)])
 
 func _paint_bw(bw: TileMapLayer, c: Vector2i) -> void:
 	if back_walls.has(c):
@@ -244,14 +288,24 @@ func _paint_bg(bg: TileMapLayer, c: Vector2i) -> void:
 	if c.y <= gen.surface[c.x]:
 		return
 	if c.y > gen.surface[c.x] + 5:
-		bg.set_cell(c, 0, TilesetBuilder.coord_for(WorldGen.STONE, c, false))
+		bg.set_cell(c, 0, TilesetBuilder.coord_for(WorldGen.STONE, c, false))   # Chaz: natural caves keep the cobble
 		return
-	bg.set_cell(c, 0, TilesetBuilder.coord_for(TilesetBuilder.BACKWALL_EARTH, c, false))
+	bg.set_cell(c, 0, TilesetBuilder.coord_for(dug_back_id(c), c, false))
+
+## Squid's per-biome dug back wall near the surface (refine step 2): forest soil / roots in Ashwood, frost soil in the
+## Frost reach (ice behind dug ice), ash in Cutstone. Deeper cells keep the cave cobble (Chaz's call).
+func dug_back_id(c: Vector2i) -> int:
+	match gen.biome_at(c.x):
+		WorldGen.Biome.FROST:
+			return TilesetBuilder.BACKWALL_ICE if gen.pool.has(c) else TilesetBuilder.BACKWALL_FROST   # a frozen pool cell (ice when generated)
+		WorldGen.Biome.CUTSTONE:
+			return TilesetBuilder.BACKWALL_ASH
+	return TilesetBuilder.BACKWALL_EARTH
 
 func _paint_back(bg: TileMapLayer, c: Vector2i) -> void:
 	var sid := house_back_src()
 	var bk: Dictionary = TilesetBuilder.wall_info(sid).back
-	var bn := "wainscot" if bool(house_back[c]) else ("a" if ((c.x + c.y) & 1) == 0 else "b")
+	var bn := "wainscot" if bool(house_back[c]) else _hash_piece(bk, BACK_HOUSE, c, 202)
 	if bk.has(bn):
 		bg.set_cell(c, sid, bk[bn])
 
@@ -371,6 +425,8 @@ func update_streaming(focus: Vector2, force_all := false) -> void:
 ## collision for the rest of the frame, so after travel the OLD world's tiles could push the freshly placed player
 ## into the new world's ground (the flaky "player didn't move" smoke failures: depenetration out of old terrain).
 func _free_chunk(c: Dictionary) -> void:
+	if c.get("em") != null:
+		(c.em as TileMapLayer).queue_free()
 	for layer: TileMapLayer in [c.fg, c.bg, c.bw]:
 		if is_instance_valid(layer):
 			layer.collision_enabled = false
@@ -400,6 +456,10 @@ func _load_chunk(k: Vector2i) -> void:
 	var fg := TileMapLayer.new()
 	fg.tile_set = tileset
 	fg.name = "Chunk_%d_%d" % [k.x, k.y]
+	var em: TileMapLayer = null
+	if RenderFX.features().emissive:
+		em = _new_em_layer("Emissive_%d_%d" % [k.x, k.y])
+		fg.set_meta("em", em)
 	var x0 := k.x * CHUNK
 	var y0 := k.y * CHUNK
 	for y in range(y0, mini(y0 + CHUNK, gen.height)):
@@ -416,7 +476,9 @@ func _load_chunk(k: Vector2i) -> void:
 	add_child(bg)
 	add_child(bw)
 	add_child(fg)
-	chunks[k] = {"fg": fg, "bg": bg, "bw": bw}
+	if em:
+		add_child(em)
+	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": em}
 
 func _coord(c: Vector2i, id: int) -> Vector2i:
 	if id == WorldGen.TRUNK:
@@ -463,6 +525,17 @@ func open_hole(cells: Array, mat: String, roles: Array = []) -> void:
 		_repaint(above)
 
 func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
+	_paint_cell_art(layer, c, id)
+	var em: TileMapLayer = layer.get_meta("em", null)
+	if em != null:   # Squid's emissive pixels (ore glints) on the unshaded layer above, steady
+		var sid := layer.get_cell_source_id(c)
+		var ac := layer.get_cell_atlas_coords(c)
+		if sid >= 0 and TilesetBuilder.is_emissive(sid, ac):
+			em.set_cell(c, sid, ac)
+		else:
+			em.erase_cell(c)
+
+func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 	if id == WorldGen.AIR:
 		if holes.has(c):
 			var h: Dictionary = holes[c]
@@ -541,7 +614,8 @@ func frost_art(c: Vector2i, id: int) -> Vector2i:
 			return TilesetBuilder.frost_coord(sset + "fade_e")
 		if _plain_grass_top(c + Vector2i(-1, 0)):
 			return TilesetBuilder.frost_coord(sset + "fade_w")
-		return TilesetBuilder.frost_coord(sset + "edge_n")
+		var caps: Array = [sset + "edge_n", sset + "edge_n_b", sset + "edge_n_c"].filter(func(n: String) -> bool: return TilesetBuilder.frost_info().has(n))
+		return TilesetBuilder.frost_coord(String(caps[RenderFX.pick(c, caps.size(), 203)]))   # hashed snow caps
 	return Vector2i(-1, -1)
 
 ## A natural ground top in a frost-reach column at the surface (cell above open): gets snow.
@@ -620,11 +694,31 @@ func set_highlight(c: Vector2i, ok: bool, progress: float) -> void:
 		mine_progress = progress
 		overlay.queue_redraw()
 
+var cursor_hidden := false   # scripted clean shots only
 func _draw_overlay() -> void:
-	if highlight_cell.x < 0:
+	if highlight_cell.x < 0 or cursor_hidden:
 		return
 	var r := Rect2(Vector2(highlight_cell * TILE), Vector2(TILE, TILE))
-	var col := Color(1, 0.95, 0.8, 0.9) if highlight_ok else Color(1, 0.4, 0.3, 0.6)
-	overlay.draw_rect(r, col, false, 1.0)
+	var ct := cursor_tex("cursor_tile_32" if highlight_ok else "cursor_tile_32_blocked")
+	if ct:   # Squid's corner brackets (warm off-white / blocked red), steady: no pulse, no blink
+		overlay.draw_texture(ct, r.position)
+	else:
+		overlay.draw_rect(r, Color(0.95, 0.89, 0.77, 0.9) if highlight_ok else Color(1, 0.4, 0.3, 0.6), false, 1.0)
 	if mine_progress > 0.0:
-		overlay.draw_rect(Rect2(r.position + Vector2(1, TILE - 3), Vector2((TILE - 2) * mine_progress, 2)), Color(1, 0.8, 0.3))
+		var bg_t := cursor_tex("cursor_progress_bg_30x3")
+		var fill := cursor_tex("cursor_progress_30x3")
+		if bg_t and fill:   # at cell + (1, 28); the fill's region is 30 x progress wide
+			overlay.draw_texture(bg_t, r.position + Vector2(1, 28))
+			var wpx := roundf(30.0 * clampf(mine_progress, 0.0, 1.0))
+			if wpx >= 1.0:
+				overlay.draw_texture_rect_region(fill, Rect2(r.position + Vector2(1, 28), Vector2(wpx, 3)), Rect2(0, 0, wpx, 3))
+		else:
+			overlay.draw_rect(Rect2(r.position + Vector2(1, TILE - 3), Vector2((TILE - 2) * mine_progress, 2)), Color(1, 0.8, 0.3))
+
+var _cursor: Dictionary = {}
+## Mining cursor art (assets/ui/cursor_*), held so the textures outlive the draw call.
+func cursor_tex(name: String) -> Texture2D:
+	if not _cursor.has(name):
+		var p := "res://assets/ui/%s.png" % name
+		_cursor[name] = load(p) if ResourceLoader.exists(p) else null
+	return _cursor[name]

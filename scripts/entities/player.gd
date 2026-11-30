@@ -99,6 +99,7 @@ func _ready() -> void:
 	shape.shape = rect
 	add_child(shape)
 	_light = PointLight2D.new()
+	_light.height = RenderFX.POINT_LIGHT_HEIGHT   # lights normal-mapped art from above, not edge-on
 	_light.texture = FX.radial_texture(128)
 	_light.texture_scale = 2.2
 	_light.energy = 1.1

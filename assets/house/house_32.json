@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 11,
+ "rows": 12,
  "note": "id order = list order; multi-cell pieces use size_in_atlas (cells) and are placed on their bottom-left (floor) cell",
  "hole_lookup": {
   "top": {
@@ -1349,6 +1349,71 @@
     "shadow": false,
     "note": "steady energy: no flicker, no tween on energy"
    }
+  },
+  {
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "id": 88,
+   "atlas_coords": [
+    0,
+    11
+   ],
+   "name": "backwall/wood_c",
+   "note": "refine variant of backwall/wood_a"
+  },
+  {
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "id": 89,
+   "atlas_coords": [
+    1,
+    11
+   ],
+   "name": "backwall/c",
+   "note": "refine variant of backwall/b"
+  },
+  {
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "terrain": "plank_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "id": 91,
+   "atlas_coords": [
+    3,
+    11
+   ],
+   "name": "wall/fill_c",
+   "note": "refine variant of wall/fill_a"
   }
- ]
+ ],
+ "refine": {
+  "step": 2,
+  "date": "2026-11-30",
+  "normal_map": "house_32_n.png",
+  "emissive_mask": "house_32_e.png",
+  "new_cells": [
+   "backwall/wood_c",
+   "backwall/c",
+   "wall/fill_c"
+  ],
+  "backup": "_pre_refine_backup/house/house_32.png"
+ }
 }

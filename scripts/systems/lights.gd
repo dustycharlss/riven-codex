@@ -32,6 +32,7 @@ static func make(kind: String) -> PointLight2D:
 	if d.is_empty():
 		return null
 	var l := PointLight2D.new()
+	l.height = RenderFX.POINT_LIGHT_HEIGHT   # lights normal-mapped art from above, not edge-on
 	l.name = "SteadyLight"
 	l.texture = load(String(d[0])) if ResourceLoader.exists(String(d[0])) else FX.radial_texture(128)
 	l.texture_scale = float(d[2])

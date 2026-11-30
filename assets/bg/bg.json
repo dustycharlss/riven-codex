@@ -1,0 +1,37 @@
+{
+ "size": [
+  640,
+  360
+ ],
+ "wrap": "horizontal (repeat every 640 px)",
+ "scroll": {
+  "far": 0.08,
+  "mid": 0.2,
+  "near": 0.4
+ },
+ "haze": "none baked: Fern draws it in code (Haze toggle)",
+ "light": "top-left",
+ "layers": {
+  "ashwood": {
+   "far": "ashwood_far.png",
+   "mid": "ashwood_mid.png",
+   "near": "ashwood_near.png"
+  },
+  "cutstone": {
+   "far": "cutstone_far.png",
+   "mid": "cutstone_mid.png",
+   "near": "cutstone_near.png"
+  },
+  "frost": {
+   "far": "frost_far.png",
+   "mid": "frost_mid.png",
+   "near": "frost_near.png"
+  },
+  "caves": {
+   "far": "caves_far.png",
+   "mid": "caves_mid.png",
+   "near": "caves_near.png",
+   "near_emissive": "caves_near_e.png"
+  }
+ }
+}
