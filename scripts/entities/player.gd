@@ -270,6 +270,16 @@ func _physics_process(delta: float) -> void:
 		_die()
 	queue_redraw()
 
+## A mined block breaks. Ice plays Beans' ice_break (its own level: not block_break's +3.5 dB), the rest block_break.
+func finish_mine(target: Vector2i) -> void:
+	var was_ice := world.get_tile(target) == WorldGen.ICE
+	world.break_tile(target)
+	if was_ice:
+		Sfx.cue("ice_break", "block_break")
+	else:
+		Sfx.play("block_break")
+	stats.blocks_mined += 1
+
 ## Beans pack 6 ice foley: footstep_ice_01..04 every ICE_STEP_S while walking on ice, the quiet ice_slide loop while
 ## sliding (moving on ice with no input, or pushing against the slide), and thin_ice_crack once when stepping onto a
 ## partly frozen pond's thin edge (pool "sheet_e" / "sheet_w" cell). All steady, no pulse.
@@ -594,13 +604,7 @@ func _handle_building(delta: float) -> void:
 				var tid := world.get_tile(target)
 				Sfx.play("pickaxe_stone" if tid in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
 			if mine_t >= 1.0:
-				var was_ice := world.get_tile(target) == WorldGen.ICE
-				world.break_tile(target)
-				if was_ice:
-					Sfx.cue("ice_break", "block_break")
-				else:
-					Sfx.play("block_break")
-				stats.blocks_mined += 1
+				finish_mine(target)
 				mine_t = 0.0
 	else:
 		mine_t = 0.0

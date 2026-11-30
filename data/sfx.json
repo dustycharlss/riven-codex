@@ -1,5 +1,5 @@
 {
- "_doc": "SFX events -> files in res://assets/sfx/ (Beans packs 1-6, CC0; 252 files credited in assets/sfx/credits.json). Variations _01.._03 random, no immediate repeat. Unlisted names play the file base directly, bus by prefix_buses. Buses: Master -> SFX -> (Combat -> Tells, Spells, Foley, Voice, Boss); Master -> UI; Master -> Ambience. Nothing ducks Tells (no sidechain anywhere yet); if ducking is added later, exclude Tells.",
+ "_doc": "SFX events -> files in res://assets/sfx/ (Beans packs 1-7, CC0; 258 files credited in assets/sfx/credits.json). Variations _01.._03 random, no immediate repeat. Unlisted names play the file base directly, bus by prefix_buses. Buses: Master -> SFX -> (Combat -> Tells, Spells, Foley, Voice, Boss); Master -> UI; Master -> Ambience. Nothing ducks Tells (no sidechain anywhere yet); if ducking is added later, exclude Tells.",
  "events": {
   "hit_light": {
    "base": "hit_light",
@@ -206,6 +206,31 @@
   },
   "torch_crackle": {
    "base": "torch_crackle",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "ice_form": {
+   "base": "ice_form",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "ice_melt": {
+   "base": "ice_melt",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "ice_break": {
+   "base": "ice_break",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "torch_pack": {
+   "base": "torch_pack",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "candle_pack": {
+   "base": "candle_pack",
    "bus": "Foley",
    "gain_db": 0.0
   }

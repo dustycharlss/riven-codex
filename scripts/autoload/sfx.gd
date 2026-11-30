@@ -102,8 +102,7 @@ func play(event: String, pitch_jitter := 0.05) -> int:
 		history.pop_front()
 	return idx
 
-## Hook points (Beans pack 6 filled torch_place, candle_place and backwall_*; ice_form / ice_melt / ice_break and
-## torch_pack / candle_pack still wait for files). Each call is logged in `cues`;
+## Hook points, all filled now (Beans packs 6 + 7); the fallback only plays if a file goes missing. Each call is logged in `cues`;
 ## the event's own file plays once it lands in assets/sfx (event_01.ogg.. or event.ogg, or a data/sfx.json entry),
 ## otherwise the existing `fallback` sound (if any) plays as before.
 const HOOKS := ["torch_place", "torch_pack", "candle_place", "candle_pack", "backwall_place_wood", "backwall_place_stone",

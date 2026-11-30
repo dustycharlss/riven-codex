@@ -1,7 +1,7 @@
 {
   "project": "Riven Codex",
   "pack": "assets-incoming/riven/{sfx,ambience}",
-  "generated": "Monday 30 November 2026, 06:50 AM America/Chicago (UTC-6)",
+  "generated": "Monday 30 November 2026, 07:04 AM America/Chicago (UTC-6)",
   "format": "Mono Ogg Vorbis (libvorbis q5), 48 kHz. Godot 4 imports Ogg Vorbis (not Opus).",
   "loudness": "SFX and voice target \u221220 LUFS (integrated for longer beds; ungated K-weighted active LUFS for short one-shots). Ambience target \u221224 LUFS integrated. True peak at or below \u22123 dBTP on every file.",
   "licence_policy": "CC0 preferred. All files in this pack are CC0 1.0 (Kenney layers and/or original synthesis). No CC-BY, NC, SA, ND or GPL material was used.",
@@ -9817,6 +9817,237 @@
         }
       ],
       "processing": "Short seamless loop, irregular ticks, 1.2 s crossfade, post-encode seal. Targeted at \u221228 LUFS I.; loop-safe, no end fades; gain -10.40 dB targeting I=-17.2 \u2192 -28.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "ice_form.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Ice FORM: a soft crystallize when Rime Wall places its ice tiles (`Spells._ice_wall`). The card's own `spell_frost` cast still plays \u2014 this is the wall rising, not a second spell sting, and it has no sparkle shimmer. Foley bus (`ice_`). Targeted a couple dB under \u221220 so it sits under the frost cast. Play when the vertical wall is first set (height 3, freeze 1.6 s, then a ledge).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -21.2,
+        "active_LUFS": -22.046175600282055,
+        "true_peak_dBTP": -8.9,
+        "duration_s": 0.493021,
+        "target_lufs": -22.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising mid freeze, a soft lock-in thud, and muted mid crystallize ticks \u2014 no sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original mid-range freeze only, low-passed under 3.2 kHz. Targeted at \u221222 LUFS to layer under spell_frost.; trim/fade; gain -6.87 dB targeting active_LUFS=-15.1 \u2192 -22.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "ice_melt.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Ice MELT: a gentle drip and hiss when temporary ICE expires (`World._process`, one cue per batch). Plays both when a Rime Wall collapses into its ledge (~1.6 s) and when that ledge finally melts (12 s, or 20 s on cue). Soft, not a fail sting, not a splash. Foley bus.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.3,
+        "max_momentary_LUFS": -20.1,
+        "active_LUFS": -21.05720454286008,
+        "true_peak_dBTP": -11.8,
+        "duration_s": 0.933021,
+        "target_lufs": -21.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft mid hiss and a few irregular water drips",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original drip tones on a short pink-hiss bed. Targeted at \u221221 LUFS so the mid-life ledge collapse stays gentle.; trim/fade; gain -10.22 dB targeting active_LUFS=-10.8 \u2192 -21.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "ice_break.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Ice BREAK: a crisp shatter when the player mines an ICE tile (Rime Wall or pond ice). Not harsh, not a jump-scare, and distinct from `thin_ice_crack` (that one is a soft frozen-pond surface crack on a first step). Fallback was `block_break`. Foley bus. Authored at \u221220 LUFS; do not expect the +3.5 dB that `block_break` has in sfx.json.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.4,
+        "max_momentary_LUFS": -20.6,
+        "active_LUFS": -19.99841943187443,
+        "true_peak_dBTP": -10.2,
+        "duration_s": 0.352896,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "A short ice-block body and a mid-high shard cluster",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Light Kenney glass (low in the mix, low-passed) plus original shards. even_out so the shatter stays crisp, not sharp.; trim/fade; gain -8.33 dB targeting active_LUFS=-11.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "torch_pack.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Torch PACK: a soft pick-up when a placed torch is packed (0.8 s hold-interact, `RaidDirector`). Pairs with `torch_place` (wood and a short ember snuff). Level-matched to `pack_up` (active \u221221.2). Foley bus. Play at pack complete, not during the hold.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.2,
+        "max_momentary_LUFS": -20.1,
+        "active_LUFS": -21.21805139741052,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.507667,
+        "target_lufs": -21.2
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising lift whoosh and a short ember snuff",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Cloth + light wood + ember, in the pack_up family. Targeted at \u221221.2 LUFS.; trim/fade; gain -0.15 dB targeting active_LUFS=-20.4 \u2192 -21.2 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "candle_pack.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Candle PACK: a soft pick-up when a placed candle is packed (0.8 s hold-interact). Pairs with `candle_place` \u2014 smaller, wax-and-stone, a hint of ember. Level-matched to `pack_up` (active \u221221.2) even though candle_place sits a little under torch_place. Foley bus. Play at pack complete, not during the hold.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.2,
+        "max_momentary_LUFS": -22.7,
+        "active_LUFS": -21.467516582907656,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.300542,
+        "target_lufs": -21.2
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth4.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising lift whoosh and a tiny ember snuff",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Softer timbre than torch_pack, same loudness as pack_up. Targeted at \u221221.2 LUFS.; trim/fade; gain -1.29 dB targeting active_LUFS=-20.1 \u2192 -21.2 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "frost_cave_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Frost cave loop: a 60 s seamless sparse cave drip over a cold hush, for Frost caverns (`ARCHITECTURE.md`). No howl, no pulse, no regular drip rhythm, no sparkle, no thunder. \u221224 LUFS. Complementary to frost_loop (low enclosure + sparse mid-high drips; scooped in the 200 Hz\u20132 kHz wind band) so it can sit under a crossfade without masking the surface hush. On entering a Frost cave, crossfade with frost_loop (cave in, surface out); reverse on exit. Godot: Loop = On, then Reimport.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -22.6,
+        "active_LUFS": -24.078295702670577,
+        "true_peak_dBTP": -8.3,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low cave enclosure, a very quiet high chamber air, and irregular sparse drips with a tight echo \u2014 no LFO, no events in the loop crossfade",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Static ffmpeg noise beds (no amplitude LFO), drips placed only outside the 6 s equal-power crossfade, post-encode seal.; loop-safe, no end fades; gain -1.80 dB targeting I=-22.2 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
     }
   ]
 }

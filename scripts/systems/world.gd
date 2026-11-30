@@ -330,7 +330,7 @@ func _process(delta: float) -> void:
 		temp_tiles.erase(c)
 		set_tile(c, then_id)
 	if melted:
-		Sfx.cue("ice_melt")   # one cue per batch (hook point; silent until the sound lands)
+		Sfx.cue("ice_melt")   # Beans pack 7, once per batch: the Rime Wall collapsing into its ledge, and the ledge melting
 
 # --- streaming -------------------------------------------------------------
 func update_streaming(focus: Vector2, force_all := false) -> void:

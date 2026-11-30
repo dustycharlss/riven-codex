@@ -7,7 +7,22 @@ The version (`application/config/version`, now `0.2.0-beta`) shows on the title.
 Dice, Preview, Size / Preset / Tier) and **Tuning** (the ten world sliders as `◀ value ▶` step buttons in two columns of
 five). Each step clamps to the slider's range and snaps to its step. Every menu target (title, select, world create, all
 four creator tabs) is at least 40x40, and nothing on World Create scrolls at 640x360; the tests check this. The arrows
-are drawn in code because the UI font has no triangle glyphs.
+use Squid's 40x40 TextureButtons (`assets/ui/step_{left,right}_40x40_{normal,pressed,disabled}.png`, KEEP_CENTERED, hover =
+normal, the 2 px focus ring as a child Panel). Pressed and disabled looks are in the art and are never modulated.
+At a value's min the left button is disabled, at its max the right; `set_stepper_locked(key)` disables both and greys
+the label. Rows are Squid's mock: dark plum row, label left, ◀ [value box] ▶. The 16 / 24 px arrows are in assets/ui for
+compact steppers.
+
+## Android (debug APK, sideload only)
+- `tools/build_android.sh` writes `builds/riven-codex-<version>-debug.apk` (builds/ is git-ignored), then runs
+  `apksigner verify` and `aapt dump badging`. Preset "Android":
+  - gradle build off, arm64-v8a + armeabi-v7a, landscape (`display/window/handheld/orientation=0`), immersive.
+  - `com.dustycharlss.rivencodex`, version code 2 / name from `config/version`; ETC2/ASTC import is on for the export.
+- Toolchain, per the Godot 4.7 docs; no NDK / CMake because there is no gradle build:
+  - JDK 17 at /workspace/jdk/current.
+  - SDK at /workspace/android-sdk: platform-tools, build-tools 35.0.1, platforms;android-35, cmdline-tools;latest.
+- Debug key /workspace/android-keys/debug.keystore (androiddebugkey / android), outside the repo; the script makes it if missing.
+- Godot's export templates for this exact version supply min SDK 24 and target SDK 36.
 
 ## Folders
 - `scripts/autoload/` GameData (JSON data), Settings (comfort + assists), Session, Sfx (audio events).
@@ -157,7 +172,7 @@ siblings of SFX. No sidechain ducking anywhere, so Tells are never ducked. Prefi
 forced on `AudioStreamOggVorbis.loop`. `Sfx.play(event)` picks a
 random `_0N` variation (never the same twice in a row) with ±5% pitch; `data/sfx.json` maps events/cards → files and gain
 (pickaxe/block break +3.5 dB; Gale Lift uses dodge_whoosh until the wind set).
-Beans pack 6 (CC0, mono 48 kHz; credits in assets/sfx/credits.json now cover 252 files) is mapped in `sfx.json`:
+Beans packs 6 + 7 (CC0, mono 48 kHz; credits in assets/sfx/credits.json now cover 258 files) are mapped in `sfx.json`:
 - `torch_place` / `candle_place` and `backwall_place|remove_wood|stone` (about 5 dB under pack_place / pack_up), on the Foley bus.
 - `room_valid` (UI bus): played once by `HUD._room_sound` when the inspect line first turns "Valid room". It does not replay on the 0.5 s re-check, and an invalid room makes no sound.
 - `footstep_ice_01..04` every 0.32 s while walking on ice, and `thin_ice_crack` once per thin pool-edge cell ("sheet_e" / "sheet_w"). Both come from `Player._ice_foley`.
@@ -166,7 +181,13 @@ Beans pack 6 (CC0, mono 48 kHz; credits in assets/sfx/credits.json now cover 252
 - Both loops live in `Sfx.set_loop` slots (Foley bus) that ease in and out over 0.4 s and go quiet while the game is paused.
 - `ambience/frost_loop` plays on Frost columns (`Main.ambience_for`). Every bed change cross-fades over 2.5 s (`Sfx.AMB_FADE_S`, linear gain).
 - Loop = On in the .import files of frost_loop, ice_slide and torch_crackle (and forced in code).
-- `Sfx.cue(event, fallback)` logs the call in `Sfx.cues` and plays the file if one exists, else the fallback. `ice_form`, `ice_melt`, `ice_break`, `torch_pack` and `candle_pack` are still hooks waiting for files.
+- Pack 7:
+  - `ice_form` when Rime Wall sets its tiles (`Spells._ice_wall`), under the card's spell_frost.
+  - `ice_melt` once per expired temp-tile batch (`World._process`): the wall collapsing into its ledge, and the ledge melting.
+  - `ice_break` when an ICE tile is mined (`Player.finish_mine`), at 0 dB (not block_break's +3.5).
+  - `torch_pack` / `candle_pack` when the 0.8 s pack-up hold completes (`RaidDirector.pack_up`), not during the hold.
+- `Sfx.cue(event, fallback)` logs the call in `Sfx.cues` and plays the file, falling back only if a file goes missing.
+- `ambience/frost_cave_loop` (arrived late in pack 7) plays in Frost caves and cross-fades with `frost_loop`. The cave edge has hysteresis: the cave bed comes in past 0.35 depth and leaves above 0.2.
 
 ## Camera / comfort
 Exponential follow (speed 2.4), long look-ahead blend, vertical deadzone, **no zoom, no shake** (shake slider defaults to 0),
@@ -249,4 +270,4 @@ Test and shot runs save into `user://scratch/run-<pid>/` (`Saves.root`) and dele
 `tools/publish_web.sh` exports, runs `tools/web_smoke.js` (headless Chromium, phone landscape, touch: title -> character
 -> world -> in game -> MENU -> BOOK -> tab hidden autosaves -> reload keeps the character + world; any console error or timeout fails) against the local build, deploys to gh-pages,
 waits for Pages to serve the new `version.txt`, then runs the same smoke against the live URL.
-`tools/test.sh` (headless, `--fixed-fps 60`, 360 checks; duels run on a flat stone pad), `tools/check.sh` (boot main and the title screen, 120 frames each), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 366 checks; duels run on a flat stone pad), `tools/check.sh` (boot main and the title screen, 120 frames each), `tools/shots.sh` (xvfb screenshots).

@@ -76,7 +76,7 @@ static func _ice_wall(p: Player, c: Dictionary, cue: bool) -> void:
 		if w.set_temp_tile(cell, WorldGen.ICE, float(c.freeze_after)):
 			placed.append(cell)
 	if not placed.is_empty():
-		Sfx.cue("ice_form")   # hook point (Beans' ice sound); the card's own cast sound still plays
+		Sfx.cue("ice_form")   # Beans pack 7: the wall rising, under the card's own spell_frost cast (not a second sting)
 	# after freeze_after the wall collapses into a horizontal ledge at its top
 	var top_y := feet.y - height + 1
 	var tree := p.get_tree()

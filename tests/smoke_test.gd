@@ -2121,6 +2121,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _beta_hardening(p, w)
 	await _beta_pass2(p, w)
 	await _audio_pack6(p, w)
+	await _audio_pack7(p, w)
 
 	# --- world travel, end to end ---
 	var wa_id: String = w.gen.settings.world_id
@@ -2572,8 +2573,8 @@ func _beta_pass2(p: Player, w: World) -> void:
 	var steppers: Dictionary = fe.get("steppers")
 	var st_ok := steppers.size() == 13
 	for k in steppers.keys():
-		for b: Button in steppers[k]:
-			st_ok = st_ok and b.size.x >= 40.0 and b.size.y >= 40.0 and b.icon != null
+		for b: TextureButton in steppers[k]:
+			st_ok = st_ok and b.size.x >= 40.0 and b.size.y >= 40.0 and b.stretch_mode == TextureButton.STRETCH_KEEP_CENTERED and b.texture_normal.resource_path.contains("_40x40_normal") and b.texture_hover == b.texture_normal and b.texture_pressed.resource_path.contains("_40x40_pressed") and b.texture_disabled.resource_path.contains("_40x40_disabled") and b.self_modulate == Color.WHITE and b.modulate == Color.WHITE and b.has_node("FocusRing")
 	var ok_layout := true
 	for tab in report.keys():
 		ok_layout = ok_layout and (report[tab][0] as Array).is_empty() and (report[tab][1] as Array).is_empty() and (report[tab][2] as Array).is_empty() and int(report[tab][3]) == 0 and int(report[tab][4]) >= 10
@@ -2582,19 +2583,36 @@ func _beta_pass2(p: Player, w: World) -> void:
 	var ws: WorldSettings = fe.get("settings")
 	var vls: Dictionary = fe.get("value_labels")
 	var ore0 := ws.ore_abundance
-	(steppers.ore_abundance[1] as Button).pressed.emit()
+	(steppers.ore_abundance[1] as BaseButton).pressed.emit()
 	var ore1 := ws.ore_abundance
 	for i in 3:
-		(steppers.biome_density_frost[1] as Button).pressed.emit()
+		(steppers.biome_density_frost[1] as BaseButton).pressed.emit()
 	var fr := ws.biome_density_frost
 	var fr_txt := String((vls.biome_density_frost as Label).text)
 	for i in 10:
-		(steppers.trader_count[0] as Button).pressed.emit()
+		(steppers.trader_count[0] as BaseButton).pressed.emit()
 	for i in 40:
-		(steppers.raid_frequency[0] as Button).pressed.emit()
+		(steppers.raid_frequency[0] as BaseButton).pressed.emit()
 	var tier0 := int(ws.tier)
-	(steppers.tier[1] as Button).pressed.emit()
+	(steppers.tier[1] as BaseButton).pressed.emit()
 	check("World Creation steppers: one press = one step, clamped to the range (density None..High, camps >= 0, raids 0 = Off), tier still cycles", is_equal_approx(ore1, ore0 + 0.1) and fr == 3 and fr_txt == "High" and ws.trader_count == 0 and typeof(ws.trader_count) == TYPE_INT and is_zero_approx(ws.raid_frequency) and String((vls.raid_frequency as Label).text) == "Off" and int(ws.tier) == (tier0 + 1) % 3, "%f %f %d %s %d %f" % [ore0, ore1, fr, fr_txt, ws.trader_count, ws.raid_frequency])
+	# min / max: the side that cannot move is disabled (Squid's disabled art); a lock disables both + greys the label
+	var dis := func(k: String) -> Array: return [(steppers[k][0] as BaseButton).disabled, (steppers[k][1] as BaseButton).disabled]
+	var lim := {"frost_max": dis.call("biome_density_frost"), "camps_min": dis.call("trader_count"), "raids_min": dis.call("raid_frequency"), "ore_mid": dis.call("ore_abundance"), "tier": dis.call("tier")}
+	(steppers.trader_count[1] as BaseButton).pressed.emit()
+	lim["camps_up"] = dis.call("trader_count")
+	ws.ore_abundance = 3.0
+	fe.call("_refresh_world")
+	lim["ore_max"] = dis.call("ore_abundance")
+	fe.call("set_stepper_locked", "cave_density", true)
+	var cave0 := ws.cave_density
+	(steppers.cave_density[1] as BaseButton).pressed.emit()
+	lim["locked"] = dis.call("cave_density")
+	var lock_grey: bool = (fe.get("step_labels").cave_density as Label).modulate.a < 1.0
+	var lock_kept := is_equal_approx(ws.cave_density, cave0)
+	fe.call("set_stepper_locked", "cave_density", false)
+	lim["unlocked"] = dis.call("cave_density")
+	check("World Creation steppers: at the min the left side is disabled, at the max the right; a lock disables both and greys the label; wrapping rows (Tier) never disable", lim.frost_max == [false, true] and lim.camps_min == [true, false] and lim.raids_min == [true, false] and lim.ore_mid == [false, false] and lim.tier == [false, false] and lim.camps_up == [false, false] and lim.ore_max == [false, true] and lim.locked == [true, true] and lock_grey and lock_kept and lim.unlocked == [false, false], str(lim))
 	fe.queue_free()
 	await frames(1)
 	# --- every menu target is 40 px for touch: title, character select, all four creator tabs ---
@@ -2774,6 +2792,94 @@ func _audio_pack6(p: Player, w: World) -> void:
 	var rp_src := FileAccess.get_file_as_string("res://scripts/raids/raid_piece.gd")
 	check("torch_crackle: silent with Flame flicker off (the default); on near a torch only with it on; never keyed to the 0.7 s flame lean", not off_near and on_near and not on_far and playing_on and off_after and not rp_src.contains("crackle"), "%s %s %s %s %s" % [off_near, on_near, on_far, playing_on, off_after])
 	await frames(2)
+
+## Beans pack 7: ice_form / ice_melt / ice_break and torch_pack / candle_pack at their real triggers.
+func _audio_pack7(p: Player, w: World) -> void:
+	var files_ok := true
+	for ev in ["ice_form", "ice_melt", "ice_break", "torch_pack", "candle_pack"]:
+		files_ok = files_ok and Sfx.has_sound(ev) and String(Sfx.events[ev].bus) == "Foley"
+	check("audio pack 7: ice_form / ice_melt / ice_break / torch_pack / candle_pack mapped (Foley); ice_break at its own level, not block_break's +3.5 dB", files_ok and is_zero_approx(float(Sfx.events.ice_break.gain_db)) and float(Sfx.events.block_break.gain_db) > 3.0)
+	# Rime Wall: ice_form when the wall is set; ice_melt when it collapses into the ledge (one cue per batch)
+	w.clear_temp_tiles()
+	var fac_b := p.facing
+	var card: Dictionary = GameData.cards.rime_wall
+	var form_ok := false
+	for f in [1, -1]:
+		Sfx.cues.clear()
+		p.facing = f
+		Spells._ice_wall(p, card, false)
+		if Sfx.cues.has("ice_form"):
+			form_ok = true
+			break
+	var formed := w.temp_tiles.size()
+	var form_cues := Sfx.cues.count("ice_form")
+	await frames(int(float(card.freeze_after) * 60.0) + 12)
+	var melt_n := Sfx.cues.count("ice_melt")
+	var ledge := w.temp_tiles.size()
+	w.clear_temp_tiles()
+	p.facing = fac_b
+	var fcl: AudioStream = load("res://assets/ambience/frost_cave_loop.ogg")
+	check("frost_cave_loop: Frost caves cross-fade to it (in past 0.35 depth, out above 0.2, so a cave mouth never flips beds); Loop on", fcl is AudioStreamOggVorbis and (fcl as AudioStreamOggVorbis).loop and Main.ambience_for(WorldGen.Biome.FROST, 0.5, false, "frost_loop") == "frost_cave_loop" and Main.ambience_for(WorldGen.Biome.FROST, 0.3, false, "frost_loop") == "frost_loop" and Main.ambience_for(WorldGen.Biome.FROST, 0.3, false, "frost_cave_loop") == "frost_cave_loop" and Main.ambience_for(WorldGen.Biome.FROST, 0.1, false, "frost_cave_loop") == "frost_loop")
+	check("ice_form: Rime Wall setting its tiles cues it once; ice_melt: the wall collapsing into its ledge cues it once for the whole batch", form_ok and form_cues == 1 and formed > 0 and melt_n == 1 and ledge > 0, "%d %d %d %d" % [form_cues, formed, melt_n, ledge])
+	# mining: ICE -> ice_break (no block_break); dirt -> block_break
+	var mc := World.to_cell(p.global_position) + Vector2i(0, -4)
+	for dx in range(-8, 9):
+		var cc := World.to_cell(p.global_position) + Vector2i(dx, -4)
+		if w.get_tile(cc) == WorldGen.AIR:
+			mc = cc
+			break
+	var t_b := w.get_tile(mc)
+	w.set_tile(mc, WorldGen.ICE)
+	Sfx.history.clear()
+	Sfx._cooldown.clear()
+	p.finish_mine(mc)
+	var ice_hist := Sfx.history.duplicate()
+	w.set_tile(mc, WorldGen.DIRT)
+	Sfx._cooldown.clear()
+	p.finish_mine(mc)
+	var dirt_hist := Sfx.history.slice(ice_hist.size())
+	w.set_tile(mc, t_b)
+	check("ice_break: mining an ICE tile plays ice_break (not block_break); other blocks keep block_break", ice_hist.has("ice_break") and not ice_hist.has("block_break") and dirt_hist.has("block_break") and not dirt_hist.has("ice_break"), "%s | %s" % [ice_hist, dirt_hist])
+	# pack-up: torch_pack / candle_pack when the 0.8 s hold completes, not during it
+	var rd: RaidDirector = main.raids
+	var ch: RaidPiece = rd.chest
+	var pack_ok := false
+	var hold_mid_silent := false
+	var torch_ok := false
+	var detail := "no chest"
+	if ch and not ch.removed:
+		var top := ch.cell + Vector2i(0, -1)
+		var cw := rd.place_light("candle", top)
+		var cpc: RaidPiece = null
+		for pc: RaidPiece in rd.room_pieces:
+			if pc.kind == "candle" and pc.cell == top and not pc.removed:
+				cpc = pc
+		Sfx.cues.clear()
+		if cpc:
+			rd.hold_piece = cpc
+			rd.hold_t = 0.0
+			rd.hold_done = false
+			rd._tick_hold(0.5)
+			hold_mid_silent = not Sfx.cues.has("candle_pack")
+			rd._tick_hold(0.4)
+			pack_ok = Sfx.cues.count("candle_pack") == 1
+		rd.hold_t = -1.0
+		rd.hold_piece = null
+		# a torch next to the chest (floor or wall), packed straight away
+		var tpc: RaidPiece = null
+		for dx in [2, -2, 3, -3, 4, -4, 1, -1]:
+			var c := ch.cell + Vector2i(dx, 0)
+			if rd.place_light("torch", c) == "":
+				for pc: RaidPiece in rd.room_pieces:
+					if pc.kind.begins_with("torch") and pc.cell == c and not pc.removed:
+						tpc = pc
+				break
+		if tpc:
+			Sfx.cues.clear()
+			var inv := {}
+			torch_ok = rd.pack_up(tpc, inv) == "" and Sfx.cues.count("torch_pack") == 1 and int(inv.get("torch", 0)) == 1
+		detail = "candle %s %s | torch %s" % [cw, cpc != null, tpc != null]
+	check("torch_pack / candle_pack: play when the 0.8 s pack-up hold completes (not during the hold), once", pack_ok and hold_mid_silent and torch_ok, detail)
 
 func _frontend_version() -> String:
 	var fe: GDScript = load("res://scripts/frontend/frontend.gd")

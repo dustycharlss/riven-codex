@@ -10,6 +10,8 @@ var characters: Array[CharacterData] = []
 var selected: CharacterData
 var settings: WorldSettings
 var steppers: Dictionary = {}       # key -> [minus, plus] step buttons (World Creation)
+var step_labels: Dictionary = {}
+var locked_keys: Dictionary = {}    # settings shown but not changeable (both arrows + label greyed)
 var tab_buttons: Dictionary = {}
 var world_box: Control
 var tune_box: Control
@@ -60,6 +62,7 @@ func _new_page(title: String) -> void:
 	t.position = Vector2(16, 8)
 	page.add_child(t)
 	steppers.clear()
+	step_labels.clear()
 	tab_buttons.clear()
 	world_box = null
 	tune_box = null
@@ -282,19 +285,36 @@ func _show_worlds() -> void:
 	_refresh_world()
 	_preview()
 
-## Step arrows (◀ ▶): the UI font has no triangle glyphs, so they are drawn here (placeholder art, 10x12 px).
-static var _arrows: Array = []
-static func step_arrow(right: bool) -> Texture2D:
-	if _arrows.is_empty():
-		for dir in [-1, 1]:
-			var img := Image.create(10, 12, false, Image.FORMAT_RGBA8)
-			for yy in 12:
-				for xx in 10:
-					var from_tip := float(xx) if dir < 0 else 9.0 - xx   # the tip points the way the button steps
-					if absf(yy - 5.5) <= (from_tip + 0.5) * 0.6:
-						img.set_pixel(xx, yy, Color(0.95, 0.88, 0.75))
-			_arrows.append(ImageTexture.create_from_image(img))
-	return _arrows[1 if right else 0]
+## Squid's step buttons (assets/ui/step_{left,right}_40x40_{normal,pressed,disabled}.png): pressed (darker, 1 px lower)
+## and disabled (plum-grey) are already in the art, so nothing is modulated on top.
+static func step_texture(right: bool, state: String) -> Texture2D:
+	return load("res://assets/ui/step_%s_40x40_%s.png" % ["right" if right else "left", state])
+
+## A 40x40 TextureButton stepper (KEEP_CENTERED, hover = normal) with the menus' 2 px focus ring.
+func _step_button(right: bool, key: String, cb: Callable) -> TextureButton:
+	var b := TextureButton.new()
+	b.texture_normal = step_texture(right, "normal")
+	b.texture_hover = b.texture_normal
+	b.texture_pressed = step_texture(right, "pressed")
+	b.texture_disabled = step_texture(right, "disabled")
+	b.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+	b.ignore_texture_size = false
+	b.custom_minimum_size = Vector2(40, 40)
+	b.focus_mode = Control.FOCUS_ALL
+	b.name = "step_%s_%s" % [key, "plus" if right else "minus"]
+	b.tooltip_text = "More" if right else "Less"
+	b.pressed.connect(func(): Sfx.play("ui_click"))
+	b.pressed.connect(func(): cb.call(1 if right else -1))
+	var ring := Panel.new()   # the same 2 px light focus ring as every themed button
+	ring.add_theme_stylebox_override("panel", UiKit._box(Color(0, 0, 0, 0), Color(0.95, 0.95, 1.0, 1), 2))
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.visible = false
+	ring.name = "FocusRing"
+	b.add_child(ring)
+	b.focus_entered.connect(func(): ring.visible = true)
+	b.focus_exited.connect(func(): ring.visible = false)
+	return b
 
 func _put(box: Control, c: Control, pos: Vector2) -> Control:
 	c.position = pos
@@ -302,19 +322,28 @@ func _put(box: Control, c: Control, pos: Vector2) -> Control:
 	return c
 
 ## One "label  [<] value [>]" row; the buttons are 40x40 touch targets.
+## One row of Squid's mock: dark plum row, label left, then ◀ [value box] ▶ (40x40 step buttons).
 func _stepper(box: Control, text: String, key: String, pos: Vector2, value_w: float, cb: Callable) -> void:
+	var row := Panel.new()
+	row.add_theme_stylebox_override("panel", UiKit._box(Color("#1d1622"), Color("#2e2433"), 1))
+	row.position = pos + Vector2(-2, -1)
+	row.size = Vector2(158 + value_w, 42)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(row)
 	var lab := UiKit.label(text, 8)
 	lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lab.custom_minimum_size = Vector2(68, 0)
-	lab.size = Vector2(68, 40)
+	lab.custom_minimum_size = Vector2(66, 0)
+	lab.size = Vector2(66, 40)
 	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_put(box, lab, pos)
-	var minus := UiKit.button("", func(): cb.call(-1), Vector2(40, 40))
-	minus.icon = step_arrow(false)
-	minus.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	minus.tooltip_text = "Less"
-	minus.name = "step_%s_minus" % key
+	_put(box, lab, pos + Vector2(2, 0))
+	var minus := _step_button(false, key, cb)
 	_put(box, minus, pos + Vector2(70, 0))
+	var vbox := Panel.new()
+	vbox.add_theme_stylebox_override("panel", UiKit._box(Color("#0e0a12"), Color("#3a2e40"), 1))
+	vbox.position = pos + Vector2(111, 1)
+	vbox.size = Vector2(value_w + 2, 38)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(vbox)
 	var v := UiKit.label("", 9)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -323,13 +352,36 @@ func _stepper(box: Control, text: String, key: String, pos: Vector2, value_w: fl
 	v.clip_text = true
 	value_labels[key] = v
 	_put(box, v, pos + Vector2(112, 0))
-	var plus := UiKit.button("", func(): cb.call(1), Vector2(40, 40))
-	plus.icon = step_arrow(true)
-	plus.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	plus.tooltip_text = "More"
-	plus.name = "step_%s_plus" % key
+	var plus := _step_button(true, key, cb)
 	_put(box, plus, pos + Vector2(114 + value_w, 0))
 	steppers[key] = [minus, plus]
+	step_labels[key] = lab
+
+## A locked setting greys out both arrows and its label (Squid's mock); unlocking re-applies the min / max rule.
+func set_stepper_locked(key: String, on: bool) -> void:
+	if on:
+		locked_keys[key] = true
+	else:
+		locked_keys.erase(key)
+	_refresh_world()
+
+## Disable the side that cannot move: at the min the left, at the max the right; locked = both. Cycling rows
+## (Size / Preset / Tier) wrap, so only a lock disables them.
+func _apply_step_limits() -> void:
+	for key in steppers.keys():
+		var lock := locked_keys.has(key)
+		var at_min := false
+		var at_max := false
+		for sd: Array in SLIDERS:
+			if sd[1] == key:
+				var v := float(settings.get(key))
+				at_min = v <= float(sd[2]) + 0.0001
+				at_max = v >= float(sd[3]) - 0.0001
+		(steppers[key][0] as BaseButton).disabled = lock or at_min
+		(steppers[key][1] as BaseButton).disabled = lock or at_max
+		if step_labels.has(key):
+			(step_labels[key] as Label).modulate = Color(1, 1, 1, 0.45) if lock else Color.WHITE
+			(value_labels[key] as Label).modulate = Color(1, 1, 1, 0.45) if lock else Color.WHITE
 
 func _set_create_tab(tab: String) -> void:
 	create_tab = "tuning" if tab == "tuning" else "world"
@@ -341,6 +393,8 @@ func _set_create_tab(tab: String) -> void:
 
 ## One step of a tuning value (clamped to its range, snapped to its step).
 func _step_slider(key: String, d: int) -> void:
+	if locked_keys.has(key):
+		return
 	for sd: Array in SLIDERS:
 		if sd[1] == key:
 			var v := clampf(snappedf(float(settings.get(key)) + d * float(sd[4]), float(sd[4])), float(sd[2]), float(sd[3]))
@@ -360,6 +414,8 @@ static func slider_text(key: String, v: float) -> String:
 	return ("%.2f" % v) if key in ["biome_size", "cave_density", "structure_density"] else ("%.1f" % v)
 
 func _step_world(key: String, d: int) -> void:
+	if locked_keys.has(key):
+		return
 	match key:
 		"size":
 			var keys: Array = WorldSettings.SIZE_PRESETS.keys()
@@ -378,6 +434,7 @@ func _refresh_world() -> void:
 	for sd: Array in SLIDERS:
 		if value_labels.has(sd[1]):
 			value_labels[sd[1]].text = slider_text(sd[1], float(settings.get(sd[1])))
+	_apply_step_limits()
 
 func _preview() -> void:
 	var g := WorldGen.new()

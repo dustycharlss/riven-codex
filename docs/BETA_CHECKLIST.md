@@ -18,6 +18,11 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 ## Touch
 - [x] The HUD always shows the selected pack item, including back walls picked with BLK.
 - [x] World Creation: `◀ value ▶` 40 px step buttons on two tabs (World / Tuning, two columns); nothing scrolls at 640x360 (Chaz).
+- [x] Steppers use Squid's step-button art: disabled at a value's min / max, both disabled (label greyed) when locked.
+
+## Android
+- [x] Debug APK for sideloading (`tools/build_android.sh`); not for any store.
+- [ ] Not yet run on a real phone (no device / emulator on the box).
 - [x] Every target on the title, character select and creator tabs is at least 40x40 (name box, Aa, tabs, Lock, footer, Keepsake, < Title).
 - [x] Creator: one Custom pronoun button (the data's blank "Custom" duplicate is skipped).
 
@@ -30,7 +35,8 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 ## Audio (Beans)
 - [x] Beans pack 6 wired in: torch / candle place, back-wall place / remove, room_valid (once), frost_loop (2.5 s cross-fade),
   footstep_ice, ice_slide, thin_ice_crack, and torch_crackle (only with Flame flicker on).
-- [ ] Still hooks, waiting for files: ice_form, ice_melt, ice_break, torch_pack, candle_pack (and an optional frost_cave_loop).
+- [x] Beans pack 7: ice_form, ice_melt, ice_break, torch_pack, candle_pack at their real triggers (tests).
+- [x] `frost_cave_loop` (optional, it arrived anyway): Frost caves cross-fade to it, with hysteresis at the cave mouth.
 
 ## Chaz's calls (2026-11-30, kept and locked by tests)
 - Cave background: the darkened cobble in natural caves; Squid's stone_32 bricks only for the player's stone back wall.

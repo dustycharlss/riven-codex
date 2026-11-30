@@ -489,12 +489,13 @@ func crackle_wanted() -> bool:
 			return true
 	return false
 
-## Biome bed. Frost plays Beans' frost_loop (frost_cave_loop deeper, once it exists); Sfx cross-fades every change.
-static func ambience_for(bio: int, depth: float, sealed: bool) -> String:
+## Biome bed. Frost: Beans' frost_loop on the surface, frost_cave_loop in its caves; Sfx cross-fades every change.
+## The Frost cave edge has hysteresis (in past 0.35 depth, out above 0.2) so hovering at a cave mouth never flips beds.
+static func ambience_for(bio: int, depth: float, sealed: bool, prev := "") -> String:
 	if bio == WorldGen.Biome.CUTSTONE:
 		return "cutstone_loop" if depth > 0.3 or sealed else "cutstone_surface_loop"
 	if bio == WorldGen.Biome.FROST:
-		var want := "frost_cave_loop" if depth > 0.3 else "frost_loop"
+		var want := "frost_cave_loop" if depth > (0.2 if prev == "frost_cave_loop" else 0.35) else "frost_loop"
 		if Sfx.has_loop(want):
 			return want
 		if Sfx.has_loop("frost_loop"):
@@ -506,7 +507,7 @@ func _update_light(delta: float) -> void:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var bio := world.gen.biome_at(cx)
-	Sfx.set_ambience(ambience_for(bio, depth, arena != null and arena.sealed))
+	Sfx.set_ambience(ambience_for(bio, depth, arena != null and arena.sealed, Sfx.ambience_name()))
 	if arena and arena.tint_on:
 		return   # the boss phase tint owns CanvasModulate while the nave is sealed
 	_open_t -= delta
