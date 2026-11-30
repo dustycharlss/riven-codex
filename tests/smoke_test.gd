@@ -5094,7 +5094,7 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	Settings.show_touch_controls = true
 	main.apply_comfort()
 	await frames(2)
-	# --- hotbar select: tap, Shift+1-8 (never casts), the wheel, [ ], Q; Ctrl+digit does nothing
+	# --- hotbar select (Chaz 12:48): tap, the wheel, [ ], Q; no modifier+digit picks a slot (Shift is parry only)
 	_pack_reset(p, {"dirt": 40, "stone": 30, "wood": 12, "torch": 5})
 	var t_ok := true
 	var hr: Rect2 = hud.hot_rect(2)
@@ -5104,21 +5104,7 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	await frames(1)
 	t_ok = p.hot_sel == 2 and p.selected_item == String(p.pack()[2].id)
 	var hand0: Array = p.deck.hand.duplicate()
-	var cast_before: int = int(p.stats.casts)
-	var ck := InputEventKey.new()
-	ck.keycode = KEY_SHIFT
-	ck.physical_keycode = KEY_SHIFT
-	ck.pressed = true
-	Input.parse_input_event(ck)
-	var k1 := InputEventKey.new()
-	k1.keycode = KEY_1
-	k1.physical_keycode = KEY_1
-	k1.shift_pressed = true
-	k1.pressed = true
-	Input.parse_input_event(k1)
-	await frames(3)
-	var k_ok: bool = p.hot_sel == 0 and p.selected_item == "dirt" and int(p.stats.casts) == cast_before and p.cast_slot < 0
-	# Ctrl+3 no longer picks a slot (dropped, Chaz 11:54)
+	# Ctrl+3 picks nothing
 	var c3 := InputEventKey.new()
 	c3.keycode = KEY_3
 	c3.physical_keycode = KEY_3
@@ -5126,16 +5112,10 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	c3.pressed = true
 	get_viewport().push_input(c3, true)
 	await frames(1)
-	var c_ok: bool = p.hot_sel == 0
+	var c_ok: bool = p.hot_sel == 2
 	var c3u := c3.duplicate() as InputEventKey
 	c3u.pressed = false
 	get_viewport().push_input(c3u, true)
-	var k1u := k1.duplicate() as InputEventKey
-	k1u.pressed = false
-	Input.parse_input_event(k1u)
-	var cku := ck.duplicate() as InputEventKey
-	cku.pressed = false
-	Input.parse_input_event(cku)
 	await frames(1)
 	var wh := InputEventMouseButton.new()
 	wh.button_index = MOUSE_BUTTON_WHEEL_DOWN
@@ -5143,28 +5123,54 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	wh.position = Vector2(320, 180)
 	get_viewport().push_input(wh, true)
 	await frames(1)
-	var w_ok: bool = p.hot_sel == 1 and p.selected_item == "stone"
+	var w_ok: bool = p.hot_sel == 3 and p.selected_item == "torch"
 	var br := InputEventKey.new()
 	br.keycode = KEY_BRACKETRIGHT
 	br.physical_keycode = KEY_BRACKETRIGHT
 	br.pressed = true
 	get_viewport().push_input(br, true)
 	await frames(1)
+	var b_ok: bool = p.hot_sel == 4
 	var bl := br.duplicate() as InputEventKey
 	bl.keycode = KEY_BRACKETLEFT
 	bl.physical_keycode = KEY_BRACKETLEFT
 	get_viewport().push_input(bl, true)
 	await frames(1)
-	var b_ok: bool = p.hot_sel == 1
-	await frames(40)   # Shift is also parry: let that parry finish before Q
-	var help_ok: bool = "Shift+1-8" in hud.HINT_2 and "[ ]" in hud.HINT_2 and not "Ctrl" in hud.HINT_2
+	get_viewport().push_input(bl, true)
+	await frames(1)
+	b_ok = b_ok and p.hot_sel == 2
+	var help_ok: bool = "wheel/[ ] hotbar" in hud.HINT_2 and not "Shift+" in hud.HINT_2 and not "Ctrl" in hud.HINT_2 and not "Alt" in hud.HINT_2
 	Input.action_press("cycle_block")
 	await frames(1)
 	Input.action_release("cycle_block")
 	await frames(1)
-	var q_ok: bool = p.hot_sel == 2
-	check("pack: hotbar slot picked by tap, Shift+1-8 (no spell cast: 1-6 alone stay the spell keys; Ctrl+digit does nothing), the wheel, [ ] and Q; help text says so; it sets what PUT places",
-		t_ok and k_ok and c_ok and w_ok and b_ok and help_ok and q_ok and Pack.HOT == 8, "t%s k%s c%s w%s b%s h%s q%s sel %d %s hand %s" % [t_ok, k_ok, c_ok, w_ok, b_ok, help_ok, q_ok, p.hot_sel, p.selected_item, hand0 == p.deck.hand])
+	var q_ok: bool = p.hot_sel == 3
+	# Shift+digit never touches the hotbar (Shift+7 / Shift+8 would have been slots 7 / 8; no spell sits on 7 / 8)
+	var sh := InputEventKey.new()
+	sh.keycode = KEY_SHIFT
+	sh.physical_keycode = KEY_SHIFT
+	sh.pressed = true
+	Input.parse_input_event(sh)
+	var s_ok := true
+	for kc: int in [KEY_7, KEY_8]:
+		var kd := InputEventKey.new()
+		kd.keycode = kc as Key
+		kd.physical_keycode = kc as Key
+		kd.shift_pressed = true
+		kd.pressed = true
+		Input.parse_input_event(kd)
+		await frames(1)
+		s_ok = s_ok and p.hot_sel == 3
+		var ku := kd.duplicate() as InputEventKey
+		ku.pressed = false
+		Input.parse_input_event(ku)
+		await frames(1)
+	var shu := sh.duplicate() as InputEventKey
+	shu.pressed = false
+	Input.parse_input_event(shu)
+	var src_ok := not FileAccess.get_file_as_string("res://scripts/main.gd").contains("event.shift_pressed and not event.ctrl_pressed")
+	check("pack: hotbar slot picked by tap, the wheel, [ ] and Q only; Ctrl / Shift + digit leave it alone (Shift is parry only); help text says so; it sets what PUT places",
+		t_ok and c_ok and w_ok and b_ok and help_ok and q_ok and s_ok and src_ok and Pack.HOT == 8, "t%s c%s w%s b%s h%s q%s s%s src%s sel %d %s hand %s" % [t_ok, c_ok, w_ok, b_ok, help_ok, q_ok, s_ok, src_ok, p.hot_sel, p.selected_item, hand0 == p.deck.hand])
 	# --- hit areas: the hotbar clears the card hand and every touch control (both hands, both sizes, stick / d-pad)
 	var TC: GDScript = tc.get_script()
 	var ov: Array = []

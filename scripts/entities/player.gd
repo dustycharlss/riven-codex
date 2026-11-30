@@ -231,8 +231,6 @@ func empower_mult() -> float:
 var input_locked := false   # a shop / bench panel is open: keys and pads go to the panel (tests still inject)
 
 func _pressed(a: String) -> bool:
-	if a.begins_with("spell_") and not _inject_press.has(a) and Input.is_key_pressed(KEY_SHIFT):
-		return false   # Shift+1-8 picks a hotbar slot, never casts (Chaz 11:54)
 	return _inject_press.has(a) or (not input_locked and Input.is_action_just_pressed(a))
 
 func _held(a: String) -> bool:
@@ -1026,7 +1024,7 @@ func pack(prefer := -1) -> Array:
 	Pack.sync(inventory, slots, cursor, hot_sel if prefer < 0 else prefer)
 	return slots
 
-## Pick hotbar slot `i` (tap, Shift+1-8, the wheel, [ ], Q): its item is what R / PUT places ("" = empty hand).
+## Pick hotbar slot `i` (tap, the wheel, [ ], Q / BLK): its item is what R / PUT places ("" = empty hand).
 func hot_select(i: int) -> void:
 	hot_sel = clampi(i, 0, Pack.HOT - 1)
 	var s: Dictionary = pack()[hot_sel]

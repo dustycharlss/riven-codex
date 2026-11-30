@@ -440,7 +440,7 @@ func save_all(quiet := false) -> void:
 		spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
 
 func _unhandled_input(event: InputEvent) -> void:
-	# hotbar (Chaz 11:54): the wheel and [ ] step, Shift+1-8 picks (1-6 alone stay the spell keys); no Ctrl combos
+	# hotbar (Chaz 12:48): the wheel and [ ] step; no modifier+digit combos (Shift is parry only, 1-6 the spell keys)
 	if player and not player.input_locked:
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			player.hot_step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
@@ -448,10 +448,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT] and not event.ctrl_pressed:
 			player.hot_step(-1 if event.physical_keycode == KEY_BRACKETLEFT else 1)
-			get_viewport().set_input_as_handled()
-			return
-		if event is InputEventKey and event.pressed and not event.echo and event.shift_pressed and not event.ctrl_pressed and event.physical_keycode >= KEY_1 and event.physical_keycode < KEY_1 + Pack.HOT:
-			player.hot_select(int(event.physical_keycode - KEY_1))
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:

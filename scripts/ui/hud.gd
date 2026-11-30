@@ -351,7 +351,7 @@ func chip_at(pos: Vector2) -> int:
 
 const HINT_Y := 102.0   # under the hotbar and the biome line
 const HINT_1 := "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry"
-const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/[ ] cycle · Shift+1-8 slot · V pack · E use · C craft · I room · Esc menu"
+const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/[ ] hotbar · V pack · E use · C craft · I room · Esc menu"
 
 ## Area (px) of the union of the footprint rects inside the view.
 func footprint_area(vs: Vector2, legacy := false) -> int:
