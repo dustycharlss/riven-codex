@@ -4082,6 +4082,29 @@ func _step6_touch(p: Player) -> void:
 					if draw.grow(7.99).intersects(hand_row) or draw.intersects(deck_plate):
 						ov.append(["dpad drawing", left])
 	check("touch: no button over the hand row or any card hit area (>= 8 px clear, all sizes / hands / d-pad) or the deck / disc plate; right cluster tucked in its corner (x >= 445, y >= 144, mirrored left-handed)", ov.is_empty() and corner_ok and not live.is_empty(), str(ov.slice(0, 6)))
+	# --- Squid's DODGE / PARRY / HVY art (10:13): real art (no placeholder label), 52 px native, pressed = its own
+	# steady brass-ring frame, nothing above 246 (Squid's touch_check.gd, re-done on our copies)
+	var art_bad: Array = []
+	for k: String in ["dodge", "parry", "heavy", "light", "cast", "use", "jump"]:
+		var b: TouchScreenButton = tc._buttons[k]
+		var idn: String = TC.SPEC[k][2]
+		var want := 64 if k == "jump" else 52
+		if idn == "" or b.get_node_or_null("Label") != null or b.texture_normal == null or b.texture_normal.get_size() != Vector2(want, want):
+			art_bad.append([k, "art"])
+			continue
+		var imn: Image = b.texture_normal.get_image()
+		var imp: Image = b.texture_pressed.get_image()
+		if imn.get_data() == imp.get_data():
+			art_bad.append([k, "pressed same"])
+		for im: Image in [imn, imp]:
+			for y in im.get_height():
+				for x in im.get_width():
+					var c := im.get_pixel(x, y)
+					if c.a > 0.0 and maxf(c.r, maxf(c.g, c.b)) * 255.0 > 246.5:
+						art_bad.append([k, "over 246"])
+						break
+	var atl := Image.load_from_file(ProjectSettings.globalize_path("res://assets/touch/touch_atlas.png"))
+	check("touch: Squid's DODGE / PARRY / HVY art wired (52 px native, own pressed frame, <= 246; atlas 512x344)", art_bad.is_empty() and atl.get_size() == Vector2i(512, 344), str(art_bad.slice(0, 6)))
 	# --- dead zone 18 %
 	var R: float = TC.STICK_R
 	var dz_ok: bool = TC.stick_dirs(Vector2(R * 0.17, 0)) == [false, false, false, false] and TC.stick_dirs(Vector2(0, R * 0.17)) == [false, false, false, false] \

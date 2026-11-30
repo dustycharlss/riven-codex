@@ -15,7 +15,8 @@
 ##    round frames at native size (the "Large" option grows the hit areas only, +15 %), left-handed mirror, nothing
 ##    above 246, the camera never reacts to touch. Nothing redraws per frame unless the stick / d-pad changes.
 ##  - Shows on touch devices and on any touch; hides when a key or a pad is used.
-## Art: assets/touch/single (Squid). HVY / DODGE / PARRY have no art yet: plum / brass placeholders with a cream label.
+## Art: assets/touch/single (Squid), all 7 action buttons incl. DODGE / PARRY / HVY (atlas row y 292, 2026-11-30 10:13).
+## The plum / brass placeholder disc remains only as a fallback for a missing file.
 extends CanvasLayer
 
 const JUMP_PX := 64.0
@@ -43,7 +44,7 @@ const ART := "res://assets/touch/single/"
 ## action -> [label, kind, Squid art id ("" = placeholder)]
 const SPEC := {
 	"jump": ["JUMP", "jump", "btn_jump"], "light": ["ATK", "btn", "btn_attack"], "cast": ["CAST", "btn", "btn_cast"],
-	"use": ["USE", "btn", "btn_use"], "dodge": ["DODGE", "btn", ""], "parry": ["PARRY", "btn", ""], "heavy": ["HVY", "btn", ""],
+	"use": ["USE", "btn", "btn_use"], "dodge": ["DODGE", "btn", "btn_dodge"], "parry": ["PARRY", "btn", "btn_parry"], "heavy": ["HVY", "btn", "btn_heavy"],
 	"pause": ["MENU", "small", "btn_pause"], "cycle_block": ["PACK", "small", "btn_inventory"],
 	"hand_craft": ["CRAFT", "small", "btn_craft"], "inspect_room": ["LOOK", "small", "btn_inspect"],
 	"move_left": ["", "dpad", ""], "move_right": ["", "dpad", ""], "move_up": ["", "dpad", ""], "move_down": ["", "dpad", ""],

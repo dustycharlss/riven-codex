@@ -2,7 +2,7 @@
  "atlas": "touch_atlas.png",
  "atlas_size": [
   512,
-  290
+  344
  ],
  "filter": "nearest",
  "draw_opacity": 0.55,
@@ -682,6 +682,168 @@
     96,
     96
    ]
+  },
+  {
+   "id": "btn_dodge_normal",
+   "piece": "btn_dodge",
+   "state": "normal",
+   "file": "single/btn_dodge_normal.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    0,
+    292,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_dodge_pressed",
+   "piece": "btn_dodge",
+   "state": "pressed",
+   "file": "single/btn_dodge_pressed.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    54,
+    292,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_parry_normal",
+   "piece": "btn_parry",
+   "state": "normal",
+   "file": "single/btn_parry_normal.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    108,
+    292,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_parry_pressed",
+   "piece": "btn_parry",
+   "state": "pressed",
+   "file": "single/btn_parry_pressed.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    162,
+    292,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_heavy_normal",
+   "piece": "btn_heavy",
+   "state": "normal",
+   "file": "single/btn_heavy_normal.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    216,
+    292,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_heavy_pressed",
+   "piece": "btn_heavy",
+   "state": "pressed",
+   "file": "single/btn_heavy_pressed.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    270,
+    292,
+    52,
+    52
+   ]
   }
  ],
  "layout_640x360": {
@@ -725,6 +887,18 @@
    616,
    24
   ],
-  "stick_knob_max_radius": 34
+  "stick_knob_max_radius": 34,
+  "btn_dodge": [
+   444,
+   300
+  ],
+  "btn_parry": [
+   466,
+   236
+  ],
+  "btn_heavy": [
+   514,
+   188
+  ]
  }
 }

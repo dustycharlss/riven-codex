@@ -356,8 +356,8 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
 - **Twigs** (`World.twig_art`, tiles 288-295 `twig/`): art-only decor on AIR / TRUNK cells round v7 crowns (branch_l/r, tuft_top,
   sprig_hang); no collision, saves and raid paths untouched; Squid's `_peer` patch applied.
 - **Touch** (`scripts/ui/touch_controls.gd`): floating stick (left 40 %, dead zone 18 %, base clamped at/above its rest row) or
-  d-pad (`DPAD_C`); right-thumb `CLUSTER` tucked in the bottom-right corner (JUMP 64 / ATTACK / CAST / USE 52 + placeholder
-  DODGE / PARRY / HVY), 8 px clear of the hand row, every card hit area and the deck plate (moves right of the hand
+  d-pad (`DPAD_C`); right-thumb `CLUSTER` tucked in the bottom-right corner (JUMP 64 / ATTACK / CAST / USE / DODGE / PARRY / HVY, all Squid art,
+  52 px), 8 px clear of the hand row, every card hit area and the deck plate (moves right of the hand
   left-handed); menu row 40 px; Squid's atlas at native
   size, 0.55 opacity, nearest; tap-to-select cards, tap tiles to mine / place, optional auto-aim. Settings > Comfort > Touch layout.
 - **Status** (`scripts/systems/status_set.gd`): haste / ward / empower / regen, slow / weaken / vulnerable / root / burn / poison;
