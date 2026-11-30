@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/weather_overcast_loop.ogg-c6f64d3433c0df26d26
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

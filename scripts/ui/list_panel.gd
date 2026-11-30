@@ -24,7 +24,7 @@ const PANEL := Vector2(360, 260)
 
 var skin := "shop"           # Squid's frame set: shop_* or bench_* (assets/ui)
 static var _ui: Dictionary = {}
-const ICON_ALIAS := {"cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit"}
+const ICON_ALIAS := {"cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit", "stone_wall": "cutstone"}
 
 static func ui_tex(name: String) -> Texture2D:
 	if not _ui.has(name):
@@ -85,11 +85,13 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", skinned if skinned else sb)
 	add_child(_panel)
 	_title = _label(Vector2(8, 4), 11, Color("#ffe0a8"))
-	_header = _label(Vector2(8, 22), 9, Color(0.9, 0.88, 0.82))
+	_header = _label(Vector2(10, 46), 9, Color(0.9, 0.88, 0.82))   # own row under the tabs (never clipped by them)
+	_header.size = Vector2(PANEL.x - 20, 14)
+	_header.clip_text = true
 	var close := _button("X", Vector2(PANEL.x - 44, 4), Vector2(40, 40))
 	close.pressed.connect(close_panel)
 	var sc := ScrollContainer.new()
-	sc.position = Vector2(8, 48)
+	sc.position = Vector2(8, 62)
 	sc.size = Vector2(PANEL.x - 16, 44 * 3 + 6)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_panel.add_child(sc)
@@ -137,6 +139,14 @@ func set_tabs(names: Array, x0: float) -> void:
 		var b := _button(t.capitalize(), Vector2(x0 + i * 74, 4), Vector2(72, 40))
 		b.toggle_mode = true
 		skin_button(b, skin + "_tab_idle", 8, skin + "_tab_active", skin + "_tab_idle")
+		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			if b.has_theme_stylebox_override(st):   # keep the 72x40 spec size with a 32 px icon inside
+				var sbt: StyleBox = b.get_theme_stylebox(st).duplicate()
+				sbt.content_margin_top = 4
+				sbt.content_margin_bottom = 4
+				sbt.content_margin_left = 6
+				sbt.content_margin_right = 4
+				b.add_theme_stylebox_override(st, sbt)
 		var ti := icon_tex("tab_" + t)
 		if ti:
 			b.icon = ti

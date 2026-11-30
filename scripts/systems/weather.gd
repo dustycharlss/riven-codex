@@ -43,7 +43,10 @@ func set_state(s: String, instant := false) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not active:
+		if Sfx.wx_level > 0.0:
+			Sfx.set_weather_bed(0.0)
 		return
+	Sfx.set_weather_bed(weight("overcast") + weight("ash_haze"))
 	state_t += delta
 	fade = minf(fade + delta / float(cfg().get("fade_s", 20)), 1.0)
 	if state_t >= duration:

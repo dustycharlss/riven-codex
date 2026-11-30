@@ -50,6 +50,7 @@ var enabled := true
 var furniture: Array = []           # bed, crafting_bench, extra chests, window, wall_lantern, banner, potted_fern
 var breach: RaidPiece = null        # wall tile(s) being breached (SLICE_GAPS §1)
 var breach_cells: Array = []
+var breach_cells_override := false   # tests: treat a synthetic frame column as a door face
 var path_blocked_s := 0.0
 var hold_t := -1.0                  # interact held on a piece (0.8 s = pack up)
 var hold_piece: RaidPiece = null
@@ -465,25 +466,38 @@ func _tick_channel(delta: float) -> void:
 static func breach_cfg() -> Dictionary:
 	return GameData.slice.get("wall_breach", {})
 
-## Wall cells for a hole: on the door's face, nearest the doorway first; never the floor or roof row, never a
-## window cell. A hole is ceil(32 / TILE) tiles tall so it reads the same at 16 and 32 px.
+## Breach cells (Chaz's call): only a FLOOR-LEVEL wall column on the door face, beside the door, so raiders walk in
+## next to it. Never above the door, never the doorway itself, never a window cell. Hole = ceil(32 / TILE) tiles tall.
+## The 16 px starter house has a 1-thick east wall whose floor-level cells ARE the doorway, so this is empty there
+## and raiders simply break the door (see the pass-4 notes: a framed door needs a layout decision).
 func breach_candidates() -> Array:
-	var x := door.cell.x
 	var fl := int(house.floor)
-	var roof := fl - int(house.h)
+	var hole_h := maxi(1, int(ceil(32.0 / World.TILE)))
 	var out: Array = []
-	var y := door.cell.y - 2
-	while y > roof:
-		var c := Vector2i(x, y)
-		var t := world.get_tile(c)
-		var windowed := false
-		for f: RaidPiece in furniture:
-			if f.kind == "window" and f.cell == c:
-				windowed = true
-		if (t == WorldGen.PLANK or t == WorldGen.CUTSTONE) and not windowed:
-			out.append(c)
-		y -= 1
+	for x in [door.cell.x - 1, door.cell.x + 1]:
+		if not on_lot(Vector2i(x, fl - 1)) or x < int(house.x0) or x > int(house.x0) + int(house.w) - 1:
+			continue
+		var col: Array = []
+		for dy in range(1, hole_h + 1):
+			var c := Vector2i(x, fl - dy)
+			var t := world.get_tile(c)
+			var windowed := false
+			for f: RaidPiece in furniture:
+				if f.kind == "window" and f.cell == c:
+					windowed = true
+			if (t == WorldGen.PLANK or t == WorldGen.CUTSTONE) and not windowed and c.y >= door.cell.y - 1:
+				col.append(c)
+		if col.size() == hole_h and _column_is_face(x):
+			out.append_array(col)
+			break
 	return out
+
+## A floor-level column is a door-face frame only if it separates outside from inside (air on both sides at floor).
+func _column_is_face(x: int) -> bool:
+	var fl := int(house.floor)
+	var inside := Vector2i(x - 1 if x > door.cell.x else x + 1, fl - 1)
+	var outside := Vector2i(x + 1 if x > door.cell.x else x - 1, fl - 1)
+	return breach_cells_override or (not world.is_solid_cell(inside) and not world.is_solid_cell(outside))
 
 func _tick_breach(delta: float) -> void:
 	if breach != null:
@@ -540,12 +554,7 @@ func _on_breach_broken(pc: RaidPiece) -> void:
 	walls_broken += breach_cells.size()
 	Sfx.play("raid_wall_break_stone" if pc.kind == "stone_wall" else "raid_wall_break_plank")
 	path_blocked_s = 0.0
-	# 16 px starter geometry: the door face has no floor-level wall, so the hole is cut above the doorway and
-	# the door is knocked out of its frame — the path to the chest opens (flagged for Chaz in the pass-3 notes).
-	if door.blocks():
-		door.hp = 0.0
-		door._update_collision()
-		door.queue_redraw()
+	# The door stays in its frame with its own HP (Chaz): the hole is a second way in beside it.
 	pc.queue_free()
 	breach = null
 	breach_cells = []
@@ -714,7 +723,10 @@ func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if int(inv.get(kind, 0)) <= 0:
 		return "Craft it at the bench"
 	if kind in DEF_KINDS:
-		return place_defence(kind, cell, inv, false)
+		var why_d := place_defence(kind, cell, inv, false)
+		if why_d == "":
+			_play_place(kind)
+		return why_d
 	if state == "active":
 		return "Not during a raid"
 	match kind:
@@ -753,9 +765,16 @@ func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 			if kind == "bed":
 				main.player.spawn_point = pc.rect().get_center() - Vector2(0, 8)   # latest bed = active spawn
 	_take(inv, kind, 1)
-	if Sfx.play("pack_place_stone" if kind.begins_with("stone") or kind in ["wall_lantern"] else "pack_place") < 0:
-		Sfx.play("defence_barricade_arm")
+	_play_place(kind)
 	return ""
+
+## Beans pack 5: stone variants for cutstone / stone-upgrade pieces (stone door, stone wall, ward totem, lantern).
+static func is_stone_piece(kind: String) -> bool:
+	return kind.begins_with("stone") or kind in ["ward_totem", "wall_lantern"]
+
+func _play_place(kind: String) -> void:
+	if Sfx.play("pack_place_stone" if is_stone_piece(kind) else "pack_place") < 0:
+		Sfx.play("defence_barricade_arm")
 
 func _wall_cell_near(cell: Vector2i, plank_only: bool) -> Vector2i:
 	var walls := house_wall_cells()
@@ -855,7 +874,7 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 		defences.erase(pc)
 		furniture.erase(pc)
 		pc.queue_free()
-	if Sfx.play("pack_up_stone" if pc.kind.begins_with("stone") or pc.kind in ["ward_totem", "wall_lantern"] else "pack_up") < 0:
+	if Sfx.play("pack_up_stone" if is_stone_piece(pc.kind) else "pack_up") < 0:
 		Sfx.play("ui_click")
 	return ""
 

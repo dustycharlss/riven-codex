@@ -747,6 +747,17 @@ func _run() -> void:
 	var wc := Weather.cfg()
 	check("relentless weather: overcast greys the light", wx.active and wx.weight("overcast") == 1.0 and wx.tint().r < 0.9)
 	check("weather caps: clouds <=8 px/s @<=0.35, <=8 motes @<=12 px/s, veil <=0.2, no combat modifiers", float(wc.cloud_drift_px_s) <= 8 and float(wc.overcast_cloud_opacity) <= 0.35 and int(wc.mote_max) <= 8 and float(wc.mote_speed_px_s) <= 12 and float(wc.haze_veil_opacity) <= 0.2 and not bool(wc.combat_modifiers))
+	await frames(2)
+	check("weather bed: overcast loop plays on the 2nd ambience layer under the biome loop", Sfx.weather_bed_playing() and Sfx.wx_level > 0.99 and Sfx.ambience_name() != "weather_overcast_loop")
+	wx.set_state("ash_haze")
+	await frames(60)
+	check("weather bed stays on through ash haze (same loop, cross-fade keeps level)", Sfx.weather_bed_playing() and Sfx.wx_level > 0.99, "%.3f" % Sfx.wx_level)
+	wx.set_state("clear")
+	await frames(60)
+	var lvl_mid := Sfx.wx_level
+	wx.set_state("clear", true)
+	await frames(2)
+	check("weather bed fades with the 20 s weather fade, stops at clear", lvl_mid < 1.0 and lvl_mid > 0.9 and not Sfx.weather_bed_playing(), "%.3f" % lvl_mid)
 	wx.set_state("ash_haze")
 	await frames(60)
 	check("weather cross-fades slowly (20 s)", wx.weight("ash_haze") > 0.0 and wx.weight("ash_haze") < 0.1, "%.3f" % wx.weight("ash_haze"))
@@ -766,6 +777,8 @@ func _run() -> void:
 	check("weather motes hidden by the F6 toggle and by Reduce motion; clouds stay but stop drifting", vis_on and not vis_toggle and not vis_rm and clouds_rm)
 	check("Squid weather + sky layers wired (assets/weather, assets/sky)", Weather.tex("overcast_near") != null and Weather.tex("ash_motes") != null and main.backdrop.sky("sky_night_band") != null and main.backdrop.sky("moon_disc") != null)
 	wx.setup("standard", 3)
+	await frames(2)
+	check("weather bed off for Standard", not Sfx.weather_bed_playing())
 	# --- Peddler shop
 	check("shop prices: sell 40% floor, min 1 if buy>=3; dirt/wood 0; pages/kit unsellable", Shop.sell_price("stone") == 1 and Shop.sell_price("cutstone") == 2 and Shop.sell_price("ember_ore") == 4 and Shop.sell_price("dirt") == 0 and Shop.sell_price("wood") == 0 and Shop.sell_price("cinder_snap") == -1 and Shop.sell_price("stone_door_kit") == -1 and Shop.sell_price("ward_key") == -1)
 	var stock := Shop.stock_of(main.world, shop_key)
@@ -870,32 +883,82 @@ func _run() -> void:
 	Input.action_release("interact")
 	await frames(2)
 	check("holding interact 0.8 s packs the piece", not rd.defences.has(hb), "hold_t=%.2f done=%s piece=%s near=%s" % [rd.hold_t, rd.hold_done, rd.hold_piece, rd._piece_near(p)])
-	# --- wall breaching (SLICE_GAPS §1)
+	# --- wall breaching (SLICE_GAPS §1 + Chaz's call: floor-level frame column beside the door, never above it)
+	var above_door := Vector2i(rd.door.cell.x, rd.door.cell.y - 2)
+	var above_tile: int = main.world.get_tile(above_door)
+	check("starter 16 px house: no floor-level frame column -> no breach, nothing cut above the door", rd.breach_candidates().is_empty() and not rd.try_start_breach() and main.world.get_tile(above_door) == above_tile)
+	var fx := rd.door.cell.x - 1   # synthetic frame column beside the door (test only)
+	var frame_cells: Array = [Vector2i(fx, fl - 1), Vector2i(fx, fl - 2)]
+	for c: Vector2i in frame_cells:
+		main.world.set_tile(c, WorldGen.PLANK)
+	rd.breach_cells_override = true
 	var cand := rd.breach_candidates()
-	var saved_tiles := {}
-	for c: Vector2i in cand:
-		saved_tiles[c] = main.world.get_tile(c)
+	check("breach candidates = the 2 floor-level frame tiles beside the door (ceil(32/TILE))", cand.size() == 2 and cand.has(frame_cells[0]) and cand.has(frame_cells[1]), str(cand))
 	rd.walls_broken = RaidDirector.wall_break_cap(rd.house_wall_tiles())
 	check("breach refused at the wall-break cap", not rd.try_start_breach() and rd.breach == null)
 	rd.walls_broken = 0
+	var door_hp0: float = rd.door.hp
 	var started := rd.try_start_breach()
-	check("breach: hole of ceil(32/TILE) wall tiles on the door face", started and rd.breach != null and rd.breach_cells.size() == mini(2, cand.size()) and rd.breach.kind == "plank_wall", "%s %s" % [cand, rd.breach_cells])
+	check("breach starts on the floor-level frame column (plank_wall, 1x2)", started and rd.breach != null and rd.breach.kind == "plank_wall" and rd.breach.size_tiles == Vector2i(1, 2) and rd.breach.cell == frame_cells[0])
 	if rd.breach:
-		var bcells: Array = rd.breach_cells.duplicate()
+		Sfx.history.clear()
 		rd.breach.take_damage(9999.0)
 		await frames(2)
-		var holes := 0
-		for c: Vector2i in bcells:
-			if main.world.get_tile(c) == WorldGen.AIR:
-				holes += 1
-		check("breach broken: tiles cleared, walls_broken counted, door knocked free", holes == bcells.size() and rd.walls_broken == bcells.size() and rd.breach == null and not rd.door.blocks() and Sfx.history.has("raid_wall_break_plank"))
-	for c: Vector2i in saved_tiles.keys():
+		check("breach broken: frame tiles cleared, walls_broken += 2, door stays in its frame with its own HP", main.world.get_tile(frame_cells[0]) == WorldGen.AIR and main.world.get_tile(frame_cells[1]) == WorldGen.AIR and rd.walls_broken == 2 and rd.breach == null and rd.door.blocks() and rd.door.hp == door_hp0 and main.world.get_tile(above_door) == above_tile and Sfx.history.has("raid_wall_break_plank"))
+	for c: Vector2i in frame_cells:
 		main.world.set_tile(c, WorldGen.CUTSTONE)
-	rd.door.repair()
-	check("Standard: stone walls only dent (no breach)", not rd.try_start_breach())
-	for c: Vector2i in saved_tiles.keys():
-		main.world.set_tile(c, int(saved_tiles[c]))
+	check("Standard: stone frame only dents (no breach)", not rd.try_start_breach())
+	for c: Vector2i in frame_cells:
+		main.world.set_tile(c, WorldGen.AIR)
+	rd.breach_cells_override = false
 	rd.walls_broken = 0
+	rd.door.take_damage(9999.0)
+	check("raiders can still just break the door", not rd.door.blocks())
+	rd.door.repair()
+	# --- clock_dusk: once at clock_s 660, never repeating
+	var ck: WorldClock = main.clock
+	var rings0: int = ck.dusk_rings
+	ck.clock_s = WorldClock.dusk_start() - 0.5
+	ck.advance(1.0)
+	var r1 := ck.dusk_rings
+	ck.advance(30.0)
+	ck.clock_s = WorldClock.dusk_start() - 0.5   # clock set back inside the same day
+	ck.advance(1.0)
+	var r2 := ck.dusk_rings
+	ck.clock_s = WorldClock.cycle() - 0.5
+	ck.advance(1.0)   # dawn wrap: no bell
+	var r3 := ck.dusk_rings
+	ck.clock_s = WorldClock.dusk_start() - 0.5
+	ck.advance(1.0)   # next day's dusk rings again
+	check("clock_dusk: once at 660, never repeats that day, silent at dawn, once next dusk", is_equal_approx(WorldClock.dusk_start(), 660.0) and r1 == rings0 + 1 and r2 == r1 and r3 == r1 and ck.dusk_rings == r1 + 1, "%d %d %d %d %d" % [rings0, r1, r2, r3, ck.dusk_rings])
+	# --- Beans pack 5 mapping
+	check("Downbeat: cast_01/02 at cast start (no spell_arcane), cue_01/02 on the card cue", String(Sfx.card_sounds.get("downbeat", "")) == "spell_downbeat_cast" and Sfx.variations("spell_downbeat_cue").size() == 2)
+	Sfx.history.clear()
+	p.inventory["barricade"] = 1
+	rd.place_kit("barricade", Vector2i(rd.door.cell.x + 6, fl - 1), p.inventory)
+	var pb: RaidPiece = rd.defences.back()
+	var placed_snd := Sfx.history.has("pack_place")
+	Sfx.history.clear()
+	rd.pack_up(pb, p.inventory)
+	var up_snd := Sfx.history.has("pack_up")
+	Sfx.history.clear()
+	p.inventory["ward_totem"] = 1
+	rd.place_kit("ward_totem", Vector2i(rd.door.cell.x + 6, fl - 1), p.inventory)
+	var pw: RaidPiece = rd.defences.back()
+	var stone_place := Sfx.history.has("pack_place_stone")
+	Sfx.history.clear()
+	rd.pack_up(pw, p.inventory)
+	check("pack_place on placement, pack_up on pack; _stone variants for stone/upgrade pieces", placed_snd and up_snd and stone_place and Sfx.history.has("pack_up_stone") and RaidDirector.is_stone_piece("stone_wall") and not RaidDirector.is_stone_piece("plank_door"))
+	check("stone_wall row icon = Squid's cutstone (HOLD alias), not a colour slot", ListPanel.icon_tex("stone_wall") != null and ListPanel.icon_tex("stone_wall") == ListPanel.icon_tex("cutstone"))
+	main.bench_ui.open_bench()
+	await frames(2)
+	var hdr: Label = main.bench_ui._header
+	var tab_bottom := 0.0
+	for tb: Button in main.bench_ui._tab_btns.values():
+		tab_bottom = maxf(tab_bottom, tb.position.y + tb.size.y)
+	check("bench material row sits below the tabs (not clipped)", hdr.position.y >= tab_bottom and hdr.size.x >= 300.0, "%s vs %.0f" % [hdr.position, tab_bottom])
+	main.bench_ui.close_panel()
+	await frames(2)
 	# --- trader HP / defence
 	var base_hp := float(GameData.slice.trader_raid.get("hp", 80))
 	check("trader HP 80 x tier (1 / 1.35 / 1.8)", is_equal_approx(tn3.max_hp, base_hp * [1.0, 1.35, 1.8][clampi(tn3.tier, 0, 2)]))

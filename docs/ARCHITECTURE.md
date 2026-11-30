@@ -75,10 +75,11 @@
 ## Slice gaps (SLICE_GAPS.md → data/slice.json, paste-ready blocks)
 - **Wall breach** (`RaidDirector._tick_breach / try_start_breach`): door blocks + a raider attacking the door/barricade for
   `path_blocked_s` (8 s) → starters (cinderhide/keywarden; pitchurn adds damage; glasschoir never) hit a `plank_wall` /
-  `stone_wall` RaidPiece promoted over the wall cells. Cap `wall_break_cap(house_wall_tiles())`; Standard/Hard stone walls
-  only dent (no breach). **16 px interpretation:** the starter house has no floor-level wall on the door face, so the hole is
-  cut in the ceil(32/TILE)=2 wall tiles directly above the doorway and the door is knocked out of its frame (door hp → 0) so
-  the path opens — flag for Chaz. Enemies get +64 px vertical leniency on `*_wall` targets.
+  `stone_wall` RaidPiece over a **floor-level frame column beside the door** (Chaz's call; ceil(32/TILE) = 2 tiles). Never
+  above the door; the door stays in its frame with its own HP and raiders can always just break it. Cap
+  `wall_break_cap(house_wall_tiles())`; Standard/Hard stone only dents. **Open layout question:** in side view a column beside
+  a 1-thick wall's door is in series with it (the player could not get in either), so the 16 px starter house still has no
+  frame column and raiders break the door; breach logic is tested on a synthetic frame (`breach_cells_override`).
 - **Pack-up** (`pack_up`, hold E 0.8 s): `RaidPiece.refund_for` 100/50/25% (floor, min 1 if cost ≥2). Only barricades during a
   raid (not mid-hit), never the last bed, chests only when empty. Door / core chest leave a `removed` slot (a gap) until a
   new kit is placed. House wall tiles are still "packed" by mining (tile grid undecided).
@@ -102,10 +103,13 @@
   No lightning/flash/camera. Standard/Hard: off.
 - **Downbeat** (cards.json from cards.proposed.json): arcane, cost 2, `tempo_slam` 16 dmg / 20 poise in a 32×28 front box,
   cue +1 charge. Taught by the Embercantor win (`NaveArena._on_won`, once).
-- UI art: Squid's 9-slice panels/buttons/tabs/rows (`assets/ui`) + 32 px icons (`assets/icons`, stone_wall has no icon yet
-  → colour slot). SFX: Beans' shop_/craft_/pack_(stone)/trader_/clock_dusk/spell_downbeat_* wired with ui_click fallbacks.
-- Not wired: `ghost/` placement ghosts (32 px tile-grid art — tile size undecided), `weather_overcast_loop` ambience
-  (copied, no second ambience player yet), house/defence/stone-door tile art (16 px placeholders stay).
+- UI art: Squid's 9-slice panels/buttons/tabs/rows (`assets/ui`) + 32 px icons (`assets/icons`; stone_wall uses Squid's `cutstone` per
+  the icons README HOLD alias). SFX: Beans pack 5 per its README — spell_downbeat_cast at cast start / _cue on the ±4 f card cue, shop_open/close/buy/sell,
+  craft_succeed/fail, pack_up at hold end, pack_place on placement (incl. defences), `_stone` for stone/ward/lantern pieces,
+  trader_bolt/hurt/downed (no death sound), clock_dusk once per dusk at 660. Menu plays `menu_loop` (−24 LUFS; m18 not shipped).
+- Ambience: second player `Sfx._wx` plays `weather_overcast_loop` (Loop on) at −7 dB × weather weight under the biome loop for
+  both overcast and ash haze, so it cross-fades with the 20 s weather fades; off for Standard/Hard.
+- Not wired: `ghost/` placement ghosts (32 px tile-grid art — tile size undecided), house/defence/stone-door tile art (16 px placeholders stay).
 
 ## Audio
 Buses (`default_bus_layout.tres`): Master → SFX → Combat (→ Tells) | Spells | Foley | Voice | Boss; UI and Ambience are
@@ -124,4 +128,4 @@ hit-stop is animation-only. Framing is set by internal resolution (640×360), ne
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 188 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 200 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

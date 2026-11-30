@@ -218,7 +218,7 @@ func _physics_process(_d: float) -> void:
 					panel.select(String(rs[1].id))
 			if frame == 70:
 				_save()
-		"breach":   # raider broke the wall above the doorway (placeholder plank crack art; 16 px grid)
+		"breach":   # night raid at the door: frame-column breach only where a floor-level frame exists (16 px grid)
 			var rd3: RaidDirector = main.raids
 			var dx3: int = rd3.door.cell.x
 			var fl3 := int(rd3.house.floor)
@@ -245,9 +245,11 @@ func _physics_process(_d: float) -> void:
 				for e: Enemy in rd3.raiders:
 					e.global_position = Vector2((dx3 + 2 + k * 2) * World.TILE, fl3 * World.TILE - e.SIZE.y * 0.5 - 1)
 					k += 1
-				rd3.try_start_breach()
-			if frame == 60 and rd3.breach:
-				rd3.breach.take_damage(rd3.breach.max_hp * 0.7)
+				rd3.try_start_breach()   # 16 px starter house has no floor-level frame column: no hole, never above the door
+			if frame == 60:
+				if rd3.breach:
+					rd3.breach.take_damage(rd3.breach.max_hp * 0.7)
+				rd3.door.take_damage(rd3.door.max_hp * 0.5)   # raiders just break the door (it keeps its own HP)
 			if frame == 110:
 				_save()
 		"downbeat":   # Embercantor reward card: arcane tempo slam

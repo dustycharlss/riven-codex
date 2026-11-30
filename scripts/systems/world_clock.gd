@@ -3,6 +3,9 @@
 class_name WorldClock
 extends Node
 
+var day_index := 0
+var dusk_rung_day := -1
+var dusk_rings := 0
 signal day_began   # crossing from night into day (Peddler restock)
 
 var clock_s := 120.0   # new worlds start mid-morning
@@ -77,10 +80,13 @@ func advance(delta: float) -> void:
 	if clock_s >= cycle():
 		clock_s = fposmod(clock_s, cycle())
 	if before > clock_s:
+		day_index += 1
 		day_began.emit()
 	var dusk0 := dusk_start()
-	if before < dusk0 and clock_s >= dusk0:
-		Sfx.play("clock_dusk")   # Beans' soft dusk cue (one-shot, UI bus)
+	if before < dusk0 and clock_s >= dusk0 and dusk_rung_day != day_index:
+		dusk_rung_day = day_index   # once per dusk: setting the clock back and re-crossing 660 never re-rings
+		dusk_rings += 1
+		Sfx.play("clock_dusk")   # Beans' soft dusk bell at clock_s 660 (one-shot, UI bus; never at dawn)
 
 func _physics_process(delta: float) -> void:
 	advance(delta)

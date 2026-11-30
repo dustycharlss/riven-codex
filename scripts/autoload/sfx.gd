@@ -18,6 +18,10 @@ var prefix_buses: Dictionary = {}
 var history: Array = []           # last events played (tests / debugging)
 var _amb: AudioStreamPlayer
 var _amb_name := ""
+var _wx: AudioStreamPlayer          # second ambience layer: Relentless weather bed under the biome loop
+var wx_level := 0.0                 # 0..1, follows the weather cross-fade
+const WX_BED := "res://assets/ambience/weather_overcast_loop.ogg"
+const WX_DB := -7.0                 # -24 LUFS file, ducked ~3 dB under the biome loop (-4)
 const BUSES := [["SFX", "Master"], ["Combat", "SFX"], ["Tells", "Combat"], ["Spells", "SFX"], ["Foley", "SFX"], ["Voice", "SFX"], ["Boss", "SFX"], ["UI", "Master"], ["Ambience", "Master"]]
 
 func _ready() -> void:
@@ -37,6 +41,9 @@ func _ready() -> void:
 	_amb = AudioStreamPlayer.new()
 	_amb.bus = "Ambience"
 	add_child(_amb)
+	_wx = AudioStreamPlayer.new()
+	_wx.bus = "Ambience"
+	add_child(_wx)
 
 ## Fallback if the project bus layout failed to load (keeps headless tests safe).
 func _ensure_buses() -> void:
@@ -120,6 +127,30 @@ func set_ambience(name: String, volume_db := -4.0) -> void:
 	_amb.volume_db = volume_db
 	_amb.play()
 
+## Weather bed level (0..1, linear): the same overcast loop sits under both overcast and ash haze; the 20 s weather
+## fade drives the volume, so it cross-fades with the visuals. 0 stops the player (keeps its stream for a resume).
+func set_weather_bed(level: float) -> void:
+	wx_level = clampf(level, 0.0, 1.0)
+	if _wx == null:
+		return
+	if wx_level <= 0.001:
+		if _wx.playing:
+			_wx.stop()
+		return
+	if _wx.stream == null:
+		if not ResourceLoader.exists(WX_BED):
+			return
+		var st: AudioStream = load(WX_BED)
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = true
+		_wx.stream = st
+	_wx.volume_db = WX_DB + linear_to_db(wx_level)
+	if not _wx.playing:
+		_wx.play()
+
+func weather_bed_playing() -> bool:
+	return _wx != null and _wx.playing
+
 func ambience_name() -> String:
 	return _amb_name
 
@@ -142,3 +173,7 @@ func _exit_tree() -> void:
 	if _amb:
 		_amb.stop()
 		_amb.stream = null
+	if _wx:
+		_wx.stop()
+		_wx.stream = null
+	wx_level = 0.0

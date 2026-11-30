@@ -18,6 +18,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = UiKit.make_theme()
 	args = UiKit.user_args()
+	Sfx.set_weather_bed(0.0)
+	Sfx.set_ambience("menu_loop")   # Beans: the -24 LUFS menu_loop is the default (menu_loop_m18 is the alternate)
 	var shot := String(args.get("shot", ""))
 	if shot == "select" or shot == "worlds":
 		_seed_demo_characters()
