@@ -3099,6 +3099,7 @@ func _render_pass(p: Player, w: World) -> void:
 	Settings.haze = true
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
 	await _refine_step2(p, w)
+	_user_tiles_tests(w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3157,6 +3158,43 @@ func _non_flat(img: Image) -> int:
 			if _cdist(img.get_pixel(x, y), TilesetBuilder.FLAT_NORMAL) > 0.04:
 				n += 1
 	return n
+
+## The user's repainted terrain (13:05): forest rows 0-2 and cave rows 3-5 replaced in place, tan ruin cobble appended
+## as rows 37-39 and drawn (visual only) on Cutstone-biome surface cutstone.
+func _user_tiles_tests(w: World) -> void:
+	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
+	var js: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tiles/riven_tiles_32.json"))
+	var names := {}
+	for t: Dictionary in js.tiles:
+		names[String(t.name)] = Vector2i(int(t.atlas_coords[0]), int(t.atlas_coords[1]))
+	var hot := 0
+	for y in range(0, 6 * 32) + range(37 * 32, 40 * 32):
+		for x in 256:
+			var col := sheet.get_pixel(x, y)
+			if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+				hot += 1
+	check("user tiles: atlas grew to 40 rows (1280 px) with ruin/* names at rows 37-39; forest / cave keep ids 0-47; no replaced or new pixel above 246", sheet.get_height() == 1280 and int(js.rows) == 40 and names.get("ruin/fill_a") == Vector2i(0, 37) and names.get("ruin/foot_21_l") == Vector2i(7, 39) and names.get("forest/fill_a") == Vector2i(0, 0) and names.get("cave/fill_a") == Vector2i(0, 3) and hot == 0, "h=%d hot=%d" % [sheet.get_height(), hot])
+	var nm := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32_n.png"))
+	var em := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32_e.png"))
+	var atl := TilesetBuilder.atlas_image()
+	check("user tiles: normal / emissive maps match the 1280 px atlas; the runtime atlas has the ruin column filled", nm.get_height() == 1280 and em.get_height() == 1280 and TilesetBuilder.ATLAS_COUNT > TilesetBuilder.RUIN_COL and not atl.get_region(Rect2i(TilesetBuilder.RUIN_COL * 32, 0, 32, 96)).is_invisible())
+	var ruin := Vector2i(-1, -1)
+	var other := Vector2i(-1, -1)
+	for x in w.gen.width:
+		for y in range(maxi(0, int(w.gen.surface[x]) - 6), int(w.gen.surface[x]) + 2):
+			if w.gen.get_t(x, y) != WorldGen.CUTSTONE:
+				continue
+			if ruin.x < 0 and w.is_ruin_cell(Vector2i(x, y)):
+				ruin = Vector2i(x, y)
+	for y in range(w.gen.height - 1, 0, -1):
+		for x in range(0, w.gen.width, 7):
+			if other.x < 0 and w.gen.get_t(x, y) == WorldGen.CUTSTONE and not w.is_ruin_cell(Vector2i(x, y)):
+				other = Vector2i(x, y)
+	var rc := w._coord(ruin, WorldGen.CUTSTONE) if ruin.x >= 0 else Vector2i(-1, -1)
+	var oc := w._coord(other, WorldGen.CUTSTONE) if other.x >= 0 else Vector2i(4, 0)
+	var sum := w.gen.checksum()
+	w._coord(ruin, WorldGen.CUTSTONE)
+	check("user tiles: surface-ruin cutstone draws in the tan ruin column, other cutstone keeps Squid's; the tile id (and so collision, saves, checksum) is unchanged", ruin.x >= 0 and rc.x == TilesetBuilder.RUIN_COL and oc.x == WorldGen.CUTSTONE and w.gen.get_t(ruin.x, ruin.y) == WorldGen.CUTSTONE and w.gen.checksum() == sum, "%s %s %s %s" % [ruin, rc, other, oc])
 
 ## Squid's refine step 2 (tiles): variants on the hash hooks, dug back walls, normal / emissive maps, parallax, LUTs,
 ## mining cursor, the lit sun with its highlight cap, lights over normal maps.

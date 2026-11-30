@@ -171,3 +171,6 @@ or fix the `ext_resource` path.
 See `hero-modular/README.md` — modular paper doll per `docs/design/CHARACTER_CREATOR.md` §9: 64×64 frames, pivot (32,56),
 4-grey index layers (R 0/85/170/255 → `c0…c3` from `stops4`, 4-stop confirmed), all 53 variants × 8 clips, 3 body types
 (body-type subfolder with standard fallback, confirmed), every palette. Eye whites and a weapon/focus layer are deferred.
+
+## User repaint (2026-11-30)
+Rows 0-2 (forest) and 3-5 (cave) are the user's repainted sheets; rows 37-39 are the user's tan ruin cobble (`ruin/*`, ids 296-319), drawn on Cutstone-biome surface ruins via runtime column 17 (TilesetBuilder.RUIN_COL). The pre-swap atlas is in `pre_user_swap/`; slot mapping in `docs/design/user_tiles_mapping.md`.

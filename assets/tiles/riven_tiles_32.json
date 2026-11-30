@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 37,
+ "rows": 40,
  "tiles": [
   {
    "id": 0,
@@ -20,7 +20,8 @@
     "top_right_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 1,
@@ -39,7 +40,8 @@
     "top_right_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 2,
@@ -55,7 +57,8 @@
     "right_side",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 3,
@@ -71,7 +74,8 @@
     "right_side",
     "top_left_corner",
     "top_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 4,
@@ -87,7 +91,8 @@
     "right_side",
     "top_right_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 5,
@@ -103,7 +108,8 @@
     "left_side",
     "top_left_corner",
     "bottom_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 6,
@@ -117,7 +123,8 @@
     "bottom_side",
     "right_side",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 7,
@@ -131,7 +138,8 @@
     "bottom_side",
     "left_side",
     "bottom_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 8,
@@ -145,7 +153,8 @@
     "top_side",
     "right_side",
     "top_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 9,
@@ -159,7 +168,8 @@
     "top_side",
     "left_side",
     "top_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 10,
@@ -177,7 +187,8 @@
     "top_right_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 11,
@@ -195,7 +206,8 @@
     "top_left_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 12,
@@ -213,7 +225,8 @@
     "top_left_corner",
     "top_right_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 13,
@@ -231,7 +244,8 @@
     "top_left_corner",
     "top_right_corner",
     "bottom_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 14,
@@ -239,7 +253,8 @@
     6,
     1
    ],
-   "name": "forest/slope45_r"
+   "name": "forest/slope45_r",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 15,
@@ -247,7 +262,8 @@
     7,
     1
    ],
-   "name": "forest/slope45_l"
+   "name": "forest/slope45_l",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 16,
@@ -255,7 +271,8 @@
     0,
     2
    ],
-   "name": "forest/slope21_r_lo"
+   "name": "forest/slope21_r_lo",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 17,
@@ -263,7 +280,8 @@
     1,
     2
    ],
-   "name": "forest/slope21_r_hi"
+   "name": "forest/slope21_r_hi",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 18,
@@ -271,7 +289,8 @@
     2,
     2
    ],
-   "name": "forest/slope21_l_hi"
+   "name": "forest/slope21_l_hi",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 19,
@@ -279,7 +298,8 @@
     3,
     2
    ],
-   "name": "forest/slope21_l_lo"
+   "name": "forest/slope21_l_lo",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 20,
@@ -287,7 +307,8 @@
     4,
     2
    ],
-   "name": "forest/foot_45_r"
+   "name": "forest/foot_45_r",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 21,
@@ -295,7 +316,8 @@
     5,
     2
    ],
-   "name": "forest/foot_45_l"
+   "name": "forest/foot_45_l",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 22,
@@ -303,7 +325,8 @@
     6,
     2
    ],
-   "name": "forest/foot_21_r"
+   "name": "forest/foot_21_r",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 23,
@@ -311,7 +334,8 @@
     7,
     2
    ],
-   "name": "forest/foot_21_l"
+   "name": "forest/foot_21_l",
+   "art": "user repaint 2026-11-30 (riven_dirt_user.jpg)"
   },
   {
    "id": 24,
@@ -330,7 +354,8 @@
     "top_right_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 25,
@@ -349,7 +374,8 @@
     "top_right_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 26,
@@ -365,7 +391,8 @@
     "right_side",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 27,
@@ -381,7 +408,8 @@
     "right_side",
     "top_left_corner",
     "top_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 28,
@@ -397,7 +425,8 @@
     "right_side",
     "top_right_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 29,
@@ -413,7 +442,8 @@
     "left_side",
     "top_left_corner",
     "bottom_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 30,
@@ -427,7 +457,8 @@
     "bottom_side",
     "right_side",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 31,
@@ -441,7 +472,8 @@
     "bottom_side",
     "left_side",
     "bottom_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 32,
@@ -455,7 +487,8 @@
     "top_side",
     "right_side",
     "top_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 33,
@@ -469,7 +502,8 @@
     "top_side",
     "left_side",
     "top_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 34,
@@ -487,7 +521,8 @@
     "top_right_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 35,
@@ -505,7 +540,8 @@
     "top_left_corner",
     "bottom_left_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 36,
@@ -523,7 +559,8 @@
     "top_left_corner",
     "top_right_corner",
     "bottom_right_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 37,
@@ -541,7 +578,8 @@
     "top_left_corner",
     "top_right_corner",
     "bottom_left_corner"
-   ]
+   ],
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 38,
@@ -549,7 +587,8 @@
     6,
     4
    ],
-   "name": "cave/slope45_r"
+   "name": "cave/slope45_r",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 39,
@@ -557,7 +596,8 @@
     7,
     4
    ],
-   "name": "cave/slope45_l"
+   "name": "cave/slope45_l",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 40,
@@ -565,7 +605,8 @@
     0,
     5
    ],
-   "name": "cave/slope21_r_lo"
+   "name": "cave/slope21_r_lo",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 41,
@@ -573,7 +614,8 @@
     1,
     5
    ],
-   "name": "cave/slope21_r_hi"
+   "name": "cave/slope21_r_hi",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 42,
@@ -581,7 +623,8 @@
     2,
     5
    ],
-   "name": "cave/slope21_l_hi"
+   "name": "cave/slope21_l_hi",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 43,
@@ -589,7 +632,8 @@
     3,
     5
    ],
-   "name": "cave/slope21_l_lo"
+   "name": "cave/slope21_l_lo",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 44,
@@ -597,7 +641,8 @@
     4,
     5
    ],
-   "name": "cave/foot_45_r"
+   "name": "cave/foot_45_r",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 45,
@@ -605,7 +650,8 @@
     5,
     5
    ],
-   "name": "cave/foot_45_l"
+   "name": "cave/foot_45_l",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 46,
@@ -613,7 +659,8 @@
     6,
     5
    ],
-   "name": "cave/foot_21_r"
+   "name": "cave/foot_21_r",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 47,
@@ -621,7 +668,8 @@
     7,
     5
    ],
-   "name": "cave/foot_21_l"
+   "name": "cave/foot_21_l",
+   "art": "user repaint 2026-11-30 (riven_cobble_mossy_caves_user.jpg)"
   },
   {
    "id": 48,
@@ -4067,6 +4115,222 @@
    ],
    "probability": 0.0,
    "note": "hanging sprigs: hang under the crown cell above it (2nd variant); canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 296,
+   "atlas_coords": [
+    0,
+    37
+   ],
+   "name": "ruin/fill_a",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 297,
+   "atlas_coords": [
+    1,
+    37
+   ],
+   "name": "ruin/fill_b",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 298,
+   "atlas_coords": [
+    2,
+    37
+   ],
+   "name": "ruin/edge_n",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 299,
+   "atlas_coords": [
+    3,
+    37
+   ],
+   "name": "ruin/edge_s",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 300,
+   "atlas_coords": [
+    4,
+    37
+   ],
+   "name": "ruin/edge_w",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 301,
+   "atlas_coords": [
+    5,
+    37
+   ],
+   "name": "ruin/edge_e",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 302,
+   "atlas_coords": [
+    6,
+    37
+   ],
+   "name": "ruin/outer_nw",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 303,
+   "atlas_coords": [
+    7,
+    37
+   ],
+   "name": "ruin/outer_ne",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 304,
+   "atlas_coords": [
+    0,
+    38
+   ],
+   "name": "ruin/outer_sw",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 305,
+   "atlas_coords": [
+    1,
+    38
+   ],
+   "name": "ruin/outer_se",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 306,
+   "atlas_coords": [
+    2,
+    38
+   ],
+   "name": "ruin/inner_nw",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 307,
+   "atlas_coords": [
+    3,
+    38
+   ],
+   "name": "ruin/inner_ne",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 308,
+   "atlas_coords": [
+    4,
+    38
+   ],
+   "name": "ruin/inner_sw",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 309,
+   "atlas_coords": [
+    5,
+    38
+   ],
+   "name": "ruin/inner_se",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 310,
+   "atlas_coords": [
+    6,
+    38
+   ],
+   "name": "ruin/slope45_r",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 311,
+   "atlas_coords": [
+    7,
+    38
+   ],
+   "name": "ruin/slope45_l",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 312,
+   "atlas_coords": [
+    0,
+    39
+   ],
+   "name": "ruin/slope21_r_lo",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 313,
+   "atlas_coords": [
+    1,
+    39
+   ],
+   "name": "ruin/slope21_r_hi",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 314,
+   "atlas_coords": [
+    2,
+    39
+   ],
+   "name": "ruin/slope21_l_hi",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 315,
+   "atlas_coords": [
+    3,
+    39
+   ],
+   "name": "ruin/slope21_l_lo",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 316,
+   "atlas_coords": [
+    4,
+    39
+   ],
+   "name": "ruin/foot_45_r",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 317,
+   "atlas_coords": [
+    5,
+    39
+   ],
+   "name": "ruin/foot_45_l",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 318,
+   "atlas_coords": [
+    6,
+    39
+   ],
+   "name": "ruin/foot_21_r",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
+  },
+  {
+   "id": 319,
+   "atlas_coords": [
+    7,
+    39
+   ],
+   "name": "ruin/foot_21_l",
+   "note": "the user's tan cobblestone (riven_cobble_tan_ruins_user.jpg), same slot layout as forest / cave"
   }
  ],
  "terrain_set_0": {
@@ -4184,5 +4448,6 @@
   ],
   "backup": "_pre_refine_backup/twig/tiles/",
   "note": "canopy side branches / top tufts / hanging sprigs; collision none; side-only peering = the side joined to the crown; probability 0 (never chosen by Godot terrain painting)"
- }
+ },
+ "user_tiles": "2026-11-30 13:05 (user via Chaz): rows 0-2 forest = riven_dirt_user.jpg, rows 3-5 cave = riven_cobble_mossy_caves_user.jpg, rows 37-39 ruin = riven_cobble_tan_ruins_user.jpg (new). Pre-swap atlas in pre_user_swap/. Mapping: docs/design/user_tiles_mapping.md"
 }

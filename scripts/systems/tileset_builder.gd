@@ -11,7 +11,8 @@ const BACKWALL_STONE := 13
 const BACKWALL_FROST := 14   # dug back wall per biome (Squid refine step 2): frost soil
 const BACKWALL_ASH := 15     # Cutstone / ash soil
 const BACKWALL_ICE := 16     # behind dug ice
-const ATLAS_COUNT := 17
+const RUIN_COL := 17         # not a block id: Cutstone-biome surface ruins drawn in the user's tan cobble (visual only)
+const ATLAS_COUNT := 18
 const VARIANTS := 10         # rows 0-5 as before; 6-9 = Squid's refine variants (EXTRA)
 const TERRAIN := "res://assets/tiles/riven_tiles_32.png"
 const HOUSE := "res://assets/house/house_32.png"
@@ -33,16 +34,19 @@ const MAP := {
 	14: [["t", 6, 31], ["t", 7, 31], ["t", 6, 31]],  # dug back wall, Frost: bg/frost_soil_a, _b
 	15: [["t", 0, 32], ["t", 1, 32], ["t", 0, 32]],  # dug back wall, Cutstone: bg/ash_a, _b
 	16: [["t", 2, 32], ["t", 2, 32], ["t", 2, 32]],  # dug back wall behind ice: bg/ice_a
+	17: [["t", 0, 37], ["t", 1, 37], ["t", 2, 37]],  # RUIN_COL: the user's tan cobble ruin/fill_a, fill_b, edge_n (rows 37-39)
 }
 ## Squid's refine variants (REFINE_STEP2.md, new rows 29-32 of riven_tiles_32) composed into atlas rows 6-9:
 ## id -> {atlas row: [sheet, col, row]}. FILL_ROWS / TOP_ROWS below say which rows the position hash picks from.
 const EXTRA := {
-	1: {6: ["t", 0, 29], 7: ["t", 1, 29]},                       # forest/fill_c, fill_d
-	2: {8: ["t", 2, 29], 9: ["t", 3, 29]},                       # forest/edge_n_b, edge_n_c (grass caps)
-	3: {6: ["t", 4, 29], 7: ["t", 5, 29], 8: ["t", 6, 29]},      # cave/fill_c, fill_d, edge_n_b
+	# the user's repaint (2026-11-30 13:05) replaced forest / cave rows 0-5: dirt / grass / stone variants come from
+	# their sheet too (plain fill slots foot_45_r / _l, the edge_n cap), not Squid's row-29 refine cells
+	1: {6: ["t", 4, 2], 7: ["t", 5, 2]},                         # forest/foot_45_r, foot_45_l (plain fill in the user's sheet)
+	2: {8: ["t", 2, 0], 9: ["t", 2, 0]},                         # forest/edge_n (one grass cap in the user's sheet)
+	3: {6: ["t", 4, 5], 7: ["t", 5, 5], 8: ["t", 2, 3]},         # cave/foot_45_r, foot_45_l, edge_n
 	5: {6: ["t", 1, 31]},                                         # trunk/mid_c
 	6: {6: ["t", 1, 30]},                                         # leaves/fill_c
-	8: {6: ["t", 4, 29], 7: ["t", 5, 29]},                       # bedrock: cave fill_c, fill_d (darkened)
+	8: {6: ["t", 4, 5], 7: ["t", 5, 5]},                         # bedrock: the user's cave fill (darkened)
 	9: {6: ["t", 3, 30], 7: ["t", 4, 30]},                       # ice/fill_c, fill_d
 	11: {6: ["t", 7, 29], 8: ["t", 0, 30]},                      # ash_soil/fill_c, edge_n_b
 	12: {6: ["t", 2, 31], 7: ["t", 3, 31], 8: ["t", 3, 32]},     # bg/forest_soil_b, _c, forest_roots_b
@@ -76,7 +80,7 @@ static func build() -> TileSet:
 		for v in VARIANTS:
 			var c := Vector2i(id, v)
 			src.create_tile(c)
-			if id < GameData.blocks.size() and GameData.is_solid(id):
+			if (id < GameData.blocks.size() and GameData.is_solid(id)) or id == RUIN_COL:
 				var td := src.get_tile_data(c, 0)
 				td.add_collision_polygon(0)
 				td.set_collision_polygon_points(0, 0, square)
@@ -479,6 +483,10 @@ static func trunk_coord(cell: Vector2i, below_trunk: bool, above_trunk: bool, le
 	return Vector2i(5, int(TRUNK_MID_ROWS[RenderFX.pick(cell, TRUNK_MID_ROWS.size(), SALT_TRUNK)]))
 
 ## Atlas coord for block `id` at `cell`, given whether the cell above is open (not solid; for leaves: not leaves).
+## A surface-ruin cutstone cell in the user's tan cobble: edge_n when open above, else fill_a / fill_b by position hash.
+static func ruin_coord(cell: Vector2i, open_above: bool) -> Vector2i:
+	return Vector2i(RUIN_COL, 2 if open_above else RenderFX.pick(cell, 2, RUIN_COL))
+
 static func coord_for(id: int, cell: Vector2i, open_above: bool) -> Vector2i:
 	if open_above and id in HAS_TOP:
 		var tops: Array = TOP_ROWS.get(id, [2])

@@ -500,7 +500,22 @@ func _load_chunk(k: Vector2i) -> void:
 		add_child(em)
 	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": em}
 
+## Surface ruins (user 13:05): Cutstone-biome cutstone at the surface (the ruined-street crust, ruin walls and pillars)
+## draws in the user's tan cobble. Visual only: the tile id, terrain, checksum and saves are unchanged; the nave arena
+## and anything the player placed keep Squid's cut stone.
+func is_ruin_cell(c: Vector2i) -> bool:
+	if gen == null or c.x < 0 or c.x >= gen.width or built.has(c):
+		return false
+	if gen.biome[c.x] != WorldGen.Biome.CUTSTONE or c.y < int(gen.surface[c.x]) - 6 or c.y > int(gen.surface[c.x]) + 1:
+		return false
+	for s: Dictionary in gen.structures:
+		if String(s.type) == "nave" and c.x >= int(s.get("x0", 0)) - 1 and c.x <= int(s.get("x1", -1)) + 1:
+			return false
+	return true
+
 func _coord(c: Vector2i, id: int) -> Vector2i:
+	if id == WorldGen.CUTSTONE and is_ruin_cell(c):
+		return TilesetBuilder.ruin_coord(c, not GameData.is_solid(gen.get_t(c.x, c.y - 1)))
 	if id == WorldGen.TRUNK and gen.get_t(c.x, c.y + 1) == WorldGen.LEAVES:
 		return Vector2i(5, TilesetBuilder.TRUNK_TOP)   # a twig poking out of a leafy crown (v7): the forked top piece
 	if id == WorldGen.TRUNK:
