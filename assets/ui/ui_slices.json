@@ -1,5 +1,32 @@
 {
- "note": "Margins in px for Godot NinePatchRect patch_margin_* / StyleBoxTexture texture_margin_*. Filter nearest, integer scale. All targets meet the 40x40 minimum (SLICE_GAPS \u00a77.4).",
+ "note": "Margins in px for Godot NinePatchRect patch_margin_* / StyleBoxTexture texture_margin_*. Filter nearest, integer scale. All targets meet the 40x40 minimum (SLICE_GAPS \u00a77.4). Palette + border language: STYLE_RULES \u00a710 (refine step 4).",
+ "palette": {
+  "ink": "#120c18",
+  "ink_soft": "#2a1e30",
+  "p0": "#1a1322",
+  "p1": "#241a2c",
+  "p2": "#2e2238",
+  "p3": "#3c2c44",
+  "p4": "#4c3850",
+  "p5": "#644a62",
+  "p6": "#82667a",
+  "p7": "#a08898",
+  "b0": "#4a2c16",
+  "b1": "#7a4e1c",
+  "b2": "#b07a30",
+  "b3": "#e2b04a",
+  "b4": "#f2d27e",
+  "cream": "#f1e4c4",
+  "cream_s": "#c8b48e",
+  "cream_d": "#8a7458",
+  "ok": "#8fc98a",
+  "warn": "#e8b27a",
+  "danger": "#b5524a",
+  "info": "#8fd3ff",
+  "hp": "#b8443e",
+  "hp_s": "#6e2430",
+  "hp_l": "#e07a5e"
+ },
  "pieces": {
   "shop_panel": {
    "size": [
@@ -65,6 +92,38 @@
     "bottom": 16
    }
   },
+  "panel": {
+   "size": [
+    360,
+    260
+   ],
+   "margins": {
+    "left": 16,
+    "top": 16,
+    "right": 16,
+    "bottom": 16
+   },
+   "content_rect": [
+    16,
+    16,
+    328,
+    228
+   ],
+   "compact": "panel_9s_48.png",
+   "note": "neutral name for the same frame: creator panes, spellbook, pause menu. Edges: Stretch or Tile."
+  },
+  "panel_9s_48": {
+   "size": [
+    48,
+    48
+   ],
+   "margins": {
+    "left": 16,
+    "top": 16,
+    "right": 16,
+    "bottom": 16
+   }
+  },
   "shop_tab_idle": {
    "size": [
     72,
@@ -92,6 +151,20 @@
    },
    "state": "active",
    "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right"
+  },
+  "shop_tab_hover": {
+   "size": [
+    72,
+    40
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "state": "hover",
+   "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right. NEW (step 4): steady hover."
   },
   "bench_tab_idle": {
    "size": [
@@ -121,6 +194,20 @@
    "state": "active",
    "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right"
   },
+  "bench_tab_hover": {
+   "size": [
+    72,
+    40
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "state": "hover",
+   "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right. NEW (step 4): steady hover."
+  },
   "button_96x40_normal": {
    "size": [
     96,
@@ -132,7 +219,8 @@
     "right": 6,
     "bottom": 6
    },
-   "state": "normal"
+   "state": "normal",
+   "note": "primary (brass): Confirm, Buy, Craft. Text in ink 120c18."
   },
   "button_40x40_normal": {
    "size": [
@@ -145,7 +233,8 @@
     "right": 6,
     "bottom": 6
    },
-   "state": "normal"
+   "state": "normal",
+   "note": "secondary (plum): steppers, close, every creator button at any size (9-slice). Text in cream f1e4c4."
   },
   "button_96x40_pressed": {
    "size": [
@@ -158,7 +247,8 @@
     "right": 6,
     "bottom": 6
    },
-   "state": "pressed"
+   "state": "pressed",
+   "note": "primary (brass): Confirm, Buy, Craft. Text in ink 120c18."
   },
   "button_40x40_pressed": {
    "size": [
@@ -171,7 +261,8 @@
     "right": 6,
     "bottom": 6
    },
-   "state": "pressed"
+   "state": "pressed",
+   "note": "secondary (plum): steppers, close, every creator button at any size (9-slice). Text in cream f1e4c4."
   },
   "button_96x40_disabled": {
    "size": [
@@ -184,7 +275,8 @@
     "right": 6,
     "bottom": 6
    },
-   "state": "disabled"
+   "state": "disabled",
+   "note": "primary (brass): Confirm, Buy, Craft. Text in ink 120c18."
   },
   "button_40x40_disabled": {
    "size": [
@@ -197,7 +289,64 @@
     "right": 6,
     "bottom": 6
    },
-   "state": "disabled"
+   "state": "disabled",
+   "note": "secondary (plum): steppers, close, every creator button at any size (9-slice). Text in cream f1e4c4."
+  },
+  "button_96x40_hover": {
+   "size": [
+    96,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "hover",
+   "note": "primary (brass): Confirm, Buy, Craft. Text in ink 120c18. NEW (step 4)."
+  },
+  "button_40x40_hover": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "hover",
+   "note": "secondary (plum): steppers, close, every creator button at any size (9-slice). Text in cream f1e4c4. NEW (step 4)."
+  },
+  "button_96x40_selected": {
+   "size": [
+    96,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "selected",
+   "note": "primary (brass): Confirm, Buy, Craft. Text in ink 120c18. NEW (step 4)."
+  },
+  "button_40x40_selected": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "selected",
+   "note": "secondary (plum): steppers, close, every creator button at any size (9-slice). Text in cream f1e4c4. NEW (step 4)."
   },
   "row_44_normal": {
    "size": [
@@ -241,6 +390,20 @@
    "state": "dim",
    "note": "icon 32x32 at (6, 6); dim rows: also modulate the icon and text to about 0.55"
   },
+  "row_44_hover": {
+   "size": [
+    64,
+    44
+   ],
+   "margins": {
+    "left": 4,
+    "top": 4,
+    "right": 4,
+    "bottom": 4
+   },
+   "state": "hover",
+   "note": "icon 32x32 at (6, 6); dim rows: also modulate the icon and text to about 0.55. NEW (step 4): steady hover."
+  },
   "focus_ring": {
    "size": [
     24,
@@ -281,6 +444,511 @@
     16
    ],
    "note": "centre on a 40x40 button; disabled: modulate 0.5"
+  },
+  "field_9s_24_normal": {
+   "size": [
+    24,
+    24
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "normal",
+   "note": "NEW: LineEdit normal / focus / read_only (StyleBoxTexture, content margins 6/4)."
+  },
+  "field_9s_24_focus": {
+   "size": [
+    24,
+    24
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "focus",
+   "note": "NEW: LineEdit normal / focus / read_only (StyleBoxTexture, content margins 6/4)."
+  },
+  "field_9s_24_disabled": {
+   "size": [
+    24,
+    24
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "disabled",
+   "note": "NEW: LineEdit normal / focus / read_only (StyleBoxTexture, content margins 6/4)."
+  },
+  "inset_9s_24": {
+   "size": [
+    24,
+    24
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "note": "NEW: recessed well for the doll pane, option lists, ScrollContainer backgrounds."
+  },
+  "checkbox_16_off": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "NEW: CheckBox icons (checked / unchecked / *_disabled), e.g. Reduce motion."
+  },
+  "checkbox_16_off_disabled": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "NEW: CheckBox icons (checked / unchecked / *_disabled), e.g. Reduce motion."
+  },
+  "checkbox_16_on": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "NEW: CheckBox icons (checked / unchecked / *_disabled), e.g. Reduce motion."
+  },
+  "checkbox_16_on_disabled": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "NEW: CheckBox icons (checked / unchecked / *_disabled), e.g. Reduce motion."
+  },
+  "scroll_track_9s_12x24": {
+   "size": [
+    12,
+    24
+   ],
+   "margins": {
+    "left": 4,
+    "top": 6,
+    "right": 4,
+    "bottom": 6
+   },
+   "note": "NEW: VScrollBar \"scroll\" stylebox."
+  },
+  "scroll_grabber_9s_12x24_normal": {
+   "size": [
+    12,
+    24
+   ],
+   "margins": {
+    "left": 4,
+    "top": 6,
+    "right": 4,
+    "bottom": 6
+   },
+   "state": "normal",
+   "note": "NEW: VScrollBar \"grabber\" / \"grabber_highlight\" / \"grabber_pressed\"."
+  },
+  "scroll_grabber_9s_12x24_hover": {
+   "size": [
+    12,
+    24
+   ],
+   "margins": {
+    "left": 4,
+    "top": 6,
+    "right": 4,
+    "bottom": 6
+   },
+   "state": "hover",
+   "note": "NEW: VScrollBar \"grabber\" / \"grabber_highlight\" / \"grabber_pressed\"."
+  },
+  "scroll_grabber_9s_12x24_pressed": {
+   "size": [
+    12,
+    24
+   ],
+   "margins": {
+    "left": 4,
+    "top": 6,
+    "right": 4,
+    "bottom": 6
+   },
+   "state": "pressed",
+   "note": "NEW: VScrollBar \"grabber\" / \"grabber_highlight\" / \"grabber_pressed\"."
+  },
+  "swatch_frame_40_normal": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   },
+   "state": "normal",
+   "note": "NEW: SwatchTile stylebox; selected replaces the 2 px (1, 0.9, 0.6) rect."
+  },
+  "swatch_frame_40_hover": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   },
+   "state": "hover",
+   "note": "NEW: SwatchTile stylebox; selected replaces the 2 px (1, 0.9, 0.6) rect."
+  },
+  "swatch_frame_40_selected": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   },
+   "state": "selected",
+   "note": "NEW: SwatchTile stylebox; selected replaces the 2 px (1, 0.9, 0.6) rect."
+  },
+  "hud_hp_frame_104x8": {
+   "size": [
+    104,
+    8
+   ],
+   "margins": {
+    "left": 2,
+    "top": 2,
+    "right": 2,
+    "bottom": 2
+   },
+   "note": "HP frame: draw at (8, 8) instead of the 0.6-black rect; the fill goes at (10, 10)."
+  },
+  "hud_hp_fill_100x4": {
+   "size": [
+    100,
+    4
+   ],
+   "margins": {
+    "left": 0,
+    "top": 0,
+    "right": 1,
+    "bottom": 0
+   },
+   "note": "HP fill: draw at (10, 10) with region width = 100 * hp / max_hp (like cursor_progress). Replaces #d9534f."
+  },
+  "hud_charge_full_11": {
+   "size": [
+    11,
+    11
+   ],
+   "note": "charge pip: draw at c - (5, 5) (c = the current diamond centre). Partial fill: keep the 2 px bar, colour b3 e2b04a."
+  },
+  "hud_charge_empty_11": {
+   "size": [
+    11,
+    11
+   ],
+   "note": "charge pip: draw at c - (5, 5) (c = the current diamond centre). Partial fill: keep the 2 px bar, colour b3 e2b04a."
+  },
+  "hud_pip_cost_6": {
+   "size": [
+    6,
+    6
+   ],
+   "note": "card cost pip on the hand chip: draw at (cw - 9 - k*6, 3) instead of the 4x4 #ffcf5a square."
+  },
+  "hud_chip_frame_64x40_normal": {
+   "size": [
+    64,
+    40
+   ],
+   "margins": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   },
+   "note": "hand chip frame, drawn over the chip art (transparent centre). Replaces the 1 px card-colour outline; keep the 4 px element bar."
+  },
+  "hud_chip_frame_64x40_dim": {
+   "size": [
+    64,
+    40
+   ],
+   "margins": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   },
+   "note": "cannot afford: use with the 0.45 modulate on the art."
+  },
+  "hud_chip_frame_64x40_cue": {
+   "size": [
+    64,
+    40
+   ],
+   "margins": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   },
+   "note": "cue window open: a steady brass ring. Replaces the 2 px Color.WHITE grow(1) rect (white is over the 246 cap)."
+  },
+  "hud_plate_9s_24": {
+   "size": [
+    24,
+    24
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "note": "translucent text plate (deck / disc counts, inventory list, room check line): StyleBoxTexture or NinePatchRect."
+  },
+  "arrow_left_16_normal": {
+   "size": [
+    16,
+    16
+   ],
+   "state": "normal",
+   "offset_in_40x40": [
+    12,
+    12
+   ],
+   "note": "step arrow (\u25c0); centre on a 40x40 button at (12, 12). "
+  },
+  "arrow_left_16_pressed": {
+   "size": [
+    16,
+    16
+   ],
+   "state": "pressed",
+   "offset_in_40x40": [
+    12,
+    12
+   ],
+   "note": "step arrow (\u25c0); centre on a 40x40 button at (12, 12). pressed art is already 1 px lower: same offset."
+  },
+  "arrow_left_16_disabled": {
+   "size": [
+    16,
+    16
+   ],
+   "state": "disabled",
+   "offset_in_40x40": [
+    12,
+    12
+   ],
+   "note": "step arrow (\u25c0); centre on a 40x40 button at (12, 12). no glow; do not modulate further."
+  },
+  "arrow_left_24_normal": {
+   "size": [
+    24,
+    24
+   ],
+   "state": "normal",
+   "offset_in_40x40": [
+    8,
+    8
+   ],
+   "note": "step arrow (\u25c0); centre on a 40x40 button at (8, 8). "
+  },
+  "arrow_left_24_pressed": {
+   "size": [
+    24,
+    24
+   ],
+   "state": "pressed",
+   "offset_in_40x40": [
+    8,
+    8
+   ],
+   "note": "step arrow (\u25c0); centre on a 40x40 button at (8, 8). pressed art is already 1 px lower: same offset."
+  },
+  "arrow_left_24_disabled": {
+   "size": [
+    24,
+    24
+   ],
+   "state": "disabled",
+   "offset_in_40x40": [
+    8,
+    8
+   ],
+   "note": "step arrow (\u25c0); centre on a 40x40 button at (8, 8). no glow; do not modulate further."
+  },
+  "step_left_40x40_normal": {
+   "size": [
+    40,
+    40
+   ],
+   "state": "normal",
+   "note": "button_40x40_normal + arrow_left_24_normal at (8, 8): use directly as a TextureButton texture"
+  },
+  "step_left_40x40_pressed": {
+   "size": [
+    40,
+    40
+   ],
+   "state": "pressed",
+   "note": "button_40x40_pressed + arrow_left_24_pressed at (8, 8): use directly as a TextureButton texture"
+  },
+  "step_left_40x40_disabled": {
+   "size": [
+    40,
+    40
+   ],
+   "state": "disabled",
+   "note": "button_40x40_disabled + arrow_left_24_disabled at (8, 8): use directly as a TextureButton texture"
+  },
+  "arrow_right_16_normal": {
+   "size": [
+    16,
+    16
+   ],
+   "state": "normal",
+   "offset_in_40x40": [
+    12,
+    12
+   ],
+   "note": "step arrow (\u25b6); centre on a 40x40 button at (12, 12). "
+  },
+  "arrow_right_16_pressed": {
+   "size": [
+    16,
+    16
+   ],
+   "state": "pressed",
+   "offset_in_40x40": [
+    12,
+    12
+   ],
+   "note": "step arrow (\u25b6); centre on a 40x40 button at (12, 12). pressed art is already 1 px lower: same offset."
+  },
+  "arrow_right_16_disabled": {
+   "size": [
+    16,
+    16
+   ],
+   "state": "disabled",
+   "offset_in_40x40": [
+    12,
+    12
+   ],
+   "note": "step arrow (\u25b6); centre on a 40x40 button at (12, 12). no glow; do not modulate further."
+  },
+  "arrow_right_24_normal": {
+   "size": [
+    24,
+    24
+   ],
+   "state": "normal",
+   "offset_in_40x40": [
+    8,
+    8
+   ],
+   "note": "step arrow (\u25b6); centre on a 40x40 button at (8, 8). "
+  },
+  "arrow_right_24_pressed": {
+   "size": [
+    24,
+    24
+   ],
+   "state": "pressed",
+   "offset_in_40x40": [
+    8,
+    8
+   ],
+   "note": "step arrow (\u25b6); centre on a 40x40 button at (8, 8). pressed art is already 1 px lower: same offset."
+  },
+  "arrow_right_24_disabled": {
+   "size": [
+    24,
+    24
+   ],
+   "state": "disabled",
+   "offset_in_40x40": [
+    8,
+    8
+   ],
+   "note": "step arrow (\u25b6); centre on a 40x40 button at (8, 8). no glow; do not modulate further."
+  },
+  "step_right_40x40_normal": {
+   "size": [
+    40,
+    40
+   ],
+   "state": "normal",
+   "note": "button_40x40_normal + arrow_right_24_normal at (8, 8): use directly as a TextureButton texture"
+  },
+  "step_right_40x40_pressed": {
+   "size": [
+    40,
+    40
+   ],
+   "state": "pressed",
+   "note": "button_40x40_pressed + arrow_right_24_pressed at (8, 8): use directly as a TextureButton texture"
+  },
+  "step_right_40x40_disabled": {
+   "size": [
+    40,
+    40
+   ],
+   "state": "disabled",
+   "note": "button_40x40_disabled + arrow_right_24_disabled at (8, 8): use directly as a TextureButton texture"
+  },
+  "cursor_tile_32": {
+   "size": [
+    32,
+    32
+   ],
+   "note": "mining target, draw at cell top-left, steady (no pulse). Colour f1e4c4, max 241"
+  },
+  "cursor_tile_32_blocked": {
+   "size": [
+    32,
+    32
+   ],
+   "note": "target out of reach / not minable; same shape, b5524a"
+  },
+  "cursor_progress_30x3": {
+   "size": [
+    30,
+    3
+   ],
+   "margins": {
+    "left": 1,
+    "top": 0,
+    "right": 1,
+    "bottom": 0
+   },
+   "note": "mine progress: draw at cell +(1,28), region width = 30*progress"
+  },
+  "cursor_progress_bg_30x3": {
+   "size": [
+    30,
+    3
+   ],
+   "note": "track behind the progress fill"
   }
  }
 }

@@ -50,13 +50,15 @@ static func _sbt(name: String, m: int, mb := -1) -> StyleBoxTexture:
 	sb.texture_margin_bottom = m if mb < 0 else mb
 	return sb
 
-## Apply Squid's 9-slice frames to a button (normal / pressed / disabled); keeps Godot defaults if missing.
-static func skin_button(b: Button, base: String, m: int, pressed_name := "", disabled_name := "") -> void:
+## Apply Squid's 9-slice frames to a button (normal / hover / pressed / disabled); keeps Godot defaults if missing.
+## Hover is Squid's step-4 `_hover` piece (one value step, steady): `<base>_hover` for buttons, or `hover_name`.
+static func skin_button(b: Button, base: String, m: int, pressed_name := "", disabled_name := "", hover_name := "") -> void:
 	var n := _sbt(base + "_normal" if pressed_name == "" else base, m)
 	if n == null:
 		return
 	b.add_theme_stylebox_override("normal", n)
-	b.add_theme_stylebox_override("hover", n)
+	var hv := _sbt(hover_name if hover_name != "" else (base + "_hover" if pressed_name == "" else ""), m) if (hover_name != "" or pressed_name == "") else null
+	b.add_theme_stylebox_override("hover", hv if hv else n)
 	var pr := _sbt(pressed_name if pressed_name != "" else base + "_pressed", m)
 	if pr:
 		b.add_theme_stylebox_override("pressed", pr)
@@ -143,7 +145,7 @@ func set_tabs(names: Array, x0: float) -> void:
 		var t := String(names[i])
 		var b := _button(t.capitalize(), Vector2(x0 + i * 74, 4), Vector2(72, 40))
 		b.toggle_mode = true
-		skin_button(b, skin + "_tab_idle", 8, skin + "_tab_active", skin + "_tab_idle")
+		skin_button(b, skin + "_tab_idle", 8, skin + "_tab_active", skin + "_tab_idle", skin + "_tab_hover")
 		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			if b.has_theme_stylebox_override(st):   # keep the 72x40 spec size with a 32 px icon inside
 				var sbt: StyleBox = b.get_theme_stylebox(st).duplicate()
@@ -249,7 +251,7 @@ func refresh() -> void:
 		b.toggle_mode = true
 		b.button_pressed = r.id == sel
 		b.modulate = Color.WHITE if bool(r.enabled) else Color(0.55, 0.55, 0.58)
-		skin_button(b, "row_44_normal", 6, "row_44_selected", "row_44_dim")
+		skin_button(b, "row_44_normal", 6, "row_44_selected", "row_44_dim", "row_44_hover")
 		var skinned := false
 		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			if b.has_theme_stylebox_override(st):

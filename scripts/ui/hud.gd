@@ -87,13 +87,28 @@ func chip_texture(id: String) -> Texture2D:
 static func frame_path(id: String) -> String:
 	return "res://assets/cards/frames/frame_%s.png" % String(GameData.cards.get(id, {}).get("element", "arcane"))
 
+var _plate_sb: StyleBoxTexture
+func _plate() -> StyleBoxTexture:
+	if _plate_sb == null:
+		_plate_sb = StyleBoxTexture.new()
+		_plate_sb.texture = _ui("hud_plate_9s_24")
+		for m in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			_plate_sb.set_texture_margin(m, 6)
+	return _plate_sb
+
+var _ui_cache := {}
+func _ui(n: String) -> Texture2D:
+	if not _ui_cache.has(n): _ui_cache[n] = load("res://assets/ui/%s.png" % n)
+	return _ui_cache[n]
+
 func _draw() -> void:
 	if player == null:
 		return
 	var vs := get_viewport_rect().size
 	# HP
-	draw_rect(Rect2(8, 8, 104, 8), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(10, 10, 100 * player.hp / player.max_hp, 4), Color("#d9534f"))
+	draw_texture(_ui("hud_hp_frame_104x8"), Vector2(8, 8))   # Squid step 4
+	var hpw := int(round(100.0 * player.hp / player.max_hp))
+	if hpw > 0: draw_texture_rect_region(_ui("hud_hp_fill_100x4"), Rect2(10, 10, hpw, 4), Rect2(0, 0, hpw, 4))
 	_text(Vector2(116, 15), "%d" % int(player.hp))
 	# Charge pips (diamonds; filled = usable)
 	var d := player.deck
@@ -101,11 +116,9 @@ func _draw() -> void:
 		var c := Vector2(14 + i * 12, 26)
 		var full := d.charge >= i + 1 - 0.001
 		var part := clampf(d.charge - i, 0.0, 1.0)
-		var pts := PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)])
-		draw_colored_polygon(pts, Color("#ffcf5a") if full else Color(0.3, 0.25, 0.2, 0.8))
+		draw_texture(_ui("hud_charge_full_11" if full else "hud_charge_empty_11"), c - Vector2(5, 5))   # Squid step 4
 		if not full and part > 0.0:
-			draw_rect(Rect2(c.x - 1, c.y + 3 - part * 6, 2, part * 6), Color("#ffcf5a"))
-		draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color(0, 0, 0, 0.7), 1.0)
+			draw_rect(Rect2(c.x - 1, c.y + 3 - part * 6, 2, part * 6), Color("#f2d27e"))
 	_text(Vector2(76, 29), "CHARGE")
 	# room inspect check: one steady line, top centre
 	if room_text != "":
@@ -145,20 +158,20 @@ func _draw() -> void:
 				for k in 6:
 					draw_rect(Rect2(r.position.x + k * 7, r.position.y, 7, ch), Color(0.05, 0.04, 0.07, 0.78 - k * 0.11))
 			draw_rect(Rect2(r.position, Vector2(4, ch)), col)
-			draw_rect(r, col if afford or casting else Color(0.4, 0.4, 0.4), false, 1.0)
-			_text(r.position + Vector2(7, 11), String(def.get("name", id)), 8, Color.WHITE if afford or casting else Color(0.6, 0.6, 0.6))
+			var cue_now := casting and absf(player.state_t - player.cue_time()) <= player.cue_window()
+			draw_texture(_ui("hud_chip_frame_64x40_cue" if cue_now else ("hud_chip_frame_64x40_normal" if afford or casting else "hud_chip_frame_64x40_dim")), r.position)   # Squid step 4: replaces the 1 px outline and the white cue flash
+			_text(r.position + Vector2(7, 11), String(def.get("name", id)), 8, Color("#f1e4c4") if afford or casting else Color(0.6, 0.6, 0.6))
 			_text(r.position + Vector2(7, 22), String(def.get("tag", "")), 8, col)
 			for k in int(def.get("cost", 1)):
-				draw_rect(Rect2(r.position.x + cw - 8 - k * 6, r.position.y + 4, 4, 4), Color("#ffcf5a"))
+				draw_texture(_ui("hud_pip_cost_6"), Vector2(r.position.x + cw - 9 - k * 6, r.position.y + 3))
 			_text(r.position + Vector2(7, 35), "[%d]" % (i + 1), 8, Color(0.75, 0.75, 0.8))
 			if casting:
 				# cue beat on the chip: a bar that fills to the cue mark
 				var t := player.state_t / player.cast_time()
 				var cue_x := player.cue_time() / player.cast_time()
-				draw_rect(Rect2(r.position.x + 24, r.end.y - 6, (cw - 28) * t, 3), Color(1, 1, 1, 0.8))
-				draw_rect(Rect2(r.position.x + 24 + (cw - 28) * cue_x - 1, r.end.y - 8, 3, 7), Color("#ffe08a"))
-				if absf(player.state_t - player.cue_time()) <= player.cue_window():
-					draw_rect(r.grow(1), Color.WHITE, false, 2.0)
+				draw_rect(Rect2(r.position.x + 24, r.end.y - 6, (cw - 28) * t, 3), Color("#f1e4c4"))   # cast progress: cream (§10)
+				draw_rect(Rect2(r.position.x + 24 + (cw - 28) * cue_x - 1, r.end.y - 8, 3, 7), Color("#f2d27e"))
+	draw_style_box(_plate(), Rect2(x0 - 58, y0 + 3, 50, 28))   # Squid's HUD plate behind deck / disc
 	_text(Vector2(x0 - 54, y0 + 14), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
 	_text(Vector2(x0 - 54, y0 + 26), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
 	if d.reshuffle_timer > 0.0:

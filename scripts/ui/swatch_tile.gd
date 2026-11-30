@@ -6,6 +6,8 @@ var stops: Array = []
 var pattern := "solid"
 var short_name := ""
 var selected := false
+const FRAMES := [preload("res://assets/ui/swatch_frame_40_normal.png"), preload("res://assets/ui/swatch_frame_40_hover.png"),
+	preload("res://assets/ui/swatch_frame_40_selected.png")]
 
 func _init() -> void:
 	custom_minimum_size = Vector2(40, 40)
@@ -15,6 +17,10 @@ func _init() -> void:
 func _draw() -> void:
 	if stops.size() < 4:
 		return
+	# Squid's swatch frame (refine step 4) as the tile's background, the colour on top inside its 3 px border:
+	# brass when selected, one value step on hover, steady
+	var fr: Texture2D = FRAMES[2] if selected else (FRAMES[1] if is_hovered() else FRAMES[0])
+	draw_texture_rect(fr, Rect2(Vector2.ZERO, size), false)
 	var r := Rect2(Vector2(3, 3), size - Vector2(6, 14))
 	draw_rect(r, stops[2])
 	var dark: Color = stops[0]
@@ -39,5 +45,3 @@ func _draw() -> void:
 				draw_rect(Rect2(x, y, 1, 1), light if use_light else dark)
 	var font := get_theme_default_font()
 	draw_string(font, Vector2(3, size.y - 3), short_name, HORIZONTAL_ALIGNMENT_LEFT, size.x - 6, 8, Color(0.9, 0.9, 0.95))
-	if selected:
-		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color(1, 0.9, 0.6), false, 2.0)

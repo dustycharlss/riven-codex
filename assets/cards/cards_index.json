@@ -52,7 +52,8 @@
   "slip_cut": "gale",
   "rift_step": "arcane",
   "guard_breaker": "arcane",
-  "vein_draw": "shadow"
+  "vein_draw": "shadow",
+  "downbeat": "arcane"
  },
  "cards": {
   "cinder_snap": {
@@ -154,6 +155,48 @@
    "art": "art/art_vein_draw.png",
    "chip": "chips/chip_vein_draw.png",
    "data_color": "#9b5de5"
+  },
+  "downbeat": {
+   "name": "Downbeat",
+   "tag": "Choir",
+   "cost": 2,
+   "element": "arcane",
+   "frame": "frames/frame_arcane.png",
+   "art": "art/art_downbeat.png",
+   "chip": "chips/chip_downbeat.png",
+   "data_color": "#ffe08a"
   }
+ },
+ "badges": {
+  "size": [
+   12,
+   12
+  ],
+  "tag": {
+   "Ignite": "badges/badge_tag_ignite_12.png",
+   "Bind": "badges/badge_tag_bind_12.png",
+   "Step": "badges/badge_tag_step_12.png",
+   "Oath": "badges/badge_tag_oath_12.png",
+   "Siphon": "badges/badge_tag_siphon_12.png",
+   "Choir": "badges/badge_tag_choir_12.png"
+  },
+  "element": {
+   "fire": "badges/badge_element_fire_12.png",
+   "frost": "badges/badge_element_frost_12.png",
+   "arcane": "badges/badge_element_arcane_12.png",
+   "shadow": "badges/badge_element_shadow_12.png",
+   "gale": "badges/badge_element_gale_12.png"
+  },
+  "chip_badge_at": [
+   51,
+   15
+  ],
+  "title_plate": [
+   0,
+   0,
+   64,
+   13
+  ],
+  "note": "steady glyph badges so tags and elements read without colour. Draw a tag badge right after the tag text, or the element badge on deck lists."
  }
 }

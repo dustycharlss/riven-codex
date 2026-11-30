@@ -3093,6 +3093,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _refine_step2(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
+	_refine_step4()
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -3477,3 +3478,54 @@ func _refine_gaps(p: Player, w: World) -> void:
 	var gm := RenderFX.grade_material(w.gen)
 	check("caves grade: the caves LUT at 0.4 strength (closer to Squid's ungraded cave previews); point lights at height 160",
 		RenderFX.CAVE_GRADE_STRENGTH == 0.4 and is_equal_approx(float(gm.get_shader_parameter("cave_strength")), 0.4) and RenderFX.POINT_LIGHT_HEIGHT == 160.0)
+
+## Squid's refine step 4 (UI + cards, STYLE_RULES §10): texture skin, creator brass primary, HUD parts with a steady cue
+## frame, hover pieces in the list panels, icons atlas 256x192 with the real flare_thrust page.
+func _refine_step4() -> void:
+	var th := UiKit.make_theme()
+	var prim := th.get_stylebox("normal", &"PrimaryButton") as StyleBoxTexture
+	var btn := th.get_stylebox("normal", "Button") as StyleBoxTexture
+	var sel: StyleBoxTexture = preload("res://scripts/ui/ui_skin.gd").selected()
+	check("step 4 skin: UiKit.make_theme ends in Squid's ui_skin (plum secondary, brass PrimaryButton, selected piece), steady (no animated pieces)",
+		prim != null and prim.texture.resource_path.ends_with("button_96x40_normal.png") and btn != null and btn.texture.resource_path.ends_with("button_40x40_normal.png")
+		and th.get_stylebox("hover", "Button") != th.get_stylebox("normal", "Button") and sel.texture.resource_path.ends_with("button_40x40_selected.png"))
+	var cc := FileAccess.get_file_as_string("res://scripts/ui/character_creator.gd")
+	check("step 4 creator: tab row + chosen option use UiSkin.selected() / normal(); Confirm is a PrimaryButton; swatches use Squid's swatch frames",
+		cc.contains("UiSkin.selected()") and cc.contains("UiSkin.normal()") and not cc.contains("UiKit._box(") and cc.contains("&\"PrimaryButton\"")
+		and SwatchTile.FRAMES.size() == 3 and (SwatchTile.FRAMES[2] as Texture2D).resource_path.ends_with("swatch_frame_40_selected.png"))
+	var hs := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
+	check("step 4 HUD: HP frame / fill, charge diamonds, cost pips and chip frames are Squid's parts; the white cue flash is gone (steady brass cue frame); cast progress is cream",
+		hs.contains("hud_hp_frame_104x8") and hs.contains("hud_chip_frame_64x40_cue") and hs.contains("hud_pip_cost_6") and hs.contains("hud_plate_9s_24")
+		and not hs.contains("Color.WHITE, false, 2") and hs.contains("Color(\"#f1e4c4\"))   # cast progress"))
+	var sp: ListPanel = main.shop
+	var tb: Button = sp._tab_btns.values()[0]
+	var tab_hover := tb.get_theme_stylebox("hover") as StyleBoxTexture
+	var tab_norm := tb.get_theme_stylebox("normal") as StyleBoxTexture
+	var big := true
+	for b: Button in sp._tab_btns.values():
+		big = big and b.size.x >= 40.0 and b.size.y >= 40.0
+	check("step 4 shop / bench: tabs hover on Squid's *_tab_hover (steady, one value step), buttons on button_*_hover; targets stay >= 40 px",
+		tab_hover != null and tab_norm != null and tab_hover.texture != tab_norm.texture and tab_hover.texture.resource_path.ends_with("_tab_hover.png") and big)
+	var ij: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/icons_32.json"))
+	var flare := Vector2i(-1, -1)
+	for ic: Dictionary in ij.icons:
+		if String(ic.id) == "flare_thrust":
+			flare = Vector2i(int(ic.atlas_coords[0]), int(ic.atlas_coords[1]))
+	var atlas: Texture2D = load("res://assets/icons/icons_32.png")
+	var cap_ok := true
+	var n_png := 0
+	for d: String in ["res://assets/ui/", "res://assets/icons/", "res://assets/cards/frames/", "res://assets/cards/chips/", "res://assets/cards/badges/"]:
+		for f in DirAccess.get_files_at(d):
+			if f.ends_with(".png") and not f.begins_with("light_"):
+				var img := (load(d + f) as Texture2D).get_image()
+				if img.is_compressed():
+					img.decompress()
+				img.convert(Image.FORMAT_RGBA8)
+				var data := img.get_data()
+				n_png += 1
+				for i in range(0, data.size(), 4):
+					if data[i + 3] > 0 and (data[i] > 246 or data[i + 1] > 246 or data[i + 2] > 246):
+						cap_ok = false
+						break
+	check("step 4 assets: icons atlas 256x192 with flare_thrust at (1,4), badges in; every UI / icon / card frame / chip / badge PNG stays <= 246",
+		atlas.get_size() == Vector2(256, 192) and flare == Vector2i(1, 4) and ResourceLoader.exists("res://assets/cards/badges/badge_tag_ignite_12.png") and cap_ok, "%d png" % n_png)

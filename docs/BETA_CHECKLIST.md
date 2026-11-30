@@ -51,6 +51,7 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [ ] Canopies are 1-2 tiles tall from the generator, so they read as strips next to Squid's big clumps (worldgen, not art).
 - [x] Light halos use the house `_e` masks (flame pixels only), steady.
 - [ ] No refined sun disc shipped (sky/sun_disc.png is the old art): Squid.
+- [x] Squid's refine step 4 (UI + cards): skin, creator, HUD parts + steady cue frame, hover pieces, icons 256x192.
 - [ ] Refined back walls (house wood / stone) are violet; the torch room stays cooler than the old lights mock: Squid.
 - [ ] Near parallax 0.3 vs Squid's 0.4: Chaz to decide.
 - [x] Squid's refine step 3 (characters): `_n` on every strip, `_e` emissive pass (creatures, boss, NPC, hero accent),

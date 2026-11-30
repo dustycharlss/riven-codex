@@ -303,6 +303,12 @@ Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, piv
 - Halos: `RenderFX.flame_halo(kind)` = the light piece's own art (house_32 decor/<kind>_0, _1) kept only where
   `house_32_e.png` is lit, placed on the art; `RaidPiece` swaps the frame only when the flicker toggle is on.
 - Caves grade at `CAVE_GRADE_STRENGTH` 0.4 (Squid's cave previews are ungraded); point lights at height 160.
+- UI / cards (refine step 4, STYLE_RULES §10): `UiKit.make_theme()` ends in Squid's `scripts/ui/ui_skin.gd`
+  (StyleBoxTexture skin: plum secondary buttons, brass `PrimaryButton`, `SelectedButton`, fields, scroll bar, check
+  boxes; cream text). The creator uses `UiSkin.selected()` / `normal()` for chosen options and a brass Confirm;
+  `SwatchTile` draws Squid's swatch frames. `hud.gd` (Squid's `hud_step4.patch`): HP frame / fill, charge diamonds,
+  cost pips, chip frames with a steady brass cue frame (no white flash), a cream cast bar and the deck / disc plate.
+  `ListPanel.skin_button` takes the `_hover` pieces (tabs, rows, buttons). `tests/skin_check.gd` loads every piece.
 - Refine step 2 variants: atlas rows 6-9 come from Squid's rows 29-32 (`TilesetBuilder.EXTRA`), picked by
   `FILL_ROWS` / `TOP_ROWS`; stone / wood / house back walls hash over fill_a-d. Dug-out surface back walls use the
   biome walls (frost 14, ice 16 under pools, ash 15 in Cutstone); deeper caves keep the cobble (Chaz).

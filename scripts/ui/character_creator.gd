@@ -2,6 +2,7 @@
 ## locks, Randomize (hold 0.8 s = full random), Undo (30), Back (discard prompt), Confirm (validate+save).
 ## Shots: godot --path . res://scenes/menus/character_creator.tscn -- --shot=1 --tab=appearance --out=docs/shots/creator.png
 extends Control
+const UiSkin := preload("res://scripts/ui/ui_skin.gd")
 
 const TABS := ["Appearance", "Identity", "Origin", "Difficulty"]
 const APPEARANCE_SLOTS := ["body", "head", "face", "eyes", "hair", "facial_hair", "top", "bottom", "boots", "cape", "accent"]
@@ -158,6 +159,7 @@ func _build() -> void:
 	confirm_btn = UiKit.button("Confirm", _confirm, Vector2(100, 40))
 	confirm_btn.position = Vector2(532, 319)
 	confirm_btn.add_theme_font_size_override("font_size", int(12 * Settings.text_scale))
+	confirm_btn.theme_type_variation = &"PrimaryButton"   # brass = primary (STYLE_RULES §10)
 	add_child(confirm_btn)
 	discard_dialog = ConfirmationDialog.new()
 	discard_dialog.dialog_text = "Discard this character?"
@@ -175,7 +177,7 @@ func _show_tab(t: String) -> void:
 	tab = t
 	for k in tab_buttons.keys():
 		var b: Button = tab_buttons[k]
-		b.add_theme_stylebox_override("normal", UiKit._box(Color(0.2, 0.14, 0.12, 1), Color(1, 0.9, 0.65), 2) if k == t else UiKit._box(Color(0.10, 0.08, 0.13, 0.95), Color(0.45, 0.35, 0.3, 0.9), 1))
+		b.add_theme_stylebox_override("normal", UiSkin.selected() if k == t else UiSkin.normal())
 	for c in options_box.get_children():
 		c.queue_free()
 	match t:
@@ -214,7 +216,7 @@ func _build_appearance() -> void:
 			var b := UiKit.button(HeroLayers.variant_label(slot, vid), func(): _set_slot(slot, vid), Vector2(40, 40))
 			b.add_theme_font_size_override("font_size", 8)
 			if String(character.appearance.get(slot, "")) == vid:
-				b.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
+				b.add_theme_stylebox_override("normal", UiSkin.selected())
 			f.add_child(b)
 		if SLOT_PALETTE.has(slot):
 			_palette_row(SLOT_PALETTE[slot])
@@ -246,11 +248,11 @@ func _build_identity() -> void:
 			continue   # one Custom button (below): it starts from the current pronouns instead of blanks
 		var b := UiKit.button(String(p.get("label", pid)), func(): _set_pronouns(p), Vector2(60, 40))
 		if pid == cur:
-			b.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
+			b.add_theme_stylebox_override("normal", UiSkin.selected())
 		f.add_child(b)
 	var custom := UiKit.button("Custom", func(): _set_pronouns({"id": "custom", "subject": character.pronouns.get("subject", ""), "object": character.pronouns.get("object", ""), "possessive": character.pronouns.get("possessive", ""), "possessive_pronoun": character.pronouns.get("possessive_pronoun", ""), "reflexive": character.pronouns.get("reflexive", "")}), Vector2(60, 40))
 	if cur == "custom":
-		custom.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
+		custom.add_theme_stylebox_override("normal", UiSkin.selected())
 	f.add_child(custom)
 	if cur == "custom":
 		for k in ["subject", "object", "possessive", "possessive_pronoun", "reflexive"]:
@@ -278,7 +280,7 @@ func _build_identity() -> void:
 			_show_tab("Identity"), Vector2(70, 40))
 		b.tooltip_text = String(v.get("note", ""))
 		if vid == character.voice:
-			b.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
+			b.add_theme_stylebox_override("normal", UiSkin.selected())
 		vf.add_child(b)
 
 func _build_origin() -> void:
@@ -304,7 +306,7 @@ func _build_origin() -> void:
 		b.text = "%s  ·  %s lean  ·  HP %d  %s\n%s\nDeck: %s" % [o.name, o.get("lean", ""), int(o.get("stats", {}).get("max_hp", 100)), ("· " + ", ".join(lean)) if lean.size() > 0 else "", o.get("blurb", ""), ", ".join(parts)]
 		b.add_theme_font_size_override("font_size", int(8 * Settings.text_scale))
 		if oid == character.origin:
-			b.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
+			b.add_theme_stylebox_override("normal", UiSkin.selected())
 		b.pressed.connect(func():
 			_push_undo()
 			character.set_origin(oid, true)
@@ -328,7 +330,7 @@ func _build_difficulty() -> void:
 		b.text = "%s  ·  damage taken x%.2f · mercy %.2fs · start Charge %d\n%s" % [d.get("label", did), float(d.get("incoming_damage", 1)), float(d.get("mercy_time", 0.5)), int(d.get("charge_start", 3)), d.get("blurb", "")]
 		b.add_theme_font_size_override("font_size", int(8 * Settings.text_scale))
 		if did == character.difficulty:
-			b.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
+			b.add_theme_stylebox_override("normal", UiSkin.selected())
 		b.pressed.connect(func():
 			_push_undo()
 			character.difficulty = did

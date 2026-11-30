@@ -37,7 +37,7 @@ static func make_theme() -> Theme:
 	track.content_margin_left = 8
 	track.content_margin_right = 8
 	th.set_stylebox("scroll", "VScrollBar", track)
-	return th
+	return preload("res://scripts/ui/ui_skin.gd").apply(th)   # Squid's refine step 4 texture skin (STYLE_RULES §10)
 
 static func _box(bg: Color, border: Color, w: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
