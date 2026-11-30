@@ -40,8 +40,42 @@
 - Index format: greys R = 0/85/170/255 → `stops4[0..3]` in `shaders/palette_swap.gdshader` (vertex colour kept for modulate).
 - Cast VFX anchor: doll-frame (44,30) on cast frames 2–4 (`Player.cast_glyph_anchor()`).
 
+## Enemy + boss art (Squid)
+- `CreatureArt` (scripts/entities/creature_art.gd) caches strips from `assets/enemies/<kind>/`, `assets/boss/<kind>/`,
+  `assets/npc/<kind>/` (`<kind>.json`: frame size, pivot, fps, loop, `seg` windup/active/recovery frames, `tell_frame`).
+  Pivot = floor point; facing right, mirrored with a negative-width draw. Art is 1:1 px (hero density) on the 16 px grid.
+- Comfort: hit feedback is a 0.1 s warm tint `Color(1.25,1.1,1.0)` eased out (no white flash). Delayed-strike outline
+  pulses at 1.2 Hz (alpha 0.75–1.0), steady when Settings.reduce_motion.
+
+## Embercantor (BOSS_01)
+- `Boss extends Enemy` (scripts/entities/boss.gd) + `NaveArena` (scripts/systems/nave_arena.gd). Data: `enemies.json/embercantor`.
+- Arena size from `ArenaSpec.for_tile(World.TILE)` (`enemies.json/embercantor.arena.by_tile_px`):
+  16 px: interior 32×12 (+walls 34×14 = 544×224 px); 32 px: interior 18×9 (+walls 20×11 = 640×352). Fits one 640×360 screen.
+- Fixed camera: `CameraRig.lock_to(arena.framing_point())`, floor at screen y 304 (above the card hand), zoom 1, no follow.
+- Gates are arena tiles (`World.set_arena_tile`, never saved as edits); death unseals + resets; victory saves `defeated`.
+- Gold hint at windup frame 20 (phase 1) / 17 (phases 2–3); Downbeat Cue = a spell resolving within ±6 frames of the downbeat.
+
+## House raids (HOUSE_RAIDS.md, data/defences.json = docs/design/defences.proposed.json)
+- `RaidDirector` (scripts/raids/raid_director.gd): idle → omen (T−60 HUD pip) → warning (T−10 banner + horn/banner/approach,
+  raiders walk in from 20–28 tiles off the lot) → active (90 s) → ending → idle (+180 s grace). Interval
+  `max(240, tier_base / freq × difficulty_mult)`; first-house grace 600 s; paused while the nave is sealed; no day clock yet so
+  every hour counts as night (§2.2).
+- Raiders = slice enemies with `raider=true`; `Enemy._chase` defers to `RaidDirector.drive_raider` (player within 40 px →
+  normal fight; else the first blocking piece toward the chest, then a 2 s uninterrupted loot channel at the chest).
+- `RaidPiece` (scripts/raids/raid_piece.gd): plank/stone door, barricade, ward totem, spike trap, chest. HP states
+  intact → damaged (≤60%) → broken; fire ×1.25 on flammable; stone floors by difficulty. Placeholder art (house/defence atlas
+  waits on the tile size). Keys: G place selected defence, H cycle, E repair / door / chest stash-or-take.
+- Anti-grief: house-core chest only, ≤20% per stack, ≤8 stacks, skip 1–4, never uniques; 70% scatter pile + 16 wood/4 stone
+  rebuild crate 4 tiles east of the lot; pack/deck/bed never touched. Trader within 80 tiles walks to the yard and bolts
+  the nearest raider (6 dmg / 4 s) — idle/talk clips only (no defend clip yet).
+- Not yet: wall-breaking AI (rule + cap functions exist), repair-in-place UI hold, pack/salvage refunds, day/night clock,
+  trader HP/downed state, stone door art, Relentless weather.
+
 ## Audio
-Buses (`default_bus_layout.tres`): Master → SFX → Combat | Spells | Foley; UI is a sibling of SFX. `Sfx.play(event)` picks a
+Buses (`default_bus_layout.tres`): Master → SFX → Combat (→ Tells) | Spells | Foley | Voice | Boss; UI and Ambience are
+siblings of SFX. No sidechain ducking anywhere, so Tells are never ducked. Prefix routing in `sfx.json`: `tell_` Tells,
+`enemy_` Voice, `boss_embercantor_` Boss, `raid_` UI, `defence_` Foley. Ambience loops: `loop=true` in the .import files and
+forced on `AudioStreamOggVorbis.loop`. `Sfx.play(event)` picks a
 random `_0N` variation (never the same twice in a row) with ±5% pitch; `data/sfx.json` maps events/cards → files and gain
 (pickaxe/block break +3.5 dB; Gale Lift uses dodge_whoosh until the wind set).
 
@@ -49,8 +83,9 @@ random `_0N` variation (never the same twice in a row) with ±5% pitch; `data/sf
 Exponential follow (speed 2.4), long look-ahead blend, vertical deadzone, **no zoom, no shake** (shake slider defaults to 0),
 hit-stop is animation-only. Framing is set by internal resolution (640×360), never camera zoom.
 
-## House raids (planned)
-Raiders are reskinned slice enemies (Cinderhide, Pitchurn). Timer in world save; disabled when frequency ≤ 0.
+## Cards
+`cards.json` carries `element` (fire / frost / gale / arcane / shadow). Hand chips draw Squid's 64×40 `assets/cards/chips/chip_<id>.png`
+under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 84 checks), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, ~130 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

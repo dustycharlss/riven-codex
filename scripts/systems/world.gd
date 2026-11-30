@@ -31,6 +31,7 @@ func setup(p_seed: int, w: int = 800, h: int = 220) -> void:
 
 func setup_with(st: WorldSettings) -> void:
 	edits.clear()
+	raid_state = {}
 	for c in chunks.values():
 		c.fg.queue_free()
 		c.bg.queue_free()
@@ -81,6 +82,22 @@ func biome_name_at(p: Vector2) -> String:
 	return WorldGen.BIOME_NAMES[gen.biome_at(to_cell(p).x)]
 
 # --- edits -----------------------------------------------------------------
+## Arena gates / shutter columns: world-owned temporary tiles that are never written to the save diff.
+var raid_state: Dictionary = {}   # RaidDirector.to_dict(): saved under "raids" in the world file
+var arena_tiles: Dictionary = {}   # cell -> original id
+
+func set_arena_tile(c: Vector2i, id: int) -> void:
+	if not arena_tiles.has(c):
+		arena_tiles[c] = get_tile(c)
+	set_tile(c, id)
+	edits.erase(c)
+
+func restore_arena_tiles() -> void:
+	for c in arena_tiles.keys():
+		set_tile(c, int(arena_tiles[c]))
+		edits.erase(c)
+	arena_tiles.clear()
+
 func set_tile(c: Vector2i, id: int) -> void:
 	if c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
 		return
@@ -128,6 +145,7 @@ func set_temp_tile(c: Vector2i, id: int, seconds: float, then_id := WorldGen.AIR
 
 ## Resolve every temporary tile now (used before saving: ice is never persisted).
 func clear_temp_tiles() -> void:
+	restore_arena_tiles()
 	for c in temp_tiles.keys():
 		var then_id: int = temp_tiles[c].then
 		temp_tiles.erase(c)

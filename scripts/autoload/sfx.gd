@@ -1,5 +1,6 @@
 ## Sfx autoload: event name -> random variation from res://assets/sfx/, routed to a bus.
-## Bus layout (default_bus_layout.tres): Master -> SFX -> Combat | Spells | Foley ; Master -> UI.
+## Bus layout (default_bus_layout.tres): Master -> SFX -> Combat(-> Tells) | Spells | Foley | Voice | Boss ;
+## Master -> UI ; Master -> Ambience. Unlisted event names play the file base directly (bus by prefix).
 ## Usage: Sfx.play("hit_light")  /  Sfx.play_card("cinder_snap")
 extends Node
 
@@ -13,6 +14,11 @@ var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _rng := RandomNumberGenerator.new()
 var _cooldown: Dictionary = {}    # event -> msec of last play (stops machine-gun stacking)
+var prefix_buses: Dictionary = {}
+var history: Array = []           # last events played (tests / debugging)
+var _amb: AudioStreamPlayer
+var _amb_name := ""
+const BUSES := [["SFX", "Master"], ["Combat", "SFX"], ["Tells", "Combat"], ["Spells", "SFX"], ["Foley", "SFX"], ["Voice", "SFX"], ["Boss", "SFX"], ["UI", "Master"], ["Ambience", "Master"]]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -23,14 +29,18 @@ func _ready() -> void:
 		var d: Dictionary = JSON.parse_string(f.get_as_text())
 		events = d.get("events", {})
 		card_sounds = d.get("card_sounds", {})
+		prefix_buses = d.get("prefix_buses", {})
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	_amb = AudioStreamPlayer.new()
+	_amb.bus = "Ambience"
+	add_child(_amb)
 
 ## Fallback if the project bus layout failed to load (keeps headless tests safe).
 func _ensure_buses() -> void:
-	for spec in [["SFX", "Master"], ["Combat", "SFX"], ["Spells", "SFX"], ["Foley", "SFX"], ["UI", "Master"]]:
+	for spec in BUSES:
 		if AudioServer.get_bus_index(spec[0]) == -1:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
@@ -45,6 +55,8 @@ func variations(base: String) -> Array:
 		var path := "%s%s_%02d.ogg" % [DIR, base, i]
 		if ResourceLoader.exists(path):
 			out.append(load(path))
+	if out.is_empty() and ResourceLoader.exists("%s%s.ogg" % [DIR, base]):
+		out.append(load("%s%s.ogg" % [DIR, base]))   # single-file events (boss / raid)
 	_streams[base] = out
 	return out
 
@@ -52,9 +64,11 @@ func variations(base: String) -> Array:
 func play(event: String, pitch_jitter := 0.05) -> int:
 	var ev: Dictionary = events.get(event, {})
 	if ev.is_empty():
-		return -1
+		ev = _auto_event(event)
+		if ev.is_empty():
+			return -1
 	var now := Time.get_ticks_msec()
-	if now - int(_cooldown.get(event, -1000)) < 35:
+	if now - int(_cooldown.get(event, -100000)) < int(ev.get("cooldown_ms", 35)):
 		return -1
 	_cooldown[event] = now
 	var base := String(ev.get("base", event))
@@ -72,7 +86,42 @@ func play(event: String, pitch_jitter := 0.05) -> int:
 	p.volume_db = float(ev.get("gain_db", 0.0))
 	p.pitch_scale = float(ev.get("pitch", 1.0)) * _rng.randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	p.play()
+	history.append(event)
+	if history.size() > 64:
+		history.pop_front()
 	return idx
+
+## A raw file base ("enemy_keywarden_hurt") with its bus picked by prefix; {} if no such file.
+func _auto_event(name: String) -> Dictionary:
+	if variations(name).is_empty():
+		return {}
+	var bus := "SFX"
+	for pre in prefix_buses.keys():
+		if name.begins_with(String(pre)):
+			bus = String(prefix_buses[pre])
+			break
+	var ev := {"base": name, "bus": bus, "gain_db": 0.0}
+	events[name] = ev
+	return ev
+
+## Biome bed: Loop = On in the .import files (Godot does not auto-loop Ogg); forced on here too.
+func set_ambience(name: String, volume_db := -4.0) -> void:
+	if name == _amb_name:
+		return
+	_amb_name = name
+	var path := "res://assets/ambience/%s.ogg" % name
+	if name == "" or not ResourceLoader.exists(path):
+		_amb.stop()
+		return
+	var st: AudioStream = load(path)
+	if st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	_amb.stream = st
+	_amb.volume_db = volume_db
+	_amb.play()
+
+func ambience_name() -> String:
+	return _amb_name
 
 func play_card(card_id: String) -> void:
 	play("card_cast")
@@ -80,8 +129,16 @@ func play_card(card_id: String) -> void:
 	if ev != "":
 		play(ev)
 
+## Stop everything and drop streams (call a few frames before quitting so the audio thread lets go).
+func shutdown() -> void:
+	_exit_tree()
+	_amb_name = ""
+
 func _exit_tree() -> void:
 	for p in _players:
 		p.stop()
 		p.stream = null
 	_streams.clear()
+	if _amb:
+		_amb.stop()
+		_amb.stream = null

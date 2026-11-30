@@ -21,3 +21,6 @@ Telegraph language (shared with `docs/design/ENEMY_ROSTER.md`): **diamond crest 
 - **Pitchurn Spitter** — Pitch Glob projectile (dodge; *not* parryable), Kiln Stomp (jump).
 - **Keywarden Husk** — Lockstep Slam (parry), Pavement Cleave (dodge, 40% delayed), Cobble Rake (jump).
 - **Glasschoir Moth** — Glass Dive (dodge), Shard Fan (lands, jump).
+
+**Art:** Squid's strips for all four slice enemies and the Embercantor are wired (`assets/enemies/`, `assets/boss/`), drawn 1:1 on the
+16 px grid with the answer glyphs from `assets/enemies/glyphs/`. As house raiders these same ids get a slightly sootier modulate (no new creatures).

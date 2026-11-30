@@ -1,0 +1,116 @@
+{
+  "note": "Full credits live in ../sfx/credits.json. This folder holds the biome loops.",
+  "files": [
+    {
+      "file": "ashwood_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Ashwood surface loop: burnt woodland under a violet-to-ember dusk. Dry wind through charred timber, sparse residual-fire ticks, no bright birds. 60 s class, seamless.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.2,
+        "max_momentary_LUFS": -22.5,
+        "active_LUFS": -24.179352784124546,
+        "true_peak_dBTP": -8.0,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Layered wind beds, sparse ember ticks, timber creaks, low dusk drone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pink-noise wind beds (ffmpeg) + sparse events, 6 s equal-power loop crossfade.; loop-safe, no end fades; gain +1.30 dB targeting I=-25.3 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "cutstone_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Cutstone loop: dark masonry hall / cave-ruin. Low rumble, drips with distant echoes, rare far stone ticks. Built for Cutstone caves and ruin halls (see README for the surface-vs-cave note).",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -24.13774572746342,
+        "true_peak_dBTP": -7.2,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Brown/pink rumble and hall air, synthesized drips with 2-tap echoes, quiet nave drone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "ffmpeg noise beds + drips with delay taps, 6 s equal-power loop crossfade.; loop-safe, no end fades; gain -0.50 dB targeting I=-23.5 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "cutstone_surface_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Cutstone ruin-SURFACE loop: fallen city at dusk (`BIOMES_WORLDGEN.md` \u00a72.2). Terraced ruined streets, dry dusk wind, sparse masonry ticks, a rare far bell-tower, quiet gold-lock air. Drier than cutstone_loop.ogg (that one stays the masonry-hall / cave-ruin bed with drips). 60 s class, seamless, \u221224 LUFS.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -22.8,
+        "active_LUFS": -24.409884909197686,
+        "true_peak_dBTP": -9.6,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dry dusk wind beds, dust, masonry ticks, quiet dusk drone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pink-noise wind beds (ffmpeg) + sparse dry events, 6 s equal-power loop crossfade, post-encode seal.; loop-safe, no end fades; gain +1.80 dB targeting I=-25.8 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    }
+  ]
+}

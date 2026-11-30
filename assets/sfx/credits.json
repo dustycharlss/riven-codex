@@ -1,7 +1,7 @@
 {
   "project": "Riven Codex",
   "pack": "assets-incoming/riven/{sfx,ambience}",
-  "generated": "Sunday 29 November 2026, 09:26 PM America/Chicago (UTC-6)",
+  "generated": "Sunday 29 November 2026, 09:54 PM America/Chicago (UTC-6)",
   "format": "Mono Ogg Vorbis (libvorbis q5), 48 kHz. Godot 4 imports Ogg Vorbis (not Opus).",
   "loudness": "SFX and voice target \u221220 LUFS (integrated for longer beds; ungated K-weighted active LUFS for short one-shots). Ambience target \u221224 LUFS integrated. True peak at or below \u22123 dBTP on every file.",
   "licence_policy": "CC0 preferred. All files in this pack are CC0 1.0 (Kenney layers and/or original synthesis). No CC-BY, NC, SA, ND or GPL material was used.",
@@ -2543,6 +2543,4951 @@
         }
       ],
       "processing": "Downward whoosh + bandpassed dust + quiet grass footstep.; trim/fade; gain -2.73 dB targeting active_LUFS=-17.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide idle: slow ember-breath growl. No strobe, no cute chirp.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.3,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -21.209557771817103,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 1.141938,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low formant growl and quiet ember hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Low beast voice + sparse crackle. Voice at \u221220 LUFS.; trim/fade; gain +6.78 dB targeting active_LUFS=-27.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide idle: slow ember-breath growl. No strobe, no cute chirp.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.8,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -21.869246937606952,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 1.087208,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low formant growl and quiet ember hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Low beast voice + sparse crackle. Voice at \u221220 LUFS.; trim/fade; gain +5.86 dB targeting active_LUFS=-26.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide bark: short territorial snap, smoky, not a scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.1,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -20.008185656251335,
+        "true_peak_dBTP": -6.6,
+        "duration_s": 0.383333,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Short mid growl and ember burst",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Shorter, brighter beast voice.; trim/fade; gain -1.27 dB targeting active_LUFS=-17.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide hurt: sharp falter and ember crack. No gore, no scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.5,
+        "max_momentary_LUFS": -20.9,
+        "active_LUFS": -19.930494743718576,
+        "true_peak_dBTP": -6.8,
+        "duration_s": 0.324896,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Tight mid yelp-growl and crackle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short effort-pain, T-rated.; trim/fade; gain -2.50 dB targeting active_LUFS=-16.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide hurt: sharp falter and ember crack. No gore, no scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -21.0,
+        "active_LUFS": -20.01735315729734,
+        "true_peak_dBTP": -6.5,
+        "duration_s": 0.324583,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Tight mid yelp-growl and crackle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short effort-pain, T-rated.; trim/fade; gain -2.59 dB targeting active_LUFS=-16.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_death_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide death: the growl dies and the body collapses into ash and embers (no gore).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.1,
+        "active_LUFS": -19.996561423413365,
+        "true_peak_dBTP": -3.6,
+        "duration_s": 1.100833,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Falling growl, ash bed, ember fizzle, soft collapse",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Matches the live death: ash collapse, T-rated.; trim/fade; gain -2.92 dB targeting active_LUFS=-16.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Cinderhide attack effort / grunt (Maul or sweep).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -20.7,
+        "active_LUFS": -19.978836753444465,
+        "true_peak_dBTP": -5.4,
+        "duration_s": 0.320958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Mid effort growl",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short effort burst.; trim/fade; gain +1.70 dB targeting active_LUFS=-20.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_maul_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Cinderhide Maul windup (0.55 s): rears up, ember mane flares. Play at windup start. Answer: parry.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.4,
+        "max_momentary_LUFS": -20.7,
+        "active_LUFS": -21.605925184263846,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.570958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising growl, body whoosh, mane-flare crackle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Length matches the 0.55 s windup (delay hold is silent/pose).; trim/fade; gain -1.86 dB targeting active_LUFS=-18.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_maul_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Cinderhide Maul impact: heavy bite/slam with a short ember burst.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.9,
+        "max_momentary_LUFS": -22.3,
+        "active_LUFS": -21.793693625608356,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.357729,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump, short effort, ember",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney heavy punch + original body.; trim/fade; gain -2.75 dB targeting active_LUFS=-19.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_tail_sweep_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Cinderhide tail-sweep windup (0.60 s): drops flat, tail coils, ember line on the floor. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.9,
+        "max_momentary_LUFS": -19.7,
+        "active_LUFS": -20.24654627877397,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 0.451958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low whoosh, coil growl, floor scrape",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Darker and lower than Maul windup.; trim/fade; gain +5.63 dB targeting active_LUFS=-25.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_cinderhide_tail_sweep_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Cinderhide tail-sweep impact: low whip along the floor.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.9,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -23.117793295751483,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.550729,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Whip whoosh, grit, ember",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Low and wide, not a mid punch.; trim/fade; gain -0.59 dB targeting active_LUFS=-22.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn idle: low kiln bubble and a clay-urn creak. Walking kiln, not a slime.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.3,
+        "max_momentary_LUFS": -18.6,
+        "active_LUFS": -20.73592408129409,
+        "true_peak_dBTP": -7.0,
+        "duration_s": 1.209875,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Bubbling pitch, kiln hiss, ceramic creak",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Hollow pottery + molten mood.; trim/fade; gain +2.10 dB targeting I=-22.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn idle: low kiln bubble and a clay-urn creak. Walking kiln, not a slime.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.2,
+        "active_LUFS": -20.425030051266358,
+        "true_peak_dBTP": -6.0,
+        "duration_s": 1.231667,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Bubbling pitch, kiln hiss, ceramic creak",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Hollow pottery + molten mood.; trim/fade; gain +2.10 dB targeting I=-21.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn bark: lid-face cough of pitch and clay. Not a slime squelch.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -21.0,
+        "active_LUFS": -19.940416357334424,
+        "true_peak_dBTP": -6.5,
+        "duration_s": 0.312979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Fast bubbles, ceramic ping, short hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short territorial spit-warn.; trim/fade; gain -2.61 dB targeting active_LUFS=-17.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn hurt: cracked-pottery ping and a pitch hiss.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -21.1,
+        "active_LUFS": -19.947044112069317,
+        "true_peak_dBTP": -3.7,
+        "duration_s": 0.312771,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ceramic crack and hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pottery, not flesh.; trim/fade; gain -2.86 dB targeting active_LUFS=-16.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn hurt: cracked-pottery ping and a pitch hiss.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -21.1,
+        "active_LUFS": -20.030432487200905,
+        "true_peak_dBTP": -4.0,
+        "duration_s": 0.312729,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ceramic crack and hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pottery, not flesh.; trim/fade; gain -2.62 dB targeting active_LUFS=-17.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_death_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn death: the urn cracks, pitch light dies, clay shards settle. No gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.9,
+        "max_momentary_LUFS": -16.6,
+        "active_LUFS": -20.19277894021248,
+        "true_peak_dBTP": -5.4,
+        "duration_s": 0.932938,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Layered ceramic cracks, dying hiss, shard pings",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pottery collapse.; trim/fade; gain -2.68 dB targeting active_LUFS=-17.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Pitchurn effort: a kiln grunt before a glob or stomp.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.6,
+        "max_momentary_LUFS": -21.4,
+        "active_LUFS": -19.896830162159883,
+        "true_peak_dBTP": -3.5,
+        "duration_s": 0.285375,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Bubble burst and clay thud",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short.; trim/fade; gain +3.58 dB targeting active_LUFS=-23.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_pitch_glob_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pitchurn pitch_glob windup (0.70 s): lid tips back, a bright glob charges in the mouth. Answer: dodge. Not parryable.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.7,
+        "max_momentary_LUFS": -18.5,
+        "active_LUFS": -20.1368648450356,
+        "true_peak_dBTP": -6.5,
+        "duration_s": 0.679833,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising bubble charge, lid ping, kiln hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Play at windup start. The glob itself is the dodge lesson.; trim/fade; gain -5.24 dB targeting active_LUFS=-14.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_pitch_glob_spit_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pitchurn pitch_glob spit / launch: the glob leaves the mouth (use also on hurtbox connect if needed).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.3,
+        "max_momentary_LUFS": -22.0,
+        "active_LUFS": -20.010367915548468,
+        "true_peak_dBTP": -6.8,
+        "duration_s": 0.232375,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Spit whoosh and molten splat",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Launch one-shot; projectile travel is visual.; trim/fade; gain +1.23 dB targeting active_LUFS=-20.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_kiln_stomp_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pitchurn kiln_stomp windup (0.50 s): legs bunch, body drops, ember line on the floor. Answer: jump. No camera shake.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.4,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -19.943244601825022,
+        "true_peak_dBTP": -3.6,
+        "duration_s": 0.412896,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dropping whoosh, low bubble, clay tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Muted and low \u2014 stomp is a jump reminder, not a quake.; trim/fade; gain +5.58 dB targeting active_LUFS=-25.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_pitchurn_kiln_stomp_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pitchurn kiln_stomp impact: heavy clay thud (hitstop and a floor-line only \u2014 no shake).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.9,
+        "max_momentary_LUFS": -23.2,
+        "active_LUFS": -22.33944419092345,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.330979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low thump and dirt grit",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Intentionally muted lows so it does not feel like a quake.; trim/fade; gain -2.70 dB targeting active_LUFS=-19.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden idle: hollow plate air and a slow lock-tick. Even gait, no sudden pops.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.6,
+        "max_momentary_LUFS": -18.3,
+        "active_LUFS": -21.12766862325963,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 1.462563,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low hollow bed, plate creak, lock click",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Construct, not a voice. Quiet.; trim/fade; gain -1.88 dB targeting I=-18.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden idle: hollow plate air and a slow lock-tick. Even gait, no sudden pops.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.0,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -21.647059957247926,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 1.456813,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low hollow bed, plate creak, lock click",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Construct, not a voice. Quiet.; trim/fade; gain -2.42 dB targeting I=-18.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden bark: the lock-core snaps awake. No robot beep, no human shout.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.8,
+        "max_momentary_LUFS": -19.6,
+        "active_LUFS": -19.914813447523564,
+        "true_peak_dBTP": -4.3,
+        "duration_s": 0.432854,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Lock click and hollow plate chord",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Ceremonial construct warning.; trim/fade; gain -3.94 dB targeting active_LUFS=-16.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden hurt: muted plate clang and a lock-core sputter.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.7,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -20.146855997877662,
+        "true_peak_dBTP": -3.9,
+        "duration_s": 0.251875,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Lock click and core sputter",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Hollow metal, not flesh.; trim/fade; gain +1.81 dB targeting active_LUFS=-21.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden hurt: muted plate clang and a lock-core sputter.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.1,
+        "max_momentary_LUFS": -22.3,
+        "active_LUFS": -20.239354343602617,
+        "true_peak_dBTP": -5.4,
+        "duration_s": 0.252833,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Lock click and core sputter",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Hollow metal, not flesh.; trim/fade; gain +1.78 dB targeting active_LUFS=-21.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_death_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden death: the plate opens, the lock-core light goes out, rubble settles. No gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.8,
+        "max_momentary_LUFS": -17.0,
+        "active_LUFS": -19.964949049506043,
+        "true_peak_dBTP": -6.9,
+        "duration_s": 0.912771,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dying core tone, lock, debris",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Masonry collapse, light out.; trim/fade; gain -3.06 dB targeting active_LUFS=-16.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Keywarden effort: stone-and-lock strain before a swing.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.3,
+        "max_momentary_LUFS": -21.7,
+        "active_LUFS": -20.226852808588735,
+        "true_peak_dBTP": -4.1,
+        "duration_s": 0.285042,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low strain whoosh and lock click",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Heavy and slow.; trim/fade; gain +3.38 dB targeting active_LUFS=-23.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_lockstep_slam_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Keywarden lockstep_slam windup (0.80 s / 48 f): both arms rise, lock-core flips into a diamond. Long, honest. Answer: parry.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.4,
+        "max_momentary_LUFS": -18.3,
+        "active_LUFS": -19.94821624125352,
+        "true_peak_dBTP": -9.0,
+        "duration_s": 0.737417,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising hollow tone, stone whoosh, two lock clicks",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Play at windup start. Fairness is the length.; trim/fade; gain -4.81 dB targeting active_LUFS=-15.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_lockstep_slam_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Keywarden lockstep_slam impact: both arms come down (the scariest regular hit in the slice).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -28.2,
+        "max_momentary_LUFS": -23.9,
+        "active_LUFS": -25.27987572442083,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.55075,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deep sub and lock tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Heavy masonry slam.; trim/fade; gain -2.73 dB targeting active_LUFS=-22.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_pavement_cleave_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Keywarden pavement_cleave windup (0.50 s, 40% delay hold): shoulder drops, side-chevron. Answer: dodge (early parry whiffs). The delay hold is silent pose + the shared white-pulse tell.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.1,
+        "max_momentary_LUFS": -20.1,
+        "active_LUFS": -20.16449822341611,
+        "true_peak_dBTP": -4.3,
+        "duration_s": 0.407042,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Horizontal plate whoosh, lock, scrape",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Shorter than the slam. Delay uses tell language, not a new sound.; trim/fade; gain +4.71 dB targeting active_LUFS=-24.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_pavement_cleave_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Keywarden pavement_cleave impact: horizontal key-arm swipe.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.3,
+        "max_momentary_LUFS": -22.8,
+        "active_LUFS": -20.018002677910676,
+        "true_peak_dBTP": -5.3,
+        "duration_s": 0.189729,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Side whoosh and mid thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Lateral, not a downward slam.; trim/fade; gain +1.35 dB targeting active_LUFS=-20.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_cobble_rake_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Keywarden cobble_rake windup (0.60 s): husk kneels, gauntlet lowers to the cobbles. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.7,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -20.334762176386175,
+        "true_peak_dBTP": -4.4,
+        "duration_s": 0.407229,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Kneel whoosh and stone grit",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Lowers into the floor-line tell.; trim/fade; gain +9.01 dB targeting active_LUFS=-29.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_keywarden_cobble_rake_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Keywarden cobble_rake impact: gauntlet rakes the cobbles (low attack).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -27.0,
+        "max_momentary_LUFS": -22.6,
+        "active_LUFS": -23.679285928014846,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.519271,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Stone rake grit and low whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Scraping, along the floor.; trim/fade; gain -0.85 dB targeting active_LUFS=-22.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir idle: soft stained-glass flutter and a faint nave harmonic. Wings stay dark; no strobe.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.2,
+        "active_LUFS": -20.54278500659642,
+        "true_peak_dBTP": -3.6,
+        "duration_s": 1.27225,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Fluttering air and faint glass partials",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Delicate, not cute, not a screech.; trim/fade; gain +1.20 dB targeting I=-20.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir idle: soft stained-glass flutter and a faint nave harmonic. Wings stay dark; no strobe.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.4,
+        "active_LUFS": -20.645267596843784,
+        "true_peak_dBTP": -6.0,
+        "duration_s": 1.272646,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Fluttering air and faint glass partials",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Delicate, not cute, not a screech.; trim/fade; gain +1.60 dB targeting I=-21.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir bark: a single bright facet rings (one flash, not a strobe).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -21.4,
+        "active_LUFS": -19.986834817221922,
+        "true_peak_dBTP": -7.8,
+        "duration_s": 0.292938,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Short glass chord and wing flick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "One strike, then quiet.; trim/fade; gain -7.73 dB targeting active_LUFS=-12.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir hurt: a facet cracks. Fragile on purpose.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.6,
+        "max_momentary_LUFS": -22.6,
+        "active_LUFS": -20.189071485299575,
+        "true_peak_dBTP": -5.1,
+        "duration_s": 0.232333,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Extra high glass tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Crack, not a scream.; trim/fade; gain -0.50 dB targeting active_LUFS=-19.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir hurt: a facet cracks. Fragile on purpose.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.5,
+        "max_momentary_LUFS": -22.5,
+        "active_LUFS": -20.101957884877255,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.232292,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Extra high glass tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Crack, not a scream.; trim/fade; gain -0.92 dB targeting active_LUFS=-19.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_death_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir death: it falls into dark came and one dim shard. Harmonic dies. No screen flash.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.8,
+        "max_momentary_LUFS": -16.9,
+        "active_LUFS": -19.963255159915313,
+        "true_peak_dBTP": -6.5,
+        "duration_s": 0.86275,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Shard scatter, grit, dying partials",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Small pile, not an explosion.; trim/fade; gain -2.25 dB targeting active_LUFS=-17.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "voice",
+      "description": "Glasschoir effort: wings pin or spread.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.5,
+        "max_momentary_LUFS": -23.5,
+        "active_LUFS": -20.280095739629026,
+        "true_peak_dBTP": -7.4,
+        "duration_s": 0.192958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Light wing whoosh and glass tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short.; trim/fade; gain -1.06 dB targeting active_LUFS=-18.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_glass_dive_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Glasschoir glass_dive windup (0.45 s / 27 f): wings pin back, body lifts, side-chevron. Answer: dodge. Camera does not chase.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.7,
+        "max_momentary_LUFS": -20.6,
+        "active_LUFS": -20.116395890651788,
+        "true_peak_dBTP": -6.0,
+        "duration_s": 0.357146,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising wing whoosh, lift tone, glass tension",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Tighter tell than Maul, still wider than the parry window.; trim/fade; gain -4.26 dB targeting active_LUFS=-15.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_glass_dive_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Glasschoir glass_dive impact: the scoop connects mid-height.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -26.2,
+        "max_momentary_LUFS": -23.6,
+        "active_LUFS": -20.28585798760752,
+        "true_peak_dBTP": -6.6,
+        "duration_s": 0.189604,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dive whoosh and light body",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Sharp and light \u2014 this is a fragile skirmisher.; trim/fade; gain -3.34 dB targeting active_LUFS=-16.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_shard_fan_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Glasschoir shard_fan windup (0.55 s): lands, wings spread flat, glass line on the floor. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.4,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -19.995417606594657,
+        "true_peak_dBTP": -7.6,
+        "duration_s": 0.512979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Landing whoosh and opening glass chord",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Wings go flat \u2014 the low-attack tell.; trim/fade; gain +1.86 dB targeting active_LUFS=-21.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_glasschoir_shard_fan_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Glasschoir shard_fan impact: a low fan of shards crawls out along the floor.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.5,
+        "max_momentary_LUFS": -20.9,
+        "active_LUFS": -19.94592316130962,
+        "true_peak_dBTP": -9.3,
+        "duration_s": 0.322958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Staggered shard pings",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Low and scattered, not a mid hit.; trim/fade; gain -0.94 dB targeting active_LUFS=-19.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_intro.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor intro: the nave seals. Slow choir, waking furnace, distant masonry. Not a jump-scare.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -16.8,
+        "active_LUFS": -20.747118378380403,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 3.578021,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Slow choir swell and furnace rumble",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "\u22484 s ceremonial approach. No scream, no sting. Play as the gates close / the fight arms.; trim/fade; gain -4.60 dB targeting I=-15.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_staff_downbeat.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: staff_downbeat. Staff rises, diamond crest. Play at windup start. Does not include the gold-bar tick \u2014 fire boss_embercantor_downbeat_hint at windup frame 20 (0.333 s).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.7,
+        "max_momentary_LUFS": -19.1,
+        "active_LUFS": -20.146847016608923,
+        "true_peak_dBTP": -8.6,
+        "duration_s": 0.503646,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising hollow whoosh and low tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "One tell for all phases. P2/P3 windup is 34 f (slightly faster); still start this at windup start and the hint at f20.; trim/fade; gain -3.88 dB targeting active_LUFS=-16.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_downbeat_hint.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor Downbeat gold-bar hint. Soft tick, #ffe08a family, no flinch. Play at frame 20 of staff_downbeat windup (0.333 s at 60 fps), every phase.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -26.2,
+        "max_momentary_LUFS": -23.6,
+        "active_LUFS": -19.89114733012891,
+        "true_peak_dBTP": -7.2,
+        "duration_s": 0.172979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft gold wood-and-bell tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Doc sound note: 'Cue the gold bar with a soft tick the player can hear without flinching.' Independent one-shot so P1 (40 f) and P2/P3 (34 f) can share the same f20 placement.; trim/fade; gain -7.03 dB targeting active_LUFS=-13.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_downbeat_cue.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Downbeat Cue SUCCESS: the player's spell resolve landed within \u00b16 frames of staff_downbeat active start. +20 poise and +1 Charge. Same gold family as the hint, fuller, no flinch.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.0,
+        "max_momentary_LUFS": -17.5,
+        "active_LUFS": -19.93072559200613,
+        "true_peak_dBTP": -3.7,
+        "duration_s": 0.732771,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Gold triad, short choir, wood-and-bell",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Reward one-shot, not the attack hit. See README Downbeat mapping.; trim/fade; gain -3.20 dB targeting active_LUFS=-16.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_staff_downbeat.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor staff_downbeat IMPACT: low, short wood-and-bell hit (doc sound note). Not a scream. Play at active start (with the hint already fired at f20).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -27.7,
+        "max_momentary_LUFS": -25.1,
+        "active_LUFS": -25.405335063064964,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.4325,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low thump and short modal bell",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short and low. P1 active 8 f / 0.133 s; this can ring a little longer.; trim/fade; gain -2.88 dB targeting active_LUFS=-22.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_cinder_aisle.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: cinder_aisle (0.60 s). Drops the staff butt; ember line crawls outward both ways. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.6,
+        "max_momentary_LUFS": -22.0,
+        "active_LUFS": -23.29137908795099,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.582708,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low whoosh and ember crawl",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Low / floor-line family, same language as tail_sweep and kiln_stomp.; trim/fade; gain +0.32 dB targeting active_LUFS=-22.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_choir_reach.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: choir_reach (0.50 s, 40% delay). One shutter-wing extends, side-chevron. Answer: dodge. Delayed version holds with a white pulse \u2014 early parry whiffs. Delay hold is pose, not a new sound.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.3,
+        "max_momentary_LUFS": -19.6,
+        "active_LUFS": -20.1147737783403,
+        "true_peak_dBTP": -6.4,
+        "duration_s": 0.450646,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Side whoosh, glass tick, short choir",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Horizontal family, same language as tell_dodge.; trim/fade; gain +1.83 dB targeting active_LUFS=-21.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_pane_shatter.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: pane_shatter (0.70 s). One shutter rings and cracks; side-chevron inward. Shards mid-height from that column only. Answer: dodge.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.8,
+        "max_momentary_LUFS": -18.7,
+        "active_LUFS": -19.948521845544075,
+        "true_peak_dBTP": -4.5,
+        "duration_s": 0.562958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ringing glass chord then a crack",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "The ring is the tell; the crack leads the shards.; trim/fade; gain -3.49 dB targeting active_LUFS=-16.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_kneel_sweep.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: kneel_sweep (0.80 s). The whole body kneels (huge silhouette change), floor line across the nave. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.4,
+        "max_momentary_LUFS": -16.4,
+        "active_LUFS": -19.938842102099795,
+        "true_peak_dBTP": -5.7,
+        "duration_s": 0.983917,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Long downward whoosh and low tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Biggest downward gesture in the set. Slow, no quake.; trim/fade; gain -0.81 dB targeting active_LUFS=-19.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_furnace_exhale.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: furnace_exhale (0.60 s). Furnace gulps, diamond crest, then a mid cone. Answer: parry. Long recovery is the punish.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.9,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -20.14854715889929,
+        "true_peak_dBTP": -4.1,
+        "duration_s": 0.434625,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Inward gulp, rising furnace tone, ember",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Inhale first \u2014 the exhale is the impact (reuse spell_fire or a cone; this file is the tell).; trim/fade; gain -3.38 dB targeting active_LUFS=-16.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_tell_collapsing_nave.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor tell: collapsing_nave (0.667 s). Both arms drop; ember lines run from the centre to both gates. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.8,
+        "max_momentary_LUFS": -21.4,
+        "active_LUFS": -22.845685560888157,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.574208,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dropping whoosh, short choir, ember lines both ways",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Floor-line family, wider than cinder_aisle.; trim/fade; gain -1.20 dB targeting active_LUFS=-21.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_phase_change_oratory.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor phase 1\u21922 (Glass Oratory, 1.5 s): the body stands, two stained-glass shutters rise. Slow choir swell, no roar-shake, no zoom. Super-armour, 0 damage.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -16.6,
+        "active_LUFS": -20.65511725427125,
+        "true_peak_dBTP": -7.0,
+        "duration_s": 1.903229,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "1.5 s choir swell and shutter rise",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Matches the 90 f / 1.5 s transition. Slow CanvasModulate, not a sting.; trim/fade; gain -5.10 dB targeting I=-14.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_phase_change_furnace.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor phase 2\u21923 (Open Furnace, 1.5 s): the chest furnace opens, a standing ember cone appears. Slow choir + furnace, no bloom pulse, no shake. The 3 s Exposed Heart window follows (no extra sting; the core just holds).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.1,
+        "active_LUFS": -20.86262122717702,
+        "true_peak_dBTP": -3.5,
+        "duration_s": 1.882313,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Choir swell, opening furnace rumble, steady heart tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "1.5 s transition. Heart tone is steady, not flickering.; trim/fade; gain -2.32 dB targeting I=-17.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_stagger.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor stagger (0.9 s): the core sputters, timber slumps. Punish window.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.2,
+        "max_momentary_LUFS": -17.0,
+        "active_LUFS": -19.929495174611553,
+        "true_peak_dBTP": -5.1,
+        "duration_s": 0.828396,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Slump, core sputter, falling tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Readable punish, not a scream.; trim/fade; gain -2.75 dB targeting active_LUFS=-17.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_death.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Embercantor death: light goes out, timber slumps, bricks settle, a small still core remains on the dais. No gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.9,
+        "max_momentary_LUFS": -15.2,
+        "active_LUFS": -20.584585429342784,
+        "true_peak_dBTP": -3.5,
+        "duration_s": 2.968979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Falling choir, dying tone, masonry settle, dim core",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Slow and ceremonial, same tone as Cinderhide's ash. Gates then open.; trim/fade; gain -3.20 dB targeting I=-16.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "ashwood_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Ashwood surface loop: burnt woodland under a violet-to-ember dusk. Dry wind through charred timber, sparse residual-fire ticks, no bright birds. 60 s class, seamless.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.2,
+        "max_momentary_LUFS": -22.5,
+        "active_LUFS": -24.179352784124546,
+        "true_peak_dBTP": -8.0,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Layered wind beds, sparse ember ticks, timber creaks, low dusk drone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pink-noise wind beds (ffmpeg) + sparse events, 6 s equal-power loop crossfade.; loop-safe, no end fades; gain +1.30 dB targeting I=-25.3 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "cutstone_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Cutstone loop: dark masonry hall / cave-ruin. Low rumble, drips with distant echoes, rare far stone ticks. Built for Cutstone caves and ruin halls (see README for the surface-vs-cave note).",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -24.13774572746342,
+        "true_peak_dBTP": -7.2,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Brown/pink rumble and hall air, synthesized drips with 2-tap echoes, quiet nave drone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "ffmpeg noise beds + drips with delay taps, 6 s equal-power loop crossfade.; loop-safe, no end fades; gain -0.50 dB targeting I=-23.5 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_warning_horn.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "House-raid warning horn. A low two-note call (not a pain-tone siren). Play when a raid is announced on a Classic/frequency>0 world. Raiders are Pitchurn and Cinderhide reskins.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.9,
+        "max_momentary_LUFS": -18.7,
+        "active_LUFS": -20.888402442226585,
+        "true_peak_dBTP": -6.8,
+        "duration_s": 1.944063,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dark brass-like horn, two falling notes, short hall echo",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Ceremonial warning. Lives in sfx/ (one-shot), not the ambience folder.; trim/fade; gain -3.60 dB targeting I=-16.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "tell_parry_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Telegraph: PARRY. Rising fifth + short bright tick (diamond crest). Readable over combat.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.9,
+        "max_momentary_LUFS": -22.6,
+        "active_LUFS": -19.90487011022326,
+        "true_peak_dBTP": -7.9,
+        "duration_s": 0.218708,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising fifth interval and modal tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Upward contour, brighter than dodge/jump. ~0.2 s.; trim/fade; gain -7.34 dB targeting active_LUFS=-12.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "tell_parry_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Telegraph: PARRY. Rising fifth + short bright tick (diamond crest). Readable over combat.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.9,
+        "max_momentary_LUFS": -22.6,
+        "active_LUFS": -20.32802424859981,
+        "true_peak_dBTP": -7.7,
+        "duration_s": 0.218708,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising fifth interval and modal tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Upward contour, brighter than dodge/jump. ~0.2 s.; trim/fade; gain -7.26 dB targeting active_LUFS=-12.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "tell_dodge_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Telegraph: DODGE. Sideways mid whoosh + flat second (side chevron). Readable over combat.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.5,
+        "max_momentary_LUFS": -23.1,
+        "active_LUFS": -19.973347959318943,
+        "true_peak_dBTP": -5.0,
+        "duration_s": 0.199604,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Horizontal whoosh and a level two-note",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Across contour, mid register. ~0.2 s. No rise, no fall.; trim/fade; gain -4.62 dB targeting active_LUFS=-15.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "tell_dodge_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Telegraph: DODGE. Sideways mid whoosh + flat second (side chevron). Readable over combat.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.5,
+        "max_momentary_LUFS": -23.1,
+        "active_LUFS": -20.003490376140274,
+        "true_peak_dBTP": -6.0,
+        "duration_s": 0.19975,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Horizontal whoosh and a level two-note",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Across contour, mid register. ~0.2 s. No rise, no fall.; trim/fade; gain -5.61 dB targeting active_LUFS=-14.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "tell_jump_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Telegraph: JUMP. Falling fourth + a low floor tick (down-chevron + ground line). Readable over combat.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.0,
+        "max_momentary_LUFS": -22.5,
+        "active_LUFS": -20.295070138974364,
+        "true_peak_dBTP": -7.4,
+        "duration_s": 0.222042,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Downward fourth and low floor tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Downward contour, darker than parry/dodge. ~0.2 s.; trim/fade; gain -7.02 dB targeting active_LUFS=-13.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "tell_jump_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Telegraph: JUMP. Falling fourth + a low floor tick (down-chevron + ground line). Readable over combat.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.0,
+        "max_momentary_LUFS": -22.5,
+        "active_LUFS": -20.297588564504082,
+        "true_peak_dBTP": -7.0,
+        "duration_s": 0.221979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Downward fourth and low floor tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Downward contour, darker than parry/dodge. ~0.2 s.; trim/fade; gain -6.75 dB targeting active_LUFS=-13.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_heart_reveal.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Exposed Heart REVEAL: the core flares to a steady white-gold as the 3.0 s / 180 f window opens (first time phase 3 begins). Not a strobe, not a jump-scare. Play at window start, after or overlapping the tail of phase_change_furnace.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.5,
+        "active_LUFS": -20.806477874810657,
+        "true_peak_dBTP": -8.5,
+        "duration_s": 2.389979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "White-gold choir flare, ember-to-gold lift, soft sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Choir swell + pitched-down Kenney bell, gold partials, short hall echo.; trim/fade; gain -8.20 dB targeting I=-11.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_heart_banner.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Exposed Heart BANNER: soft gold HUD sting for the first-fight-only line \"THE HEART IS OPEN\" (tips-once, 10 s, or a single 3 s banner). Not a popup slam, no voice-over.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.1,
+        "max_momentary_LUFS": -17.1,
+        "active_LUFS": -20.899633791070695,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.987271,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft gold modal tick and short chime",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "High gold partials + light Kenney bell, short and UI-adjacent.; trim/fade; gain -2.47 dB targeting active_LUFS=-18.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_heart_window.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Exposed Heart WINDOW: 3.0 s / 180 f steady white-gold hold (the vulnerable window). Not flickering, not a loop. Play at window start; duck or cut when heart_close fires at 3.0 s. During this window only, Red Hour executes even with 0 Ignite if HP \u226435%.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.9,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -20.304871371778905,
+        "true_peak_dBTP": -7.5,
+        "duration_s": 3.0,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Steady white-gold choir hold, slow <0.4 Hz motion, faint high air",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Held choir cluster with comfort-rate LFO, pre-faded 3.00 s one-shot.; trim/fade; gain -7.10 dB targeting I=-12.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_heart_hit.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Exposed Heart HIT: payoff when a hit or Red Hour execute lands on the open heart during the 3 s window. Warm gold-and-core strike, rewarding, not a scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.3,
+        "max_momentary_LUFS": -17.4,
+        "active_LUFS": -20.90939062375852,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.95,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump, white-gold flash, sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Punch + bell + gold cluster, short rewarding impact.; trim/fade; gain -2.98 dB targeting active_LUFS=-17.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "boss_embercantor_heart_close.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Exposed Heart CLOSING: at 3.0 s the white-gold eases back to the steady ember core; the live 2-stack execute rule returns. Soft settle, not a slam.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -17.8,
+        "active_LUFS": -20.891571437307952,
+        "true_peak_dBTP": -8.0,
+        "duration_s": 1.998958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Gold choir easing into ember roots, falling partial, short hall",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Crossfade gold cluster into lower ember swell with a slow falling tone.; trim/fade; gain -2.20 dB targeting I=-17.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil idle: tiny dry ash-mite breath and a short skitter. Fodder-sized, not a cute chirp, not gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.9,
+        "max_momentary_LUFS": -19.2,
+        "active_LUFS": -21.198249726975153,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.85,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +4.23 dB targeting active_LUFS=-25.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil idle: tiny dry ash-mite breath and a short skitter. Fodder-sized, not a cute chirp, not gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -20.1,
+        "active_LUFS": -22.353650001794787,
+        "true_peak_dBTP": -4.3,
+        "duration_s": 0.847333,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +3.47 dB targeting active_LUFS=-24.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil bark: short sooty snap, high and dry.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -21.3,
+        "active_LUFS": -20.274536111660186,
+        "true_peak_dBTP": -7.0,
+        "duration_s": 0.32,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +2.57 dB targeting active_LUFS=-22.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil hurt: sharp falter and a puff of ash. No scream, no gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.2,
+        "max_momentary_LUFS": -21.3,
+        "active_LUFS": -20.060035687585906,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 0.3,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -3.02 dB targeting active_LUFS=-16.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil hurt: sharp falter and a puff of ash. No scream, no gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.0,
+        "max_momentary_LUFS": -21.3,
+        "active_LUFS": -20.033076108144552,
+        "true_peak_dBTP": -6.2,
+        "duration_s": 0.3,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -2.87 dB targeting active_LUFS=-16.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_death_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil death: the clump collapses into ash (no gore).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.4,
+        "max_momentary_LUFS": -19.5,
+        "active_LUFS": -21.719106903449205,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.78,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +0.16 dB targeting active_LUFS=-20.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil attack effort / grunt on the mid nip.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -21.6,
+        "active_LUFS": -19.959964179853813,
+        "true_peak_dBTP": -5.5,
+        "duration_s": 0.28,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -0.59 dB targeting active_LUFS=-18.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_nip_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil nip windup (0.40 s / 24 f, specified): a scurrying lean-in, ember eyes, dry ash. Play at windup start. Answer: dodge or parry. No low attack.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.8,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -20.02414191428333,
+        "true_peak_dBTP": -5.4,
+        "duration_s": 0.42,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Tiny grit voice, short rising whoosh, ash crackle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original ash-mite windup, 0.40 s.; trim/fade; gain -0.14 dB targeting active_LUFS=-19.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_sootveil_nip_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Sootveil nip impact: a small mid bite, ash puff. Light, fodder-sized.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.6,
+        "max_momentary_LUFS": -21.9,
+        "active_LUFS": -21.145338524649986,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.32,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Tiny thump, grit voice, ash",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Soft Kenney impact + original mite snap.; trim/fade; gain -2.12 dB targeting active_LUFS=-18.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox idle: lean packed-rime breath and a cold crystalline tick. No cute mascot bounce or yip.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.1,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -23.295483656464324,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 1.044063,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +4.47 dB targeting active_LUFS=-27.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox idle: lean packed-rime breath and a cold crystalline tick. No cute mascot bounce or yip.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.7,
+        "max_momentary_LUFS": -19.4,
+        "active_LUFS": -22.678573677081616,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 1.044604,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +6.72 dB targeting active_LUFS=-28.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox bark: a short dry frost snap, not a pet yip.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -20.6,
+        "active_LUFS": -20.065648662077646,
+        "true_peak_dBTP": -6.7,
+        "duration_s": 0.36,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +5.30 dB targeting active_LUFS=-25.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox hurt: ice-crust falter and a rime puff. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.0,
+        "max_momentary_LUFS": -20.8,
+        "active_LUFS": -20.074957049335104,
+        "true_peak_dBTP": -5.0,
+        "duration_s": 0.34,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +1.14 dB targeting active_LUFS=-20.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox hurt: ice-crust falter and a rime puff. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.9,
+        "max_momentary_LUFS": -20.8,
+        "active_LUFS": -20.037511121093754,
+        "true_peak_dBTP": -4.9,
+        "duration_s": 0.34,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +0.07 dB targeting active_LUFS=-19.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_death_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox death: the packed rime slumps and the blue-white rib goes out (no gore).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.7,
+        "max_momentary_LUFS": -18.0,
+        "active_LUFS": -19.99802836164649,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.68,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +2.21 dB targeting active_LUFS=-21.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox attack effort / grunt (bite or frost ribbon).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.1,
+        "max_momentary_LUFS": -21.3,
+        "active_LUFS": -20.009872329174286,
+        "true_peak_dBTP": -3.7,
+        "duration_s": 0.3,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +4.82 dB targeting active_LUFS=-24.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_bite_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox bite windup (proposed 0.50 s / 30 f \u2014 docs give damage and Parry, not the frame count). Lean-in, rime jaw. Play at windup start. Answer: parry.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.8,
+        "max_momentary_LUFS": -19.1,
+        "active_LUFS": -19.999876767279222,
+        "true_peak_dBTP": -6.7,
+        "duration_s": 0.52,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Cold grit voice, rising whoosh, ice partial",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original packed-rime windup, 0.50 s proposed.; trim/fade; gain +3.67 dB targeting active_LUFS=-23.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_bite_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox bite impact: mid packed-rime jaw, ice-crust crunch (not gore).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.1,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -20.042096471042697,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.42975,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Thump, ice grit, crystalline tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney soft impact + ice crunch.; trim/fade; gain -2.89 dB targeting active_LUFS=-17.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_frost_ribbon_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox frost-ribbon windup (proposed 0.55 s / 33 f \u2014 docs give damage, Jump, and a 2 s ice patch, not the frame count). Low frost line gathers on the floor. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.4,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -20.006511172273402,
+        "true_peak_dBTP": -5.8,
+        "duration_s": 0.569979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low cold whoosh, frost sweep tone, air ice",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original low ribbon windup, 0.55 s proposed.; trim/fade; gain -2.96 dB targeting active_LUFS=-16.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_rimefox_frost_ribbon_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Rimefox frost-ribbon impact: a low frost ribbon along the floor that leaves a 2 s ice patch (`World.set_temp_tile` as Ice). Jump answer. Not a siren, not a scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.8,
+        "max_momentary_LUFS": -18.6,
+        "active_LUFS": -20.94260052214991,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.692708,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Falling cold whoosh, floor thump, ice-patch ticks",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original ribbon impact + crystal ticks.; trim/fade; gain -2.39 dB targeting active_LUFS=-18.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether idle: hunched hooded breath, a faint cracked-bell settle, sulfur air. No pain-tone siren.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -17.8,
+        "active_LUFS": -20.20313144125263,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 1.2,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +8.28 dB targeting I=-27.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether idle: hunched hooded breath, a faint cracked-bell settle, sulfur air. No pain-tone siren.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.3,
+        "max_momentary_LUFS": -18.9,
+        "active_LUFS": -20.344357923672153,
+        "true_peak_dBTP": -3.9,
+        "duration_s": 1.2,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +8.30 dB targeting I=-28.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether bark: a low short cracked-bell warning (doc: no pain-tone siren; a low, short chime).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.5,
+        "max_momentary_LUFS": -19.7,
+        "active_LUFS": -19.912515634802052,
+        "true_peak_dBTP": -8.1,
+        "duration_s": 0.42,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -7.27 dB targeting active_LUFS=-12.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether hurt: dull cracked-bell falter and a sulfur hiss. No scream, no siren.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -19.985272736343976,
+        "true_peak_dBTP": -7.3,
+        "duration_s": 0.38,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -6.26 dB targeting active_LUFS=-13.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether hurt: dull cracked-bell falter and a sulfur hiss. No scream, no siren.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -19.98123825568914,
+        "true_peak_dBTP": -6.8,
+        "duration_s": 0.38,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -6.20 dB targeting active_LUFS=-13.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_death_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether death: the cracked bell goes dull and the hooded body slumps (no gore).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.9,
+        "max_momentary_LUFS": -17.7,
+        "active_LUFS": -20.193532017975375,
+        "true_peak_dBTP": -5.3,
+        "duration_s": 0.762958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -1.16 dB targeting active_LUFS=-18.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether attack effort / grunt on the bell-pulse.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.2,
+        "max_momentary_LUFS": -21.0,
+        "active_LUFS": -19.97048176341411,
+        "true_peak_dBTP": -5.0,
+        "duration_s": 0.32,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +2.29 dB targeting active_LUFS=-21.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_bell_pulse_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether bell-pulse windup (proposed 0.55 s / 33 f \u2014 docs describe a mid Dodge pulse and a bell-tilt shape tell, not the frame count). The cracked bell tilts. Answer: dodge. Not a siren.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.2,
+        "max_momentary_LUFS": -18.6,
+        "active_LUFS": -19.98444084039295,
+        "true_peak_dBTP": -6.0,
+        "duration_s": 0.569979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Tilt creak, low breath, sulfur air, preparatory partial",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original tilt windup, 0.55 s proposed.; trim/fade; gain +1.97 dB targeting active_LUFS=-22.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_bellwether_bell_pulse_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Bellwether bell-pulse impact: a low, short cracked-bell chime (doc sound note: no pain-tone siren). Mid pulse, 8 dmg, grants nearby foes +0.15 speed for 4 s (proposal).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.5,
+        "max_momentary_LUFS": -15.0,
+        "active_LUFS": -20.567779406603464,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 1.55375,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Cracked inharmonic chime, short sulfur hiss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney bell pitched down + original cracked partials, deliberately short.; trim/fade; gain -2.72 dB targeting I=-17.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "cutstone_surface_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Cutstone ruin-SURFACE loop: fallen city at dusk (`BIOMES_WORLDGEN.md` \u00a72.2). Terraced ruined streets, dry dusk wind, sparse masonry ticks, a rare far bell-tower, quiet gold-lock air. Drier than cutstone_loop.ogg (that one stays the masonry-hall / cave-ruin bed with drips). 60 s class, seamless, \u221224 LUFS.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -22.8,
+        "active_LUFS": -24.409884909197686,
+        "true_peak_dBTP": -9.6,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dry dusk wind beds, dust, masonry ticks, quiet dusk drone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Pink-noise wind beds (ffmpeg) + sparse dry events, 6 s equal-power loop crossfade, post-encode seal.; loop-safe, no end fades; gain +1.80 dB targeting I=-25.8 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_approach.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raider APPROACH: 10 s distant-to-near build under the readable house-raid warning (WORLD_CREATION \u00a73.9). Opens with a distant bell (the doc pairs the warning banner with a distant bell, not a siren). Footfalls and sparse ember/ceramic of Pitchurn and Cinderhide reskins draw nearer. No loop \u2014 the warning is a 10 s one-shot. No camera shake, no alarm.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.3,
+        "max_momentary_LUFS": -14.9,
+        "active_LUFS": -22.183189860997008,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 10.0,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "footstep_wood_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "footstep00.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Night air bed, ember crackle, ceramic ping, time-varying distance filter",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Distant Kenney bell with hall, building footsteps, opening LPF, 10 s one-shot.; trim/fade; gain -1.42 dB targeting I=-20.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_warning_banner.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raid WARNING BANNER: soft HUD sting at the start of the 10 s readable warning. Pair with raid_approach (and/or the existing raid_warning_horn). Not a red-flash sting, not a siren.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.5,
+        "max_momentary_LUFS": -16.4,
+        "active_LUFS": -19.919402634981587,
+        "true_peak_dBTP": -4.2,
+        "duration_s": 0.95,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low gold-dark modal triad",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Low ceremonial chime, short.; trim/fade; gain -3.79 dB targeting active_LUFS=-16.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_door_break_plank_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raid DOOR BREAK (plank) variation 1: the starter-house door is plank (tile 10, hardness 0.35). Relentless raids can break doors (`CHARACTER_CREATOR.md` \u00a76.2). Wood slam, latch, short splinters \u2014 no stone, no gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -18.6,
+        "max_momentary_LUFS": -16.0,
+        "active_LUFS": -20.21472143943752,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 1.064063,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "doorClose_1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "metalLatch.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump and wood splinter grit",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney door + heavy/medium wood + latch, original thump and splinters.; trim/fade; gain -5.07 dB targeting active_LUFS=-14.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_door_break_plank_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raid DOOR BREAK (plank) variation 2: the starter-house door is plank (tile 10, hardness 0.35). Relentless raids can break doors (`CHARACTER_CREATOR.md` \u00a76.2). Wood slam, latch, short splinters \u2014 no stone, no gore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.3,
+        "max_momentary_LUFS": -15.8,
+        "active_LUFS": -20.032559514662537,
+        "true_peak_dBTP": -5.1,
+        "duration_s": 1.064167,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "doorClose_2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "metalLatch.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump and wood splinter grit",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney door + heavy/medium wood + latch, original thump and splinters.; trim/fade; gain -3.73 dB targeting active_LUFS=-16.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_wall_break_plank_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raid WALL BREAK (plank) variation 1: starter-house walls are the same plank as the door (`BIOMES_WORLDGEN.md` \u00a74). Heavier than the door break, longer debris. Docs list no other house-wall material, so no cutstone/stone variant is shipped.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.1,
+        "max_momentary_LUFS": -16.0,
+        "active_LUFS": -21.169975934852662,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 1.45,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deeper sub thump and longer splinter debris",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney heavy/light wood, original thump and grit.; trim/fade; gain -5.00 dB targeting I=-15.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_wall_break_plank_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raid WALL BREAK (plank) variation 2: starter-house walls are the same plank as the door (`BIOMES_WORLDGEN.md` \u00a74). Heavier than the door break, longer debris. Docs list no other house-wall material, so no cutstone/stone variant is shipped.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -16.0,
+        "active_LUFS": -21.133887874943955,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 1.45,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deeper sub thump and longer splinter debris",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney heavy/light wood, original thump and grit.; trim/fade; gain -4.80 dB targeting I=-15.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "raid_end.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Raid END (relief / victory): the house is held and the raid is over. Kind, ceremonial settle \u2014 not a martial fanfare, not a jump-scare. No loss / raid-failed variant: the design docs have no raid-lost state.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -17.6,
+        "active_LUFS": -20.884065636573908,
+        "true_peak_dBTP": -7.3,
+        "duration_s": 2.938917,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Warm low choir swell, settled bells",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Choir amen + two soft bells, short hall.; trim/fade; gain -6.20 dB targeting I=-13.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar idle: long dark serpent breath on the ground, a faint closed-scar air. No sky wrap, no camera pull.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.2,
+        "max_momentary_LUFS": -18.7,
+        "active_LUFS": -20.42530745518926,
+        "true_peak_dBTP": -6.6,
+        "duration_s": 1.4,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +9.00 dB targeting I=-29.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar idle: long dark serpent breath on the ground, a faint closed-scar air. No sky wrap, no camera pull.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.1,
+        "max_momentary_LUFS": -18.9,
+        "active_LUFS": -20.413065540824174,
+        "true_peak_dBTP": -6.8,
+        "duration_s": 1.4,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +7.50 dB targeting I=-27.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar bark: a short ground-level hiss; the star-cut scar glints, does not scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.8,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -19.97483675345777,
+        "true_peak_dBTP": -5.8,
+        "duration_s": 0.4,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +1.50 dB targeting active_LUFS=-20.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar hurt: body flinch and a brief scar flare. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.6,
+        "max_momentary_LUFS": -20.3,
+        "active_LUFS": -20.014811644251584,
+        "true_peak_dBTP": -4.7,
+        "duration_s": 0.379958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +2.73 dB targeting active_LUFS=-21.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar hurt: body flinch and a brief scar flare. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.5,
+        "max_momentary_LUFS": -20.3,
+        "active_LUFS": -19.99795224329479,
+        "true_peak_dBTP": -5.5,
+        "duration_s": 0.38,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +2.50 dB targeting active_LUFS=-21.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_death_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar death: the serpent slumps on the ground and the star-cut scar goes dark (no gore, no vertigo).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.3,
+        "max_momentary_LUFS": -17.8,
+        "active_LUFS": -19.99003523286188,
+        "true_peak_dBTP": -3.7,
+        "duration_s": 0.695792,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +4.27 dB targeting active_LUFS=-23.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar attack effort / grunt (lash or coil).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.9,
+        "max_momentary_LUFS": -20.7,
+        "active_LUFS": -19.965691215495738,
+        "true_peak_dBTP": -5.3,
+        "duration_s": 0.34,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +5.57 dB targeting active_LUFS=-24.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_lash_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar lash windup (specified 30 f / 0.50 s, plus a 50% 24 f / 0.40 s hold). The star-cut scar opens during the tell. File runs 0.90 s so it covers the delayed case; cut or duck at 0.50 s if the hold does not roll. Answer: dodge, or parry if you wait. Body stays on the ground.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.6,
+        "max_momentary_LUFS": -17.6,
+        "active_LUFS": -20.491461201902585,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.92,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Scar-open bloom, serpent breath, rising whoosh, held tension tail",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original astral-scar windup with optional-hold tail.; trim/fade; gain -0.98 dB targeting active_LUFS=-19.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_lash_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar lash impact: a heavy mid lash (18 dmg) along the ground. Not a sky wrap.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.0,
+        "max_momentary_LUFS": -20.1,
+        "active_LUFS": -20.98832629055363,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.492646,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump, whip whoosh, brief scar flash",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney punch + original lash whoosh.; trim/fade; gain -2.71 dB targeting active_LUFS=-18.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_coil_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar coil windup (proposed 0.60 s / 36 f \u2014 docs give a low coil, 12 dmg, Jump, not the frame count). Body coils on the ground. Answer: jump. No camera pull.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.0,
+        "max_momentary_LUFS": -18.8,
+        "active_LUFS": -19.99284016019176,
+        "true_peak_dBTP": -5.6,
+        "duration_s": 0.62,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low coil whoosh, scale rustle, serpent breath",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original ground-coil windup, 0.60 s proposed.; trim/fade; gain +4.11 dB targeting active_LUFS=-23.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_gleamscar_coil_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gleamscar coil impact: low constrict along the floor (12 dmg). Jump answer.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.0,
+        "max_momentary_LUFS": -17.9,
+        "active_LUFS": -20.111130187454688,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 0.643688,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low thump and coil whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney soft heavy + original coil.; trim/fade; gain -3.37 dB targeting active_LUFS=-16.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler idle: bulky still body and a warm lure hum that bobs at ~0.28 Hz (doc cap \u22640.4 Hz). No bloom pulse, no camera pull toward the lure.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.9,
+        "max_momentary_LUFS": -17.1,
+        "active_LUFS": -19.686675023530896,
+        "true_peak_dBTP": -10.6,
+        "duration_s": 1.6,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -2.10 dB targeting I=-17.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler idle: bulky still body and a warm lure hum that bobs at ~0.28 Hz (doc cap \u22640.4 Hz). No bloom pulse, no camera pull toward the lure.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -20.135317672621607,
+        "true_peak_dBTP": -13.0,
+        "duration_s": 1.6,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -6.10 dB targeting I=-13.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler bark: the lure brightens and a low wet warning sounds. Still almost stationary.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.4,
+        "max_momentary_LUFS": -19.5,
+        "active_LUFS": -19.931648521429373,
+        "true_peak_dBTP": -8.8,
+        "duration_s": 0.45,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain -6.04 dB targeting active_LUFS=-14.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler hurt: a low wet falter; the lure wavers. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.9,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -19.999523675939127,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 0.4,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +3.17 dB targeting active_LUFS=-22.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler hurt: a low wet falter; the lure wavers. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.0,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -19.971751734960485,
+        "true_peak_dBTP": -6.6,
+        "duration_s": 0.4,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +0.88 dB targeting active_LUFS=-20.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_death_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler death: the lure goes out and the bulky body slumps (no gore).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.7,
+        "max_momentary_LUFS": -17.7,
+        "active_LUFS": -20.101702356941317,
+        "true_peak_dBTP": -5.8,
+        "duration_s": 0.88,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +1.87 dB targeting active_LUFS=-21.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler attack effort / grunt (grab or tail sweep).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.8,
+        "max_momentary_LUFS": -20.5,
+        "active_LUFS": -19.980123874240295,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 0.36,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Original creature voice, CC0",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized material-matched voice.; trim/fade; gain +4.65 dB targeting active_LUFS=-24.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_grab_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler grab windup (specified 40 f / 0.667 s): the warm lure brightens and the jaw leans in. Play at windup start. Answer: parry or dodge. Almost stationary; never pulls the camera.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.6,
+        "max_momentary_LUFS": -19.1,
+        "active_LUFS": -19.93901965257977,
+        "true_peak_dBTP": -11.0,
+        "duration_s": 0.68,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Lure hum (0.28 Hz bob), low wet breath, lean-in whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original abyss-lure windup, 0.667 s.; trim/fade; gain -8.23 dB targeting active_LUFS=-11.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_grab_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler grab impact: a heavy mid clamp (20 dmg). Wet and bulky, not a scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.6,
+        "max_momentary_LUFS": -18.9,
+        "active_LUFS": -20.311534358368892,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.560229,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump, wet air, short effort",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney punch + original wet clamp.; trim/fade; gain -2.64 dB targeting active_LUFS=-17.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_tail_sweep_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler tail-sweep windup (proposed 0.60 s / 36 f \u2014 docs give a low tail sweep, 10 dmg, Jump, not the frame count). Low wet coil. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.0,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -20.243979008576186,
+        "true_peak_dBTP": -5.3,
+        "duration_s": 0.62,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low wet whoosh and body breath",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original tail-sweep windup, 0.60 s proposed.; trim/fade; gain +0.90 dB targeting active_LUFS=-20.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_lanternangler_tail_sweep_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Lantern-Angler tail-sweep impact: a low wet sweep along the floor (10 dmg). Jump answer.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.9,
+        "max_momentary_LUFS": -18.3,
+        "active_LUFS": -20.094639578321903,
+        "true_peak_dBTP": -6.2,
+        "duration_s": 0.580563,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Low thump, wet whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney soft heavy + original wet sweep.; trim/fade; gain -4.38 dB targeting active_LUFS=-15.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_idle_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron idle: dark-iron plate settles, a faint stained-glass inlay tick, quiet choir air. Taller than a Keywarden, still, not a robot chirp.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.5,
+        "max_momentary_LUFS": -17.3,
+        "active_LUFS": -21.88763626157073,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 1.25,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes, glass inlay, low air",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain +0.36 dB targeting I=-24.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_idle_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron idle: dark-iron plate settles, a faint stained-glass inlay tick, quiet choir air. Taller than a Keywarden, still, not a robot chirp.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.1,
+        "max_momentary_LUFS": -16.2,
+        "active_LUFS": -20.621334239892224,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 1.25,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes, glass inlay, low air",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain +1.48 dB targeting I=-24.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_bark_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron bark: a short iron-and-glass warning plate. Not a siren, not a scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.7,
+        "max_momentary_LUFS": -19.6,
+        "active_LUFS": -19.93397535028567,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 0.44,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes and glass inlay",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain -4.88 dB targeting active_LUFS=-15.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_hurt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron hurt: plate flinch and a glass-inlay tick. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.3,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -19.91327786309601,
+        "true_peak_dBTP": -6.9,
+        "duration_s": 0.38,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes and glass",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain -6.31 dB targeting active_LUFS=-13.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_hurt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron hurt: plate flinch and a glass-inlay tick. No scream.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.3,
+        "max_momentary_LUFS": -20.2,
+        "active_LUFS": -19.930657952176876,
+        "true_peak_dBTP": -5.4,
+        "duration_s": 0.38,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes and glass",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain -4.68 dB targeting active_LUFS=-15.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_death_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron death (the second stagger / kill, after the shell has already shed): the plate opens and the choir-light goes out. Rubble and glass, not gore. Footfalls in this set use hitstop, not camera shake.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -16.9,
+        "active_LUFS": -21.480400926663467,
+        "true_peak_dBTP": -5.1,
+        "duration_s": 1.3,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dying choir swell and sub thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain -3.40 dB targeting I=-16.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_effort_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron attack effort: iron plate strain (slam, piston rake, or bolt volley).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.7,
+        "max_momentary_LUFS": -20.6,
+        "active_LUFS": -19.897891551221726,
+        "true_peak_dBTP": -7.0,
+        "duration_s": 0.34,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Iron plate, stained-glass inlay, no organic scream.; trim/fade; gain -6.28 dB targeting active_LUFS=-13.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_shell_shed_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron SHELL SHED: first stagger sheds the outer plate (art swap). Play on that stagger; the death file is the second kill. Iron plate falling away, light glass ticks, not gore, no camera shake.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.8,
+        "max_momentary_LUFS": -15.5,
+        "active_LUFS": -19.96423562251957,
+        "true_peak_dBTP": -4.3,
+        "duration_s": 1.149979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sub thump and falling-plate debris",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney plate/metal/glass, original thump.; trim/fade; gain -2.51 dB targeting active_LUFS=-17.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_slam_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron slam windup (proposed 0.80 s / 48 f \u2014 docs give slam 24, Parry, not the frame count). Heavy plate raises. Answer: parry. Use hitstop, not camera shake.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.8,
+        "max_momentary_LUFS": -17.3,
+        "active_LUFS": -19.948202814640748,
+        "true_peak_dBTP": -4.8,
+        "duration_s": 0.82,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Plate modes, rising whoosh, low gather tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original iron windup + Kenney metal, 0.80 s proposed.; trim/fade; gain +0.66 dB targeting active_LUFS=-20.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_slam_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron slam impact: a heavy iron-plate slam (24 dmg). Hitstop, not camera shake.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.6,
+        "max_momentary_LUFS": -17.6,
+        "active_LUFS": -19.960044971685612,
+        "true_peak_dBTP": -6.9,
+        "duration_s": 0.732875,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deep sub thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney plate/metal/mining + original thump.; trim/fade; gain -5.16 dB targeting active_LUFS=-14.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_piston_rake_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron piston-rake windup (proposed 0.60 s / 36 f \u2014 docs give a low piston rake, 14 dmg, Jump, not the frame count). Low iron piston gathers. Answer: jump.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.3,
+        "max_momentary_LUFS": -19.1,
+        "active_LUFS": -20.233685263481885,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 0.62,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Iron whoosh, piston hiss, plate, lock tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original mechanical-ceremonial windup, 0.60 s proposed.; trim/fade; gain -1.21 dB targeting active_LUFS=-18.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_piston_rake_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron piston-rake impact: a low iron rake along the floor (14 dmg). Jump answer. Hitstop, not shake.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.5,
+        "max_momentary_LUFS": -18.0,
+        "active_LUFS": -19.941768813407666,
+        "true_peak_dBTP": -5.7,
+        "duration_s": 0.634563,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Thump and rake whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney metal/mining + original whoosh.; trim/fade; gain -3.89 dB targeting active_LUFS=-16.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_bolt_volley_windup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron bolt-volley windup (proposed 0.55 s / 33 f \u2014 docs give a mid bolt volley, 12 dmg, Dodge, not the frame count). Stained-glass inlay gathers. Answer: dodge. Ceremonial iron-and-glass, not a sci-fi laser.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.9,
+        "max_momentary_LUFS": -18.6,
+        "active_LUFS": -19.920386178937424,
+        "true_peak_dBTP": -5.6,
+        "duration_s": 0.569979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Glass-inlay bloom, plate, rising ceremonial charge",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Original choir-iron charge, 0.55 s proposed.; trim/fade; gain +1.92 dB targeting active_LUFS=-21.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_choiriron_bolt_volley_impact_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Choir-Iron bolt-volley impact: a mid volley of three short iron-and-glass bolts (12 dmg). Dodge answer. Not a sci-fi laser bed.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.2,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -20.14279195377587,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 0.431354,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Short bolt whooshes",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Three staggered Kenney glass/metal hits + original whooshes.; trim/fade; gain +1.90 dB targeting active_LUFS=-21.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
     }
   ]
 }

@@ -25,6 +25,11 @@ func _physics_process(delta: float) -> void:
 	if world and world.is_solid_at(global_position):
 		queue_free()
 		return
+	for pc: Node in get_tree().get_nodes_in_group("raid_pieces"):   # a raider's glob splashes a door / barricade (fire)
+		if owner_enemy and is_instance_valid(owner_enemy) and owner_enemy.raider and pc.blocks() and hurtbox().intersects(pc.rect()):
+			pc.take_damage(float(atk.get("damage", 6.0)), true)
+			queue_free()
+			return
 	var p := get_tree().get_first_node_in_group("player") as Player
 	if p and not done and hurtbox().intersects(p.hurtbox()):
 		done = true

@@ -272,6 +272,345 @@
       ],
       "flying": true,
       "hover": 22
+    },
+    "embercantor": {
+      "name": "The Embercantor",
+      "theme": "Fallen choirmaster idol (Cutstone nave). Spec: docs/design/BOSS_01.md",
+      "role": "Boss",
+      "boss": true,
+      "hp": 540,
+      "poise": 80,
+      "speed": 18,
+      "aggro_range": 9999,
+      "attack_range": 9999,
+      "size": [
+        48,
+        80
+      ],
+      "color": "#3a2a2c",
+      "glow": "#ff7a2f",
+      "body": "boss",
+      "biomes": [],
+      "speeds": {
+        "1": 0,
+        "2": 28,
+        "3": 22
+      },
+      "idle_gap": [
+        1.0,
+        1.4
+      ],
+      "facing_min": 0.4,
+      "band_tiles": 20,
+      "phase_hp": {
+        "2": 0.6,
+        "3": 0.3
+      },
+      "transition_time": 1.5,
+      "heart_window": 3.0,
+      "cone_tiles": 4,
+      "cone_ignite_every": 1.5,
+      "shutter_gone": 8.0,
+      "shutter_reform": 1.0,
+      "downbeat_cue": {
+        "window_frames": 6,
+        "poise": 20,
+        "charge": 1
+      },
+      "phase_tint": {
+        "1": "#e8dcd4",
+        "2": "#f0d8c0",
+        "3": "#f4c8a8"
+      },
+      "phases": {
+        "1": {
+          "p1_staff_downbeat": {
+            "anim": "p1_staff_downbeat",
+            "damage": 16,
+            "windup": 0.667,
+            "active": 0.133,
+            "recovery": 0.7,
+            "weight": 0.4,
+            "glyph": "diamond",
+            "downbeat": true,
+            "hint_frame": 20,
+            "reach": 44
+          },
+          "p1_cinder_aisle": {
+            "anim": "p1_cinder_aisle",
+            "damage": 12,
+            "windup": 0.6,
+            "active": 0.3,
+            "recovery": 0.6,
+            "weight": 0.3,
+            "glyph": "chevron_down",
+            "low": true,
+            "both_ways": true,
+            "reach": 128,
+            "wave": true
+          },
+          "p1_choir_reach": {
+            "anim": "p1_choir_reach",
+            "damage": 14,
+            "windup": 0.5,
+            "active": 0.133,
+            "recovery": 0.7,
+            "weight": 0.3,
+            "glyph": "chevron_side",
+            "delay": 0.333,
+            "delay_chance": 0.4,
+            "reach": 64
+          }
+        },
+        "2": {
+          "p2_staff_downbeat": {
+            "anim": "p2_staff_downbeat",
+            "damage": 16,
+            "windup": 0.567,
+            "active": 0.133,
+            "recovery": 0.6,
+            "weight": 0.3,
+            "glyph": "diamond",
+            "downbeat": true,
+            "hint_frame": 17,
+            "reach": 44
+          },
+          "p2_pane_shatter": {
+            "anim": "p2_pane_shatter",
+            "damage": 14,
+            "windup": 0.7,
+            "active": 0.2,
+            "recovery": 0.8,
+            "weight": 0.35,
+            "glyph": "chevron_side",
+            "shatter": true,
+            "parryable": false
+          },
+          "p2_kneel_sweep": {
+            "anim": "p2_kneel_sweep",
+            "damage": 16,
+            "windup": 0.8,
+            "active": 0.2,
+            "recovery": 0.9,
+            "weight": 0.35,
+            "glyph": "chevron_down",
+            "low": true,
+            "both_ways": true,
+            "full_floor": true
+          }
+        },
+        "3": {
+          "p3_furnace_exhale": {
+            "anim": "p3_furnace_exhale",
+            "damage": 18,
+            "windup": 0.6,
+            "active": 0.2,
+            "recovery": 1.0,
+            "weight": 0.45,
+            "glyph": "diamond",
+            "exhale": true,
+            "ignite": 1,
+            "reach": 96
+          },
+          "p3_collapsing_nave": {
+            "anim": "p3_collapsing_nave",
+            "damage": 14,
+            "windup": 0.667,
+            "active": 0.333,
+            "recovery": 0.7,
+            "weight": 0.35,
+            "glyph": "chevron_down",
+            "low": true,
+            "both_ways": true,
+            "full_floor": true,
+            "wave": true
+          },
+          "p3_staff_downbeat": {
+            "anim": "p3_staff_downbeat",
+            "damage": 16,
+            "windup": 0.567,
+            "active": 0.133,
+            "recovery": 0.6,
+            "weight": 0.2,
+            "glyph": "diamond",
+            "downbeat": true,
+            "hint_frame": 17,
+            "reach": 44
+          }
+        }
+      },
+      "attacks": {
+        "p1_staff_downbeat": {
+          "anim": "p1_staff_downbeat",
+          "damage": 16,
+          "windup": 0.667,
+          "active": 0.133,
+          "recovery": 0.7,
+          "weight": 0.4,
+          "glyph": "diamond",
+          "downbeat": true,
+          "hint_frame": 20,
+          "reach": 44
+        },
+        "p1_cinder_aisle": {
+          "anim": "p1_cinder_aisle",
+          "damage": 12,
+          "windup": 0.6,
+          "active": 0.3,
+          "recovery": 0.6,
+          "weight": 0.3,
+          "glyph": "chevron_down",
+          "low": true,
+          "both_ways": true,
+          "reach": 128,
+          "wave": true
+        },
+        "p1_choir_reach": {
+          "anim": "p1_choir_reach",
+          "damage": 14,
+          "windup": 0.5,
+          "active": 0.133,
+          "recovery": 0.7,
+          "weight": 0.3,
+          "glyph": "chevron_side",
+          "delay": 0.333,
+          "delay_chance": 0.4,
+          "reach": 64
+        },
+        "p2_staff_downbeat": {
+          "anim": "p2_staff_downbeat",
+          "damage": 16,
+          "windup": 0.567,
+          "active": 0.133,
+          "recovery": 0.6,
+          "weight": 0.3,
+          "glyph": "diamond",
+          "downbeat": true,
+          "hint_frame": 17,
+          "reach": 44
+        },
+        "p2_pane_shatter": {
+          "anim": "p2_pane_shatter",
+          "damage": 14,
+          "windup": 0.7,
+          "active": 0.2,
+          "recovery": 0.8,
+          "weight": 0.35,
+          "glyph": "chevron_side",
+          "shatter": true,
+          "parryable": false
+        },
+        "p2_kneel_sweep": {
+          "anim": "p2_kneel_sweep",
+          "damage": 16,
+          "windup": 0.8,
+          "active": 0.2,
+          "recovery": 0.9,
+          "weight": 0.35,
+          "glyph": "chevron_down",
+          "low": true,
+          "both_ways": true,
+          "full_floor": true
+        },
+        "p3_furnace_exhale": {
+          "anim": "p3_furnace_exhale",
+          "damage": 18,
+          "windup": 0.6,
+          "active": 0.2,
+          "recovery": 1.0,
+          "weight": 0.45,
+          "glyph": "diamond",
+          "exhale": true,
+          "ignite": 1,
+          "reach": 96
+        },
+        "p3_collapsing_nave": {
+          "anim": "p3_collapsing_nave",
+          "damage": 14,
+          "windup": 0.667,
+          "active": 0.333,
+          "recovery": 0.7,
+          "weight": 0.35,
+          "glyph": "chevron_down",
+          "low": true,
+          "both_ways": true,
+          "full_floor": true,
+          "wave": true
+        },
+        "p3_staff_downbeat": {
+          "anim": "p3_staff_downbeat",
+          "damage": 16,
+          "windup": 0.567,
+          "active": 0.133,
+          "recovery": 0.6,
+          "weight": 0.2,
+          "glyph": "diamond",
+          "downbeat": true,
+          "hint_frame": 17,
+          "reach": 44
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          15,
+          25
+        ],
+        "ember_ore": [
+          3,
+          6
+        ],
+        "cutstone": [
+          8,
+          12
+        ]
+      },
+      "arena": {
+        "_doc": "Arena is sized in tiles per tile size so the whole nave fits one 640x360 screen with a fixed camera (no follow, no zoom). 16 px: BOSS_01 numbers. 32 px: Chaz's ~20x11 tiles incl. walls.",
+        "view_px": [
+          640,
+          360
+        ],
+        "by_tile_px": {
+          "16": {
+            "inner_w": 32,
+            "clear": 12,
+            "platform_x": [
+              8,
+              24
+            ],
+            "platform_w": 3,
+            "platform_top": 4,
+            "gate_h": 4,
+            "column_x": [
+              8,
+              24
+            ],
+            "column_w": 2,
+            "column_h": 6,
+            "band_tiles": 20
+          },
+          "32": {
+            "inner_w": 18,
+            "clear": 9,
+            "platform_x": [
+              4,
+              11
+            ],
+            "platform_w": 3,
+            "platform_top": 3,
+            "gate_h": 3,
+            "column_x": [
+              4,
+              12
+            ],
+            "column_w": 2,
+            "column_h": 5,
+            "band_tiles": 10
+          }
+        },
+        "floor_screen_y": 304,
+        "_doc_floor": "Chaz: fixed camera puts the nave floor at ~y 304 of 360 so low/jump tells sit above the card hand."
+      }
     }
   },
   "spawn_tables": {

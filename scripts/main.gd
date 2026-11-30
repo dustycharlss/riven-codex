@@ -14,6 +14,8 @@ var hud: Control
 var touch: CanvasLayer
 var backdrop: Node2D
 var light_tint: CanvasModulate
+var arena: NaveArena
+var raids: RaidDirector
 var world_seed := 0
 var spawn_timer := 0.0
 var args: Dictionary = {}
@@ -109,8 +111,18 @@ func load_world_save(d: Dictionary) -> void:
 	_after_world_ready(0)
 
 func _clear_world_entities() -> void:
-	for e in get_tree().get_nodes_in_group("enemies"):
-		e.queue_free()
+	for g in ["enemies", "boss", "enemy_projectiles", "traders"]:
+		for e in get_tree().get_nodes_in_group(g):
+			e.queue_free()
+	if arena:
+		arena.queue_free()
+		arena = null
+	if raids:
+		raids.cleanup()
+		raids.queue_free()
+		raids = null
+	if camera:
+		camera.unlock()
 
 func _after_world_ready(ms: int) -> void:
 	var st := world.gen.settings
@@ -130,12 +142,30 @@ func _after_world_ready(ms: int) -> void:
 	hud.seed_text = "%d · %s" % [st.seed_value, WorldSettings.TIER_NAMES[st.tier]]
 	if auto_spawn:
 		spawn_enemy_at(world.gen.spawn_cell.x + 14)
+	for stc in world.gen.structures:
+		if stc.type == "trader_camp":
+			var tn := TraderNPC.new()
+			tn.position = Vector2((stc.cell.x + 0.5) * World.TILE, (stc.cell.y + 1) * World.TILE)
+			add_child(tn)
+	var nv := world.gen.find_structure("nave")
+	if not nv.is_empty():
+		arena = NaveArena.new()
+		add_child(arena)
+		arena.setup(self, world, nv)
+	if not home.is_empty():
+		raids = RaidDirector.new()
+		add_child(raids)
+		raids.setup(self, world, home, player.character.difficulty if player.character else "standard")
 
 func save_all() -> void:
 	if player.character:
 		player.character.inventory = player.inventory
 		print("[save] character -> ", Saves.save_character(player.character))
+	if raids:
+		world.raid_state = raids.to_dict()
 	print("[save] world -> ", Saves.save_world(world))
+	if arena and arena.sealed:
+		arena.seal_gates()   # saving restores arena tiles; put the gates back
 	spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -181,6 +211,10 @@ func _physics_process(delta: float) -> void:
 func _update_light(delta: float) -> void:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
+	var bio := world.gen.biome_at(cx)
+	Sfx.set_ambience("ashwood_loop" if bio == WorldGen.Biome.ASHWOOD else ("cutstone_loop" if depth > 0.3 or (arena and arena.sealed) else "cutstone_surface_loop"))
+	if arena and arena.tint_on:
+		return   # the boss phase tint owns CanvasModulate while the nave is sealed
 	var want := Color(0.92, 0.86, 0.84).lerp(Color(0.28, 0.26, 0.32), depth)
 	light_tint.color = light_tint.color.lerp(want, 1.0 - exp(-2.0 * delta))
 
@@ -204,6 +238,9 @@ func _maintain_enemies() -> void:
 func is_quiet(x: int) -> bool:
 	if absi(x - world.gen.spawn_cell.x) < 6:
 		return true
+	var nv := world.gen.find_structure("nave")
+	if not nv.is_empty() and x > int(nv.x0) - 20 and x < int(nv.x1) + 20:
+		return true   # the nave and 20 tiles around its doors stay quiet
 	var radii := {"house": 12, "trader_camp": 8, "nave": 20}
 	for stc in world.gen.structures:
 		if radii.has(stc.type):

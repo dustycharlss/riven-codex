@@ -1,0 +1,477 @@
+{
+  "_doc": "PROPOSAL only. Do not overwrite live data. Catalogue for house-raid defences, doors/walls, and raid rules in docs/design/HOUSE_RAIDS.md. Materials use drop ids from data/blocks.json (wood, stone, cutstone, ember_ore). Sprite names match Squid's defences_32.json / house_32.json. SFX names match Beans's files in assets-incoming/riven/sfx/ (Sfx.play event = base name without .ogg).",
+  "rules": {
+    "raid_frequency_zero": "hard_off",
+    "raids_enabled_if": "raid_frequency > 0",
+    "interval_seconds": {
+      "formula": "max(240, tier_base / raid_frequency * difficulty_mult)",
+      "tier_base": {
+        "settled": 900,
+        "wild": 600,
+        "riven": 420
+      },
+      "difficulty_mult": {
+        "standard": 1.0,
+        "hard": 0.75,
+        "relentless": 0.55
+      },
+      "grace_first_house_s": 600,
+      "grace_after_raid_s": 180,
+      "note": "Settled base 900 matches live Saves default at frequency 1.0"
+    },
+    "day_cycle_proposal": {
+      "day_s": 720,
+      "night_s": 360,
+      "dusk_s": 60
+    },
+    "warning": {
+      "omen_s": 60,
+      "approach_s": 10,
+      "sfx_at_t_minus_10": [
+        "raid_warning_horn",
+        "raid_warning_banner",
+        "raid_approach"
+      ],
+      "no_camera_shake": true,
+      "no_red_flash": true
+    },
+    "wave_s": 90,
+    "loot_channel_s": 2.0,
+    "difficulty": {
+      "standard": {
+        "raids": "night_telegraphed",
+        "can_break_plank": true,
+        "stone_door": "damage_only",
+        "stone_wall": "damage_only"
+      },
+      "hard": {
+        "raids": "more_frequent_tougher",
+        "extra_raiders": {
+          "cinderhide": 1
+        },
+        "can_break_plank": true,
+        "stone_door": "break_at_0.75x_damage",
+        "stone_wall": "damage_only"
+      },
+      "relentless": {
+        "raids": "weather_and_door_break",
+        "extra_raiders": {
+          "cinderhide": 1,
+          "pitchurn": 1
+        },
+        "can_break_plank": true,
+        "stone_door": "break",
+        "stone_wall": "break"
+      }
+    },
+    "compositions": {
+      "settled": {
+        "cinderhide": 2,
+        "pitchurn": 1,
+        "cap": 4
+      },
+      "wild": {
+        "cinderhide": 2,
+        "pitchurn": 1,
+        "glasschoir": 1,
+        "cap": 5
+      },
+      "riven": {
+        "cinderhide": 2,
+        "pitchurn": 1,
+        "glasschoir": 1,
+        "keywarden": 1,
+        "cap": 6
+      }
+    },
+    "flammable_fire_multiplier": 1.25,
+    "anti_grief": {
+      "never_delete_pack_or_deck": true,
+      "chests_looted": 1,
+      "stack_take_ratio": 0.2,
+      "stack_take_round": "down",
+      "max_stacks_touched": 8,
+      "skip_stacks_of": 4,
+      "never_take_last_unique": true,
+      "scatter_return_ratio": 0.7,
+      "bed_always_works": true,
+      "max_wall_tiles_broken_ratio": 0.25,
+      "max_wall_tiles_broken_abs": 6
+    },
+    "win_reward_ash_coin": [
+      4,
+      8
+    ],
+    "rebuild_crate": {
+      "wood": 16,
+      "stone": 4
+    },
+    "trader_assist": {
+      "range_tiles": 80,
+      "hp": 80,
+      "bolt_damage": 6,
+      "bolt_interval_s": 4.0,
+      "clips": {
+        "warning": "talk",
+        "active": "idle"
+      },
+      "no_defend_clip_yet": true
+    }
+  },
+  "structures": {
+    "plank_door": {
+      "material": "plank",
+      "flammable": true,
+      "hp": 60,
+      "damaged_at": 36,
+      "broken_at": 0,
+      "states": {
+        "intact": "door/closed",
+        "open": "door/open",
+        "damaged": "door/damaged",
+        "broken": "door/broken"
+      },
+      "broken_collision": "none",
+      "break_sfx": "raid_door_break_plank",
+      "repair_damaged": {
+        "wood": 4
+      },
+      "repair_broken": {
+        "wood": 6
+      }
+    },
+    "plank_wall": {
+      "material": "plank",
+      "flammable": true,
+      "hp": 90,
+      "damaged_at": 54,
+      "broken_at": 0,
+      "states": {
+        "intact": "wall/*",
+        "broken": "air"
+      },
+      "break_sfx": "raid_wall_break_plank",
+      "repair_damaged": {
+        "wood": 6
+      },
+      "repair_broken": {
+        "wood": 9
+      }
+    },
+    "stone_door": {
+      "material": "cutstone",
+      "flammable": false,
+      "hp": 140,
+      "damaged_at": 84,
+      "broken_at": 0,
+      "states": {
+        "intact": "door/closed",
+        "open": "door/open",
+        "damaged": "door/damaged",
+        "broken": "door/broken"
+      },
+      "art_note": "Stone door art is not in house_32 yet; tint / flag until Squid adds a set. SFX is ready.",
+      "break_sfx": "raid_door_break_stone",
+      "repair_damaged": {
+        "cutstone": 4
+      },
+      "repair_broken": {
+        "cutstone": 8
+      }
+    },
+    "stone_wall": {
+      "material": "cutstone",
+      "flammable": false,
+      "hp": 200,
+      "damaged_at": 120,
+      "broken_at": 0,
+      "break_sfx": "raid_wall_break_stone",
+      "repair_damaged": {
+        "cutstone": 6
+      },
+      "repair_broken": {
+        "cutstone": 10
+      }
+    },
+    "window": {
+      "states": {
+        "intact": "window/intact",
+        "broken": "window/broken"
+      },
+      "cosmetic": true
+    },
+    "chest_core": {
+      "states": {
+        "closed": "chest/closed",
+        "open": "chest/open"
+      },
+      "loot_channel_s": 2.0,
+      "destroyed": false
+    }
+  },
+  "defences": {
+    "spike_trap": {
+      "id": "spike_trap",
+      "name": "Spike Trap",
+      "size_tiles": [
+        1,
+        1
+      ],
+      "collision": "none",
+      "trigger": "area2d",
+      "passive": false,
+      "flammable": false,
+      "max_per_lot": 8,
+      "craft": {
+        "wood": 6,
+        "stone": 4,
+        "ember_ore": 1
+      },
+      "repair_damaged": {
+        "wood": 3,
+        "stone": 2,
+        "ember_ore": 1
+      },
+      "repair_broken": {
+        "wood": 5,
+        "stone": 3,
+        "ember_ore": 1
+      },
+      "hp": 40,
+      "damaged_at": 24,
+      "broken_at": 0,
+      "effect": {
+        "damage": 24,
+        "stagger_s": 0.35,
+        "hit_frames": [
+          2,
+          3
+        ],
+        "hold_frame": 3,
+        "hold_s": 0.3,
+        "rearm_s": 2.0,
+        "friendly": true
+      },
+      "sprites": {
+        "intact": "spike_trap/intact",
+        "damaged": "spike_trap/damaged",
+        "broken": "spike_trap/broken",
+        "trigger_strip": "spike_trap_rise",
+        "strip_fps": 20,
+        "strip_frames": 4,
+        "pivot": [
+          16,
+          31
+        ],
+        "atlas_ids": {
+          "intact": 0,
+          "damaged": 1,
+          "broken": 2
+        }
+      },
+      "sfx": {
+        "arm": "defence_spike_trap_arm",
+        "trigger": "defence_spike_trap_trigger",
+        "hit_damaged": "defence_spike_trap_hit_damaged",
+        "break": "defence_spike_trap_break"
+      }
+    },
+    "ward_totem": {
+      "id": "ward_totem",
+      "name": "Ward Totem",
+      "size_tiles": [
+        1,
+        2
+      ],
+      "collision_intact": "full",
+      "collision_damaged": "full",
+      "collision_broken": "none",
+      "passive": false,
+      "flammable": false,
+      "max_per_lot": 2,
+      "craft": {
+        "wood": 4,
+        "cutstone": 10,
+        "ember_ore": 2
+      },
+      "repair_damaged": {
+        "wood": 2,
+        "cutstone": 5,
+        "ember_ore": 1
+      },
+      "repair_broken": {
+        "wood": 3,
+        "cutstone": 8,
+        "ember_ore": 2
+      },
+      "hp": 80,
+      "damaged_at": 48,
+      "broken_at": 0,
+      "effect": {
+        "interval_s": 2.0,
+        "radius_tiles": 4,
+        "damage": 8,
+        "slow": 0.7,
+        "slow_s": 1.5,
+        "active_only_during_raid": true,
+        "friendly": true
+      },
+      "sprites": {
+        "intact": "ward_totem/intact",
+        "damaged": "ward_totem/damaged",
+        "broken": "ward_totem/broken",
+        "active_strip": "ward_totem_active",
+        "strip_fps": 2,
+        "strip_loop": true,
+        "strip_frames": 4,
+        "pivot": [
+          16,
+          63
+        ],
+        "atlas_ids": {
+          "intact": 3,
+          "damaged": 4,
+          "broken": 5
+        }
+      },
+      "sfx": {
+        "arm": "defence_ward_totem_arm",
+        "trigger": "defence_ward_totem_trigger",
+        "hit_damaged": "defence_ward_totem_hit_damaged",
+        "break": "defence_ward_totem_break",
+        "trigger_cooldown_ms": 1800
+      }
+    },
+    "barricade": {
+      "id": "barricade",
+      "name": "Barricade",
+      "size_tiles": [
+        1,
+        2
+      ],
+      "collision_intact": "full",
+      "collision_damaged": "full",
+      "collision_broken": "none",
+      "passive": true,
+      "flammable": true,
+      "max_per_lot": 4,
+      "craft": {
+        "wood": 12,
+        "stone": 2
+      },
+      "repair_damaged": {
+        "wood": 6,
+        "stone": 1
+      },
+      "repair_broken": {
+        "wood": 9,
+        "stone": 2
+      },
+      "hp": 70,
+      "damaged_at": 42,
+      "broken_at": 0,
+      "effect": null,
+      "placement": "doorway_or_wall_gap",
+      "sprites": {
+        "intact": "barricade/intact",
+        "damaged": "barricade/damaged",
+        "broken": "barricade/broken",
+        "atlas_ids": {
+          "intact": 6,
+          "damaged": 7,
+          "broken": 8
+        }
+      },
+      "sfx": {
+        "arm": "defence_barricade_arm",
+        "trigger": null,
+        "hit_damaged": "defence_barricade_hit_damaged",
+        "break": "defence_barricade_break"
+      }
+    }
+  },
+  "sfx_events": {
+    "raid_warning_horn": {
+      "base": "raid_warning_horn",
+      "bus": "UI"
+    },
+    "raid_warning_banner": {
+      "base": "raid_warning_banner",
+      "bus": "UI"
+    },
+    "raid_approach": {
+      "base": "raid_approach",
+      "bus": "UI",
+      "duration_s": 10
+    },
+    "raid_end": {
+      "base": "raid_end",
+      "bus": "UI"
+    },
+    "raid_lost": {
+      "base": "raid_lost",
+      "bus": "UI"
+    },
+    "raid_door_break_plank": {
+      "base": "raid_door_break_plank",
+      "bus": "UI"
+    },
+    "raid_door_break_stone": {
+      "base": "raid_door_break_stone",
+      "bus": "UI"
+    },
+    "raid_wall_break_plank": {
+      "base": "raid_wall_break_plank",
+      "bus": "UI"
+    },
+    "raid_wall_break_stone": {
+      "base": "raid_wall_break_stone",
+      "bus": "UI"
+    },
+    "defence_spike_trap_arm": {
+      "base": "defence_spike_trap_arm",
+      "bus": "Foley"
+    },
+    "defence_spike_trap_trigger": {
+      "base": "defence_spike_trap_trigger",
+      "bus": "Foley"
+    },
+    "defence_spike_trap_hit_damaged": {
+      "base": "defence_spike_trap_hit_damaged",
+      "bus": "Foley"
+    },
+    "defence_spike_trap_break": {
+      "base": "defence_spike_trap_break",
+      "bus": "Foley"
+    },
+    "defence_ward_totem_arm": {
+      "base": "defence_ward_totem_arm",
+      "bus": "Foley"
+    },
+    "defence_ward_totem_trigger": {
+      "base": "defence_ward_totem_trigger",
+      "bus": "Foley",
+      "cooldown_ms": 1800
+    },
+    "defence_ward_totem_hit_damaged": {
+      "base": "defence_ward_totem_hit_damaged",
+      "bus": "Foley"
+    },
+    "defence_ward_totem_break": {
+      "base": "defence_ward_totem_break",
+      "bus": "Foley"
+    },
+    "defence_barricade_arm": {
+      "base": "defence_barricade_arm",
+      "bus": "Foley"
+    },
+    "defence_barricade_hit_damaged": {
+      "base": "defence_barricade_hit_damaged",
+      "bus": "Foley"
+    },
+    "defence_barricade_break": {
+      "base": "defence_barricade_break",
+      "bus": "Foley"
+    }
+  }
+}

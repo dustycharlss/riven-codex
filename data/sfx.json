@@ -1,32 +1,175 @@
 {
-  "_doc": "SFX events -> files in res://assets/sfx/ (Beans pack, CC0). Variations _01.._03 are picked at random, never the same twice in a row. gain_db is per event on top of the bus. Buses: Master -> SFX -> (Combat, Spells, Foley); UI is a sibling of SFX.",
-  "events": {
-    "hit_light":      {"base": "hit_light",      "bus": "Combat", "gain_db": 0.0},
-    "hit_heavy":      {"base": "hit_heavy",      "bus": "Combat", "gain_db": 0.0},
-    "enemy_hit":      {"base": "enemy_hit",      "bus": "Combat", "gain_db": 0.0},
-    "player_hurt":    {"base": "enemy_hit",      "bus": "Combat", "gain_db": -1.0, "pitch": 0.85},
-    "parry_success":  {"base": "parry_success",  "bus": "Combat", "gain_db": 0.0},
-    "parry_fail":     {"base": "parry_fail",     "bus": "Combat", "gain_db": 0.0},
-    "dodge":          {"base": "dodge_whoosh",   "bus": "Combat", "gain_db": 0.0},
-    "jump_answer":    {"base": "jump_dodge",     "bus": "Combat", "gain_db": 0.0},
-    "card_cast":      {"base": "card_cast",      "bus": "Spells", "gain_db": 0.0},
-    "card_draw":      {"base": "card_draw",      "bus": "Spells", "gain_db": -2.0},
-    "spell_fire":     {"base": "spell_fire",     "bus": "Spells", "gain_db": 0.0},
-    "spell_frost":    {"base": "spell_frost",    "bus": "Spells", "gain_db": 0.0},
-    "spell_arcane":   {"base": "spell_arcane",   "bus": "Spells", "gain_db": 0.0},
-    "spell_shadow":   {"base": "spell_shadow",   "bus": "Spells", "gain_db": 0.0},
-    "spell_wind":     {"base": "dodge_whoosh",   "bus": "Spells", "gain_db": 0.0, "pitch": 1.15, "_note": "Gale Lift placeholder until the wind set lands"},
-    "pickaxe_dirt":   {"base": "pickaxe_dirt",   "bus": "Foley",  "gain_db": 3.5},
-    "pickaxe_stone":  {"base": "pickaxe_stone",  "bus": "Foley",  "gain_db": 3.5},
-    "block_break":    {"base": "block_break",    "bus": "Foley",  "gain_db": 3.5},
-    "item_pickup":    {"base": "item_pickup",    "bus": "Foley",  "gain_db": 0.0},
-    "ui_click":       {"base": "ui_click",       "bus": "UI",     "gain_db": 0.0}
+ "_doc": "SFX events -> files in res://assets/sfx/ (Beans packs 1+2, CC0). Variations _01.._03 random, no immediate repeat. Unlisted names play the file base directly, bus by prefix_buses. Buses: Master -> SFX -> (Combat -> Tells, Spells, Foley, Voice, Boss); Master -> UI; Master -> Ambience. Nothing ducks Tells (no sidechain anywhere yet); if ducking is added later, exclude Tells.",
+ "events": {
+  "hit_light": {
+   "base": "hit_light",
+   "bus": "Combat",
+   "gain_db": 0.0
   },
-  "card_sounds": {
-    "cinder_snap": "spell_fire", "flare_thrust": "spell_fire", "red_hour": "spell_fire",
-    "rime_wall": "spell_frost", "glass_bind": "spell_frost",
-    "gale_lift": "spell_wind",
-    "slip_cut": "spell_shadow", "rift_step": "spell_shadow", "vein_draw": "spell_shadow",
-    "guard_breaker": "spell_arcane"
+  "hit_heavy": {
+   "base": "hit_heavy",
+   "bus": "Combat",
+   "gain_db": 0.0
+  },
+  "enemy_hit": {
+   "base": "enemy_hit",
+   "bus": "Combat",
+   "gain_db": 0.0
+  },
+  "player_hurt": {
+   "base": "enemy_hit",
+   "bus": "Combat",
+   "gain_db": -1.0,
+   "pitch": 0.85
+  },
+  "parry_success": {
+   "base": "parry_success",
+   "bus": "Combat",
+   "gain_db": 0.0
+  },
+  "parry_fail": {
+   "base": "parry_fail",
+   "bus": "Combat",
+   "gain_db": 0.0
+  },
+  "dodge": {
+   "base": "dodge_whoosh",
+   "bus": "Combat",
+   "gain_db": 0.0
+  },
+  "jump_answer": {
+   "base": "jump_dodge",
+   "bus": "Combat",
+   "gain_db": 0.0
+  },
+  "card_cast": {
+   "base": "card_cast",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "card_draw": {
+   "base": "card_draw",
+   "bus": "Spells",
+   "gain_db": -2.0
+  },
+  "spell_fire": {
+   "base": "spell_fire",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_frost": {
+   "base": "spell_frost",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_arcane": {
+   "base": "spell_arcane",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_shadow": {
+   "base": "spell_shadow",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_wind": {
+   "base": "spell_gale_cast",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "pickaxe_dirt": {
+   "base": "pickaxe_dirt",
+   "bus": "Foley",
+   "gain_db": 3.5
+  },
+  "pickaxe_stone": {
+   "base": "pickaxe_stone",
+   "bus": "Foley",
+   "gain_db": 3.5
+  },
+  "block_break": {
+   "base": "block_break",
+   "bus": "Foley",
+   "gain_db": 3.5
+  },
+  "item_pickup": {
+   "base": "item_pickup",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "ui_click": {
+   "base": "ui_click",
+   "bus": "UI",
+   "gain_db": 0.0
+  },
+  "spell_gale_cast": {
+   "base": "spell_gale_cast",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_gale_lift": {
+   "base": "spell_gale_lift",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_gale_land": {
+   "base": "spell_gale_land",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "spell_wind_step": {
+   "base": "spell_wind_step",
+   "bus": "Spells",
+   "gain_db": 0.0
+  },
+  "tell_parry": {
+   "base": "tell_parry",
+   "bus": "Tells",
+   "gain_db": 0.0,
+   "cooldown_ms": 120
+  },
+  "tell_dodge": {
+   "base": "tell_dodge",
+   "bus": "Tells",
+   "gain_db": 0.0,
+   "cooldown_ms": 120
+  },
+  "tell_jump": {
+   "base": "tell_jump",
+   "bus": "Tells",
+   "gain_db": 0.0,
+   "cooldown_ms": 120
+  },
+  "boss_furnace_cone": {
+   "base": "spell_fire",
+   "bus": "Boss",
+   "gain_db": 0.0,
+   "_note": "furnace_exhale cone reuses spell_fire (Beans README)"
+  },
+  "defence_ward_totem_trigger": {
+   "base": "defence_ward_totem_trigger",
+   "bus": "Foley",
+   "gain_db": 0.0,
+   "cooldown_ms": 1800
   }
+ },
+ "card_sounds": {
+  "cinder_snap": "spell_fire",
+  "flare_thrust": "spell_fire",
+  "red_hour": "spell_fire",
+  "rime_wall": "spell_frost",
+  "glass_bind": "spell_frost",
+  "gale_lift": "spell_gale_cast",
+  "slip_cut": "spell_wind_step",
+  "rift_step": "spell_wind_step",
+  "vein_draw": "spell_shadow",
+  "guard_breaker": "spell_arcane"
+ },
+ "prefix_buses": {
+  "enemy_": "Voice",
+  "boss_embercantor_": "Boss",
+  "raid_": "UI",
+  "tell_": "Tells",
+  "defence_": "Foley"
+ }
 }

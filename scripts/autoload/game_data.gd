@@ -10,6 +10,7 @@ var blocks: Array = []          # index = tile id
 var placeable: Dictionary = {}  # item id -> tile id
 var origins: Dictionary = {}
 var difficulties: Dictionary = {}
+var defences: Dictionary = {}   # data/defences.json: raid rules + structures + the three defences (HOUSE_RAIDS.md)
 
 func _ready() -> void:
 	reload()
@@ -28,6 +29,7 @@ func reload() -> void:
 	var o := _load_json("res://data/origins.json")
 	origins = o.get("origins", {})
 	difficulties = o.get("difficulties", {})
+	defences = _load_json("res://data/defences.json")
 
 func block(id: int) -> Dictionary:
 	if id >= 0 and id < blocks.size():

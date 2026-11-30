@@ -27,7 +27,13 @@ var attack_resolved := false
 var ignite_stacks := 0
 var ignite_t := 0.0
 var hitstop := 0.0
-var flash := 0.0
+var flash := 0.0          # hit tint timer (warm modulate, eased; never a white full-sprite flash)
+const TINT_TIME := 0.1    # ~6 frames
+const TINT := Color(1.25, 1.1, 1.0)
+var art: CreatureArt = null
+var anim_t := 0.0         # clip time for idle/move/hurt/stagger/death
+var last_anim := ""
+var gale_airborne := false
 var rng := RandomNumberGenerator.new()
 var force_attack := ""   # tests/shots: force next attack ("maul"/"tail_sweep")
 var force_no_delay := false
@@ -39,6 +45,13 @@ var hp_mult := 1.0
 var flying := false
 var hover := 0.0           # flyers keep this many px above the ground
 var fired := false
+# house raids (HOUSE_RAIDS.md §5): raiders leash to the lot and go door -> barricade -> chest
+var raider := false
+var raid: Node = null            # RaidDirector
+var raid_target: Node2D = null   # RaidPiece being attacked / walked to
+var fleeing := 0.0               # > 0: walking off the lot after the raid ended
+var slow_t := 0.0                # ward totem pulse: move + windup speed x slow_mult
+var slow_mult := 1.0
 const ProjectileScript := preload("res://scripts/entities/enemy_projectile.gd")
 
 func _ready() -> void:
@@ -46,6 +59,7 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	def = GameData.enemies.get(kind, {})
+	art = CreatureArt.for_kind(kind)
 	var sz: Array = def.get("size", [22, 16])
 	SIZE = Vector2(float(sz[0]), float(sz[1]))
 	flying = bool(def.get("flying", false))
@@ -77,12 +91,17 @@ func _set_state(s: S) -> void:
 func _physics_process(delta: float) -> void:
 	if hitstop > 0.0:
 		hitstop -= delta
+		flash = maxf(flash - delta, 0.0)
+		modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 		queue_redraw()
 		return
-	state_t += delta
+	slow_t = maxf(slow_t - delta, 0.0)
+	state_t += delta * (slow_mult if slow_t > 0.0 and state in [S.CHASE, S.WINDUP, S.HOLD] else 1.0)
 	flash = maxf(flash - delta, 0.0)
+	modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 	root_t = maxf(root_t - delta, 0.0)
 	_tick_ignite(delta)
+	anim_t += delta
 	if flying and state != S.DEAD and state != S.LAUNCHED and not (state in [S.WINDUP, S.HOLD, S.ACTIVE] and bool(attack.get("land", false))) and not (state == S.ACTIVE and String(attack.get("pose", "")) == "dive"):
 		_hover(delta)
 	elif not is_on_floor():
@@ -128,10 +147,13 @@ func _physics_process(delta: float) -> void:
 				_set_state(S.CHASE)
 		S.LAUNCHED:
 			if state_t > 0.1 and is_on_floor():
+				if gale_airborne:
+					gale_airborne = false
+					Sfx.play("spell_gale_land")
 				_set_state(S.FLINCH)
 		S.DEAD:
 			velocity.x = 0.0
-			if state_t >= 0.6:
+			if state_t >= death_time():
 				queue_free()
 	if root_t > 0.0:
 		velocity.x = 0.0
@@ -153,6 +175,8 @@ func _hover(delta: float) -> void:
 	velocity.y = move_toward(velocity.y, clampf((want - global_position.y) * 3.0, -90.0, 90.0), 400.0 * delta)
 
 func _chase(p: Player, delta: float) -> void:
+	if raider and raid and raid.has_method("drive_raider") and raid.drive_raider(self, p, delta):
+		return
 	if p == null or p.state == Player.S.DEAD:
 		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 		return
@@ -165,9 +189,15 @@ func _chase(p: Player, delta: float) -> void:
 	if dist <= float(def.get("attack_range", 26)) + 4.0 and state_t > 0.35:
 		start_attack(_pick_attack())
 		return
-	velocity.x = move_toward(velocity.x, facing * float(def.get("speed", 55)), 500.0 * delta)
-	if not flying and is_on_floor() and is_on_wall():
-		velocity.y = -280.0   # hop up terrain steps
+	walk(facing, delta)
+
+## Walk one step toward `dir` (hops terrain steps); slowed by a ward totem pulse.
+func walk(dir: int, delta: float, speed_scale := 1.0) -> void:
+	facing = dir
+	var sp := float(def.get("speed", 55)) * speed_scale * (slow_mult if slow_t > 0.0 else 1.0)
+	velocity.x = move_toward(velocity.x, dir * sp, 500.0 * delta)
+	if not flying and is_on_floor() and is_on_wall() and not (raid_target and raid_target.has_method("blocks") and raid_target.blocks()):
+		velocity.y = -280.0   # hop up terrain steps (not over a door or barricade it is meant to break)
 
 func _pick_attack() -> String:
 	if force_attack != "":
@@ -191,10 +221,37 @@ func start_attack(name: String) -> void:
 		hold_time = float(attack.get("delay", 0.0))
 	attack_resolved = false
 	fired = false
+	if has_meta("piece_hit"):
+		remove_meta("piece_hit")
 	_set_state(S.WINDUP)
+	# audio: answer stinger (Combat bus, not ducked) + this creature's windup, both at windup start
+	Sfx.play("tell_" + answer_of(attack))
+	Sfx.play("enemy_%s_%s_windup" % [kind, name])
 
 func _go_active() -> void:
 	_set_state(S.ACTIVE)
+	Sfx.play("enemy_%s_%s_%s" % [kind, attack_name, "spit" if attack.has("projectile") else "impact"])
+
+## "parry" | "dodge" | "jump" — from the glyph (shape language), falling back to the roster's answer text.
+static func answer_of(a: Dictionary) -> String:
+	match String(a.get("glyph", "")):
+		"diamond": return "parry"
+		"chevron_side": return "dodge"
+		"chevron_down": return "jump"
+	var t := String(a.get("answer", "jump" if a.get("low", false) else "parry"))
+	return t.split(" ")[0]
+
+## Delayed-strike outline alpha: <= 1.5 Hz breathing, or steady with Reduce motion.
+static func hold_alpha(t: float) -> float:
+	if Settings.reduce_motion:
+		return 1.0
+	return 0.75 + 0.25 * sin(t * TAU * 1.2)
+
+func death_time() -> float:
+	if art and art.has_anim("death"):
+		var a := art.anim("death")
+		return float(a.get("frames", 8)) / float(a.get("fps", 10.0)) + 0.4
+	return 0.6
 
 func attack_rect() -> Rect2:
 	var reach := float(attack.get("reach", 26))
@@ -212,6 +269,10 @@ func _resolve_attack(p: Player) -> void:
 			attack_resolved = true
 			_fire_projectile()
 		return
+	if raider and raid_target and is_instance_valid(raid_target) and raid_target.has_method("take_damage") and not has_meta("piece_hit"):
+		if attack_rect().grow(2.0).intersects(raid_target.rect()):
+			set_meta("piece_hit", true)
+			raid_target.take_damage(float(attack.damage) * damage_mult, kind in ["pitchurn", "cinderhide"])
 	if attack_resolved or p == null:
 		return
 	var r := attack_rect()
@@ -255,7 +316,7 @@ func take_hit(dmg: float, knock: Vector2, opts: Dictionary = {}) -> void:
 		return
 	hp -= dmg
 	Sfx.play("enemy_hit")
-	flash = 0.1
+	flash = TINT_TIME
 	hitstop = 0.05
 	if opts.has("root"):
 		root_t = maxf(root_t, float(opts.root))
@@ -269,7 +330,9 @@ func take_hit(dmg: float, knock: Vector2, opts: Dictionary = {}) -> void:
 	if hp <= 0.0:
 		_die()
 		return
+	Sfx.play("enemy_%s_hurt" % kind)
 	if opts.get("launch", false):
+		gale_airborne = bool(opts.get("gale", false))
 		velocity = knock
 		_set_state(S.LAUNCHED)
 		return
@@ -300,6 +363,7 @@ func _tick_ignite(delta: float) -> void:
 
 func _die() -> void:
 	_set_state(S.DEAD)
+	Sfx.play("enemy_%s_death" % kind)
 	remove_from_group("enemies")
 	collision_layer = 0
 	if world:
@@ -327,8 +391,9 @@ func windup_progress() -> float:
 func _draw() -> void:
 	var body := Color(def.get("color", "#5a3a33"))
 	var glow := Color(def.get("glow", "#ff7a2f"))
-	if flash > 0.0:
-		body = Color(1, 1, 1)
+	if art != null and _draw_art():
+		_draw_status()
+		return
 	if state == S.DEAD:
 		var a := 1.0 - state_t / 0.6
 		for i in 6:   # collapses into ash / cinders / glass dust (no gore)
@@ -342,6 +407,11 @@ func _draw() -> void:
 		"moth": top = _draw_moth(body, glow)
 		_: top = _draw_quadruped(body, glow)
 	_draw_glyphs(glow, top)
+	_draw_status()
+
+func _draw_status() -> void:
+	if state == S.DEAD:
+		return
 	if root_t > 0.0:   # glass shackles at the feet (shape cue)
 		var fy := SIZE.y * 0.5
 		draw_rect(Rect2(-12, fy - 2, 24, 2), Color(0.8, 0.92, 1.0, 0.9))
@@ -354,6 +424,78 @@ func _draw() -> void:
 		var by := -SIZE.y * 0.5 - 10
 		draw_rect(Rect2(-10, by, 20, 2), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-10, by, 20 * clampf(hp / max_hp, 0, 1), 2), Color("#e05a4a"))
+
+# --- Squid's strips ------------------------------------------------------------
+## Floor point (pivot) in local space. Flyers draw hover frames above the landed point.
+func art_pivot() -> Vector2:
+	var y := SIZE.y * 0.5
+	if flying and not is_on_floor():
+		y += hover
+	return Vector2(0, y)
+
+func _art_attack_anim() -> String:
+	return String(attack.get("anim", attack_name))
+
+## Returns false when this state has no strip (falls back to placeholder art).
+func _draw_art() -> bool:
+	var at := art_pivot()
+	var name := ""
+	var fr := 0
+	match state:
+		S.WINDUP, S.HOLD, S.ACTIVE, S.RECOVERY:
+			name = _art_attack_anim()
+			if not art.has_anim(name):
+				return false
+			var ph := {S.WINDUP: "windup", S.HOLD: "hold", S.ACTIVE: "active", S.RECOVERY: "recovery"}[state] as String
+			var dur := float(attack.get(ph, 0.4)) if ph != "hold" else hold_time
+			fr = art.attack_frame(name, ph, state_t, dur)
+		S.DEAD:
+			name = "death"
+			fr = art.clip_frame(name, state_t)
+		S.STAGGER:
+			name = "stagger"
+			fr = art.clip_frame(name, state_t)
+		S.FLINCH, S.LAUNCHED:
+			name = "hurt"
+			fr = art.clip_frame(name, state_t)
+		_:
+			name = "move" if absf(velocity.x) > 6.0 or (flying and not is_on_floor()) else "idle"
+			if not art.has_anim(name):
+				name = "walk" if art.has_anim("walk") else "idle"
+			if name != last_anim:
+				last_anim = name
+				anim_t = 0.0
+			fr = art.clip_frame(name, anim_t)
+	if not art.has_anim(name):
+		return false
+	var a := art.anim(name)
+	# jump floor line under everything else
+	if state == S.WINDUP and a.has("floor_line"):
+		_draw_floor_line(a, at)
+	art.draw_frame(self, name, fr, at, facing)
+	if state == S.HOLD and a.has("hold_outline"):
+		art.draw_frame(self, String(a.hold_outline), 0, at, facing, Color(1, 1, 1, hold_alpha(state_t)))
+	# answer glyph from the tell frame (or the whole windup) until ACTIVE
+	if (state == S.WINDUP or state == S.HOLD) and a.has("glyph_anchor"):
+		var g := CreatureArt.glyph(String(a.get("glyph", "diamond")))
+		if g:
+			var ga := CreatureArt.anchor(at, a.glyph_anchor, facing)
+			var sz := g.get_size()
+			var flip := facing < 0 and String(a.get("glyph", "")) == "chevron_side"
+			draw_texture_rect(g, Rect2(ga - sz * 0.5 + (Vector2(sz.x, 0) if flip else Vector2.ZERO), Vector2(-sz.x if flip else sz.x, sz.y)), false)
+	return true
+
+func _draw_floor_line(a: Dictionary, at: Vector2) -> void:
+	var t := art.texture(String(a.floor_line))
+	if t == null:
+		return
+	var reach := float(a.get("reach_px", attack.get("reach", 32)))
+	var k := clampi(int(floor(windup_progress() * 4.0)), 0, 3)
+	var h := 6.0
+	var src := Rect2(Vector2(k * reach, 0), Vector2(reach, h))
+	draw_texture_rect_region(t, Rect2(Vector2(at.x, at.y - h), Vector2(reach * facing, h)), src)
+	if bool(a.get("both_ways", false)):
+		draw_texture_rect_region(t, Rect2(Vector2(at.x, at.y - h), Vector2(-reach * facing, h)), src)
 
 ## Shared telegraph language. `top` = y of the head/crest anchor in local space.
 func _draw_glyphs(glow: Color, top: float) -> void:
@@ -376,9 +518,9 @@ func _draw_glyphs(glow: Color, top: float) -> void:
 				draw_line(Vector2(f * 8, fy), Vector2(f * (8 + float(attack.get("reach", 30)) * prog), fy), glow, 2.0)
 				var c2 := Vector2(0, top - 10)
 				draw_colored_polygon(PackedVector2Array([c2 + Vector2(-5, -3), c2 + Vector2(5, -3), c2 + Vector2(0, 3)]), Color(0.7, 1.0, 0.75, 0.95))
-		if state == S.HOLD:   # delayed: white double outline pulses
-			var pulse := 6.0 + 2.0 * sin(state_t * 30.0)
-			draw_polyline(PackedVector2Array([c + Vector2(0, -pulse), c + Vector2(pulse, 0), c + Vector2(0, pulse), c + Vector2(-pulse, 0), c + Vector2(0, -pulse)]), Color.WHITE, 1.0)
+		if state == S.HOLD:   # delayed: white double outline, slow breathing alpha (<= 1.5 Hz) or steady
+			var r2 := 7.0
+			draw_polyline(PackedVector2Array([c + Vector2(0, -r2), c + Vector2(r2, 0), c + Vector2(0, r2), c + Vector2(-r2, 0), c + Vector2(0, -r2)]), Color(1, 1, 1, hold_alpha(state_t)), 1.0)
 		if attack.has("projectile"):   # glob charging in the mouth
 			draw_circle(Vector2(f * (SIZE.x * 0.5), -SIZE.y * 0.25), 1.0 + prog * 3.0, Color(glow, 0.95))
 	elif state == S.ACTIVE and not attack.has("projectile"):

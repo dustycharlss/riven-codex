@@ -104,7 +104,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		elif s.type == "house":
 			houses.append({"id": "starter", "cell": [s.cell.x, s.cell.y], "door": [s.door.x, s.door.y], "bed": [s.bed.x, s.bed.y], "owner": ""})
 		elif s.type == "nave":
-			nave = {"door": [s.door.x, s.door.y], "x0": s.x0, "x1": s.x1, "boss": "embercantor", "defeated": false}
+			nave = {"door": [s.door.x, s.door.y], "x0": s.x0, "x1": s.x1, "boss": "embercantor", "defeated": bool(s.get("defeated", false))}
 	var d := {
 		"save_version": WORLD_SAVE_VERSION,
 		"settings": w.gen.settings.to_dict(),
@@ -112,7 +112,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"houses": extra.get("houses", houses),    # starter house + player-built houses (rooms validated later)
 		"nave": extra.get("nave", nave),          # Embercantor arena state
 		"traders": extra.get("traders", traders), # trader camps + who moved in
-		"raids": extra.get("raids", {"enabled": w.gen.settings.raids_enabled(), "next_raid_in_s": (900.0 / w.gen.settings.raid_frequency) if w.gen.settings.raids_enabled() else -1.0}),
+		"raids": extra.get("raids", w.raid_state if not w.raid_state.is_empty() else {"enabled": w.gen.settings.raids_enabled(), "next_raid_in_s": (900.0 / w.gen.settings.raid_frequency) if w.gen.settings.raids_enabled() else -1.0}),
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -137,6 +137,11 @@ static func apply_world_dict(w: World, d: Dictionary) -> void:
 	for i in cells.size():
 		var idx := int(cells[i])
 		w.set_tile(Vector2i(idx % st.width, idx / st.width), int(ids[i]))
+	w.raid_state = (d.get("raids", {}) as Dictionary).duplicate(true)
+	var nd: Dictionary = d.get("nave", {})
+	var nv := w.gen.find_structure("nave")
+	if not nv.is_empty() and bool(nd.get("defeated", false)):
+		nv["defeated"] = true
 
 ## [{path, settings: Dictionary}] newest first.
 static func list_worlds() -> Array:

@@ -350,3 +350,6 @@ static func _outline(img: Image) -> void:
 				if nx >= 0 and ny >= 0 and nx < FW and ny < FH and src.get_pixel(nx, ny).a > 0.0 and src.get_pixel(nx, ny).r > 0.05:
 					_px(img, x, y, O)
 					break
+
+static func clear_cache() -> void:
+	_frames_cache.clear()

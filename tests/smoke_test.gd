@@ -171,7 +171,8 @@ func _run() -> void:
 	var p: Player = main.player
 	main.new_world(4242)
 	for e in get_tree().get_nodes_in_group("enemies"):
-		e.queue_free()
+		if not e is Boss:
+			e.queue_free()
 	await frames(90)
 	check("chunks streamed around player", w.loaded_chunk_count() >= 9, "%d chunks" % w.loaded_chunk_count())
 	check("player lands on the ground", p.is_on_floor(), "pos %s" % p.global_position)
@@ -274,9 +275,15 @@ func _run() -> void:
 
 	# --- combat: 3-hit string ---
 	p.facing = 1
+	_flat_pad(p)
 	var e: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 1)
-	e.global_position = p.global_position + Vector2(20, -2)
+	e.global_position = p.global_position + Vector2(20, (Player.SIZE.y - e.SIZE.y) * 0.5)
+	e._set_state(Enemy.S.RECOVERY)
+	e.state_t = -99.0
 	await frames(30)
+	p.hp = p.max_hp
+	p.mercy = 0.0
+	p._set_state(Player.S.FREE)
 	e.state = Enemy.S.FLINCH   # keep it passive for the string test
 	var hp0 := e.hp
 	for i in 3:
@@ -346,8 +353,12 @@ func _run() -> void:
 	p.inject_press("spell_2")   # way too early
 	await frames(40)
 	check("missed cue still casts at base value", p.stats.casts == casts0 + 1 and p.stats.cues == cues0)
+	var gale_hist: Array = Sfx.history.duplicate()
 	check("Gale Lift launches the enemy", e.state == Enemy.S.LAUNCHED or e.velocity.y < 0.0 or not e.is_on_floor(), "state %d" % e.state)
 	await frames(60)
+	var gh: Array = gale_hist + Sfx.history
+	var gi: Array = [gh.find("spell_gale_cast"), gh.find("spell_gale_lift"), Sfx.history.find("spell_gale_land")]
+	check("Gale Lift audio: cast -> lift -> land", gi[0] >= 0 and gi[1] > gi[0] and gi[2] >= 0, str(gi))
 	# ice wall -> ledge
 	p.deck.charge = 5.0
 	p.deck.hand[2] = "rime_wall"
@@ -370,7 +381,7 @@ func _run() -> void:
 
 	# --- Glass Bind: real root status with its own duration (Chaz #4) ---
 	await _reset_duel(p, e)
-	e.global_position = p.global_position + Vector2(60, 0)
+	e.global_position = p.global_position + Vector2(60, (Player.SIZE.y - e.SIZE.y) * 0.5)
 	e._set_state(Enemy.S.CHASE)
 	e.take_hit(1.0, Vector2.ZERO, {"root": 1.2})
 	var rx := e.global_position.x
@@ -403,7 +414,7 @@ func _run() -> void:
 			"keywarden":
 				await _reset_duel(p, ek)
 				res = await _defend(p, ek, "lockstep_slam", "parry", 0.06)
-				check("lockstep_slam parried", res == "parried", "result=%s" % res)
+				check("lockstep_slam parried", res == "parried", "result=%s state=%d dx=%.0f dy=%.0f" % [res, ek.state, ek.global_position.x - p.global_position.x, ek.global_position.y - p.global_position.y])
 				await _reset_duel(p, ek)
 				res = await _defend(p, ek, "cobble_rake", "jump", 0.12)
 				check("cobble_rake jumped", res == "jumped", "result=%s" % res)
@@ -417,7 +428,144 @@ func _run() -> void:
 				check("glass_dive reaches a grounded player", res == "hit", "result=%s" % res)
 		ek.queue_free()
 		await frames(5)
+	# --- creature art + comfort (B) ---
+	var ca := CreatureArt.for_kind("cinderhide")
+	check("Squid's enemy strips load (all 4 kinds + boss)", ca != null and ca.has_anim("maul") and CreatureArt.for_kind("pitchurn") != null and CreatureArt.for_kind("keywarden") != null and CreatureArt.for_kind("glasschoir") != null and CreatureArt.for_kind("embercantor").has_anim("p1_staff_downbeat"))
+	var a0 := Enemy.hold_alpha(0.1)
+	var a1 := Enemy.hold_alpha(0.1 + 1.0 / 1.2)
+	check("delayed outline breathes at <= 1.5 Hz", absf(a0 - a1) < 0.01 and Enemy.hold_alpha(0.0) >= 0.5)
+	Settings.reduce_motion = true
+	check("Reduce motion: delayed outline steady", Enemy.hold_alpha(0.3) == 1.0 and Enemy.hold_alpha(0.7) == 1.0)
+	Settings.reduce_motion = false
+	var et: Enemy = main.spawn_enemy_at(pc + 6, "cinderhide")
+	await frames(5)
+	et.take_hit(1.0, Vector2.ZERO, {})
+	await frames(2)
+	var tint_ok: bool = et.modulate.r > 1.0 and et.modulate.b <= 1.0 and et.modulate != Color.WHITE
+	await frames(12)
+	check("hit = short warm tint (no white flash), eases back", tint_ok and et.modulate == Color.WHITE, str(et.modulate))
+	et.queue_free()
+	await frames(2)
+	var amb: AudioStream = load("res://assets/ambience/ashwood_loop.ogg")
+	check("ambience loops imported with Loop = On", amb is AudioStreamOggVorbis and (amb as AudioStreamOggVorbis).loop)
+
 	check("spawn table picks biome kinds", Main.pick_kind(0, 0.99) == "pitchurn" and Main.pick_kind(1, 0.1) == "keywarden")
+
+	# --- Embercantor (A) ---
+	check("arena fits one screen at 16 px (current)", ArenaSpec.fits_one_screen(16), str(ArenaSpec.footprint_px(16)))
+	check("arena spec fits one screen at 32 px (20x11 tiles)", ArenaSpec.fits_one_screen(32) and ArenaSpec.footprint_px(32) == Vector2(640, 352), str(ArenaSpec.footprint_px(32)))
+	var ar: NaveArena = main.arena
+	check("nave arena + seated boss spawned, +X of spawn", ar != null and ar.boss != null and ar.x0 > w.gen.spawn_cell.x)
+	var bs: Boss = ar.boss
+	var fpx := float(ar.floor_y * World.TILE)
+	p.global_position = Vector2(ar.center_px().x - 60.0, fpx - 14.0)
+	p.velocity = Vector2.ZERO
+	w.update_streaming(p.global_position, true)
+	await frames(10)
+	check("entering the nave seals both gates", ar.sealed and ar.gates_closed() and bs.armed)
+	bs.gap_t = 99.0
+	await frames(240)
+	var cam: CameraRig = main.camera
+	check("fixed arena camera: no follow, zoom 1", cam.fixed and cam.zoom == Vector2.ONE and cam.global_position.distance_to(ar.framing_point()) < 20.0, "%s vs %s" % [cam.global_position, ar.framing_point()])
+	check("arena floor framed at ~y 304 (above the card hand)", absf(float(ar.floor_y * World.TILE) - (cam.get_screen_center_position().y - 180.0) - 304.0) < 24.0)
+	var cam_before := cam.global_position
+	p.inject_hold("move_right", true)
+	await frames(20)
+	p.inject_hold("move_right", false)
+	check("camera does not follow inside the arena", cam.global_position.distance_to(cam_before) < 2.0)
+	# forced staff_downbeat: tells at windup start, gold hint at f20, parry answers it
+	await _boss_duel(p, bs, fpx)
+	Sfx.history.clear()
+	bs.force_no_delay = true
+	bs.start_attack("p1_staff_downbeat")
+	bs.last_outcome = ""
+	var tell_first: bool = Sfx.history.size() > 0 and Sfx.history[0] == "tell_parry"
+	var hint_frame := -1
+	var answered_b := false
+	for i in 90:
+		await frames(1)
+		if hint_frame < 0 and "boss_embercantor_downbeat_hint" in Sfx.history:
+			hint_frame = i + 1
+		if not answered_b and bs.state == Enemy.S.WINDUP and bs.state_t >= float(bs.attack.windup) - 0.06:
+			answered_b = true
+			p.inject_press("parry")
+		if bs.last_outcome != "":
+			break
+	check("boss tell stinger plays at windup start", tell_first, str(Sfx.history.slice(0, 3)))
+	check("gold downbeat hint at windup frame 20 (phase 1)", hint_frame >= 19 and hint_frame <= 21, "frame %d" % hint_frame)
+	check("staff_downbeat parried", bs.last_outcome == "parried", bs.last_outcome)
+	await frames(60)
+	# Downbeat Cue: a spell resolve within +-6 f of active start
+	await _boss_duel(p, bs, fpx)
+	var po0 := bs.poise
+	var ch1 := p.deck.charge
+	bs.start_attack("p1_staff_downbeat")
+	while bs.state != Enemy.S.ACTIVE:
+		await frames(1)
+	p.last_resolve_frame = Engine.get_physics_frames() + 2
+	await frames(10)
+	check("Downbeat Cue: +20 poise damage and +1 Charge", bs.downbeat_cues == 1 and (bs.poise <= po0 - 19.0 or bs.state == Enemy.S.STAGGER) and p.deck.charge >= minf(ch1 + 1.0, 5.0) - 0.01, "cues %d poise %.0f->%.0f" % [bs.downbeat_cues, po0, bs.poise])
+	await frames(90)
+	# phase 2: transition with super armour, columns rise
+	await _boss_duel(p, bs, fpx)
+	bs.hp = bs.max_hp * 0.61
+	bs.take_hit(bs.max_hp * 0.02, Vector2.ZERO, {})
+	var trans_started := bs.trans_t >= 0.0
+	var hp_t := bs.hp
+	bs.take_hit(50.0, Vector2.ZERO, {})
+	check("phase transition: super armour, 0 damage", trans_started and bs.hp == hp_t)
+	await frames(100)
+	check("phase 2 Glass Oratory: two shutter columns up", bs.phase == 2 and bs.columns.size() == 2 and w.get_tile(Vector2i(int(bs.columns[0].x), ar.floor_y - 2)) != WorldGen.AIR)
+	await _boss_duel(p, bs, fpx)
+	Sfx.history.clear()
+	bs.start_attack("p2_staff_downbeat")
+	var hf2 := -1
+	for i in 40:
+		await frames(1)
+		if hf2 < 0 and "boss_embercantor_downbeat_hint" in Sfx.history:
+			hf2 = i + 1
+	check("gold hint at windup frame 17 in phase 2", hf2 >= 16 and hf2 <= 18, "frame %d" % hf2)
+	await frames(90)
+	await _boss_duel(p, bs, fpx)
+	bs.start_attack("p2_pane_shatter")
+	var col_i := bs.shatter_col
+	for i in 60:
+		await frames(1)
+		if bs.state == Enemy.S.ACTIVE:
+			break
+	await frames(2)
+	check("pane_shatter: one column breaks, shards fly, other stays", col_i >= 0 and bs.columns[col_i].state == "gone" and bs.columns[1 - col_i].state == "up" and get_tree().get_nodes_in_group("enemy_projectiles").size() >= 1)
+	await frames(120)
+	# player death inside resets the fight and opens the gates
+	p._die()
+	await frames(5)
+	check("player death reopens gates + resets boss", not ar.sealed and not ar.gates_closed() and bs.hp == bs.max_hp and bs.phase == 1 and not cam.fixed)
+	await frames(90)
+	p.hp = p.max_hp
+	p.global_position = Vector2(ar.center_px().x - 60.0, fpx - 14.0)
+	w.update_streaming(p.global_position, true)
+	await frames(10)
+	check("re-entering re-seals", ar.sealed)
+	# phase 3: Exposed Heart window, Red Hour executes with 0 Ignite
+	bs.hp = bs.max_hp * 0.29
+	bs._begin_transition(3)
+	bs.phase = 2
+	await frames(100)
+	check("phase 3: heart open (3 s window) + banner", bs.phase == 3 and bs.heart_open() and ar.banner_t > 0.0)
+	await _boss_duel(p, bs, fpx)
+	p.global_position.x = bs.global_position.x - 36.0
+	p.facing = 1
+	bs.ignite_stacks = 0
+	p.deck.charge = 5.0
+	p.deck.hand[0] = "red_hour"
+	p.try_cast(0)
+	await frames(60)
+	check("Red Hour executes during the Exposed Heart window", bs.is_dead(), "hp %.0f" % bs.hp)
+	await frames(10)
+	check("victory: gates open, camera released, nave marked defeated", not ar.sealed and not ar.gates_closed() and not cam.fixed and ar.nave.get("defeated", false))
+	var wv := Saves.world_to_dict(w)
+	check("world save records the nave as defeated", wv.nave.defeated == true)
+	await frames(30)
 
 	# --- world save: settings + tile diff replay ---
 	w.set_tile(Vector2i(50, w.gen.surface[50]), WorldGen.AIR)
@@ -449,13 +597,137 @@ func _run() -> void:
 	check("travel keeps Session.character's deck", all_cards == ["cinder_snap", "gale_lift", "gale_lift"] and p.character == Session.character, str(all_cards))
 	check("travel to a new seed keeps inventory", int(p.inventory.get("ember_ore", 0)) == inv_before and main.world.gen.seed_value == 9001)
 
+
+	# --- house raids (HOUSE_RAIDS.md / data/defences.json) ---
+	check("raid interval: Settled/Classic/Standard 900 s, Hard 675 s", RaidDirector.interval_s(0, 1.0, "standard") == 900.0 and RaidDirector.interval_s(0, 1.0, "hard") == 675.0)
+	check("raid interval floor 240 s (Harsh x Riven x Relentless) and freq 0 = off", RaidDirector.interval_s(2, 1.6, "relentless") == 240.0 and RaidDirector.interval_s(0, 0.0, "standard") < 0.0)
+	var comp_s := RaidDirector.composition(0, "standard")
+	var comp_r := RaidDirector.composition(2, "relentless")
+	check("raid waves per tier, extras clamped to the cap", comp_s == ["cinderhide", "cinderhide", "pitchurn"] and comp_r.size() == 6, "%s / %s" % [comp_s, comp_r])
+	var lt := RaidDirector.loot_chest({"wood": 50, "stone": 3, "ash_coin": 10, "ward_key": 9, "card_red_hour": 20})
+	check("anti-grief loot: 20% per stack (floor), skip <=4, never uniques; 70% scatters back", lt.taken == {"ash_coin": 2, "wood": 10} and lt.scatter == {"ash_coin": 2, "wood": 7}, str(lt))
+	check("wall-break cap 25%, max 6", RaidDirector.wall_break_cap(14) == 3 and RaidDirector.wall_break_cap(40) == 6)
+	check("stone door: Standard dents only, Hard breaks at 0.75x", bool(RaidDirector.stone_rule("standard", "stone_door").floor) and float(RaidDirector.stone_rule("hard", "stone_door").mult) == 0.75)
+	var rd: RaidDirector = main.raids
+	check("raid director + plank door + chest on the starter house", rd != null and rd.door.kind == "plank_door" and rd.door.blocks() and rd.chest != null)
+	var hx := int(rd.house.x0)
+	var fl := int(rd.house.floor)
+	p.global_position = World.cell_center(Vector2i(hx - 4, fl - 2))
+	p.velocity = Vector2.ZERO
+	main.world.update_streaming(p.global_position, true)
+	await frames(30)
+	var pack_before: Dictionary = p.inventory.duplicate()
+	var deck_before := p.deck.total_cards()
+	for x in range(rd.door.cell.x + 1, rd.door.cell.x + 9):   # flat yard for the test pieces
+		main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
+		for dy in range(1, 5):
+			main.world.set_tile(Vector2i(x, fl - dy), WorldGen.AIR)
+	rd.chest.items = {"wood": 40, "stone": 20, "ash_coin": 3, "ward_key": 1}
+	check("defence placement: only on the lot, pays craft cost", rd.place_defence("spike_trap", Vector2i(hx - 30, fl - 1), {}, false) != "" and rd.place_defence("spike_trap", Vector2i(rd.door.cell.x + 2, fl - 1), {"wood": 6, "stone": 4, "ember_ore": 1}) == "", rd.can_place("spike_trap", Vector2i(rd.door.cell.x + 2, fl - 1)))
+	check("ward totem placed (1x2)", rd.place_defence("ward_totem", Vector2i(rd.door.cell.x + 4, fl - 1), {}, false) == "", rd.can_place("ward_totem", Vector2i(rd.door.cell.x + 4, fl - 1)))
+	rd.house_age_s = 9999.0
+	rd.grace_t = 0.0
+	rd.next_raid_in_s = 11.0
+	Sfx.history.clear()
+	await frames(90)
+	check("T-10: warning state, banner, horn + banner + approach", rd.state == "warning" and rd.banner_t > 0.0 and Sfx.history.has("raid_warning_horn") and Sfx.history.has("raid_warning_banner") and Sfx.history.has("raid_approach"), "%s %s" % [rd.state, Sfx.history])
+	check("raiders spawn off the lot (tier wave)", rd.raiders.size() == 3 and (rd.raiders[0] as Enemy).global_position.x > (rd.lot_x1() + 15) * World.TILE)
+	rd.next_raid_in_s = 0.02
+	await frames(5)
+	check("T-0: raid active, 90 s wave", rd.state == "active" and rd.wave_t > 89.0)
+	# spike trap fires on a raider standing on it
+	var r0: Enemy = rd.raiders[0]
+	var sp: RaidPiece = rd.defences[0]
+	r0.global_position = Vector2(sp.rect().get_center().x, (fl) * World.TILE - r0.SIZE.y * 0.5 - 1)
+	r0.velocity = Vector2.ZERO
+	var r0hp := r0.hp
+	Sfx.history.clear()
+	await frames(20)
+	check("spike trap triggers and damages a raider", Sfx.history.has("defence_spike_trap_trigger") and r0.hp < r0hp, "hp %.0f -> %.0f %s" % [r0hp, r0.hp, Sfx.history])
+	await frames(150)
+	check("ward totem pulses (trigger sfx, slows)", Sfx.history.has("defence_ward_totem_trigger"), str(Sfx.history))
+	# door: damaged at 60%, broken at 0 (fire x1.25 on plank)
+	rd.door.take_damage(25.0)
+	var dstate := rd.door.state_name()
+	rd.door.take_damage(30.0, true)
+	check("plank door: damaged at <=60%, fire breaks it, path opens", dstate == "damaged" and rd.door.state_name() == "broken" and not rd.door.blocks() and Sfx.history.has("raid_door_break_plank"), dstate)
+	# loot: a raider reaches the chest and channels 2 s uninterrupted
+	var rl: Enemy = rd.raiders[rd.raiders.size() - 1]
+	rl.global_position = Vector2(rd.chest.rect().end.x + 6.0, fl * World.TILE - rl.SIZE.y * 0.5 - 1)
+	rl.velocity = Vector2.ZERO
+	Sfx.history.clear()
+	for i in 240:
+		await frames(1)
+		if rd.state != "active":
+			break
+	check("raider loots the chest after a 2 s channel -> raid lost", rd.state == "ending" and rd.last_result == "looted" and Sfx.history.has("raid_lost"), "%s %s ch=%s" % [rd.state, rd.last_result, rd.channel])
+	check("loss takes <=20% per stack from the chest only", rd.chest.items == {"wood": 32, "stone": 16, "ash_coin": 3, "ward_key": 1}, str(rd.chest.items))
+	check("loss never touches the pack or deck", p.inventory == pack_before and p.deck.total_cards() == deck_before)
+	var scat := 0
+	for dn in get_tree().get_nodes_in_group("drops"):
+		if dn.global_position.x > (rd.lot_x1() + 2) * World.TILE:
+			scat += 1
+	check("scatter pile + rebuild crate drop east of the lot", scat >= 3, "%d drops" % scat)
+	check("next raid = interval + 180 s grace", absf(rd.next_raid_in_s - (RaidDirector.interval_s(main.world.gen.settings.tier, main.world.gen.settings.raid_frequency, rd.difficulty) + 180.0)) < 1.0)
+	await frames(200)
+	rd.door.repair()
+	rd.grace_t = 0.0
+	rd.next_raid_in_s = 10.5
+	await frames(40)
+	rd.next_raid_in_s = 0.02
+	await frames(5)
+	for r: Enemy in rd.raiders.duplicate():
+		r.take_hit(9999.0, Vector2.ZERO, {})
+	Sfx.history.clear()
+	await frames(5)
+	check("all raiders down -> raid held (raid_end)", rd.state == "ending" and rd.last_result == "held" and Sfx.history.has("raid_end"), "%s %s" % [rd.state, rd.last_result])
+	main.save_all()
+	var rs: Dictionary = main.world.raid_state
+	check("raid state + defences saved in the world file", rs.get("last_result") == "held" and (rs.get("pieces", []) as Array).size() == 4)
+	rd.state = "idle"
+	if main:
+		main.queue_free()
+		main = null
+	await frames(2)
+	Sfx.shutdown()
+	await frames(2)
+	OS.delay_msec(250)   # the audio thread runs in real time; let it drop the stopped playbacks
+	await frames(2)
+	CreatureArt.clear_cache()
+	HeroLayers.clear_cache()
 	print("SMOKE RESULT: %d passed, %d failed" % [passed, failed])
 	var f := FileAccess.open("user://smoke_result.txt", FileAccess.WRITE)
 	if f:
 		f.store_string("\n".join(log_lines) + "\nSMOKE RESULT: %d passed, %d failed\n" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)
 
+## Put the player on the nave floor 40 px left of the boss, both idle.
+func _boss_duel(p: Player, bs: Boss, fpx: float) -> void:
+	p.hp = p.max_hp
+	p.mercy = 0.0
+	p.iframes = 0.0
+	p.ignite_stacks = 0
+	p._set_state(Player.S.FREE)
+	p.velocity = Vector2.ZERO
+	p.facing = 1
+	p.global_position = Vector2(bs.global_position.x - 40.0, fpx - 14.0)
+	bs.poise = bs.max_poise
+	bs.facing = -1
+	bs.facing_lock = 9.0
+	bs._set_state(Enemy.S.CHASE)
+	bs.gap_t = 99.0
+	await frames(10)
+
+## Flat stone pad under the duel so terrain slopes / streaming timing can't nudge the test.
+func _flat_pad(p: Player) -> void:
+	var c := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 + 2.0))
+	for x in range(c.x - 8, c.x + 10):
+		main.world.set_tile(Vector2i(x, c.y), WorldGen.STONE)
+		for dy in range(1, 6):
+			main.world.set_tile(Vector2i(x, c.y - dy), WorldGen.AIR)
+
 func _reset_duel(p: Player, e: Enemy) -> void:
+	_flat_pad(p)
 	p.hp = p.max_hp
 	p.mercy = 0.0
 	p.iframes = 0.0
@@ -466,19 +738,25 @@ func _reset_duel(p: Player, e: Enemy) -> void:
 	e.hp = e.max_hp
 	e.poise = e.max_poise
 	e.velocity = Vector2.ZERO
-	e.global_position = p.global_position + Vector2(24, 0)
+	e.global_position = p.global_position + Vector2(24, (Player.SIZE.y - e.SIZE.y) * 0.5)
 	e.facing = -1
 	e._set_state(Enemy.S.RECOVERY)
-	e.state_t = 99.0
+	e.state_t = -99.0   # stay in recovery: no random attack from the chase AI while the duel resets
 	await frames(20)
+	p.hp = p.max_hp
+	p.mercy = 0.0
+	p.iframes = 0.0
+	p._set_state(Player.S.FREE)
 
 ## Force the enemy into an attack and answer with `verb` `lead` seconds before the hit lands.
 func _defend(p: Player, e: Enemy, attack: String, verb: String, lead: float) -> String:
 	e.force_no_delay = true
-	e.global_position = p.global_position + Vector2(22, 0)
+	e.global_position = p.global_position + Vector2(22, (Player.SIZE.y - e.SIZE.y) * 0.5)
 	e.start_attack(attack)
 	e.last_outcome = ""
 	var windup := float(e.attack.windup)
+	if verb == "dodge":
+		lead = minf(lead, 0.03)   # on the flat pad a forward dodge (59 px) carries the player past the strike; dodge late, through it
 	var answered := false
 	for i in 120:
 		await frames(1)

@@ -1,6 +1,6 @@
 extends SceneTree
 func _init() -> void:
-	for spec in [["SFX", "Master"], ["Combat", "SFX"], ["Spells", "SFX"], ["Foley", "SFX"], ["UI", "Master"]]:
+	for spec in [["SFX", "Master"], ["Combat", "SFX"], ["Tells", "Combat"], ["Spells", "SFX"], ["Foley", "SFX"], ["Voice", "SFX"], ["Boss", "SFX"], ["UI", "Master"], ["Ambience", "Master"]]:
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, spec[0])

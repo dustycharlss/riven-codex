@@ -3,7 +3,7 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 3   # 3: mandatory nave + starter house
+const GEN_VERSION := 4   # 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec
 enum { AIR, DIRT, ASH_GRASS, STONE, CUTSTONE, TRUNK, LEAVES, EMBER_ORE, BEDROCK, ICE, PLANK, ASH_SOIL }
 enum Biome { ASHWOOD, CUTSTONE }
 const BIOME_NAMES := ["Ashwood", "Cutstone"]
@@ -238,35 +238,38 @@ func _near(x: int, type: String, r: int) -> bool:
 		return false
 	return absi(x - int(st.center_x)) <= r
 
-## Embercantor nave (BOSS_01.md §4). Prefers a Cutstone stretch away from spawn; always placed.
+## Embercantor nave (BOSS_01.md §1, §4): +X of spawn, prefers Cutstone, always placed. Sized in tiles from
+## ArenaSpec for the current tile size so it fits one screen with a fixed camera.
 func _place_nave(rng: RandomNumberGenerator) -> void:
-	var span := NAVE_W + 2
+	var sp := ArenaSpec.for_tile(World.TILE)
+	var inner := int(sp.inner_w)
+	var clear := int(sp.clear)
+	var span := inner + 2
 	var cx := int(width / 2.0)
 	var best: Array = []
 	var best_score := -1
-	var x := 6
+	var x := cx + 60
 	while x < width - span - 6:
-		if absi(x + int(span / 2.0) - cx) > 60:
-			var cut := 0
-			for k in span:
-				if biome[x + k] == Biome.CUTSTONE:
-					cut += 1
-			if cut > best_score:
-				best_score = cut
-				best = [x]
-			elif cut == best_score:
-				best.append(x)
+		var cut := 0
+		for k in span:
+			if biome[x + k] == Biome.CUTSTONE:
+				cut += 1
+		if cut > best_score:
+			best_score = cut
+			best = [x]
+		elif cut == best_score and best.size() < 8:
+			best.append(x)
 		x += 4
 	if best.is_empty():
-		best = [clampi(cx + 70, 6, width - span - 6)]
+		best = [clampi(cx + 40, 6, width - span - 6)]
 	var x0: int = best[rng.randi_range(0, best.size() - 1)]
 	var acc := 0
 	for k in span:
 		acc += surface[x0 + k]
-	var floor_y := clampi(int(round(acc / float(span))), NAVE_CLEAR + 4, height - 30)
+	var floor_y := clampi(int(round(acc / float(span))), clear + 4, height - 30)
 	for k in span:
 		var xx := x0 + k
-		for y in range(floor_y - NAVE_CLEAR - 3, floor_y):
+		for y in range(floor_y - clear - 3, floor_y):
 			set_t(xx, y, AIR)
 		for y in range(floor_y, floor_y + 4):   # solid flat floor, no pits
 			set_t(xx, y, CUTSTONE)
@@ -275,19 +278,20 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 			set_t(xx, y2, STONE)
 			y2 += 1
 		surface[xx] = floor_y
-		# ceiling
-		set_t(xx, floor_y - NAVE_CLEAR - 1, CUTSTONE)
-	# end walls with 4-tall gate openings (gates close when the fight arms; entity later)
-	for wx: int in [x0, x0 + span - 1]:
-		for y in range(floor_y - NAVE_CLEAR - 1, floor_y - 4):
+		set_t(xx, floor_y - clear - 1, CUTSTONE)   # ceiling
+	var gate_h := int(sp.gate_h)
+	for wx: int in [x0, x0 + span - 1]:   # end walls with gate openings (gates close when the fight arms)
+		for y in range(floor_y - clear - 1, floor_y - gate_h):
 			set_t(wx, y, CUTSTONE)
-	# two 3x2 platforms, top at +4 tiles, at x = 8 and x = 24 inside the nave
-	for px: int in [8, 24]:
-		for dx in 3:
+	var pw := int(sp.platform_w)
+	var ptop := int(sp.platform_top)
+	for px: int in sp.platform_x:
+		for dx in pw:
 			for dy in 2:
-				set_t(x0 + px + dx, floor_y - 4 + dy, CUTSTONE)
+				set_t(x0 + px + dx, floor_y - ptop + dy, CUTSTONE)
 	structures.append({"type": "nave", "cell": Vector2i(x0 + int(span / 2.0), floor_y - 1),
-		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1})
+		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
+		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
 
 ## Starter house: 7x5 plank room, door facing east toward spawn, chest marker, bed cell.
 func _place_house() -> void:
@@ -313,7 +317,7 @@ func _place_house() -> void:
 	set_t(x0 + 1, s - 1, PLANK)              # "chest" marker (2 tiles) until a chest entity exists
 	set_t(x0 + 2, s - 1, PLANK)
 	structures.append({"type": "house", "cell": Vector2i(x0 + 3, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
-		"bed": Vector2i(x0 + 4, s - 1), "chest": Vector2i(x0 + 1, s - 1), "center_x": x0 + 3})
+		"bed": Vector2i(x0 + 4, s - 1), "chest": Vector2i(x0 + 1, s - 1), "center_x": x0 + 3, "x0": x0, "w": HOUSE_W, "h": HOUSE_H, "floor": s})
 
 func _burnt_tree(rng: RandomNumberGenerator, x: int, s: int) -> void:
 	var h := rng.randi_range(4, 8)

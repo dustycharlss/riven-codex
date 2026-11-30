@@ -88,6 +88,92 @@ func _physics_process(_d: float) -> void:
 					e.queue_free()
 			if frame == 60:
 				_save()
+		"boss", "boss_p2", "boss_p3":   # sealed nave, fixed camera, boss mid-tell
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var ar: NaveArena = main.arena
+				p.global_position = Vector2(ar.center_px().x - 70.0, ar.floor_y * World.TILE - 14.0)
+				main.world.update_streaming(p.global_position, true)
+				p.facing = 1
+			if frame == 20:
+				var bs: Boss = main.arena.boss
+				bs.gap_t = 99.0
+				if shot == "boss_p2":
+					bs.hp = bs.max_hp * 0.55
+					bs._begin_transition(2)
+				elif shot == "boss_p3":
+					bs.hp = bs.max_hp * 0.25
+					bs.phase = 2
+					bs._begin_transition(3)
+			if frame == 150:
+				main.camera.global_position = main.arena.framing_point()
+				var bs2: Boss = main.arena.boss
+				bs2.facing = -1
+				bs2.force_no_delay = true
+				match shot:
+					"boss": bs2.start_attack("p1_cinder_aisle")
+					"boss_p2": bs2.start_attack("p2_pane_shatter")
+					"boss_p3": bs2.start_attack("p3_furnace_exhale")
+			if frame == 180:
+				_save()
+		"hit_tint":
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+			if frame == 20:
+				var kw: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 3, "keywarden")
+				kw.set_meta("shot", true)
+			if frame == 60:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.take_hit(1.0, Vector2.ZERO, {})
+			if frame == 63:
+				_save()
+		"trader":
+			if frame == 5:
+				var tn: Node2D = get_tree().get_first_node_in_group("traders")
+				p.global_position = tn.global_position + Vector2(-30, -14)
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+			if frame == 40:
+				get_tree().get_first_node_in_group("traders").interact()
+			if frame == 60:
+				_save()
+		"raid", "raid_active":   # starter house + placeholder defences, T-10 banner / active wave
+			var rd: RaidDirector = main.raids
+			var dx: int = rd.door.cell.x
+			var fl := int(rd.house.floor)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for x in range(dx + 1, dx + 12):
+					main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
+					for dy in range(1, 5):
+						main.world.set_tile(Vector2i(x, fl - dy), WorldGen.AIR)
+				p.global_position = World.cell_center(Vector2i(int(rd.house.center_x), fl - 2))
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 10:
+				rd.place_defence("barricade", Vector2i(dx + 2, fl - 1), {}, false)
+				rd.place_defence("spike_trap", Vector2i(dx + 4, fl - 1), {}, false)
+				rd.place_defence("ward_totem", Vector2i(dx + 6, fl - 1), {}, false)
+				rd.house_age_s = 9999.0
+				rd.grace_t = 0.0
+				rd.next_raid_in_s = 10.4
+			if frame == 60:
+				var k := 0
+				for e: Enemy in rd.raiders:
+					e.global_position = Vector2((dx + 9 + k * 2) * World.TILE, fl * World.TILE - e.SIZE.y * 0.5 - 1)
+					k += 1
+			if frame == 70 and shot == "raid_active":
+				rd.next_raid_in_s = 0.02
+			if (frame == 100 and shot == "raid") or (frame == 200 and shot == "raid_active"):
+				_save()
 		"ice":
 			if frame == 10:
 				p.facing = 1
@@ -144,4 +230,10 @@ func _save() -> void:
 		path = ProjectSettings.globalize_path("res://") + path
 	var err := img.save_png(path)
 	print("[shot] %s -> %s (%dx%d) err=%d" % [shot, path, img.get_width(), img.get_height(), err])
+	Sfx.shutdown()   # let the audio thread drop its streams before quitting
+	await get_tree().process_frame
+	OS.delay_msec(250)
+	await get_tree().process_frame
+	CreatureArt.clear_cache()
+	HeroLayers.clear_cache()
 	get_tree().quit(0 if err == OK else 1)

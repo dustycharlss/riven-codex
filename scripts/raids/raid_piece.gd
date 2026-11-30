@@ -1,0 +1,265 @@
+## A house-raid structure: plank/stone door, barricade, ward totem, spike trap, or the house-core chest.
+## HP states follow HOUSE_RAIDS.md: intact -> damaged (<= 60%) -> broken (0). No flash, no shake.
+## Art: placeholders drawn per TILE (house/defence art waits on the 32px tile decision).
+class_name RaidPiece
+extends StaticBody2D
+
+signal broke(piece: RaidPiece)
+
+var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
+var def: Dictionary = {}
+var cell := Vector2i.ZERO            # bottom (foot) cell
+var size_tiles := Vector2i(1, 2)
+var hp := 60.0
+var max_hp := 60.0
+var damaged_at := 36.0
+var is_open := false                 # doors only: the player's own open state (passable, not "broken")
+var floor_hp := 0.0                  # difficulty floor (stone on Standard can only dent)
+var anim_t := 0.0
+var spike_t := -1.0                  # >= 0 while the spike strip plays
+var rearm_t := 0.0
+var pulse_t := 0.0
+var raid_active := false
+var items: Dictionary = {}           # chest contents
+var chest_open := false
+var _shape: CollisionShape2D
+
+static func def_for(k: String) -> Dictionary:
+	var c: Dictionary = GameData.defences
+	if (c.get("defences", {}) as Dictionary).has(k):
+		return c.defences[k]
+	return (c.get("structures", {}) as Dictionary).get(k, {})
+
+func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
+	kind = p_kind
+	cell = p_cell
+	def = def_for("chest_core" if kind == "chest" else kind)
+	var st: Array = def.get("size_tiles", [1, 1 if kind == "spike_trap" else 2])
+	size_tiles = Vector2i(int(st[0]), int(st[1]))
+	if kind == "chest":
+		size_tiles = Vector2i(2, 1)
+	max_hp = float(def.get("hp", 1.0))
+	hp = max_hp
+	damaged_at = float(def.get("damaged_at", max_hp * 0.6))
+	position = Vector2(cell.x * World.TILE, (cell.y + 1) * World.TILE)   # bottom-left of the foot cell
+	collision_layer = 1
+	collision_mask = 0
+	_shape = CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = Vector2(size_tiles) * World.TILE
+	_shape.shape = rs
+	_shape.position = Vector2(size_tiles.x * World.TILE * 0.5, -size_tiles.y * World.TILE * 0.5)
+	add_child(_shape)
+	z_index = 2
+	add_to_group("raid_pieces")
+	_update_collision()
+	return self
+
+func state_name() -> String:
+	if kind == "chest":
+		return "open" if chest_open else "closed"
+	if hp <= 0.0:
+		return "broken"
+	if hp <= damaged_at:
+		return "damaged"
+	if is_open:
+		return "open"
+	return "intact"
+
+func is_door() -> bool:
+	return kind.ends_with("_door")
+
+func flammable() -> bool:
+	return bool(def.get("flammable", false))
+
+## Solid pieces block movement; a door the player opened, or anything broken, is a path.
+func blocks() -> bool:
+	match kind:
+		"plank_door", "stone_door":
+			return hp > 0.0 and not is_open
+		"barricade", "ward_totem":
+			return hp > 0.0
+	return false
+
+func rect() -> Rect2:
+	return Rect2(position + Vector2(0, -size_tiles.y * World.TILE), Vector2(size_tiles) * World.TILE)
+
+func _update_collision() -> void:
+	if _shape:
+		_shape.set_deferred("disabled", not blocks())
+
+## A raider (or anything) hits this piece. Fire (Pitchurn glob, Cinderhide maul) deals 1.25x to flammable pieces.
+func take_damage(dmg: float, fire := false) -> void:
+	if kind == "chest" or hp <= 0.0 or max_hp <= 1.0:
+		return
+	if fire and flammable():
+		dmg *= float(GameData.defences.get("rules", {}).get("flammable_fire_multiplier", 1.25))
+	var was := state_name()
+	hp = maxf(hp - dmg, floor_hp)
+	var now := state_name()
+	if now == "broken":
+		_sfx("break")
+		_update_collision()
+		broke.emit(self)
+	elif now == "damaged" and was != "damaged":
+		_sfx("hit_damaged")
+	queue_redraw()
+
+func repair_cost() -> Dictionary:
+	var st := state_name()
+	if st == "broken":
+		return def.get("repair_broken", {})
+	if st == "damaged":
+		return def.get("repair_damaged", {})
+	return {}
+
+func repair_time() -> float:
+	return 2.0 if state_name() == "broken" else 1.2
+
+func repair() -> void:
+	hp = max_hp
+	_update_collision()
+	if not is_door():
+		_sfx("arm")
+	queue_redraw()
+
+func toggle_door() -> void:
+	if is_door() and hp > 0.0:
+		is_open = not is_open
+		_update_collision()
+		Sfx.play("ui_click")
+		queue_redraw()
+
+func _sfx(what: String) -> void:
+	if is_door():
+		if what == "break":
+			Sfx.play(String(def.get("break_sfx", "raid_door_break_plank")))
+		return
+	var s: String = String(def.get("sfx", {}).get(what, ""))
+	if s != "" and s != "<null>":
+		Sfx.play(s)
+
+# --- defence behaviour (during an active raid only) ---
+func tick_defence(delta: float, raiders: Array) -> void:
+	anim_t += delta
+	if hp <= 0.0:
+		return
+	var eff: Dictionary = def.get("effect", {}) if def.get("effect") is Dictionary else {}
+	match kind:
+		"spike_trap":
+			rearm_t = maxf(rearm_t - delta, 0.0)
+			if spike_t >= 0.0:
+				spike_t += delta
+				var fr := spike_frame()
+				if fr >= 2 and fr <= 3 and not has_meta("hit_done"):
+					set_meta("hit_done", true)
+					for r: Enemy in raiders:
+						if r.hurtbox().intersects(rect()):
+							r.take_hit(float(eff.get("damage", 24)), Vector2.ZERO, {"stagger": float(eff.get("stagger_s", 0.35))})
+				if spike_t >= _spike_len():
+					spike_t = -1.0
+					remove_meta("hit_done")
+					rearm_t = float(eff.get("rearm_s", 2.0))
+			elif rearm_t <= 0.0 and raid_active:
+				for r: Enemy in raiders:
+					if r.hurtbox().intersects(rect()):
+						spike_t = 0.0
+						_sfx("trigger")
+						break
+		"ward_totem":
+			if not raid_active:
+				return
+			pulse_t += delta
+			if pulse_t >= float(eff.get("interval_s", 2.0)):
+				var rad := float(eff.get("radius_tiles", 4)) * World.TILE
+				var any := false
+				for r: Enemy in raiders:
+					if r.global_position.distance_to(rect().get_center()) <= rad:
+						any = true
+						r.take_hit(float(eff.get("damage", 8)), Vector2.ZERO, {})
+						r.slow_t = float(eff.get("slow_s", 1.5))
+						r.slow_mult = float(eff.get("slow", 0.7))
+				if any:
+					pulse_t = 0.0
+					_sfx("trigger")
+	queue_redraw()
+
+## Spike strip: 4 frames @20 fps, hold frame 3 for 0.3 s, then the same frames reversed (retract).
+func _spike_len() -> float:
+	return 4.0 / 20.0 + 0.3 + 4.0 / 20.0
+
+func spike_frame() -> int:
+	if spike_t < 0.0:
+		return 0
+	var up := 4.0 / 20.0
+	if spike_t < up:
+		return int(spike_t * 20.0)
+	if spike_t < up + 0.3:
+		return 3
+	return clampi(3 - int((spike_t - up - 0.3) * 20.0), 0, 3)
+
+func to_dict() -> Dictionary:
+	var d := {"kind": kind, "cell": [cell.x, cell.y], "hp": hp}
+	if is_door():
+		d["open"] = is_open
+	if kind == "chest":
+		d["items"] = items.duplicate()
+		d["open"] = chest_open
+	return d
+
+# --- placeholder art (no house/defence atlas until the tile size is picked) ---
+func _draw() -> void:
+	var r := Rect2(Vector2(0, -size_tiles.y * World.TILE), Vector2(size_tiles) * World.TILE)
+	var st := state_name()
+	var wood := Color("#7a5236")
+	var stone := Color("#8a8790")
+	var ember := Color("#ff9a3c")
+	match kind:
+		"plank_door", "stone_door":
+			var c := stone if kind == "stone_door" else wood
+			if st == "broken":
+				draw_rect(Rect2(r.position.x, r.end.y - 4, r.size.x, 4), c.darkened(0.3))
+			elif st == "open":
+				draw_rect(Rect2(r.position.x, r.position.y, 3, r.size.y), c.darkened(0.2))
+			else:
+				draw_rect(r, c)
+				draw_rect(r, c.darkened(0.35), false, 1.0)
+				draw_rect(Rect2(r.end.x - 5, r.get_center().y, 2, 2), Color("#d8b46a"))
+				if st == "damaged":
+					draw_line(r.position + Vector2(3, 5), r.position + Vector2(r.size.x - 4, 14), c.darkened(0.6), 1.0)
+		"barricade":
+			if st == "broken":
+				draw_rect(Rect2(r.position.x, r.end.y - 3, r.size.x, 3), wood.darkened(0.3))
+			else:
+				for k in 3:
+					draw_rect(Rect2(r.position.x + 1 + k * 5, r.position.y + 2, 4, r.size.y - 2), wood.darkened(0.1 * k))
+				draw_line(r.position + Vector2(0, 6), r.end - Vector2(0, 6), wood.lightened(0.2), 2.0)
+				if st == "damaged":
+					draw_rect(Rect2(r.position.x + 6, r.position.y, 4, 8), Color(0, 0, 0, 0.5))
+		"ward_totem":
+			if st == "broken":
+				draw_rect(Rect2(r.position.x - 6, r.end.y - 5, r.size.x + 12, 5), stone.darkened(0.3))
+			else:
+				draw_rect(Rect2(r.position.x + 3, r.position.y + 2, r.size.x - 6, r.size.y - 2), stone)
+				# steady rune; active raid = 0.5 Hz, one ramp step brighter at most (no blink)
+				var glow := Color("#ffd27a") if st == "intact" else Color("#a08a5a")
+				if raid_active and st == "intact" and int(anim_t * 2.0) % 4 == 2:
+					glow = glow.lightened(0.15)
+				draw_rect(Rect2(r.get_center().x - 2, r.position.y + 8, 4, 6), glow)
+		"spike_trap":
+			draw_rect(Rect2(r.position.x, r.end.y - 3, r.size.x, 3), Color("#3a3438"))
+			var fr := spike_frame()
+			var h: float = [1.0, 4.0, 9.0, 12.0][fr]
+			if st != "broken":
+				for k in 4:
+					var sx := r.position.x + 2 + k * 4
+					draw_colored_polygon(PackedVector2Array([Vector2(sx, r.end.y - 3), Vector2(sx + 1.5, r.end.y - 3 - h), Vector2(sx + 3, r.end.y - 3)]), stone.lightened(0.1))
+				if fr == 0:
+					draw_rect(Rect2(r.position.x + 1, r.end.y - 2, r.size.x - 2, 1), ember.darkened(0.4))   # dim steady armed seam
+		"chest":
+			var cr := Rect2(r.position + Vector2(2, 4), r.size - Vector2(4, 4))
+			draw_rect(cr, wood)
+			draw_rect(Rect2(cr.position, Vector2(cr.size.x, 4)), wood.lightened(0.15) if not chest_open else Color(0.1, 0.08, 0.06))
+			draw_rect(Rect2(cr.get_center() - Vector2(1, 1), Vector2(3, 3)), Color("#d8b46a"))
+	if hp > 0.0 and hp < max_hp and max_hp > 1.0 and kind != "chest":
+		draw_rect(Rect2(r.position.x, r.position.y - 4, r.size.x * hp / max_hp, 2), Color("#e8c070"))

@@ -56,6 +56,10 @@ var state: S = S.FREE
 var facing := 1
 var max_hp := 100.0
 var hp := 100.0
+var last_resolve_frame := -100000
+var last_resolve_id := ""
+var ignite_stacks := 0     # Embercantor furnace cone / exhale (2 HP/s per stack, 4 s, max 3)
+var ignite_t := 0.0
 var coyote := 0.0
 var jump_buffer := 0.0
 var jumping := false
@@ -173,6 +177,12 @@ func _physics_process(delta: float) -> void:
 		return
 	deck.update(delta)
 	state_t += delta
+	if ignite_stacks > 0 and state != S.DEAD:
+		ignite_t -= delta
+		hp = maxf(hp - 2.0 * ignite_stacks * delta, 1.0)   # burn never lands the killing blow
+		hp_changed.emit(hp, max_hp)
+		if ignite_t <= 0.0:
+			ignite_stacks = 0
 	iframes = maxf(iframes - delta, 0.0)
 	mercy = maxf(mercy - delta, 0.0)
 	var dir := _axis()
@@ -418,8 +428,13 @@ func _die() -> void:
 	_set_state(S.DEAD)
 	died.emit()
 
+func apply_ignite(n: int) -> void:
+	ignite_stacks = mini(ignite_stacks + n, 3)
+	ignite_t = 4.0
+
 func _respawn() -> void:
 	hp = max_hp
+	ignite_stacks = 0
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	_set_state(S.FREE)
@@ -460,6 +475,8 @@ func _update_cast() -> void:
 		if cast_cue_hit:
 			stats.cues += 1
 			feedback.emit("CUE!", Color("#ffffff"), global_position + Vector2(0, -34))
+		last_resolve_frame = Engine.get_physics_frames()   # boss-side Downbeat Cue reads this
+		last_resolve_id = cast_id
 		Spells.resolve(self, cast_id, cast_cue_hit)
 		stats.casts += 1
 		deck.finish_play(cast_slot, cast_id)

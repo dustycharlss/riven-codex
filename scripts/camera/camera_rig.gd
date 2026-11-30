@@ -10,6 +10,18 @@ const LOOK_AHEAD_PX := 40.0
 const LOOK_BLEND := 0.9        # per-second blend toward look-ahead (long)
 const VERTICAL_DEADZONE := 28.0
 var _shake := 0.0
+## Fixed framing (boss arena): the camera eases to a fixed point and stops following. No zoom, ever —
+## the arena is sized in tiles to fit the internal resolution instead.
+var fixed := false
+var fixed_point := Vector2.ZERO
+
+func lock_to(p: Vector2) -> void:
+	fixed = true
+	fixed_point = p
+	look_ahead = 0.0
+
+func unlock() -> void:
+	fixed = false
 
 func _ready() -> void:
 	position_smoothing_enabled = false
@@ -32,6 +44,12 @@ func add_shake(amount: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if target == null:
+		return
+	if fixed:   # same slow exponential ease as the follow, just toward the arena centre
+		var kf := 1.0 - exp(-Settings.camera_follow_speed * delta)
+		global_position = global_position.lerp(fixed_point, kf)
+		offset = Vector2.ZERO
+		zoom = Vector2.ONE
 		return
 	var facing := 0.0
 	if "facing" in target:

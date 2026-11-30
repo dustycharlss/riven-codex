@@ -56,7 +56,7 @@ static func _launch_heavy(p: Player, c: Dictionary, cue: bool) -> void:
 	for e in _enemies(p):
 		if r.intersects(e.hurtbox()):
 			var dmg: float = float(c.damage) + (float(c.cue_damage) if cue else 0.0)
-			if e.ignite_stacks >= 2 and e.hp <= e.max_hp * float(c.execute_ratio):
+			if (e.ignite_stacks >= 2 or (e.has_method("heart_open") and e.heart_open())) and e.hp <= e.max_hp * float(c.execute_ratio):
 				dmg = e.hp + 1.0  # execute
 			e.take_hit(dmg, Vector2(p.facing * 40.0, -float(c.launch)), {"poise": 30.0, "launch": true})
 
@@ -86,9 +86,10 @@ static func _wind_launch(p: Player, c: Dictionary, cue: bool) -> void:
 	var r := _front_rect(p, float(c.range), 34)
 	var launch := float(c.launch) + (float(c.cue_launch) if cue else 0.0)
 	var dmg: float = float(c.damage) + (float(c.cue_damage) if cue else 0.0)
+	Sfx.play("spell_gale_lift")   # Gale Lift audio: cast (on begin) -> lift (here) -> land (when the foe lands)
 	for e in _enemies(p):
 		if r.intersects(e.hurtbox()):
-			e.take_hit(dmg, Vector2(p.facing * 30.0, -launch), {"poise": 12.0, "launch": true})
+			e.take_hit(dmg, Vector2(p.facing * 30.0, -launch), {"poise": 12.0, "launch": true, "gale": true})
 
 static func _blink_behind(p: Player, c: Dictionary, cue: bool) -> void:
 	var best: Node2D = null

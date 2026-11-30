@@ -1,0 +1,110 @@
+## Loads Squid's creature strips (assets/enemies/<id>/ or assets/boss/<id>/) + <id>.json meta, and picks frames
+## by state time (enemies/README.md): WINDUP spreads seg.windup over the windup time, HOLD stays on tell_frame,
+## ACTIVE / RECOVERY spread their segments. Loops/once anims use fps. Art is facing right; pivot = floor point.
+class_name CreatureArt
+extends RefCounted
+
+const ROOTS := ["res://assets/enemies/", "res://assets/boss/", "res://assets/npc/"]
+const GLYPH_DIR := "res://assets/enemies/glyphs/"
+static var _cache: Dictionary = {}
+
+var id := ""
+var dir := ""
+var meta: Dictionary = {}
+var frame_size := Vector2(64, 64)
+var pivot := Vector2(32, 60)
+var tex: Dictionary = {}          # anim/fx name -> Texture2D
+
+static func for_kind(kind: String) -> CreatureArt:
+	if _cache.has(kind):
+		return _cache[kind]
+	var a: CreatureArt = null
+	for r in ROOTS:
+		var mp: String = "%s%s/%s.json" % [r, kind, kind]
+		if FileAccess.file_exists(mp):
+			a = CreatureArt.new()
+			a.id = kind
+			a.dir = "%s%s/" % [r, kind]
+			var f := FileAccess.open(mp, FileAccess.READ)
+			a.meta = JSON.parse_string(f.get_as_text())
+			var fs: Array = a.meta.get("frame_size", [64, 64])
+			a.frame_size = Vector2(float(fs[0]), float(fs[1]))
+			var pv: Array = a.meta.get("pivot", [32, 60])
+			a.pivot = Vector2(float(pv[0]), float(pv[1]))
+			break
+	_cache[kind] = a
+	return a
+
+static var _glyphs: Dictionary = {}
+
+## Cached: a texture drawn in _draw must outlive the frame (an unreferenced load() is freed and renders white).
+static func glyph(name: String) -> Texture2D:
+	if _glyphs.has(name):
+		return _glyphs[name]
+	var p := "%sglyph_%s.png" % [GLYPH_DIR, name]
+	if name.ends_with(".png"):
+		p = GLYPH_DIR + name
+	var t: Texture2D = load(p) if ResourceLoader.exists(p) else null
+	_glyphs[name] = t
+	return t
+
+func texture(name: String) -> Texture2D:
+	if tex.has(name):
+		return tex[name]
+	var p := dir + (name if name.ends_with(".png") else name + ".png")
+	var t: Texture2D = load(p) if ResourceLoader.exists(p) else null
+	tex[name] = t
+	return t
+
+func anim(name: String) -> Dictionary:
+	return meta.get("anims", {}).get(name, {})
+
+func has_anim(name: String) -> bool:
+	return meta.get("anims", {}).has(name) and texture(name) != null
+
+func fx(name: String) -> Dictionary:
+	return meta.get("fx", {}).get(name, {})
+
+## Frame index for a looping / once clip played for `t` seconds.
+func clip_frame(name: String, t: float) -> int:
+	var a := anim(name)
+	var n := int(a.get("frames", 1))
+	var fps := float(a.get("fps", 8.0))
+	var i := maxi(int(floor(t * fps)), 0)
+	if bool(a.get("loop", false)):
+		return i % maxi(n, 1)
+	return mini(i, n - 1)
+
+## Frame index for an attack strip in a combat phase ("windup"/"hold"/"active"/"recovery").
+func attack_frame(name: String, phase: String, t: float, dur: float) -> int:
+	var a := anim(name)
+	var seg: Dictionary = a.get("seg", {})
+	if phase == "hold":
+		return int(a.get("tell_frame", a.get("hold", 0)))
+	var frames: Array = seg.get(phase, [0])
+	if frames.is_empty():
+		return 0
+	var k := clampi(int(floor(t / maxf(dur, 0.001) * frames.size())), 0, frames.size() - 1)
+	return int(frames[k])
+
+## Draw frame `i` of strip `name` so the pivot lands on `at` (local), mirrored when facing < 0.
+func draw_frame(ci: CanvasItem, name: String, i: int, at: Vector2, facing: int, mod := Color.WHITE, fsize := Vector2.ZERO, piv := Vector2(-1, -1)) -> void:
+	var t := texture(name)
+	if t == null:
+		return
+	var fs := frame_size if fsize == Vector2.ZERO else fsize
+	var pv := pivot if piv.x < 0.0 else piv
+	var src := Rect2(Vector2(i * fs.x, 0), fs)
+	if facing >= 0:
+		ci.draw_texture_rect_region(t, Rect2(at - pv, fs), src, mod)
+	else:
+		# mirror around the pivot: negative width flips the region horizontally
+		ci.draw_texture_rect_region(t, Rect2(Vector2(at.x + pv.x, at.y - pv.y), Vector2(-fs.x, fs.y)), src, mod)
+
+## Anchor in local space from a pivot-relative art anchor (+x = facing, -y = up).
+static func anchor(at: Vector2, a: Array, facing: int) -> Vector2:
+	return at + Vector2(float(a[0]) * float(facing), float(a[1]))
+
+static func clear_cache() -> void:
+	_cache.clear()
+	_glyphs.clear()

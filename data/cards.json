@@ -12,7 +12,8 @@
       "cue_damage": 4,
       "color": "#e8642c",
       "desc": "Fire bolt. Applies Ignite and burns wood.",
-      "cue": "+1 Ignite stack"
+      "cue": "+1 Ignite stack",
+      "element": "fire"
     },
     "flare_thrust": {
       "name": "Flare Thrust",
@@ -24,7 +25,8 @@
       "cue_refund": 1,
       "color": "#ff9a3c",
       "desc": "Short lunge that detonates Ignite.",
-      "cue": "Refund 1 Charge"
+      "cue": "Refund 1 Charge",
+      "element": "fire"
     },
     "red_hour": {
       "name": "Red Hour",
@@ -37,7 +39,8 @@
       "cue_damage": 10,
       "color": "#c2273a",
       "desc": "Launch + heavy hit. Executes Ignited foes at low HP.",
-      "cue": "+10 damage"
+      "cue": "+10 damage",
+      "element": "fire"
     },
     "rime_wall": {
       "name": "Rime Wall",
@@ -52,7 +55,8 @@
       "cue_melt_after": 20.0,
       "color": "#8fd3ff",
       "desc": "Ice wall that freezes into a ledge you can stand on.",
-      "cue": "Wider, longer ledge"
+      "cue": "Wider, longer ledge",
+      "element": "frost"
     },
     "gale_lift": {
       "name": "Gale Lift",
@@ -66,7 +70,8 @@
       "cue_damage": 4,
       "color": "#b9f2c8",
       "desc": "Wind launcher. Pops foes into the air for a juggle.",
-      "cue": "Higher launch"
+      "cue": "Higher launch",
+      "element": "gale"
     },
     "slip_cut": {
       "name": "Slip Cut",
@@ -78,7 +83,8 @@
       "cue_refund": 1,
       "color": "#7fb0ff",
       "desc": "Air stall + blink behind the nearest foe.",
-      "cue": "Refund 1 Charge"
+      "cue": "Refund 1 Charge",
+      "element": "gale"
     },
     "rift_step": {
       "name": "Rift Step",
@@ -90,7 +96,8 @@
       "cue_stagger": 0.8,
       "color": "#a98bff",
       "desc": "Blink forward through foes, cutting them.",
-      "cue": "Staggers foes you pass"
+      "cue": "Staggers foes you pass",
+      "element": "arcane"
     },
     "glass_bind": {
       "name": "Glass Bind",
@@ -104,7 +111,8 @@
       "cue_damage": 0,
       "color": "#cfe8ff",
       "desc": "Glass shard that roots the first body it hits.",
-      "cue": "Longer Bind"
+      "cue": "Longer Bind",
+      "element": "frost"
     },
     "guard_breaker": {
       "name": "Guard Breaker",
@@ -116,7 +124,8 @@
       "cue_poise": 25,
       "color": "#c9b27a",
       "desc": "Armored heavy that cracks poise.",
-      "cue": "Extra poise damage"
+      "cue": "Extra poise damage",
+      "element": "arcane"
     },
     "vein_draw": {
       "name": "Vein Draw",
@@ -128,7 +137,8 @@
       "cue_heal": 4,
       "color": "#9b5de5",
       "desc": "Short hit that restores a sliver of health.",
-      "cue": "Bigger restore"
+      "cue": "Bigger restore",
+      "element": "shadow"
     }
   },
   "starter_deck": [

@@ -20,6 +20,18 @@ func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
 	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 2, Color(0, 0, 0, 0.75))
 	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
+var _chips: Dictionary = {}
+
+## Card chip art by card id (assets/cards/chips/chip_<id>.png); frame by element in assets/cards/frames/.
+func chip_texture(id: String) -> Texture2D:
+	if not _chips.has(id):
+		var p := "res://assets/cards/chips/chip_%s.png" % id
+		_chips[id] = load(p) if ResourceLoader.exists(p) else null
+	return _chips[id]
+
+static func frame_path(id: String) -> String:
+	return "res://assets/cards/frames/frame_%s.png" % String(GameData.cards.get(id, {}).get("element", "arcane"))
+
 func _draw() -> void:
 	if player == null:
 		return
@@ -64,6 +76,11 @@ func _draw() -> void:
 			var col := Color(String(def.get("color", "#ffffff")))
 			var afford := d.charge + 0.001 >= float(def.get("cost", 1))
 			draw_rect(r, Color(0.08, 0.07, 0.1, 0.85))
+			var chip := chip_texture(id)
+			if chip:   # Squid's 64x40 chip art under the text, dark wash over the text side
+				draw_texture_rect(chip, r, false, Color.WHITE if afford or casting else Color(0.45, 0.45, 0.45))
+				for k in 6:
+					draw_rect(Rect2(r.position.x + k * 7, r.position.y, 7, ch), Color(0.05, 0.04, 0.07, 0.78 - k * 0.11))
 			draw_rect(Rect2(r.position, Vector2(4, ch)), col)
 			draw_rect(r, col if afford or casting else Color(0.4, 0.4, 0.4), false, 1.0)
 			_text(r.position + Vector2(7, 11), String(def.get("name", id)), 8, Color.WHITE if afford or casting else Color(0.6, 0.6, 0.6))

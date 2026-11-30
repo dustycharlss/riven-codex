@@ -1,0 +1,159 @@
+{
+ "card_size": [
+  80,
+  112
+ ],
+ "art_window": {
+  "x": 6,
+  "y": 18,
+  "w": 68,
+  "h": 52
+ },
+ "chip_size": [
+  64,
+  40
+ ],
+ "layout": {
+  "cost_socket": {
+   "cx": 10.5,
+   "cy": 10.5,
+   "r": 5
+  },
+  "element_emblem": {
+   "cx": 69.5,
+   "cy": 10.5
+  },
+  "name_banner": [
+   19,
+   5,
+   61,
+   15
+  ],
+  "tag_ribbon": [
+   16,
+   73,
+   64,
+   81
+  ],
+  "text_panel": [
+   7,
+   84,
+   73,
+   106
+  ]
+ },
+ "element_of_card": {
+  "cinder_snap": "fire",
+  "flare_thrust": "fire",
+  "red_hour": "fire",
+  "rime_wall": "frost",
+  "glass_bind": "frost",
+  "gale_lift": "gale",
+  "slip_cut": "gale",
+  "rift_step": "arcane",
+  "guard_breaker": "arcane",
+  "vein_draw": "shadow"
+ },
+ "cards": {
+  "cinder_snap": {
+   "name": "Cinder Snap",
+   "tag": "Ignite",
+   "cost": 1,
+   "element": "fire",
+   "frame": "frames/frame_fire.png",
+   "art": "art/art_cinder_snap.png",
+   "chip": "chips/chip_cinder_snap.png",
+   "data_color": "#e8642c"
+  },
+  "flare_thrust": {
+   "name": "Flare Thrust",
+   "tag": "Ignite",
+   "cost": 2,
+   "element": "fire",
+   "frame": "frames/frame_fire.png",
+   "art": "art/art_flare_thrust.png",
+   "chip": "chips/chip_flare_thrust.png",
+   "data_color": "#ff9a3c"
+  },
+  "red_hour": {
+   "name": "Red Hour",
+   "tag": "Ignite",
+   "cost": 4,
+   "element": "fire",
+   "frame": "frames/frame_fire.png",
+   "art": "art/art_red_hour.png",
+   "chip": "chips/chip_red_hour.png",
+   "data_color": "#c2273a"
+  },
+  "rime_wall": {
+   "name": "Rime Wall",
+   "tag": "Bind",
+   "cost": 2,
+   "element": "frost",
+   "frame": "frames/frame_frost.png",
+   "art": "art/art_rime_wall.png",
+   "chip": "chips/chip_rime_wall.png",
+   "data_color": "#8fd3ff"
+  },
+  "gale_lift": {
+   "name": "Gale Lift",
+   "tag": "Step",
+   "cost": 1,
+   "element": "gale",
+   "frame": "frames/frame_gale.png",
+   "art": "art/art_gale_lift.png",
+   "chip": "chips/chip_gale_lift.png",
+   "data_color": "#b9f2c8"
+  },
+  "slip_cut": {
+   "name": "Slip Cut",
+   "tag": "Step",
+   "cost": 1,
+   "element": "gale",
+   "frame": "frames/frame_gale.png",
+   "art": "art/art_slip_cut.png",
+   "chip": "chips/chip_slip_cut.png",
+   "data_color": "#7fb0ff"
+  },
+  "rift_step": {
+   "name": "Rift Step",
+   "tag": "Step",
+   "cost": 2,
+   "element": "arcane",
+   "frame": "frames/frame_arcane.png",
+   "art": "art/art_rift_step.png",
+   "chip": "chips/chip_rift_step.png",
+   "data_color": "#a98bff"
+  },
+  "glass_bind": {
+   "name": "Glass Bind",
+   "tag": "Bind",
+   "cost": 2,
+   "element": "frost",
+   "frame": "frames/frame_frost.png",
+   "art": "art/art_glass_bind.png",
+   "chip": "chips/chip_glass_bind.png",
+   "data_color": "#cfe8ff"
+  },
+  "guard_breaker": {
+   "name": "Guard Breaker",
+   "tag": "Oath",
+   "cost": 2,
+   "element": "arcane",
+   "frame": "frames/frame_arcane.png",
+   "art": "art/art_guard_breaker.png",
+   "chip": "chips/chip_guard_breaker.png",
+   "data_color": "#c9b27a"
+  },
+  "vein_draw": {
+   "name": "Vein Draw",
+   "tag": "Siphon",
+   "cost": 2,
+   "element": "shadow",
+   "frame": "frames/frame_shadow.png",
+   "art": "art/art_vein_draw.png",
+   "chip": "chips/chip_vein_draw.png",
+   "data_color": "#9b5de5"
+  }
+ }
+}
