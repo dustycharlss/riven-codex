@@ -37,6 +37,9 @@ static func build() -> TileSet:
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(0, 1)
 	ts.set_physics_layer_collision_mask(0, 0)
+	ts.add_physics_layer()   # 1: one-way leaf tops (only the player collides; down + jump drops through)
+	ts.set_physics_layer_collision_layer(1, LEAF_TOP_LAYER)
+	ts.set_physics_layer_collision_mask(1, 0)
 	var src := TileSetAtlasSource.new()
 	src.texture = tex
 	src.texture_region_size = Vector2i(T, T)
@@ -51,6 +54,11 @@ static func build() -> TileSet:
 				var td := src.get_tile_data(c, 0)
 				td.add_collision_polygon(0)
 				td.set_collision_polygon_points(0, 0, square)
+			elif id == LEAVES_ID and v == 2:   # leaves edge_n (the canopy top): stand on it, jump up through it
+				var tdl := src.get_tile_data(c, 0)
+				tdl.add_collision_polygon(1)
+				tdl.set_collision_polygon_points(1, 0, square)
+				tdl.set_collision_polygon_one_way(1, 0, true)
 	# Squid's wall sets: source 1 = plank (house_32), source 2 = stone (stone_32). Only 1x1 wall / lintel / hole
 	# cells are tiles; doors and furniture are RaidPiece sprites. Holes have no collision.
 	for sid: int in [SRC_PLANK, SRC_STONE]:
@@ -71,6 +79,8 @@ static func build() -> TileSet:
 			ws.create_tile(c)
 	return ts
 
+const LEAVES_ID := 6
+const LEAF_TOP_LAYER := 8   # physics bit for one-way leaf tops (1 world, 2 player, 4 enemies)
 const SRC_PLANK := 1
 const SRC_STONE := 2
 ## Wall-piece names in Squid's order; N1 E2 S4 W8 side mask -> piece (stone/README.md).

@@ -167,6 +167,19 @@ func _run() -> void:
 			if ga.get_t(xx, ga.surface[xx] + 1) == WorldGen.ASH_SOIL:
 				ash_ok += 1
 	check("world_gen: ash soil row under the ash grass (d < 2 fix)", ash_cols > 0 and ash_ok > ash_cols * 0.8 and GameData.is_solid(WorldGen.ASH_SOIL), "%d/%d" % [ash_ok, ash_cols])
+	var cut_cols := 0
+	var cut_ok := 0
+	for xx in ga.width:
+		if ga.biome_at(xx) == WorldGen.Biome.CUTSTONE and ga.get_t(xx, ga.surface[xx]) == WorldGen.CUTSTONE:
+			cut_cols += 1
+			if ga.get_t(xx, ga.surface[xx] + 1) == WorldGen.CUTSTONE:
+				cut_ok += 1
+	check("world_gen: 2-row cutstone crust in the Cutstone biome (d < 2 fix, was dead d < 1)", cut_cols > 0 and cut_ok > cut_cols * 0.8, "%d/%d" % [cut_ok, cut_cols])
+	var tsl := TilesetBuilder.build()
+	var lsrc := tsl.get_source(0) as TileSetAtlasSource
+	var ltop := lsrc.get_tile_data(Vector2i(WorldGen.LEAVES, 2), 0)
+	var lfill := lsrc.get_tile_data(Vector2i(WorldGen.LEAVES, 0), 0)
+	check("tiles: leaves top = one-way platform on its own physics layer (fill rows stay passable)", ltop.get_collision_polygons_count(1) == 1 and ltop.is_collision_polygon_one_way(1, 0) and ltop.get_collision_polygons_count(0) == 0 and lfill.get_collision_polygons_count(1) == 0 and lfill.get_collision_polygons_count(0) == 0 and tsl.get_physics_layer_collision_layer(1) == TilesetBuilder.LEAF_TOP_LAYER)
 	var tm: Dictionary = TilesetBuilder.MAP
 	check("tiles: Squid's trunk / leaves / ice / ash soil cells (riven_tiles_32 rows 10, 14, 17, 11)", tm[5] == [["t", 1, 10], ["t", 2, 10], ["t", 3, 10], ["t", 0, 10], ["t", 5, 10], ["t", 4, 10]] and tm[6] == [["t", 0, 14], ["t", 1, 14], ["t", 2, 14]] and tm[9] == [["t", 0, 17], ["t", 1, 17], ["t", 2, 17]] and tm[11] == [["t", 0, 11], ["t", 1, 11], ["t", 2, 11]] and 6 in TilesetBuilder.HAS_TOP and 9 in TilesetBuilder.HAS_TOP and 11 in TilesetBuilder.HAS_TOP)
 	check("tiles: trunk + leaves passable, ash soil + ice solid", not GameData.is_solid(WorldGen.TRUNK) and not GameData.is_solid(WorldGen.LEAVES) and GameData.is_solid(WorldGen.ICE) and GameData.is_solid(WorldGen.ASH_SOIL))
@@ -191,11 +204,17 @@ func _run() -> void:
 	await frames(2)
 	var w: World = main.world
 	var p: Player = main.player
+	# travel regression: seed 261348's terrain is solid where seed 4242 spawns. Old chunks used to keep their
+	# collision for a frame and shove the new player into the ground (the old flaky movement failures).
+	main.start_world(WorldSettings.make(261348))
+	await frames(2)
 	main.new_world(4242)
+	var spawn_px := p.global_position
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e is Boss:
 			e.queue_free()
 	await frames(90)
+	check("travel: player lands at the new world's spawn (no push from the old world's tiles)", absf(p.global_position.x - spawn_px.x) < 2.0 and p.global_position.y - spawn_px.y < 8.0, "%s -> %s" % [spawn_px, p.global_position])
 	check("chunks streamed around player", w.loaded_chunk_count() >= 9, "%d chunks" % w.loaded_chunk_count())
 	check("player lands on the ground", p.is_on_floor(), "pos %s" % p.global_position)
 
@@ -205,7 +224,7 @@ func _run() -> void:
 	await frames(30)
 	p.inject_hold("move_right", false)
 	await frames(20)
-	check("run right moves the player", p.global_position.x > x0 + 40.0, "dx %.1f" % (p.global_position.x - x0))
+	check("run right moves the player", p.global_position.x > x0 + 40.0, "dx %.1f hitstop %.2f state %d locked %s floor %s vel %s pos %s ts %.2f paused %s proc %s phys %s" % [p.global_position.x - x0, p.hitstop, p.state, p.input_locked, p.is_on_floor(), p.velocity, p.global_position, Engine.time_scale, get_tree().paused, p.can_process(), p.is_physics_processing()])
 	# full vs short jump (variable jump height)
 	var y0 := p.global_position.y
 	p.inject_hold("jump", true)
@@ -294,7 +313,7 @@ func _run() -> void:
 	var feet := World.to_cell(p.global_position + Vector2(0, p.SIZE.y * 0.5 + 2.0))
 	var ice_fix: Dictionary = {}   # a flat 6-tile strip with 2 tiles of headroom (restored after)
 	for dx in range(-1, 7):
-		for dy in range(0, 3):
+		for dy in range(0, 6):
 			var fc := feet + Vector2i(dx, -dy)
 			ice_fix[fc] = w.get_tile(fc)
 			if dy > 0:
@@ -310,6 +329,35 @@ func _run() -> void:
 		p.velocity.x = 150.0
 		await frames(15)
 		slide[ft] = [ff, p.velocity.x]
+	# one-way leaf tops: land on them from above, down + jump drops through, jump up through from below
+	for dx in range(-1, 7):
+		w.set_tile(feet + Vector2i(dx, 0), WorldGen.STONE)
+	for dx in range(2, 5):
+		w.set_tile(feet + Vector2i(dx, -2), WorldGen.LEAVES)
+	var leaf_c := feet + Vector2i(3, -2)
+	await frames(2)
+	p.velocity = Vector2.ZERO
+	p.global_position = Vector2(World.cell_center(leaf_c).x, leaf_c.y * World.TILE - p.SIZE.y * 0.5 - 20.0)
+	await frames(40)
+	var on_leaf := p.is_on_floor() and p.on_leaf_top() and absf(p.global_position.y + p.SIZE.y * 0.5 - leaf_c.y * World.TILE) < 3.0
+	p.inject_hold("move_down", true)
+	p.inject_hold("jump", true)
+	p.inject_press("jump")
+	await frames(2)
+	p.inject_hold("jump", false)
+	p.inject_hold("move_down", false)
+	await frames(40)
+	var dropped := p.is_on_floor() and absf(p.global_position.y + p.SIZE.y * 0.5 - feet.y * World.TILE) < 3.0
+	var floor_y := p.global_position.y
+	p.inject_hold("jump", true)
+	p.inject_press("jump")
+	var top_y := floor_y
+	for i in 40:
+		await frames(1)
+		top_y = minf(top_y, p.global_position.y)
+	p.inject_hold("jump", false)
+	await frames(40)
+	check("leaves: stand on a canopy top, down + jump drops through, jump up through it from below", on_leaf and dropped and floor_y - top_y > 60.0, "on=%s dropped=%s rise=%.0f" % [on_leaf, dropped, floor_y - top_y])
 	for fc: Vector2i in ice_fix:
 		w.set_tile(fc, int(ice_fix[fc]))
 	check("ice: friction 0.15 under the feet; slides on (stone stops in 15 frames, ice keeps > 60 px/s)", float(slide[WorldGen.ICE][0]) == 0.15 and float(slide[WorldGen.STONE][0]) == 1.0 and float(slide[WorldGen.ICE][1]) > 60.0 and absf(float(slide[WorldGen.STONE][1])) < 1.0, str(slide))
@@ -752,6 +800,21 @@ func _run() -> void:
 	var fb: Array = main.world.cell_art(Vector2i(hx + 2, fl))
 	check("8x5 house: roof corners use frame_nw / frame_ne (open interior diagonal)", main.world.cell_art(Vector2i(hx, hroof)) == [TilesetBuilder.SRC_PLANK, hpcs.frame_nw] and main.world.cell_art(Vector2i(hx1w, hroof)) == [TilesetBuilder.SRC_PLANK, hpcs.frame_ne], "%s %s" % [main.world.cell_art(Vector2i(hx, hroof)), main.world.cell_art(Vector2i(hx1w, hroof))])
 	check("8x5 house: floor row = floor_l, floor_a/b alternating, floor_r (solid)", main.world.cell_art(Vector2i(hx, fl)) == [TilesetBuilder.SRC_PLANK, hpcs.floor_l] and main.world.cell_art(Vector2i(hx1w, fl)) == [TilesetBuilder.SRC_PLANK, hpcs.floor_r] and fa[1] in [hpcs.floor_a, hpcs.floor_b] and fb[1] in [hpcs.floor_a, hpcs.floor_b] and fa[1] != fb[1] and main.world.is_solid_cell(Vector2i(hx + 1, fl)), "%s %s" % [fa, fb])
+	var back_c := Vector2i(hx + 2, fl - 3)
+	var wain_c := Vector2i(hx + 2, fl - 1)
+	var plank_back: Array = main.world.back_art(back_c)
+	var stoned: Array = []
+	for hc: Vector2i in main.world.house_cells:
+		if main.world.get_tile(hc) == WorldGen.PLANK:
+			stoned.append(hc)
+	for hc: Vector2i in stoned:
+		main.world.set_tile(hc, WorldGen.CUTSTONE)
+	var sbk: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_STONE).back
+	var stone_back: Array = main.world.back_art(back_c)
+	var stone_wain: Array = main.world.back_art(wain_c)
+	for hc: Vector2i in stoned:
+		main.world.set_tile(hc, WorldGen.PLANK)
+	check("stone house: back wall switches to stone_32 backwall (a/b, wainscot on the floor row) and back to plank", int(plank_back[0]) == TilesetBuilder.SRC_PLANK and int(stone_back[0]) == TilesetBuilder.SRC_STONE and stone_back[1] in [sbk.a, sbk.b] and stone_wain == [TilesetBuilder.SRC_STONE, sbk.wainscot] and main.world.back_art(back_c) == plank_back, "%s %s %s" % [plank_back, stone_back, stone_wain])
 	main.world.update_streaming(p.global_position, true)
 	await frames(30)
 	var pack_before: Dictionary = p.inventory.duplicate()

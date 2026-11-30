@@ -143,7 +143,7 @@ func _fill_columns() -> void:
 				if b == Biome.ASHWOOD:
 					t = ASH_SOIL if d < 2 else DIRT   # the first soil row under the ash grass (was d < 1: never true)
 				else:
-					t = CUTSTONE if d < 1 else DIRT
+					t = CUTSTONE if d < 2 else DIRT   # a 2-row cutstone crust (was d < 1: never true)
 			tiles[y * width + x] = t
 
 func _carve_caves() -> void:

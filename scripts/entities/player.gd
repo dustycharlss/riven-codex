@@ -61,6 +61,8 @@ var last_resolve_id := ""
 var ignite_stacks := 0     # Embercantor furnace cone / exhale (2 HP/s per stack, 4 s, max 3)
 var ignite_t := 0.0
 var coyote := 0.0
+var leaf_drop_t := 0.0
+const LEAF_DROP_S := 0.25
 var jump_buffer := 0.0
 var jumping := false
 var state_t := 0.0
@@ -89,7 +91,7 @@ var _light: PointLight2D
 func _ready() -> void:
 	add_to_group("player")
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | TilesetBuilder.LEAF_TOP_LAYER   # world + one-way leaf tops
 	floor_snap_length = 4.0
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -201,6 +203,15 @@ func _physics_process(delta: float) -> void:
 
 	coyote = COYOTE_TIME if on_floor else coyote - delta
 	jump_buffer = JUMP_BUFFER if _pressed("jump") else jump_buffer - delta
+	if leaf_drop_t > 0.0:
+		leaf_drop_t -= delta
+		if leaf_drop_t <= 0.0:
+			set_collision_mask_value(4, true)   # bit 8: leaf tops solid again
+	elif on_floor and _held("move_down") and _pressed("jump") and on_leaf_top():
+		leaf_drop_t = LEAF_DROP_S   # down + jump on a canopy top: drop through instead of jumping
+		set_collision_mask_value(4, false)
+		jump_buffer = 0.0
+		coyote = 0.0
 	if on_floor and velocity.y >= 0.0:
 		jumping = false
 
@@ -272,6 +283,13 @@ func _move(dir: float, delta: float, control: float) -> void:
 	if is_on_floor():
 		accel *= floor_friction()   # ice (Squid's tile json: friction 0.15): slow to start and to stop
 	velocity.x = move_toward(velocity.x, target, accel * delta)
+
+## Standing on a one-way leaf top (canopy edge_n)?
+func on_leaf_top() -> bool:
+	if world == null:
+		return false
+	var c := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 + 2.0))
+	return world.get_tile(c) == WorldGen.LEAVES and world.get_tile(c + Vector2i(0, -1)) != WorldGen.LEAVES
 
 ## Friction of the tile under the feet (blocks.json "friction", default 1).
 func floor_friction() -> float:
