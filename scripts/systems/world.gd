@@ -5,8 +5,9 @@ extends Node2D
 
 signal tile_changed(cell: Vector2i, old_id: int, new_id: int)
 
-const TILE := 16
-const CHUNK := 32
+const TILE := 32   # Squid 32 px atlas (was 16 until 2026-11-30; old saves migrate in Saves)
+const LEGACY_TILE := 16
+const CHUNK := 16  # 512 px chunks (same pixel size as the 16 px build)
 const LOAD_RADIUS := Vector2i(2, 2)    # chunks around the focus kept loaded
 const UNLOAD_RADIUS := Vector2i(4, 3)
 const MAX_LOADS_PER_FRAME := 3
@@ -23,7 +24,7 @@ var highlight_ok := false
 var mine_progress := 0.0
 var _clock := 0.0
 
-func setup(p_seed: int, w: int = 800, h: int = 220) -> void:
+func setup(p_seed: int, w: int = 400, h: int = 110) -> void:
 	var st := WorldSettings.make(p_seed)
 	st.width = w
 	st.height = h
@@ -35,6 +36,8 @@ func setup_with(st: WorldSettings) -> void:
 	clock_s = -1.0
 	shop_state = {}
 	built = {}
+	holes = {}
+	lintels = {}
 	for c in chunks.values():
 		c.fg.queue_free()
 		c.bg.queue_free()
@@ -43,6 +46,19 @@ func setup_with(st: WorldSettings) -> void:
 	for d in get_tree().get_nodes_in_group("drops"):
 		d.queue_free()
 	gen.generate_with(st)
+	house_cells = {}
+	house_back = {}
+	for stc: Dictionary in gen.structures:
+		for lc: Vector2i in stc.get("lintels", []):
+			lintels[lc] = true
+		if stc.type == "house":
+			for dy in range(1, int(stc.h) + 1):
+				for k in int(stc.w):
+					var hc := Vector2i(int(stc.x0) + k, int(stc.floor) - dy)
+					if dy == int(stc.h) or k == 0 or k == int(stc.w) - 1:
+						house_cells[hc] = true
+					else:
+						house_back[hc] = dy == 1   # interior: Squid's plank back wall (wainscot on the floor row)
 	if tileset == null:
 		tileset = TilesetBuilder.build()
 	_build_bounds()
@@ -60,6 +76,10 @@ func spawn_position() -> Vector2:
 	return cell_center(gen.spawn_cell)
 
 # --- coordinates ---------------------------------------------------------
+## A count given in 16 px tiles (older data / docs) as 32 px tiles, rounded up so walls never get shorter than asked.
+static func legacy_tiles(n: float) -> int:
+	return maxi(1, ceili(n * LEGACY_TILE / float(TILE)))
+
 static func to_cell(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / TILE), floori(p.y / TILE))
 
@@ -91,6 +111,10 @@ var clock_s := -1.0                # WorldClock time (-1 = new world, clock pick
 var built: Dictionary = {}         # cells the player placed (walls a raid may breach under the 8 s sealed-path rule)
 var shop_state: Dictionary = {}    # Peddler stock per trader camp + restock bookkeeping   # RaidDirector.to_dict(): saved under "raids" in the world file
 var arena_tiles: Dictionary = {}   # cell -> original id
+var holes: Dictionary = {}         # raid wall holes: cell -> {"mat": "plank"|"stone", "role": "top"|"bottom"} (AIR, drawn as Squid's hole cells)
+var lintels: Dictionary = {}       # wall cells drawn as a lintel (above a door or a 2-tall hole)
+var house_back: Dictionary = {}    # starter-house interior cell -> floor row (back wall art on the bg layer)
+var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)
 
 func set_arena_tile(c: Vector2i, id: int) -> void:
 	if not arena_tiles.has(c):
@@ -114,10 +138,16 @@ func set_tile(c: Vector2i, id: int) -> void:
 	temp_tiles.erase(c)
 	if id != WorldGen.ICE:
 		edits[c] = id
+	if id != WorldGen.AIR:
+		holes.erase(c)   # a wall placed back into a hole closes it
+	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+		_repaint(c + d)   # exposed tops and wall / hole masks of the neighbours
+	tile_changed.emit(c, old, id)
+
+func _repaint(c: Vector2i) -> void:
 	var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
 	if chunks.has(key):
-		_paint_cell(chunks[key].fg, c, id)
-	tile_changed.emit(c, old, id)
+		_paint_cell(chunks[key].fg, c, gen.get_t(c.x, c.y))
 
 ## Break a tile and spawn its drop. Returns the dropped item id ("" if none).
 func break_tile(c: Vector2i, with_drop := true) -> String:
@@ -125,10 +155,14 @@ func break_tile(c: Vector2i, with_drop := true) -> String:
 	var b: Dictionary = GameData.block(id)
 	if id == WorldGen.AIR or float(b.get("hardness", 0.0)) < 0.0:
 		return ""
+	var was_built := built.has(c)
+	built.erase(c)
 	set_tile(c, WorldGen.AIR)
 	var item: String = b.get("drop", "")
 	if with_drop and item != "":
-		spawn_drop(item, cell_center(c))
+		# 32 px tiles hold 4x the 16 px volume: natural tiles yield double (Chaz) so totals stay about the same;
+		# a tile the player placed gives back exactly the 1 it cost.
+		spawn_drop(item, cell_center(c), 1 if was_built else int(b.get("drop_count", 2)))
 	return item
 
 func spawn_drop(item: String, at: Vector2, count := 1) -> void:
@@ -197,6 +231,14 @@ func update_streaming(focus: Vector2, force_all := false) -> void:
 			chunks[k].bg.queue_free()
 			chunks.erase(k)
 
+## What the loaded fg chunk shows at `c`: [source_id, atlas_coords] (tests / shots); [-1, (-1,-1)] if unloaded.
+func cell_art(c: Vector2i) -> Array:
+	var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
+	if not chunks.has(key):
+		return [-1, Vector2i(-1, -1)]
+	var fg: TileMapLayer = chunks[key].fg
+	return [fg.get_cell_source_id(c), fg.get_cell_atlas_coords(c)]
+
 func _load_chunk(k: Vector2i) -> void:
 	var bg := TileMapLayer.new()
 	bg.tile_set = tileset
@@ -211,20 +253,82 @@ func _load_chunk(k: Vector2i) -> void:
 	for y in range(y0, mini(y0 + CHUNK, gen.height)):
 		for x in range(x0, mini(x0 + CHUNK, gen.width)):
 			var id := gen.tiles[y * gen.width + x]
-			if id != WorldGen.AIR:
-				fg.set_cell(Vector2i(x, y), 0, Vector2i(id, 0))
-			if y > gen.surface[x] + 1:
-				var wall := TilesetBuilder.BACKWALL_STONE if y > gen.surface[x] + 10 else TilesetBuilder.BACKWALL_EARTH
-				bg.set_cell(Vector2i(x, y), 0, Vector2i(wall, 0))
+			if id != WorldGen.AIR or holes.has(Vector2i(x, y)):
+				_paint_cell(fg, Vector2i(x, y), id)
+			var hb: Variant = house_back.get(Vector2i(x, y))
+			if hb != null:
+				var bk: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).back
+				var bn := "wainscot" if bool(hb) else ("a" if ((x + y) & 1) == 0 else "b")
+				if bk.has(bn):
+					bg.set_cell(Vector2i(x, y), TilesetBuilder.SRC_PLANK, bk[bn])
+			elif y > gen.surface[x]:
+				var wall := TilesetBuilder.BACKWALL_STONE if y > gen.surface[x] + 5 else TilesetBuilder.BACKWALL_EARTH
+				bg.set_cell(Vector2i(x, y), 0, TilesetBuilder.coord_for(wall, Vector2i(x, y), false))
 	add_child(bg)
 	add_child(fg)
 	chunks[k] = {"fg": fg, "bg": bg}
 
+func _coord(c: Vector2i, id: int) -> Vector2i:
+	return TilesetBuilder.coord_for(id, c, not GameData.is_solid(gen.get_t(c.x, c.y - 1)))
+
+## Wall material source for a cell: plank tiles always use the plank wall set; cutstone only when the player
+## placed it or it is part of the house (natural cutstone stays the terrain block).
+func wall_src(c: Vector2i) -> int:
+	var id := gen.get_t(c.x, c.y)
+	if id == WorldGen.PLANK:
+		return TilesetBuilder.SRC_PLANK
+	if id == WorldGen.CUTSTONE and (built.has(c) or house_cells.has(c)):
+		return TilesetBuilder.SRC_STONE
+	return 0
+
+## N1 E2 S4 W8 bits for neighbours that are wall (same source if `sid` > 0, any wall if 0).
+func wall_mask(c: Vector2i, sid: int) -> int:
+	var m := 0
+	var dirs := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	for i in 4:
+		var ns := wall_src(c + dirs[i])
+		if ns != 0 and (sid == 0 or ns == sid):
+			m |= 1 << i
+	return m
+
+## Open a 2-tall raid hole: `cells` = [floor cell, cell above]. Tiles become AIR (passable); the art keeps the
+## ragged edges. The wall cell above the hole draws as a lintel.
+func open_hole(cells: Array, mat: String) -> void:
+	for i in cells.size():
+		holes[cells[i]] = {"mat": mat, "role": "bottom" if i == 0 else "top"}
+	for c: Vector2i in cells:
+		set_tile(c, WorldGen.AIR)
+	var above: Vector2i = (cells[cells.size() - 1] as Vector2i) + Vector2i(0, -1)
+	if wall_src(above) != 0:
+		lintels[above] = true
+		_repaint(above)
+
 func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 	if id == WorldGen.AIR:
-		layer.erase_cell(c)
-	else:
-		layer.set_cell(c, 0, Vector2i(id, 0))
+		if holes.has(c):
+			var h: Dictionary = holes[c]
+			var sid := TilesetBuilder.SRC_STONE if String(h.mat) == "stone" else TilesetBuilder.SRC_PLANK
+			layer.set_cell(c, sid, TilesetBuilder.hole_piece(sid, String(h.role), wall_mask(c, 0)))
+		else:
+			layer.erase_cell(c)
+		return
+	var ws := wall_src(c)
+	if ws != 0:
+		var info := TilesetBuilder.wall_info(ws)
+		var lc: Vector2i = info.lintel
+		if lintels.has(c) and lc.x >= 0:
+			layer.set_cell(c, ws, lc)
+		else:
+			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, wall_mask(c, ws), c))
+		return
+	layer.set_cell(c, 0, _coord(c, id))
+
+## Repaint every loaded cell (after a save restores holes / lintels / built cells).
+func repaint_loaded() -> void:
+	for k: Vector2i in chunks.keys():
+		for y in range(k.y * CHUNK, mini((k.y + 1) * CHUNK, gen.height)):
+			for x in range(k.x * CHUNK, mini((k.x + 1) * CHUNK, gen.width)):
+				_repaint(Vector2i(x, y))
 
 func loaded_chunk_count() -> int:
 	return chunks.size()

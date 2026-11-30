@@ -6,7 +6,7 @@ extends RefCounted
 
 const CHAR_DIR := "user://characters"
 const WORLD_DIR := "user://worlds"
-const WORLD_SAVE_VERSION := 1
+const WORLD_SAVE_VERSION := 2   # 2: 32 px tiles ("tile_px"), holes + lintels; v1 (16 px) migrates on load
 
 static func slug(s: String) -> String:
 	var out := ""
@@ -107,6 +107,9 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 			nave = {"door": [s.door.x, s.door.y], "x0": s.x0, "x1": s.x1, "boss": "embercantor", "defeated": bool(s.get("defeated", false))}
 	var d := {
 		"save_version": WORLD_SAVE_VERSION,
+		"tile_px": World.TILE,
+		"holes": w.holes.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.holes[c].mat), String(w.holes[c].role)]),
+		"lintels": w.lintels.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),
 		"settings": w.gen.settings.to_dict(),
 		"tile_diff": {"cells": Array(cells), "ids": Array(ids)},
 		"houses": extra.get("houses", houses),    # starter house + player-built houses (rooms validated later)
@@ -130,8 +133,77 @@ static func save_world(w: World, extra: Dictionary = {}) -> String:
 static func load_world_dict(path: String) -> Dictionary:
 	return _read(path)
 
+## 16 px (save v1, no "tile_px") -> 32 px: the world keeps its pixel size, so every cell halves. Each new cell
+## takes the most common edited id among the up-to-4 old cells it covers (ties keep it open: AIR); built cells,
+## raid pieces and holes map to the cell they fall in. Shop shelves restock (camps regenerate on the new grid).
+static func migrate_world_dict(d: Dictionary) -> Dictionary:
+	var old_px := int(d.get("tile_px", World.LEGACY_TILE))
+	if old_px == World.TILE:
+		return d
+	var f := World.TILE / old_px   # 2
+	var out := d.duplicate(true)
+	var sd: Dictionary = out.get("settings", {})
+	var ow := int(sd.get("width", 1000))
+	sd["width"] = ceili(ow / float(f))
+	sd["height"] = ceili(int(sd.get("height", 260)) / float(f))
+	out["settings"] = sd
+	var diff: Dictionary = d.get("tile_diff", {})
+	var cells: Array = diff.get("cells", [])
+	var ids: Array = diff.get("ids", [])
+	var votes: Dictionary = {}   # new cell -> {id: count}
+	for i in cells.size():
+		var idx := int(cells[i])
+		var nc := Vector2i(int(idx % ow) / f, int(idx / ow) / f)
+		var vd: Dictionary = votes.get(nc, {})
+		vd[int(ids[i])] = int(vd.get(int(ids[i]), 0)) + 1
+		votes[nc] = vd
+	var ncells: Array = []
+	var nids: Array = []
+	for nc: Vector2i in votes.keys():
+		var vd: Dictionary = votes[nc]
+		var best := WorldGen.AIR
+		var bn := -1
+		for id: int in vd.keys():
+			var n := int(vd[id])
+			if n > bn or (n == bn and id == WorldGen.AIR):
+				best = id
+				bn = n
+		ncells.append(nc.y * int(sd["width"]) + nc.x)
+		nids.append(best)
+	out["tile_diff"] = {"cells": ncells, "ids": nids}
+	var nb: Dictionary = {}
+	for bc: Array in d.get("built", []):
+		nb[Vector2i(int(bc[0]) / f, int(bc[1]) / f)] = true
+	out["built"] = nb.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y])
+	var rs: Dictionary = out.get("raids", {})
+	var seen: Dictionary = {}
+	var pieces: Array = []
+	for pd: Dictionary in rs.get("pieces", []):
+		var pk := String(pd.get("kind", ""))
+		if pk in ["bed", "crafting_bench", "window"]:
+			continue   # the 7x5 house became 5x3: starter furniture / windows are re-placed on the new house markers
+		var pc: Array = pd.get("cell", [0, 0])
+		var ncl := Vector2i(int(pc[0]) / f, int(pc[1]) / f)
+		var key := "%s@%d,%d" % [pd.get("kind", ""), ncl.x, ncl.y]
+		if seen.has(key):
+			continue
+		seen[key] = true
+		var np := pd.duplicate(true)
+		np["cell"] = [ncl.x, ncl.y]
+		if pk.ends_with("_door"):
+			np["house_door"] = true   # keeps its HP / open state on the new 2-tile doorway
+		pieces.append(np)
+	if rs.has("pieces"):
+		rs["pieces"] = pieces
+	out["raids"] = rs
+	out["shop"] = {}
+	out["tile_px"] = World.TILE
+	out["migrated_from_px"] = old_px
+	return out
+
 ## Rebuild a world from its save: regenerate from settings, then replay the tile diff.
-static func apply_world_dict(w: World, d: Dictionary) -> void:
+static func apply_world_dict(w: World, d0: Dictionary) -> void:
+	var d := migrate_world_dict(d0)
 	var st := WorldSettings.from_dict(d.get("settings", {}))
 	w.setup_with(st)
 	var diff: Dictionary = d.get("tile_diff", {})
@@ -146,6 +218,11 @@ static func apply_world_dict(w: World, d: Dictionary) -> void:
 	w.built = {}
 	for bc: Array in d.get("built", []):
 		w.built[Vector2i(int(bc[0]), int(bc[1]))] = true
+	for hc: Array in d.get("holes", []):
+		w.holes[Vector2i(int(hc[0]), int(hc[1]))] = {"mat": String(hc[2]), "role": String(hc[3])}
+	for lc: Array in d.get("lintels", []):
+		w.lintels[Vector2i(int(lc[0]), int(lc[1]))] = true
+	w.repaint_loaded()
 	var nd: Dictionary = d.get("nave", {})
 	var nv := w.gen.find_structure("nave")
 	if not nv.is_empty() and bool(nd.get("defeated", false)):

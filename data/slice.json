@@ -70,8 +70,8 @@
  "trader_raid": {
   "hp": 80,
   "hp_scales_with": "tier_hp_mult",
-  "assist_range_tiles": 80,
-  "bolt_range_tiles": 8,
+  "assist_range_tiles": 40,
+  "bolt_range_tiles": 4,
   "bolt_damage": 6,
   "bolt_interval_s": 4.0,
   "bolt_color": "#cfe8ff",

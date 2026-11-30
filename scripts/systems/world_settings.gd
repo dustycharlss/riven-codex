@@ -8,9 +8,9 @@ extends Resource
 enum Tier { SETTLED, WILD, RIVEN }
 const TIER_NAMES := ["Settled", "Wild", "Riven"]
 const SIZE_PRESETS := {
-	"Small": Vector2i(600, 200),
-	"Medium": Vector2i(1000, 260),
-	"Large": Vector2i(1600, 320),
+	"Small": Vector2i(300, 100),    # 32 px tiles: same pixel size as the 16 px 600 x 200
+	"Medium": Vector2i(500, 130),
+	"Large": Vector2i(800, 160),
 }
 ## Content presets only touch abundance/density knobs, never size or seed.
 const CONTENT_PRESETS := {
@@ -23,8 +23,8 @@ const CONTENT_PRESETS := {
 @export var world_name := "New World"
 @export var seed_value := 0
 @export var size_preset := "Medium"
-@export var width := 1000
-@export var height := 260
+@export var width := 500
+@export var height := 130
 @export var tier: Tier = Tier.SETTLED
 @export var content_preset := "Classic"
 @export_range(0.0, 3.0) var ore_abundance := 1.0      # x ore vein frequency

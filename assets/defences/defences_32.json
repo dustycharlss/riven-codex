@@ -1,0 +1,133 @@
+{
+ "tile_size": 32,
+ "columns": 8,
+ "rows": 3,
+ "tiles": [
+  {
+   "id": 0,
+   "name": "spike_trap/intact",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "armed (retracted); Area2D trigger, dim ember seams = armed cue"
+  },
+  {
+   "id": 1,
+   "name": "spike_trap/damaged",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "fewer, bent spikes"
+  },
+  {
+   "id": 2,
+   "name": "spike_trap/broken",
+   "atlas_coords": [
+    2,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "inert"
+  },
+  {
+   "id": 3,
+   "name": "ward_totem/intact",
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "full",
+   "note": "1x2; see ward_totem_active strip"
+  },
+  {
+   "id": 4,
+   "name": "ward_totem/damaged",
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "full",
+   "note": "1x2; rune dim"
+  },
+  {
+   "id": 5,
+   "name": "ward_totem/broken",
+   "atlas_coords": [
+    2,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "none",
+   "note": "1x2; toppled, inert"
+  },
+  {
+   "id": 6,
+   "name": "barricade/intact",
+   "atlas_coords": [
+    3,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "full",
+   "note": "1x2; blocks a doorway"
+  },
+  {
+   "id": 7,
+   "name": "barricade/damaged",
+   "atlas_coords": [
+    4,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "full",
+   "note": "1x2"
+  },
+  {
+   "id": 8,
+   "name": "barricade/broken",
+   "atlas_coords": [
+    5,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "none",
+   "note": "1x2; passable"
+  }
+ ]
+}

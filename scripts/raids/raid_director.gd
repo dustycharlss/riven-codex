@@ -29,6 +29,7 @@ var raiders: Array = []
 var channel: Dictionary = {}        # raider instance id -> seconds on the chest
 var channel_hp: Dictionary = {}     # raider instance id -> hp when the channel started (a hit interrupts)
 var walls_broken := 0
+var holes_made := 0      # holes opened this raid (house + player walls), max 6
 var door: RaidPiece
 var chest: RaidPiece
 var defences: Array = []            # RaidPiece
@@ -137,7 +138,14 @@ static func loot_chest(items: Dictionary) -> Dictionary:
 ## Wall cap per raid: 25% of the house's solid wall tiles, max 6 (§8.2 #6).
 static func wall_break_cap(wall_tiles: int) -> int:
 	var ag: Dictionary = _rules().get("anti_grief", {})
-	return mini(int(floor(wall_tiles * float(ag.get("max_wall_tiles_broken_ratio", 0.25)))), int(ag.get("max_wall_tiles_broken_abs", 6)))
+	# 32 px tiles: the 4x smaller tile count would round a small house down below one 2-tall hole, so the
+	# house cap never drops under DOOR_H tiles (one breach column). Max 6 still holds.
+	var by_ratio := int(floor(wall_tiles * float(ag.get("max_wall_tiles_broken_ratio", 0.25))))
+	return mini(maxi(by_ratio, DOOR_H if wall_tiles >= DOOR_H * 2 else 0), int(ag.get("max_wall_tiles_broken_abs", 6)))
+
+## Holes per raid, shared by house walls and walls the player built (Chaz, 32 px port).
+static func max_holes_per_raid() -> int:
+	return int(_rules().get("anti_grief", {}).get("max_wall_tiles_broken_abs", 6))
 
 ## Stone doors/walls by character difficulty (§3): HP floor and damage scale.
 static func stone_rule(diff: String, what: String) -> Dictionary:
@@ -162,11 +170,12 @@ func upcoming_side() -> String:
 	return side_for(world.gen.settings.seed_value, raid_count + 1)
 
 # ---------------------------------------------------------------- spawn planning (Chaz: path-checked sides)
-const SPAWN_MIN := 12
-const SPAWN_MAX := 20
-const STEP_UP := 2        # raiders hop 2-tile steps (a 3-tile wall stops them)
-const HEADROOM := 3       # 48 px of air over every floor tile (Keywarden is 36 px)
-const MAX_DROP := 30
+const SPAWN_MIN := 6      # 32 px tiles: 192-320 px off the lot, the same pixels as the 16 px 12-20
+const SPAWN_MAX := 10
+const STEP_UP := 1        # raiders hop 1-tile steps (a 2-tile wall stops them) — Chaz
+const HEADROOM := 2       # 64 px of air over every floor tile (Keywarden is 36 px) — Chaz
+const MAX_DROP := 15      # tiles (480 px, the 16 px build's 30 tiles); see report: Chaz wrote "30 px"
+const DOOR_H := 2         # door / breach column / hole height in tiles (64 px)
 
 ## Floor row (first solid from the top) of column x, or -1.
 func _surface_row(x: int) -> int:
@@ -181,8 +190,8 @@ func _clear_above(x: int, floor_y: int) -> bool:
 			return false
 	return true
 
-## Walk from column `from_x` (standing on its surface) toward the lot: steps up <= 2 tiles, any drop <= 30,
-## 3 tiles of headroom everywhere. True once a lot column is reached. Pure tile read: digs or ramps nothing.
+## Walk from column `from_x` (standing on its surface) toward the lot: steps up <= STEP_UP, drops <= MAX_DROP,
+## HEADROOM tiles of air everywhere. True once a lot column is reached. Pure tile read: digs or ramps nothing.
 func walk_path_ok(from_x: int, dir: int) -> bool:
 	var fy := _surface_row(from_x)
 	if fy < 1 or not _clear_above(from_x, fy):
@@ -217,7 +226,7 @@ func walk_path_ok(from_x: int, dir: int) -> bool:
 		fy = ny
 	return on_lot(Vector2i(x, fy))
 
-## Nearest surface column 12-20 tiles off the lot on `side` with a walkable path in, or -1.
+## Nearest surface column SPAWN_MIN-SPAWN_MAX tiles off the lot on `side` with a walkable path in, or -1.
 func reachable_spawn(side: String) -> int:
 	var sg := -1 if side == "west" else 1
 	for d in range(SPAWN_MIN, SPAWN_MAX + 1):
@@ -265,10 +274,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 	# starter pieces: door in the doorway, house-core chest on its marker, bed, crafting bench
 	var dk := String(saved.get("door_kind", "plank_door"))
 	door = _add_piece(dk, Vector2i(house.door))
-	var lintel := Vector2i(house.door) + Vector2i(0, -2)   # 3-tile (48 px) doorway: older saves had a plank here
-	if world.get_tile(lintel) == WorldGen.PLANK and not world.built.has(lintel):
-		world.set_tile(lintel, WorldGen.AIR)
-	chest = _add_piece("chest", Vector2i(house.chest.x, house.chest.y - 1))
+	chest = _add_piece("chest", Vector2i(house.chest))
 	chest.core = true
 	var saved_pieces: Array = saved.get("pieces", [])
 	var has_furn := false
@@ -277,13 +283,13 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 			has_furn = true
 	if not has_furn:
 		furniture.append(_add_piece("bed", Vector2i(house.bed)))
-		furniture.append(_add_piece("crafting_bench", Vector2i(int(house.x0) + 3, int(house.floor) - 1)))
+		furniture.append(_add_piece("crafting_bench", Vector2i(house.get("bench", Vector2i(int(house.x0) - 3, int(house.floor) - 1)))))
 	for pd: Dictionary in saved_pieces:
 		var k := String(pd.get("kind", ""))
 		var c: Array = pd.get("cell", [0, 0])
 		var cell := Vector2i(int(c[0]), int(c[1]))
 		var pc: RaidPiece
-		if k == dk and cell == door.cell:
+		if k == dk and (cell == door.cell or bool(pd.get("house_door", false))):
 			pc = door
 		elif k == "chest" and (bool(pd.get("core", false)) or cell == chest.cell):
 			pc = chest
@@ -368,10 +374,10 @@ func cleanup() -> void:
 
 # ---------------------------------------------------------------- lot geometry
 func lot_x0() -> int:
-	return int(house.x0) - 8
+	return int(house.x0) - 4   # 128 px yard each side (16 px build: 8 tiles)
 
 func lot_x1() -> int:
-	return int(house.x0) + int(house.w) - 1 + 8
+	return int(house.x0) + int(house.w) - 1 + 4
 
 func on_lot(cell: Vector2i) -> bool:
 	return cell.x >= lot_x0() and cell.x <= lot_x1()
@@ -380,7 +386,7 @@ func lot_center_px() -> Vector2:
 	return World.cell_center(Vector2i(int(house.center_x), int(house.floor) - 1))
 
 func house_wall_tiles() -> int:
-	return 2 * (int(house.h) - 1) - 3 + int(house.w)   # two side walls (minus the 3-tile doorway) + roof
+	return 2 * (int(house.h) - 1) - DOOR_H + int(house.w)   # two side walls (minus the 2-tile doorway) + roof
 
 ## House envelope cells (side walls + roof) — the wall tiles a breach / stone upgrade / window may use.
 func house_wall_cells() -> Array:
@@ -488,18 +494,19 @@ func begin_warning() -> void:
 	_spawn_raiders()
 	planned_x = -1
 	if trader:   # the Peddler takes the yard on the incoming side
-		var yx := door.cell.x + 2 if raid_side == "east" else int(house.x0) - 2
+		var yx := door.cell.x + 1 if raid_side == "east" else int(house.x0) - 1
 		trader.call("raid_call", Vector2(yx * World.TILE, door.position.y))
 
 func _spawn_raiders() -> void:
 	raiders.clear()
 	channel.clear()
 	walls_broken = 0
+	holes_made = 0
 	var side := side_sign()   # east raiders meet the door, west raiders the breachable west column
 	var comp := composition(world.gen.settings.tier, difficulty)
 	var sx := planned_x if planned_x >= 0 else reachable_spawn(raid_side)
 	if sx < 0:   # direct calls with no reachable tile: fall back to 16 tiles out
-		sx = lot_x1() + 16 if raid_side == "east" else lot_x0() - 16
+		sx = lot_x1() + 8 if raid_side == "east" else lot_x0() - 8
 	spawn_x = sx
 	for i in comp.size():
 		var e: Enemy = main.spawn_enemy_at(sx, comp[i])
@@ -554,7 +561,7 @@ func end_raid(won: bool) -> void:
 		breach.queue_free()   # an unfinished breach stays a dented wall (the tile is untouched)
 	breach = null
 	if trader:
-		var sx := lot_x1() + 4
+		var sx := lot_x1() + 2
 		trader.call("raid_over", trader_home, Vector2.INF if won else Vector2(sx * World.TILE, 0))
 	raid_ended.emit(won)
 
@@ -566,7 +573,7 @@ func apply_loss() -> Dictionary:
 		chest.items[k] = int(chest.items[k]) - int(res.taken[k])
 	chest.chest_open = true
 	chest.queue_redraw()
-	var sx := lot_x1() + 4
+	var sx := lot_x1() + 2
 	var at := World.cell_center(Vector2i(sx, world.surface_y(sx) - 1))
 	for k: String in res.scatter.keys():
 		world.spawn_drop(k, at, int(res.scatter[k]))
@@ -590,7 +597,7 @@ func _tick_channel(delta: float) -> void:
 		return   # the core chest was packed: nothing to loot
 	for e: Enemy in raiders:
 		var id := e.get_instance_id()
-		var at_chest := e.raid_target == chest and _dist_to(e, chest.rect()) <= World.TILE * 1.0
+		var at_chest := e.raid_target == chest and _dist_to(e, chest.rect()) <= 16.0
 		if not at_chest or e.state != Enemy.S.CHASE:
 			channel.erase(id)
 			continue
@@ -609,10 +616,10 @@ func _tick_channel(delta: float) -> void:
 static func breach_cfg() -> Dictionary:
 	return GameData.slice.get("wall_breach", {})
 
-## The starter house's breachable column: the 3 floor-level tiles (48 px, door height per Chaz) of the west wall.
+## The starter house's breachable column: the 2 floor-level tiles (64 px, door height) of the west wall.
 func west_column_cells() -> Array:
 	var fl := int(house.floor)
-	var cols: Array = house.get("breach_col", [Vector2i(int(house.x0), fl - 1), Vector2i(int(house.x0), fl - 2), Vector2i(int(house.x0), fl - 3)])
+	var cols: Array = house.get("breach_col", [Vector2i(int(house.x0), fl - 1), Vector2i(int(house.x0), fl - 2)])
 	var out: Array = []
 	for c: Vector2i in cols:
 		if world.is_solid_cell(c):
@@ -624,12 +631,13 @@ func start_west_breach() -> bool:
 	if breach != null:
 		return false
 	var cells := west_column_cells()
-	if cells.size() < 3:
+	if cells.size() < DOOR_H:
 		return false   # already open (broken earlier, not rebuilt): raiders just walk in
 	return _make_breach(cells)
 
-## Player-built wall cells sealing `e`'s path: a column in front of it, on the lot, too tall to hop (3 tiles).
-## Returns the 3 floor-level cells to cut (48 px: a Keywarden fits), or [] if not sealed by a wall the player built.
+## Player-built wall cells sealing `e`'s path: a column in front of it, on the lot, too tall to hop (2+ tiles; a
+## 1-tile wall is hopped). Returns the 2 floor-level cells to cut (64 px: a Keywarden fits), or [] if the column
+## is not a wall the player built (natural tiles are never cut).
 func sealing_cells(e: Enemy) -> Array:
 	if e.flying or not on_lot(World.to_cell(e.global_position)):
 		return []
@@ -644,7 +652,7 @@ func sealing_cells(e: Enemy) -> Array:
 		return []
 	var fx := World.to_cell(Vector2(e.global_position.x + dir * (e.SIZE.x * 0.5 + 3.0), 0)).x
 	var col: Array = []
-	for dy in 3:
+	for dy in DOOR_H:
 		var c := Vector2i(fx, fy - dy)
 		if not world.is_solid_cell(c):
 			return []
@@ -653,7 +661,7 @@ func sealing_cells(e: Enemy) -> Array:
 	for c: Vector2i in col:
 		if world.built.has(c):
 			built = true
-	if not built or not on_lot(col[0]):
+	if not built or not on_lot(col[0]) or not cuttable(col):
 		return []
 	for c: Vector2i in col:
 		if c in breach_cells:
@@ -662,9 +670,19 @@ func sealing_cells(e: Enemy) -> Array:
 
 ## Promote `cells` (floor-level first) to a plank_wall / stone_wall piece. House wall tiles count toward the
 ## wall-break cap; walls the player built on the lot do not (they are not the house). Stone obeys stone_rule.
+## Only player-placed or house tiles may break (Chaz): never natural terrain.
+func cuttable(cells: Array) -> bool:
+	var hw := house_wall_cells()
+	for c: Vector2i in cells:
+		if not world.built.has(c) and not (c in hw):
+			return false
+	return true
+
 func _make_breach(cells: Array) -> bool:
-	if breach != null or cells.is_empty():
+	if breach != null or cells.is_empty() or not cuttable(cells):
 		return false
+	if holes_made >= max_holes_per_raid():
+		return false   # 6 holes per raid, house and player walls together
 	var house_cells := house_wall_cells()
 	var capped := 0
 	for c: Vector2i in cells:
@@ -733,9 +751,9 @@ func try_start_breach() -> bool:
 	return start_west_breach() if raid_side == "west" else false
 
 func _on_breach_broken(pc: RaidPiece) -> void:
-	for c: Vector2i in breach_cells:
-		world.set_tile(c, WorldGen.AIR)
-	walls_broken += int(pc.get_meta("capped", 0))   # only house wall tiles count toward the cap
+	world.open_hole(breach_cells, "stone" if pc.kind == "stone_wall" else "plank")   # Squid's 2-tall hole cells
+	holes_made += 1
+	walls_broken += int(pc.get_meta("capped", 0))   # only house wall tiles count toward the 25% cap
 	Sfx.play("raid_wall_break_stone" if pc.kind == "stone_wall" else "raid_wall_break_plank")
 	path_blocked_s = 0.0
 	for c: Vector2i in breach_cells:
@@ -784,7 +802,7 @@ func drive_raider(e: Enemy, p: Player, delta: float) -> bool:
 		e.raid_target = door if raid_side == "east" else null
 		var entry_x := door.rect().get_center().x if raid_side == "east" else (float(house.x0) + 0.5) * World.TILE
 		var dx := entry_x - e.global_position.x
-		if absf(dx) > World.TILE * 6:
+		if absf(dx) > 96.0:   # px (16 px build: 6 tiles)
 			e.walk(1 if dx > 0.0 else -1, delta, 0.6)   # walk in during the 10 s approach
 		else:
 			e.velocity.x = move_toward(e.velocity.x, 0.0, 600.0 * delta)
@@ -802,14 +820,14 @@ func drive_raider(e: Enemy, p: Player, delta: float) -> bool:
 	var dir := 1 if r.get_center().x > e.global_position.x else -1
 	var reach := float(e.def.get("attack_range", 26))
 	if t == chest:
-		if gap <= World.TILE * 1.0:
+		if gap <= 16.0:   # px
 			e.facing = dir
 			e.velocity.x = move_toward(e.velocity.x, 0.0, 900.0 * delta)   # channel (2 s)
 		else:
 			e.walk(dir, delta)
 		return true
 	var ranged := e.kind == "pitchurn"
-	if (gap <= reach * 0.6 + 2.0 or (ranged and gap <= 8 * World.TILE)) and e.state_t > 0.35:
+	if (gap <= reach * 0.6 + 2.0 or (ranged and gap <= 128.0)) and e.state_t > 0.35:
 		e.facing = dir
 		e.start_attack(e._pick_attack())
 		return true
@@ -863,7 +881,7 @@ func can_place(kind: String, cell: Vector2i) -> String:
 			count += 1
 	if count >= mx:
 		return "Max %d" % mx
-	var sz := Vector2i(2, 1) if kind in ["chest", "bed"] else Vector2i(1, int((d.get("size_tiles", [1, 1]) as Array)[1]))
+	var sz := Vector2i(2, 1) if kind in ["bed", "crafting_bench"] else (Vector2i(1, 1) if kind == "chest" else Vector2i(1, int((d.get("size_tiles", [1, 1]) as Array)[1])))
 	if kind in ["wall_lantern", "banner"]:
 		sz = Vector2i(1, 1)
 	if kind not in ["wall_lantern", "banner"] and not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
@@ -873,7 +891,7 @@ func can_place(kind: String, cell: Vector2i) -> String:
 			var c := cell + Vector2i(dx, -dy)
 			if world.is_solid_at(World.cell_center(c)):
 				return "Blocked"
-			if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - 2 and c.y <= door.cell.y:
+			if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - (DOOR_H - 1) and c.y <= door.cell.y:
 				return "Keep the bed and door clear"
 			for pc: RaidPiece in all_pieces():
 				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
@@ -920,7 +938,7 @@ func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 		"plank_door", "stone_door":
 			if not door.removed and door.hp > 0.0:
 				return "Pack the old door first (hold E)"
-			if not on_lot(cell) or absi(cell.x - door.cell.x) > 2:
+			if not on_lot(cell) or absi(cell.x - door.cell.x) > 1:
 				return "Stand at the doorway"
 			var old := door
 			door = _add_piece(kind, Vector2i(house.door))
@@ -930,6 +948,7 @@ func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 			if not on_lot(cell) or world.is_solid_at(World.cell_center(cell)):
 				return "Needs an empty cell on the lot"
 			world.set_tile(cell, WorldGen.PLANK)
+			world.built[cell] = true   # a player wall: the sealed-path rule may cut it
 		"stone_wall", "window":
 			var wc := _wall_cell_near(cell, kind == "stone_wall")
 			if wc == Vector2i(-1, -1):
@@ -983,6 +1002,25 @@ func _wall_cell_near(cell: Vector2i, plank_only: bool) -> Vector2i:
 			best = c
 	return best
 
+## The cell G places into: one step in front of the player's feet (38 px ahead).
+func kit_target_cell(p: Player) -> Vector2i:
+	return World.to_cell(p.global_position + Vector2(p.facing * 38.0, Player.SIZE.y * 0.5 - 2))
+
+## Placement ghost for the selected kit: Squid's ghost atlas, ok / blocked. Empty when nothing to place.
+func ghost_for(p: Player) -> Dictionary:
+	if p == null or state == "active" or not on_lot(World.to_cell(p.global_position)):
+		return {}
+	var kits := kits_in_pack(p.inventory)
+	if kits.is_empty():
+		return {}
+	var sk := selected_kit if selected_kit in kits else String(kits[0])
+	var c := kit_target_cell(p)
+	var ok := can_place(sk, c) == "" if (sk in DEF_KINDS or RaidPiece.FURNITURE.has(sk)) and not sk.ends_with("_door") else true
+	if sk.ends_with("_door"):
+		c = Vector2i(house.door)
+	var gr := RaidPiece.ghost_region(sk, ok)
+	return {"kind": sk, "cell": c, "ok": ok, "art": gr}
+
 func _handle_input() -> void:
 	var p: Player = main.player
 	if p == null or p.state == Player.S.DEAD or p.input_locked:
@@ -996,7 +1034,7 @@ func _handle_input() -> void:
 		var kits2 := kits_in_pack(p.inventory)
 		if selected_kit == "" or not selected_kit in kits2:
 			selected_kit = String(kits2[0]) if not kits2.is_empty() else ""
-		var c := World.to_cell(p.global_position + Vector2(p.facing * World.TILE * 1.2, Player.SIZE.y * 0.5 - 2))
+		var c := kit_target_cell(p)
 		var why := place_kit(selected_kit, c, p.inventory) if selected_kit != "" else "Craft defences at the bench"
 		main.spawn_float(why if why != "" else "Placed", Color("#ffe0a8") if why == "" else Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
 	if Input.is_action_just_pressed("interact"):
@@ -1067,12 +1105,12 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 
 func _piece_near(p: Node2D) -> RaidPiece:
 	var best: RaidPiece = null
-	var bd := World.TILE * 2.0
+	var bd := 32.0   # px
 	for pc: RaidPiece in all_pieces():
 		if pc.removed:
 			continue
 		var d := _dist_to(p, pc.rect())
-		if d <= bd and absf(pc.rect().get_center().y - p.global_position.y) < World.TILE * 3:
+		if d <= bd and absf(pc.rect().get_center().y - p.global_position.y) < 48.0:
 			bd = d
 			best = pc
 	return best
@@ -1127,7 +1165,7 @@ func _tick_repair(delta: float) -> void:
 	if repair_target == null:
 		return
 	var p: Player = main.player
-	if not is_instance_valid(repair_target) or _dist_to(p, repair_target.rect()) > World.TILE * 2.5:
+	if not is_instance_valid(repair_target) or _dist_to(p, repair_target.rect()) > 40.0:
 		repair_target = null
 		return
 	repair_t -= delta
@@ -1167,6 +1205,15 @@ func _draw_fx() -> void:
 			var at := e.global_position + Vector2(-10, -e.SIZE.y * 0.5 - 8)
 			fx.draw_rect(Rect2(at, Vector2(20, 3)), Color(0, 0, 0, 0.6))
 			fx.draw_rect(Rect2(at, Vector2(20 * t, 3)), Color("#e8c070"))
+	var gh := ghost_for(main.player)
+	if not gh.is_empty():
+		var sz := RaidPiece.size_for(String(gh.kind))
+		var gc: Vector2i = gh.cell
+		var rr := Rect2(Vector2(gc.x, gc.y + 1 - sz.y) * World.TILE, Vector2(sz) * World.TILE)
+		if not (gh.art as Array).is_empty():
+			fx.draw_texture_rect_region(gh.art[0], rr, gh.art[1])
+		else:
+			fx.draw_rect(rr, Color(0.6, 1.0, 0.7, 0.35) if gh.ok else Color(1.0, 0.45, 0.4, 0.35))
 	if repair_target and is_instance_valid(repair_target):
 		var r := repair_target.rect()
 		var tt := 1.0 - repair_t / maxf(repair_target.repair_time(), 0.01)

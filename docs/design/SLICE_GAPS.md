@@ -34,15 +34,15 @@ If the difficulty forbids a break, raiders keep hitting the door. They never ret
 - Pick the nearest **solid house wall tile** on the door's face, preferring a cell **adjacent to the doorway**. Never the floor, never a cell under or behind the bed, never a window-only cell (windows are cosmetic: a random intact window on that face may swap to `window/broken` when the wall is first hit, with no hole).
 - Promote that cell to a `RaidPiece` of kind `plank_wall` or `stone_wall` with the HP table below. Further hits go to that piece.
 - **Only melee raiders start a hole:** `cinderhide`, `keywarden`. `pitchurn` may add damage to an *already chosen* wall from its 8-tile glob range. `glasschoir` never breaches.
-- Reset `path_blocked_s` when a 1-tile hole opens (piece HP reaches 0, cell becomes air / broken-edge autotile). Raiders then path through that hole to the chest. A new hole is only considered if that path is repaired shut and they are blocked again for another 8.0 s, and the cap still has room.
+- Reset `path_blocked_s` when a 1-wide, 2-tall hole opens (piece HP reaches 0, cell becomes air / broken-edge autotile). Raiders then path through that hole to the chest. A new hole is only considered if that path is repaired shut and they are blocked again for another 8.0 s, and the cap still has room.
 - Once the cap is reached, further wall hits **dent only** (cannot go below 1 HP). Doors and barricades are not in the cap.
 
 ### 1.3 Paste-ready wall table and rules blob
 
 | Kind | HP | `damaged_at` (60%) | Floor HP | On break | SFX (already exists) |
 |------|----|--------------------|----------|----------|----------------------|
-| Plank wall | **90** | 54 | 0 | 1-tile hole | `raid_wall_break_plank` |
-| Stone wall | **200** | 120 | 0, or `damaged_at` on Standard / Hard | 1-tile hole (Relentless only) | `raid_wall_break_stone` |
+| Plank wall | **90** | 54 | 0 | 1-wide, 2-tall hole | `raid_wall_break_plank` |
+| Stone wall | **200** | 120 | 0, or `damaged_at` on Standard / Hard | 1-wide, 2-tall hole (Relentless only) | `raid_wall_break_stone` |
 | Plank door (live) | **60** | 36 | 0 | open path | `raid_door_break_plank` |
 | Stone door (live) | **140** | 84 | `damaged_at` on Standard / Hard | open path (Relentless) | `raid_door_break_stone` |
 
@@ -88,7 +88,7 @@ Worked example, intact vs damaged `barricade` (craft `wood` 12, `stone` 2): inta
 | Piece | Pack? | Notes |
 |-------|-------|-------|
 | `spike_trap`, `ward_totem`, `barricade` | Yes | Refund vs live `data/defences.json` `craft`. |
-| `plank_door`, `stone_door` | Yes, if another door remains or the doorway is left as a 1-tile gap | Lets the player upgrade plank → stone without deleting the only exit. |
+| `plank_door`, `stone_door` | Yes, if another door remains or the doorway is left as a 1x2 doorway gap | Lets the player upgrade plank → stone without deleting the only exit. |
 | House wall tiles | Yes, one tile at a time | Refund vs the wall recipe in §6. Cannot pack the last two side-wall columns of the starter box into a void (keep a closed envelope, or convert to a doorway). |
 | `furniture/crafting_bench` | Yes, if at least one bench remains on the lot **or** the player is packing it in order to move it (place again is free of the "already have one" cap if this was the last) | Max 1 bench per lot after the move. |
 | `chest` | Yes, only if **empty** | Never pack a chest with items in it. The starter house chest can be packed once empty; the player must place another before they can stash again. |
@@ -436,8 +436,8 @@ Only gaps. Already in `/workspace/assets-incoming/riven` or live `assets/sfx` (p
 ### 8.1 Squid list
 
 1. **`chip_downbeat.png`** and **`art_downbeat.png`** — gold staff-fall slam, reuse `frame_arcane.png`. Needed before the reward can show in the hand.
-2. **Stone house set** in the `house_32` atlas — `stone_door` (closed / open / damaged / broken) and `stone_wall/*` fills and edges, same layout as the plank set. SFX already distinguishes stone; art is still plank-only.
-3. **Wall-hole / broken-edge autotile** for both plank and stone (the cell after a successful breach in §1). Can be a short extra row on the house atlas.
+2. **Delivered.** **Stone house set** in the `house_32` atlas — `stone_door` (closed / open / damaged / broken) and `stone_wall/*` fills and edges, same layout as the plank set. SFX already distinguishes stone; art is still plank-only.
+3. **Delivered.** **Wall-hole / broken-edge autotile** for both plank and stone (the cell after a successful breach in §1). Can be a short extra row on the house atlas.
 4. **Trader `defend` or `cast` clip**, plus a **`downed` / kneel** clip (or a lowered hold of `idle`). Do not invent a slash out of `shop_open`.
 5. **Shop panel furniture** — 32×32 item icons for `dirt`, `wood`, `stone`, `cutstone`, `ember_ore`, `ash_coin`, and a `stone_door_kit` wrap; a 360×260 panel frame; Buy / Sell tab marks. Card pages can reuse the live chips.
 6. **Crafting-bench menu frame** — can share the shop panel frame; plus small recipe-result icons for door, window, wall, lantern, banner, fern, bed, chest, bench, and the two page wraps (`ember_page`, `glass_page`).
@@ -465,4 +465,4 @@ Only gaps. Already in `/workspace/assets-incoming/riven` or live `assets/sfx` (p
 2. `TraderNpc` is not attackable and has no shop inventory.
 3. `data/cards.json` has no `downbeat`. `NaveArena._on_won` still `pass`es the collection grant.
 4. House art is plank-only; stone SFX is ready.
-5. `World.TILE` is still 16; the 32 px house / card art is incoming. Arena and shop / bench UI are specified in pixels and in tiles so both sizes work.
+5. `World.TILE` = 32.

@@ -86,7 +86,7 @@ Always readable. **No camera shake, no zoom, no red full-screen flash, no siren.
 |------|-------|----------------------|-------------|-------|
 | T−60 s | `omen` (proposal) | A small house pip on the HUD, no takeover banner | none | Skip this step if the interval is so short that T−60 would overlap grace. Relentless still gets it. |
 | **T−10.0 s** | `warning` | Banner: "RAID ON YOUR HOUSE" (10 s, closable, same tip rule as other 10 s banners). A house icon pulses slowly (≤0.5 Hz). | `raid_warning_horn` + `raid_warning_banner` start together, then `raid_approach` (a **10 s** distant-to-near one-shot that itself opens with a distant bell) | This is the committed warning `WORLD_CREATION.md` promised. Do not shorten it. |
-| T−10 s to 0 | approach | Raiders spawn **20–28 tiles** off the lot, walk toward the door. Totems stay on the idle atlas tile until T−0. | `raid_approach` plays out | If the player is far away, they still have the 60 s omen + 10 s. Do not delay the raid until they arrive. |
+| T−10 s to 0 | approach | Raiders spawn **6–10 tiles** (192–320 px at 32 px tiles) off the lot, walk toward the door. Totems stay on the idle atlas tile until T−0. | `raid_approach` plays out | If the player is far away, they still have the 60 s omen + 10 s. Do not delay the raid until they arrive. |
 | **T−0** | `active` | Banner clears. Totems swap to `ward_totem_active`. Traps are armed. | no extra stinger (approach has landed) | Wave timer **90 s** starts. |
 | Win | `ending` | Short "held" line | `raid_end` | See §8. |
 | Loss | `ending` | Short "the chest was looted" line, sombre, not a jump-scare | `raid_lost` | See §8. |
@@ -109,7 +109,7 @@ Target priority once `active`: **closed door → barricade in that doorway → (
 
 Hard / Relentless extras in §3 are added after this table, then clamped to the cap. Later-six enemies (`sootveil` and friends) stay out of the slice. Keywardens on Riven are the "can I break this door" problem; they still use `lockstep_slam` / `pavement_cleave` / `cobble_rake`.
 
-Spawn on the east if the starter door faces east (`BIOMES_WORLDGEN.md` §4), otherwise on the side of the nearest door. Pitchurn prefers 6–10 tiles of range; Cinderhide and Keywarden walk up to the door; Glasschoir may dive the yard but not through a closed door.
+Spawn on the east if the starter door faces east (`BIOMES_WORLDGEN.md` §4), otherwise on the side of the nearest door. Pitchurn prefers 3–5 tiles of range; Cinderhide and Keywarden walk up to the door; Glasschoir may dive the yard but not through a closed door.
 
 ---
 
@@ -122,9 +122,9 @@ Damaged art swaps at **≤60% HP**, broken at **0**, matching Squid's house/defe
 | Piece | Max HP | Damaged at (60%) | Broken at | Collision once broken | Break SFX | Notes |
 |-------|--------|------------------|-----------|------------------------|-----------|-------|
 | Plank door (`door/closed` → `door/damaged` → `door/broken`) | **60** | 36 | 0 | none (passable) | `raid_door_break_plank` (`_01` / `_02`) | Open (`door/open`) is the player's own state, also passable, and is treated as an open path (raiders do not "break" an open door). Flammable: fire hits (Pitchurn glob, Cinderhide maul) deal **1.25×**. |
-| Plank wall (`wall/*`) | **90** | 54 | 0 | none (1-tile hole) | `raid_wall_break_plank` | Same flammable bonus. Autotile that cell to air / broken edge after a break. Cap in §8. |
+| Plank wall (`wall/*`) | **90** | 54 | 0 | none (1-wide, 2-tall hole) | `raid_wall_break_plank` | Same flammable bonus. Autotile that cell to air / broken edge after a break. Cap in §8. |
 | Stone door (upgrade) | **140** | 84 | 0 | none | `raid_door_break_stone` | Not flammable. Break rights in §3. |
-| Stone wall (upgrade) | **200** | 120 | 0 | none (1-tile hole) | `raid_wall_break_stone` | Not flammable. |
+| Stone wall (upgrade) | **200** | 120 | 0 | none (1-wide, 2-tall hole) | `raid_wall_break_stone` | Not flammable. |
 | Window | cosmetic | — | `window/broken` | already none | none (the wall SFX is enough) | Never a path. |
 | Chest / core | not destroyed | — | stays a chest | — | none on "loot" (the raid_lost sting covers it) | See §8. The chest is the **house core**. A raider who is adjacent and uninterrupted for **2.0 s** loots it and the raid is lost. The bed always remains a spawn point. |
 
@@ -138,7 +138,7 @@ Crafted at `furniture/crafting_bench`. Costs use **live** `blocks.json` drop ids
 
 Shared rules:
 
-- Place only on the owner's **house lot** (stamped house plus an 8-tile yard). Not on the trader camp, not in the nave, not in a spawn-valley flatten that is not the lot.
+- Place only on the owner's **house lot** (stamped house plus a 4-tile yard). Not on the trader camp, not in the nave, not in a spawn-valley flatten that is not the lot.
 - Sit on a floor; bottom row is the contact tile (32 px grid; pivots in Squid's JSON).
 - States are atlas swaps: `intact` → `damaged` (≤60% HP) → `broken` (0). No flash, no shake.
 - Play **arm** when placed or re-armed / repaired to intact, **trigger** when the piece fires, **hit_damaged** on the blow that first crosses the damaged threshold, **break** when HP hits 0. Barricades have no trigger.
@@ -164,7 +164,7 @@ SFX: `defence_spike_trap_arm`, `defence_spike_trap_trigger`, `defence_spike_trap
 | Art | 1×2. `/intact` solid, `/damaged` (dim rune, crack) solid, `/broken` toppled, collision none, passable. During `active` only, loop `ward_totem_active.png`: 4 frames, 32×64, pivot (16, 63), **2 fps**, one cycle per 2 s (~0.5 Hz), at most one ramp step brighter. Outside a raid, use the steady atlas tile. |
 | Craft | **4 `wood` + 10 `cutstone` + 2 `ember_ore`** |
 | HP | **80** max, damaged at **48**, broken at 0 |
-| Effect | Every **2.0 s** while `active` and a raider is within **4 tiles**, emit a pulse: **8** damage, **0.70×** move and windup speed for 1.5 s. No player damage, no screen flash. Pulses stop when broken or the raid ends. |
+| Effect | Every **2.0 s** while `active` and a raider is within **2 tiles**, emit a pulse: **8** damage, **0.70×** move and windup speed for 1.5 s. No player damage, no screen flash. Pulses stop when broken or the raid ends. |
 | Place | 1×2 clearance (foot + head), not in a door cell, not blocking the bed. **Max 2.** |
 
 SFX: `defence_ward_totem_arm`, `defence_ward_totem_trigger` (each pulse; set `cooldown_ms` ≈ 1800 so the 2 s cadence does not stack), `defence_ward_totem_hit_damaged`, `defence_ward_totem_break`.
@@ -177,7 +177,7 @@ SFX: `defence_ward_totem_arm`, `defence_ward_totem_trigger` (each pulse; set `co
 | Craft | **12 `wood` + 2 `stone`** |
 | HP | **70** max, damaged at **42**, broken at 0 |
 | Effect | None on a timer. It is a door you can plant. Raiders must attack it. Flammable (1.25× from fire hits), same language as the starter plank house. The player cannot walk through it; pack or break it to pass. |
-| Place | A doorway or a 1-tile gap in a wall, foot on the threshold. **Max 4.** Must not soft-lock the bed: if every exit is barricaded, the player can still pack one from inside. |
+| Place | A doorway or a 1x2 gap in a wall, foot on the threshold. **Max 4.** Must not soft-lock the bed: if every exit is barricaded, the player can still pack one from inside. |
 
 SFX: `defence_barricade_arm`, `defence_barricade_hit_damaged`, `defence_barricade_break`. **No trigger file** (Beans did not ship one; do not invent a fourth event).
 
@@ -207,9 +207,9 @@ A raider finishes a 2.0 s channel on the chest. Play `raid_lost`. Remaining raid
 1. **Never delete the player's carried inventory, deck, or cards.** Pack items are untouched (even on Relentless character death rules — those apply to *player death*, not to a raid).
 2. **Only one chest** is looted, the house core. Other chests on the lot are left alone.
 3. From that chest, take at most **20% of each stack**, rounded down, and at most **8 stacks** touched. A stack of 1–4 is skipped (nothing leaves a tiny pile empty). Never take the last copy of a key or unique (`ward_key`, cards, quest items).
-4. Stolen goods are not deleted: they become a **raid scatter** pile **4 tiles east of the lot**, returning **70%** of what was taken (rounded up per stack, minimum 1 if anything was taken). The chest swaps to `chest/open` until the player closes it.
+4. Stolen goods are not deleted: they become a **raid scatter** pile **2 tiles east of the lot**, returning **70%** of what was taken (rounded up per stack, minimum 1 if anything was taken). The chest swaps to `chest/open` until the player closes it.
 5. **The bed always works.** It may look dusty; it is never removed and never loses spawn.
-6. At most **25% of the house's solid wall tiles** (rounded down, minimum 0, maximum 6 on the starter 7×5) may be broken in a single raid. Further wall hits dent only. Doors and barricades are not in that cap (they are the intended path).
+6. At most **25% of the house's solid wall tiles** (rounded down, minimum 2 — one 2-tall hole — maximum 6, on the starter 5×3; at most 6 holes per raid, shared with player-built walls) may be broken in a single raid. Further wall hits dent only. Doors and barricades are not in that cap (they are the intended path).
 7. The house lot, the binding, and the world file are never deleted.
 
 ### 8.3 Rebuild help (on loss only)
@@ -222,8 +222,8 @@ Once per loss, a **rebuild crate** drops next to the scatter pile: **10 `wood` +
 
 Traders are never the *target* of a raid (`WORLD_CREATION.md` / `BIOMES_WORLDGEN.md`). They can help **defend the player's house**.
 
-- If a trader camp is within **80 tiles** of the lot, that trader (Squid: **Ashpack Peddler**, clips `idle` / `talk` / `shop_open` / `shop_loop`) leaves the stall at T−10 s and paths to the yard, preferring to stand behind a barricade or just inside a still-closed door.
-- During `warning` they play **`talk`** (a call-out). During `active` they play **`idle`** facing the nearest raider. There is **no defend clip yet** — do not fake a slash with `shop_open`. A follow-up ask for Squid is a `defend` or `cast` strip; until then, the help is a simple bolt VFX (Glass Bind colour `#cfe8ff`, no new card id) every **4.0 s** at the nearest raider in 8 tiles: **6** damage, no root.
+- If a trader camp is within **40 tiles** of the lot, that trader (Squid: **Ashpack Peddler**, clips `idle` / `talk` / `shop_open` / `shop_loop`) leaves the stall at T−10 s and paths to the yard, preferring to stand behind a barricade or just inside a still-closed door.
+- During `warning` they play **`talk`** (a call-out). During `active` they play **`idle`** facing the nearest raider. There is **no defend clip yet** — do not fake a slash with `shop_open`. A follow-up ask for Squid is a `defend` or `cast` strip; until then, the help is a simple bolt VFX (Glass Bind colour `#cfe8ff`, no new card id) every **4.0 s** at the nearest raider in 4 tiles: **6** damage, no root.
 - The trader has **80 HP**, uses world-tier HP, and is **downed** at 0 (kneels, still `idle` at a low playback rate), then invulnerable. They stand back up when the raid ends. They cannot die and cannot be pickpocketed mid-raid.
 - After a win they walk home and return to `shop_loop`. After a loss they drop the rebuild crate, then go home.
 
@@ -291,6 +291,6 @@ Extend the live `raids` bag; do not add a second save layer.
 3. **Stone door/wall art is not in `house_32`** (plank only). SFX for stone is ready. Use a tint / cutstone fill until Squid adds a stone set.
 4. **Trader has no defend clip** (`idle`, `talk`, `shop_open`, `shop_loop` only).
 5. `WORLD_CREATION.md` §3.9 still describes the old `900 / max(freq, 0.01)` bug; live `Saves` and `raids_enabled()` already hard-off at 0. This file follows live code.
-6. Incoming tiles are **32 px**; live `World.TILE` may still be 16 until that swap. Place defences in *tiles*, not pixels.
+6. Incoming tiles are **32 px**; live `World.TILE` is 32. Place defences in *tiles*, not pixels.
 7. Suggested Foley prefix for `defence_*` is not in `data/sfx.json` yet (`raid_` → UI already is).
 

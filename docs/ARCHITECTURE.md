@@ -11,11 +11,25 @@
 - `scripts/character/` CharacterData, HeroLayers (art loader + procedural fallback), PaperDoll.
 - `scripts/ui/` HUD, touch controls, creator, previews, UiKit. `scripts/save/saves.gd` all disk IO.
 - `data/` cards, enemies (+spawn tables), blocks, origins (+difficulties), creator_options, sfx.
-- `assets/player/` Squid's hero layers + palettes, `assets/tiles/` 32 px atlas (not wired, see Known gaps), `assets/sfx/` Beans's pack.
+- `assets/player/` Squid's hero layers + palettes, `assets/tiles/` 32 px terrain atlas (wired), `assets/house|stone|defences|ghost/` Squid's 32 px sets, `assets/sfx/` Beans's pack.
 
 ## World
-- 16 px tiles, 32×32-tile chunks, load radius 2 chunks, unload (4,3). Two TileMapLayers per chunk (fg collides, bg walls).
-- Generation is a pure function of `WorldSettings` (`GEN_VERSION` 3). Each subsystem has its own RNG stream:
+- **32 px tiles** (`World.TILE` 32, `LEGACY_TILE` 16), 16×16-tile chunks (512 px, same as before), load radius 2 chunks,
+  unload (4,3). Two TileMapLayers per chunk (fg collides, bg walls + the house's plank back wall).
+- **32 px port (Chaz):** everything set in pixels kept its pixel value (run 150, jump arc, hitboxes, spell px, arena framing
+  640×360 integer-scaled, no zoom/shake); everything set in tiles halved (worldgen bands, caves, structures, raid
+  distances, data `*_tiles`; `World.legacy_tiles()` converts cards.json's 16 px tile counts). World size keeps its pixels
+  (presets 300×100 / 500×130 / 800×160). Exceptions: JUMP_VELOCITY −335 → −360 (apex 59 → ~68 px so a full jump clears
+  2 tiles); natural tiles drop 2, placed tiles return 1; caves are post-passed so no tunnel is under 2 tiles.
+- **Tileset** (`TilesetBuilder`): source 0 = generated atlas from Squid's `riven_tiles_32` (ids → forest / cave / ore /
+  bg cells; leaves + ice still procedural). Sources 1 (`house_32`, plank) and 2 (`stone_32`): 1×1 wall pieces chosen by
+  the N1/E2/S4/W8 neighbour mask (README table), the lintel cell set by hand over a door / hole, and the hole cells from
+  each json's `hole_lookup` (`World.open_hole` sets both cells without re-running terrain; placing a tile back restores
+  wall). Cutstone draws as `stone_32` wall only when player-built or part of the house envelope.
+- **Saves v2** (`tile_px` 32, `holes`, `lintels`). A v1 (16 px) world migrates on load: size halves, each new cell takes
+  the majority of its 4 old edits (tie → air), built cells and defences halve + dedupe, the old door keeps its state,
+  starter bed / bench / windows are re-placed on the new 5×3 house, shop state rerolls.
+- Generation is a pure function of `WorldSettings` (`GEN_VERSION` 5). Each subsystem has its own RNG stream:
   `hash("seed|stream|GEN_VERSION")` → biomes, surface, soil, caves_a/b, caverns, ore, structures, nave, traders, bedrock.
   Changing one knob (e.g. ore) can't reshuffle the others (tested).
 - Order: biomes → surface → columns → caves → ore → decorate → **Embercantor nave** (mandatory) → traders → bedrock → spawn valley → **starter house** (mandatory).
@@ -43,7 +57,7 @@
 ## Enemy + boss art (Squid)
 - `CreatureArt` (scripts/entities/creature_art.gd) caches strips from `assets/enemies/<kind>/`, `assets/boss/<kind>/`,
   `assets/npc/<kind>/` (`<kind>.json`: frame size, pivot, fps, loop, `seg` windup/active/recovery frames, `tell_frame`).
-  Pivot = floor point; facing right, mirrored with a negative-width draw. Art is 1:1 px (hero density) on the 16 px grid.
+  Pivot = floor point; facing right, mirrored with a negative-width draw. Art is 1:1 px (hero density) on the 32 px grid.
 - Comfort: hit feedback is a 0.1 s warm tint `Color(1.25,1.1,1.0)` eased out (no white flash). Delayed-strike outline
   pulses at 1.2 Hz (alpha 0.75–1.0), steady when Settings.reduce_motion.
 
@@ -79,17 +93,18 @@
   HP; nothing above it is ever cut). West raiders hit the starter house's breachable 2-tile floor-level west column
   (`house.breach_col`, plank; promoted to a `plank_wall`/`stone_wall` piece at T0, counts toward the 25%/6 house cap, stone only
   dents on Standard/Hard), then walk in to the chest. **8 s sealed-path rule:** a hole-starter pressed against a wall the
-  player built (`world.built`, saved; ≥3 tiles tall so it can't be hopped, on the lot) runs the shared `path_blocked_s`; at 8 s
+  player built (`world.built`, saved; ≥2 tiles tall so it can't be hopped, on the lot, every cell player-placed or house — natural tiles are never cut) runs the shared `path_blocked_s`; at 8 s
   that wall's 2 floor tiles become a wall piece (player walls don't count toward the house cap). Short hop gaps (<0.5 s)
   don't reset the timer. Mining house walls is still deferred.
-- **Raid spawn planning (Chaz):** at T-30 `plan_raid()` path-checks surface tiles 12-20 out
-  from the lot on the picked side (`walk_path_ok`: climb <=2, drop <=30, 3 tiles headroom) and spawns
+- **Raid spawn planning (Chaz):** at T-30 `plan_raid()` path-checks surface tiles 6-10 out
+  from the lot on the picked side (`walk_path_ok`: climb <=1, drop <=15 tiles / 480 px, 2 tiles headroom) and spawns
   on the nearest reachable one; if none, it flips sides before the HUD arrow shows. If neither side
   has a path the raid is skipped (`skipped_raids`), `raid_count` still increments. No worldgen ramps or
-  digging. The west breach column is 3 tiles (48 px) so a Keywarden (28x36) fits.
-- **48 px openings (Chaz final):** the starter door is 3 tiles (RaidPiece doors are 1x3; placeholder art stretched
-  until Squid redraws at the picked tile size; older saves lose the plank above a 2-tile doorway on load). Holes
-  cut by the 8 s sealed-path rule are 3 floor-level tiles; the 25% / max 6 cap still counts house tiles only.
+  digging. The west breach column is 2 tiles (64 px) so a Keywarden (28x36) fits.
+- **64 px openings (32 px port):** the starter house is 5×3 (160×96 px; chest + bed inside, bench in the west yard), the
+  door is 2 tiles (RaidPiece doors 1x2, Squid's door art) under a plank lintel. Holes cut by the 8 s sealed-path rule
+  are 2 floor-level tiles. The 25% house-wall cap (min 2 = one column, max 6) counts house tiles only; separately at most
+  6 holes per raid (`holes_made`), house and player walls together.
   A skipped raid shows "The raiders couldn't find a way in." steady 3 s, then a 1 s fade; silent, no flash.
 - **Creature art mirroring:** west-facing art is drawn with a flipped `draw_set_transform` (a negative-width rect
   keeps its left edge, which drew west-facing enemies one frame width to the right of their bodies).
@@ -116,13 +131,13 @@
   No lightning/flash/camera. Standard/Hard: off.
 - **Downbeat** (cards.json from cards.proposed.json): arcane, cost 2, `tempo_slam` 16 dmg / 20 poise in a 32×28 front box,
   cue +1 charge. Taught by the Embercantor win (`NaveArena._on_won`, once).
-- UI art: Squid's 9-slice panels/buttons/tabs/rows (`assets/ui`) + 32 px icons (`assets/icons`; stone_wall uses Squid's `cutstone` per
-  the icons README HOLD alias). SFX: Beans pack 5 per its README — spell_downbeat_cast at cast start / _cue on the ±4 f card cue, shop_open/close/buy/sell,
+- UI art: Squid's 9-slice panels/buttons/tabs/rows (`assets/ui`) + 32 px icons (`assets/icons`; stone_wall has
+  Squid's own icon now). SFX: Beans pack 5 per its README — spell_downbeat_cast at cast start / _cue on the ±4 f card cue, shop_open/close/buy/sell,
   craft_succeed/fail, pack_up at hold end, pack_place on placement (incl. defences), `_stone` for stone/ward/lantern pieces,
   trader_bolt/hurt/downed (no death sound), clock_dusk once per dusk at 660. Menu plays `menu_loop` (−24 LUFS; m18 not shipped).
 - Ambience: second player `Sfx._wx` plays `weather_overcast_loop` (Loop on) at −7 dB × weather weight under the biome loop for
   both overcast and ash haze, so it cross-fades with the 20 s weather fades; off for Standard/Hard.
-- Not wired: `ghost/` placement ghosts (32 px tile-grid art — tile size undecided), house/defence/stone-door tile art (16 px placeholders stay).
+- Placement ghosts: the selected kit draws Squid's `ghost_*_32` (ok / blocked) at the G target cell on the lot (no lift anim yet).
 
 ## Audio
 Buses (`default_bus_layout.tres`): Master → SFX → Combat (→ Tells) | Spells | Foley | Voice | Boss; UI and Ambience are
@@ -141,4 +156,4 @@ hit-stop is animation-only. Framing is set by internal resolution (640×360), ne
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 223 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 242 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

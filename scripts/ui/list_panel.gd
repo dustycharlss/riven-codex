@@ -24,7 +24,7 @@ const PANEL := Vector2(360, 260)
 
 var skin := "shop"           # Squid's frame set: shop_* or bench_* (assets/ui)
 static var _ui: Dictionary = {}
-const ICON_ALIAS := {"cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit", "stone_wall": "cutstone"}
+const ICON_ALIAS := {"cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit"}   # stone_wall has its own icon (Squid, 32 px)
 
 static func ui_tex(name: String) -> Texture2D:
 	if not _ui.has(name):

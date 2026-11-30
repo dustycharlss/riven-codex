@@ -18,7 +18,7 @@ const FRICTION := 1800.0
 const GRAVITY := 950.0
 const FAST_FALL_MULT := 1.7
 const MAX_FALL := 430.0
-const JUMP_VELOCITY := -335.0
+const JUMP_VELOCITY := -360.0      # 32 px port: apex ~68 px so a full jump clears 2 tiles (was -335, apex 59)
 const JUMP_CUT := 0.45           # variable jump: release early -> short hop
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.10
@@ -29,7 +29,7 @@ const DODGE_IFRAMES := 0.20      # generous
 const DODGE_DEAD_TIME := 0.16    # short recovery so dodge isn't a free panic button
 const PARRY_WHIFF_TIME := 0.38   # mistimed parry = long stagger
 const MERCY_TIME := 0.5
-const MINE_REACH := 4.5          # tiles (mouse aim)
+const MINE_REACH := 2.25         # tiles (mouse aim): 72 px, same reach as the 16 px build
 # --- light string: [damage, startup, active, recovery, reach, knockback, poise] ---
 const STRING := [
 	[6.0, 0.05, 0.08, 0.16, 20.0, 15.0, 4.0],

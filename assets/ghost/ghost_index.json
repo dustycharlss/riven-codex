@@ -1,0 +1,37 @@
+{
+ "house": {
+  "source": "house/house_32.png",
+  "ok": "ghost_house_32.png",
+  "blocked": "ghost_house_32_blocked.png",
+  "index": "same as house/house_32.json",
+  "tiles": 54
+ },
+ "defences": {
+  "source": "defences/defences_32.png",
+  "ok": "ghost_defences_32.png",
+  "blocked": "ghost_defences_32_blocked.png",
+  "index": "same as defences/defences_32.json",
+  "tiles": 9
+ },
+ "stone": {
+  "source": "stone/stone_32.png",
+  "ok": "ghost_stone_32.png",
+  "blocked": "ghost_stone_32_blocked.png",
+  "index": "same as stone/stone_32.json",
+  "tiles": 42
+ },
+ "lift": {
+  "channel_s": 0.8,
+  "lift_px": [
+   0,
+   1,
+   2
+  ],
+  "lift_at_s": [
+   0.0,
+   0.27,
+   0.53
+  ],
+  "note": "piece y offset -0/-1/-2 px (whole px only), shadow alpha 0 -> 1 over the same 0.8 s; on release before 0.8 s snap back to 0 px"
+ }
+}

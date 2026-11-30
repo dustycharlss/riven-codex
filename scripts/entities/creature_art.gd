@@ -35,6 +35,31 @@ static func for_kind(kind: String) -> CreatureArt:
 	_cache[kind] = a
 	return a
 
+## Tallest opaque art above the floor pivot across `anims` (px), e.g. the Keywarden vs the 64 px door.
+static func max_art_height(kind: String, anims: Array) -> float:
+	var a := for_kind(kind)
+	if a == null:
+		return -1.0
+	var best := 0.0
+	for n: String in anims:
+		var t := a.texture(n)
+		if t == null:
+			continue
+		var img := t.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var top := -1
+		for y in mini(int(a.pivot.y), img.get_height()):
+			for x in img.get_width():
+				if img.get_pixel(x, y).a > 0.1:
+					top = y
+					break
+			if top >= 0:
+				break
+		if top >= 0:
+			best = maxf(best, a.pivot.y - float(top))
+	return best
+
 static var _glyphs: Dictionary = {}
 
 ## Cached: a texture drawn in _draw must outlive the frame (an unreferenced load() is freed and renders white).

@@ -1,0 +1,850 @@
+{
+ "tile_size": 32,
+ "columns": 8,
+ "rows": 7,
+ "note": "id order = list order. Multi-cell pieces use size_in_atlas and are placed on their bottom-left (floor) cell. peering = Godot terrain bits that are \"same terrain\" (set 0, mode Match Corners and Sides).",
+ "hole_lookup": {
+  "top": {
+   "0": [
+    0,
+    5
+   ],
+   "1": [
+    1,
+    5
+   ],
+   "2": [
+    2,
+    5
+   ],
+   "3": [
+    3,
+    5
+   ],
+   "8": [
+    4,
+    5
+   ],
+   "9": [
+    5,
+    5
+   ],
+   "10": [
+    6,
+    5
+   ],
+   "11": [
+    7,
+    5
+   ]
+  },
+  "bottom": {
+   "0": [
+    0,
+    6
+   ],
+   "4": [
+    1,
+    6
+   ],
+   "2": [
+    2,
+    6
+   ],
+   "6": [
+    3,
+    6
+   ],
+   "8": [
+    4,
+    6
+   ],
+   "12": [
+    5,
+    6
+   ],
+   "10": [
+    6,
+    6
+   ],
+   "14": [
+    7,
+    6
+   ]
+  }
+ },
+ "hole_mask_bits": {
+  "N": 1,
+  "E": 2,
+  "S": 4,
+  "W": 8
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "name": "stone_wall/fill_a",
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 1,
+   "name": "stone_wall/fill_b",
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "stone_wall/edge_n",
+   "atlas_coords": [
+    2,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 3,
+   "name": "stone_wall/edge_s",
+   "atlas_coords": [
+    3,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ]
+  },
+  {
+   "id": 4,
+   "name": "stone_wall/edge_w",
+   "atlas_coords": [
+    4,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "stone_wall/edge_e",
+   "atlas_coords": [
+    5,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "top_left_corner",
+    "bottom_left_corner"
+   ]
+  },
+  {
+   "id": 6,
+   "name": "stone_wall/outer_nw",
+   "atlas_coords": [
+    6,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "bottom_side",
+    "right_side",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "stone_wall/outer_ne",
+   "atlas_coords": [
+    7,
+    0
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "bottom_left_corner"
+   ]
+  },
+  {
+   "id": 8,
+   "name": "stone_wall/outer_sw",
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "right_side",
+    "top_right_corner"
+   ]
+  },
+  {
+   "id": 9,
+   "name": "stone_wall/outer_se",
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "left_side",
+    "top_left_corner"
+   ]
+  },
+  {
+   "id": 10,
+   "name": "stone_wall/inner_nw",
+   "atlas_coords": [
+    2,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 11,
+   "name": "stone_wall/inner_ne",
+   "atlas_coords": [
+    3,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 12,
+   "name": "stone_wall/inner_sw",
+   "atlas_coords": [
+    4,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_right_corner"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "stone_wall/inner_se",
+   "atlas_coords": [
+    5,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner"
+   ]
+  },
+  {
+   "id": 14,
+   "name": "stone_wall/col_top",
+   "atlas_coords": [
+    6,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": [
+    "bottom_side"
+   ]
+  },
+  {
+   "id": 15,
+   "name": "stone_wall/col_mid",
+   "atlas_coords": [
+    7,
+    1
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side",
+    "bottom_side"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "stone_wall/col_bot",
+   "atlas_coords": [
+    0,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": [
+    "top_side"
+   ]
+  },
+  {
+   "id": 17,
+   "name": "stone_wall/row_l",
+   "atlas_coords": [
+    1,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": [
+    "right_side"
+   ]
+  },
+  {
+   "id": 18,
+   "name": "stone_wall/row_mid",
+   "atlas_coords": [
+    2,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": [
+    "left_side",
+    "right_side"
+   ]
+  },
+  {
+   "id": 19,
+   "name": "stone_wall/row_r",
+   "atlas_coords": [
+    3,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": [
+    "left_side"
+   ]
+  },
+  {
+   "id": 20,
+   "name": "stone_wall/single",
+   "atlas_coords": [
+    4,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "thin piece (1-tile-thick wall)",
+   "terrain": "stone_wall",
+   "peering": []
+  },
+  {
+   "id": 21,
+   "name": "stone_wall/lintel_plank",
+   "atlas_coords": [
+    5,
+    2
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "goes directly above a 2-tall door or hole; also fine above a plank door"
+  },
+  {
+   "id": 22,
+   "name": "stone_door/closed",
+   "atlas_coords": [
+    0,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "full",
+   "note": "1x2; raid state 0; HP 140"
+  },
+  {
+   "id": 23,
+   "name": "stone_door/open",
+   "atlas_coords": [
+    1,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "none",
+   "note": "1x2; player-opened"
+  },
+  {
+   "id": 24,
+   "name": "stone_door/damaged",
+   "atlas_coords": [
+    2,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "full",
+   "note": "1x2; raid state 1 (<= 84 HP)"
+  },
+  {
+   "id": 25,
+   "name": "stone_door/broken",
+   "atlas_coords": [
+    3,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    2
+   ],
+   "collision": "none",
+   "note": "1x2; raid state 2: passable (Relentless only)"
+  },
+  {
+   "id": 26,
+   "name": "stone_hole/top_00",
+   "atlas_coords": [
+    0,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 0 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 0
+  },
+  {
+   "id": 27,
+   "name": "stone_hole/top_01",
+   "atlas_coords": [
+    1,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 1 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 1
+  },
+  {
+   "id": 28,
+   "name": "stone_hole/top_02",
+   "atlas_coords": [
+    2,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 2 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 2
+  },
+  {
+   "id": 29,
+   "name": "stone_hole/top_03",
+   "atlas_coords": [
+    3,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 3 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 3
+  },
+  {
+   "id": 30,
+   "name": "stone_hole/top_08",
+   "atlas_coords": [
+    4,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 8 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 8
+  },
+  {
+   "id": 31,
+   "name": "stone_hole/top_09",
+   "atlas_coords": [
+    5,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 9 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 9
+  },
+  {
+   "id": 32,
+   "name": "stone_hole/top_10",
+   "atlas_coords": [
+    6,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 10 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 10
+  },
+  {
+   "id": 33,
+   "name": "stone_hole/top_11",
+   "atlas_coords": [
+    7,
+    5
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole top cell; walled neighbours mask 11 (N1 E2 S4 W8)",
+   "hole_role": "top",
+   "hole_mask": 11
+  },
+  {
+   "id": 34,
+   "name": "stone_hole/bottom_00",
+   "atlas_coords": [
+    0,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 0 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 0
+  },
+  {
+   "id": 35,
+   "name": "stone_hole/bottom_04",
+   "atlas_coords": [
+    1,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 4 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 4
+  },
+  {
+   "id": 36,
+   "name": "stone_hole/bottom_02",
+   "atlas_coords": [
+    2,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 2 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 2
+  },
+  {
+   "id": 37,
+   "name": "stone_hole/bottom_06",
+   "atlas_coords": [
+    3,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 6 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 6
+  },
+  {
+   "id": 38,
+   "name": "stone_hole/bottom_08",
+   "atlas_coords": [
+    4,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 8 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 8
+  },
+  {
+   "id": 39,
+   "name": "stone_hole/bottom_12",
+   "atlas_coords": [
+    5,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 12 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 12
+  },
+  {
+   "id": 40,
+   "name": "stone_hole/bottom_10",
+   "atlas_coords": [
+    6,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 10 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 10
+  },
+  {
+   "id": 41,
+   "name": "stone_hole/bottom_14",
+   "atlas_coords": [
+    7,
+    6
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "raid hole bottom cell; walled neighbours mask 14 (N1 E2 S4 W8)",
+   "hole_role": "bottom",
+   "hole_mask": 14
+  }
+ ]
+}

@@ -3,7 +3,10 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 4   # 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec
+const GEN_VERSION := 5   # 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles
+## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
+## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
+const K := 2
 enum { AIR, DIRT, ASH_GRASS, STONE, CUTSTONE, TRUNK, LEAVES, EMBER_ORE, BEDROCK, ICE, PLANK, ASH_SOIL }
 enum Biome { ASHWOOD, CUTSTONE }
 const BIOME_NAMES := ["Ashwood", "Cutstone"]
@@ -19,8 +22,9 @@ var settings: WorldSettings
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
 const NAVE_CLEAR := 12
-const HOUSE_W := 7
-const HOUSE_H := 5
+const HOUSE_W := 5   # 160 x 96 px (16 px build: 7x5 = 112 x 80); interior 3 tiles: chest + 2-tile bed
+const HOUSE_H := 3   # walls 2 tiles (door height, 64 px) + plank roof
+const MIN_TUNNEL := 2   # cave air runs are at least 2 tiles (64 px) tall: the ~52 px hero fits
 
 func idx(x: int, y: int) -> int:
 	return y * width + x
@@ -36,7 +40,7 @@ func set_t(x: int, y: int, v: int) -> void:
 	tiles[y * width + x] = v
 
 ## Back-compat helper: classic settings at a given size.
-func generate(p_seed: int, w: int = 800, h: int = 220) -> void:
+func generate(p_seed: int, w: int = 400, h: int = 110) -> void:
 	var st := WorldSettings.make(p_seed)
 	st.width = w
 	st.height = h
@@ -57,6 +61,7 @@ func generate_with(st: WorldSettings) -> void:
 	_shape_surface()
 	_fill_columns()
 	_carve_caves()
+	_min_tunnel_height()
 	_place_ore()
 	_decorate(_rng("structures"))
 	_place_nave(_rng("nave"))          # mandatory, never scaled by structure density
@@ -64,6 +69,7 @@ func generate_with(st: WorldSettings) -> void:
 	_bedrock(_rng("bedrock"))
 	_make_spawn()
 	_place_house()                      # mandatory starter house, west of the spawn valley
+	_min_tunnel_height()                # again after structure fills (never touches floors / surface crust)
 
 func _rng(stream: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -87,8 +93,8 @@ func _place_biomes(rng: RandomNumberGenerator) -> void:
 	var x := 0
 	# spawn valley sits in the middle; make sure a band starts near it
 	while x < width:
-		var band := int(rng.randi_range(140, 230) * settings.biome_size * (width / 1000.0 if width < 1000 else 1.0))
-		band = maxi(band, 60)
+		var band := int(rng.randi_range(70, 115) * settings.biome_size * (width / 500.0 if width < 500 else 1.0))
+		band = maxi(band, 30)
 		for i in range(x, mini(x + band, width)):
 			biome[i] = current
 		x += band
@@ -101,32 +107,32 @@ func _shape_surface() -> void:
 	raw.resize(width)
 	var base := height * 0.32
 	for x in width:
-		var hgt := base + big.get_noise_1d(x) * 22.0
+		var hgt := base + big.get_noise_1d(x * K) * 22.0 / K
 		if biome[x] == Biome.ASHWOOD:
-			hgt += detail.get_noise_1d(x) * 3.0
+			hgt += detail.get_noise_1d(x * K) * 3.0 / K
 		else:
-			hgt = round(hgt / 3.0) * 3.0  # terraced ruined streets
+			hgt = round(hgt / 2.0) * 2.0  # terraced ruined streets (2-tile = 64 px steps)
 		raw[x] = hgt
 	# smooth biome seams
 	for x in width:
 		var acc := 0.0
 		var n := 0
-		for k in range(-3, 4):
+		for k in range(-2, 3):
 			var xi := clampi(x + k, 0, width - 1)
 			acc += raw[xi]
 			n += 1
 		var v := raw[x] if biome[x] == Biome.CUTSTONE and _is_inside_band(x) else acc / n
-		surface[x] = clampi(int(round(v)), 20, height - 60)
+		surface[x] = clampi(int(round(v)), 10, height - 30)
 
 func _is_inside_band(x: int) -> bool:
-	return x > 3 and x < width - 4 and biome[x - 4] == biome[x] and biome[x + 4] == biome[x]
+	return x > 1 and x < width - 2 and biome[x - 2] == biome[x] and biome[x + 2] == biome[x]
 
 func _fill_columns() -> void:
 	var dirt_n := _noise(_sseed("soil"), 0.08, 1)
 	for x in width:
 		var s := surface[x]
 		var b := biome[x]
-		var dirt_depth := 4 + int((dirt_n.get_noise_1d(x) + 1.0) * 2.0)
+		var dirt_depth := 2 + int((dirt_n.get_noise_1d(x * K) + 1.0))
 		for y in range(s, height):
 			var d := y - s
 			var t := STONE
@@ -134,9 +140,9 @@ func _fill_columns() -> void:
 				t = ASH_GRASS if b == Biome.ASHWOOD else CUTSTONE
 			elif d < dirt_depth:
 				if b == Biome.ASHWOOD:
-					t = ASH_SOIL if d < 2 else DIRT
+					t = ASH_SOIL if d < 1 else DIRT
 				else:
-					t = CUTSTONE if d < 2 else DIRT
+					t = CUTSTONE if d < 1 else DIRT
 			tiles[y * width + x] = t
 
 func _carve_caves() -> void:
@@ -151,31 +157,71 @@ func _carve_caves() -> void:
 	for y in height:
 		for x in width:
 			var depth := y - surface[x]
-			if depth < 3:
+			if depth < 2:
 				continue
 			var carve := false
-			var w1 := absf(worm.get_noise_2d(x, y * 1.6))
-			var w2 := absf(worm2.get_noise_2d(x * 1.3, y))
-			if depth > 8 and (w1 < t1 or w2 < t2):
+			var ox := x * K
+			var oy := y * K
+			var w1 := absf(worm.get_noise_2d(ox, oy * 1.6))
+			var w2 := absf(worm2.get_noise_2d(ox * 1.3, oy))
+			if depth > 4 and (w1 < t1 or w2 < t2):
 				carve = true
-			elif depth >= 3 and w1 < t_ent:  # occasional surface entrances
+			elif depth >= 2 and w1 < t_ent:  # occasional surface entrances
 				carve = true
-			if depth > 22 and blob.get_noise_2d(x, y) > t_blob:
+			if depth > 11 and blob.get_noise_2d(ox, oy) > t_blob:
 				carve = true
 			if carve:
 				tiles[y * width + x] = AIR
+
+## Tunnel height (Chaz 32 px port): no cave air run is a single tile tall. A 1-tall pocket is opened one
+## tile upward (or downward when the ceiling is the surface crust), so every cave passage is >= 64 px.
+func _min_tunnel_height() -> void:
+	for x in width:
+		var y := surface[x] + 2
+		while y < height - 3:
+			if tiles[y * width + x] != AIR:
+				y += 1
+				continue
+			var y1 := y
+			while y1 < height - 3 and tiles[y1 * width + x] == AIR:
+				y1 += 1
+			var run := y1 - y
+			if run < MIN_TUNNEL:
+				if y - 1 > surface[x] + 1:
+					tiles[(y - 1) * width + x] = AIR
+				elif y1 < height - 4:
+					tiles[y1 * width + x] = AIR
+					y1 += 1
+			y = y1
+
+## Shortest vertical air run below the crust (tests: >= MIN_TUNNEL).
+func min_cave_air_run() -> int:
+	var best := 999
+	for x in width:
+		var y := surface[x] + 2
+		while y < height - 3:
+			if tiles[y * width + x] != AIR:
+				y += 1
+				continue
+			var y1 := y
+			while y1 < height - 3 and tiles[y1 * width + x] == AIR:
+				y1 += 1
+			if y > surface[x] + 2 or tiles[(y - 1) * width + x] != AIR:
+				best = mini(best, y1 - y)
+			y = y1
+	return best
 
 func _place_ore() -> void:
 	var ore := _noise(_sseed("ore"), 0.12, 1)
 	var thr := clampf(0.62 + (1.0 - settings.ore_abundance) * 0.12, 0.35, 0.95)
 	for y in height:
 		for x in width:
-			if tiles[y * width + x] == STONE and y - surface[x] > 14 and ore.get_noise_2d(x, y) > thr:
+			if tiles[y * width + x] == STONE and y - surface[x] > 7 and ore.get_noise_2d(x * K, y * K) > thr:
 				tiles[y * width + x] = EMBER_ORE
 
 func _decorate(rng: RandomNumberGenerator) -> void:
-	var x := 4
-	while x < width - 4:
+	var x := 2
+	while x < width - 2:
 		var s := surface[x]
 		var flat := absi(surface[x - 1] - s) <= 1 and absi(surface[x + 1] - s) <= 1
 		if get_t(x, s) == AIR:
@@ -183,48 +229,50 @@ func _decorate(rng: RandomNumberGenerator) -> void:
 			continue
 		if biome[x] == Biome.ASHWOOD and flat:
 			_burnt_tree(rng, x, s)
-			x += _gap(rng, 6, 13)
+			x += _gap(rng, 3, 7)
 		elif biome[x] == Biome.CUTSTONE and flat:
 			if rng.randf() < 0.25 * settings.structure_density:
 				_ruin_wall(rng, x, s)
 				structures.append({"type": "ruin", "cell": Vector2i(x, s), "center_x": x})
-				x += _gap(rng, 14, 24)
+				x += _gap(rng, 7, 12)
 			else:
 				_pillar(rng, x, s)
-				x += _gap(rng, 8, 18)
+				x += _gap(rng, 4, 9)
 		else:
-			x += 2
+			x += 1
 
 func _gap(rng: RandomNumberGenerator, a: int, b: int) -> int:
 	var d := maxf(settings.structure_density, 0.05)
-	return maxi(2, int(rng.randi_range(a, b) / d))
+	return maxi(1, int(rng.randi_range(a, b) / d))
 
 ## Trader camps: a small plank shelter on flat surface ground, spread across the map.
 func _place_traders(rng: RandomNumberGenerator) -> void:
 	var n := settings.trader_count
 	for i in n:
 		var lo := int(width * (i + 0.5) / float(n + 1) + width * 0.25 / float(n + 1))
-		var x := clampi(lo + rng.randi_range(-30, 30), 10, width - 12)
+		var x := clampi(lo + rng.randi_range(-15, 15), 5, width - 6)
 		var tries := 0
-		while tries < 40 and (absi(x - int(width / 2.0)) < 20 or _near(x, "nave", NAVE_W / 2 + 8)):
-			x = clampi(x + 25, 10, width - 12)
+		while tries < 40 and (absi(x - int(width / 2.0)) < 10 or _near(x, "nave", nave_half_w() + 4)):
+			x = clampi(x + 12, 5, width - 6)
 			tries += 1
 		var s := surface[x]
-		for dx in range(-3, 4):
-			for dy in range(1, 6):
+		for dx in range(-2, 3):
+			for dy in range(1, 5):
 				set_t(x + dx, s - dy, AIR)
 			if get_t(x + dx, s) == AIR:
 				set_t(x + dx, s, DIRT)
-		for dy in range(1, 5):
-			set_t(x - 3, s - dy, PLANK)
-			set_t(x + 3, s - dy, PLANK)
-		for dx in range(-4, 5):
-			set_t(x + dx, s - 5, PLANK)
-		set_t(x - 3, s - 1, AIR)   # doorways
-		set_t(x - 3, s - 2, AIR)
-		set_t(x + 3, s - 1, AIR)
-		set_t(x + 3, s - 2, AIR)
-		structures.append({"type": "trader_camp", "cell": Vector2i(x, s - 1), "center_x": x})
+		for dy in range(1, 4):   # 5 x 4 shelter: 2-tile doorways each side under a plank lintel
+			set_t(x - 2, s - dy, PLANK)
+			set_t(x + 2, s - dy, PLANK)
+		for dx in range(-3, 4):
+			set_t(x + dx, s - 4, PLANK)
+		for dy in range(1, 3):
+			set_t(x - 2, s - dy, AIR)   # doorways
+			set_t(x + 2, s - dy, AIR)
+		structures.append({"type": "trader_camp", "cell": Vector2i(x, s - 1), "center_x": x, "lintels": [Vector2i(x - 2, s - 3), Vector2i(x + 2, s - 3)]})
+
+func nave_half_w() -> int:
+	return int((int(ArenaSpec.for_tile(World.TILE).inner_w) + 2) / 2.0)
 
 func find_structure(type: String) -> Dictionary:
 	for st in structures:
@@ -248,8 +296,8 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 	var cx := int(width / 2.0)
 	var best: Array = []
 	var best_score := -1
-	var x := cx + 60
-	while x < width - span - 6:
+	var x := cx + 30
+	while x < width - span - 3:
 		var cut := 0
 		for k in span:
 			if biome[x + k] == Biome.CUTSTONE:
@@ -259,22 +307,22 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 			best = [x]
 		elif cut == best_score and best.size() < 8:
 			best.append(x)
-		x += 4
+		x += 2
 	if best.is_empty():
-		best = [clampi(cx + 40, 6, width - span - 6)]
+		best = [clampi(cx + 20, 3, width - span - 3)]
 	var x0: int = best[rng.randi_range(0, best.size() - 1)]
 	var acc := 0
 	for k in span:
 		acc += surface[x0 + k]
-	var floor_y := clampi(int(round(acc / float(span))), clear + 4, height - 30)
+	var floor_y := clampi(int(round(acc / float(span))), clear + 2, height - 15)
 	for k in span:
 		var xx := x0 + k
-		for y in range(floor_y - clear - 3, floor_y):
+		for y in range(floor_y - clear - 2, floor_y):
 			set_t(xx, y, AIR)
-		for y in range(floor_y, floor_y + 4):   # solid flat floor, no pits
+		for y in range(floor_y, floor_y + 2):   # solid flat floor, no pits
 			set_t(xx, y, CUTSTONE)
-		var y2 := floor_y + 4
-		while y2 < height and get_t(xx, y2) == AIR and y2 < floor_y + 30:
+		var y2 := floor_y + 2
+		while y2 < height and get_t(xx, y2) == AIR and y2 < floor_y + 15:
 			set_t(xx, y2, STONE)
 			y2 += 1
 		surface[xx] = floor_y
@@ -293,16 +341,17 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
 		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
 
-## Starter house: 7x5 plank room, door facing east toward spawn, chest marker, bed cell. West wall: the 3 floor-level
-## tiles are the breachable column for raids from the west (Chaz option B); east raiders break the door.
+## Starter house: 5x3 plank room (160x96 px at 32 px tiles), 2-tile door facing east toward spawn under a plank
+## lintel, chest + bed inside, crafting bench in the west yard. West wall: the 2 floor-level tiles are the
+## breachable column for raids from the west (Chaz option B); east raiders break the door.
 func _place_house() -> void:
-	var s := spawn_cell.y + 2
-	var x0 := spawn_cell.x - 6 - HOUSE_W   # just west of the valley's mid 13 columns
-	for k in range(-1, HOUSE_W + 1):
+	var s := spawn_cell.y + 1
+	var x0 := spawn_cell.x - 3 - HOUSE_W   # just west of the spawn valley
+	for k in range(-4, HOUSE_W + 1):   # house + a 3-tile west yard for the crafting bench
 		var xx := x0 + k
-		for y in range(s - HOUSE_H - 4, s):
+		for y in range(s - HOUSE_H - 2, s):
 			set_t(xx, y, AIR)
-		for y in range(s, s + 3):
+		for y in range(s, s + 2):
 			var t := get_t(xx, y)
 			if t == AIR or t == TRUNK or t == LEAVES:
 				set_t(xx, y, DIRT)
@@ -312,36 +361,33 @@ func _place_house() -> void:
 		set_t(x0, s - dy, PLANK)
 		set_t(x0 + HOUSE_W - 1, s - dy, PLANK)
 	for k in HOUSE_W:
-		set_t(x0 + k, s - HOUSE_H, PLANK)   # plank roof
-	set_t(x0 + HOUSE_W - 1, s - 1, AIR)      # door, east
+		set_t(x0 + k, s - HOUSE_H, PLANK)   # plank roof (the plank above the 2-tile door)
+	set_t(x0 + HOUSE_W - 1, s - 1, AIR)      # door, east: 2 tiles (64 px)
 	set_t(x0 + HOUSE_W - 1, s - 2, AIR)
-	set_t(x0 + HOUSE_W - 1, s - 3, AIR)      # 3-tile (48 px) doorway, matches the west breach column
-	set_t(x0 + 1, s - 1, PLANK)              # "chest" marker (2 tiles) until a chest entity exists
-	set_t(x0 + 2, s - 1, PLANK)
-	structures.append({"type": "house", "cell": Vector2i(x0 + 3, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
-		"bed": Vector2i(x0 + 4, s - 1), "chest": Vector2i(x0 + 1, s - 1), "center_x": x0 + 3, "x0": x0, "w": HOUSE_W, "h": HOUSE_H, "floor": s,
-		"breach_col": [Vector2i(x0, s - 1), Vector2i(x0, s - 2), Vector2i(x0, s - 3)]})   # Chaz: breachable 3-tile (48 px) floor-level west column
+	structures.append({"type": "house", "cell": Vector2i(x0 + 2, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
+		"bed": Vector2i(x0 + 2, s - 1), "chest": Vector2i(x0 + 1, s - 1), "bench": Vector2i(x0 - 3, s - 1), "center_x": x0 + 2, "x0": x0, "w": HOUSE_W, "h": HOUSE_H, "floor": s,
+		"breach_col": [Vector2i(x0, s - 1), Vector2i(x0, s - 2)], "lintels": [Vector2i(x0 + HOUSE_W - 1, s - 3)]})   # Chaz: breachable 2-tile (64 px) floor-level west column
 
 func _burnt_tree(rng: RandomNumberGenerator, x: int, s: int) -> void:
-	var h := rng.randi_range(4, 8)
+	var h := rng.randi_range(2, 4)
 	for i in range(1, h + 1):
 		set_t(x, s - i, TRUNK)
 	var top := s - h
-	var r := rng.randi_range(1, 2)
+	var r := 1
 	for dy in range(-r, 1):
 		for dx in range(-r - 1, r + 2):
 			if rng.randf() < 0.72 and get_t(x + dx, top + dy) == AIR:
 				set_t(x + dx, top + dy, LEAVES)
 
 func _pillar(rng: RandomNumberGenerator, x: int, s: int) -> void:
-	var h := rng.randi_range(2, 6)
+	var h := rng.randi_range(1, 3)
 	for i in range(1, h + 1):
 		set_t(x, s - i, CUTSTONE)
 
 ## A broken hall: two walls and a partly collapsed roof you can jump onto.
 func _ruin_wall(rng: RandomNumberGenerator, x: int, s: int) -> void:
-	var w := rng.randi_range(7, 11)
-	var h := rng.randi_range(4, 6)
+	var w := rng.randi_range(4, 6)
+	var h := rng.randi_range(2, 3)
 	for i in range(1, h + 1):
 		set_t(x, s - i, CUTSTONE)
 		if rng.randf() < 0.85:
@@ -352,7 +398,7 @@ func _ruin_wall(rng: RandomNumberGenerator, x: int, s: int) -> void:
 
 func _bedrock(rng: RandomNumberGenerator) -> void:
 	for x in width:
-		var d := 2 + rng.randi_range(0, 2)
+		var d := 1 + rng.randi_range(0, 1)
 		for y in range(height - d, height):
 			tiles[y * width + x] = BEDROCK
 
@@ -360,15 +406,15 @@ func _make_spawn() -> void:
 	var cx := int(width / 2.0)
 	# flatten a small spawn valley and clear decoration
 	var s := surface[cx]
-	for x in range(cx - 6, cx + 7):
-		for y in range(s - 12, s):
+	for x in range(cx - 3, cx + 4):
+		for y in range(s - 6, s):
 			set_t(x, y, AIR)
-		for y in range(s, s + 3):
+		for y in range(s, s + 2):
 			if get_t(x, y) == AIR or get_t(x, y) == TRUNK or get_t(x, y) == LEAVES:
 				set_t(x, y, DIRT)
 		set_t(x, s, ASH_GRASS if biome[x] == Biome.ASHWOOD else CUTSTONE)
 		surface[x] = s
-	spawn_cell = Vector2i(cx, s - 2)
+	spawn_cell = Vector2i(cx, s - 1)
 
 func checksum() -> String:
 	var ctx := HashingContext.new()

@@ -1,6 +1,7 @@
 ## A house-raid structure: plank/stone door, barricade, ward totem, spike trap, or the house-core chest.
 ## HP states follow HOUSE_RAIDS.md: intact -> damaged (<= 60%) -> broken (0). No flash, no shake.
-## Art: placeholders drawn per TILE (house/defence art waits on the 32px tile decision).
+## Art: Squid's 32 px atlases (assets/house, assets/stone, assets/defences); states are atlas swaps, no flash.
+## A piece's node sits at the bottom-left of its foot cell, so 1x2 pieces draw upward from the floor cell.
 class_name RaidPiece
 extends StaticBody2D
 
@@ -34,18 +35,25 @@ static func def_for(k: String) -> Dictionary:
 		return c.defences[k]
 	return (c.get("structures", {}) as Dictionary).get(k, {})
 
+## Footprint in 32 px tiles: doors / totem / barricade / banner 1x2, bed + bench 2x1, the rest 1x1.
+static func size_for(k: String) -> Vector2i:
+	var st: Array = def_for("chest_core" if k == "chest" else k).get("size_tiles", [1, 1 if k == "spike_trap" else 2])
+	var sz := Vector2i(int(st[0]), int(st[1]))
+	if k.ends_with("_door"):
+		sz = Vector2i(1, 2)   # 64 px doorway at 32 px tiles (Chaz), Squid's 32x64 door
+	elif k in ["bed", "crafting_bench"]:
+		sz = Vector2i(2, 1)
+	elif k == "chest":
+		sz = Vector2i(1, 1)
+	elif k in FURNITURE or k.ends_with("_wall"):
+		sz = Vector2i(1, 2) if k == "banner" else Vector2i(1, 1)
+	return sz
+
 func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
 	kind = p_kind
 	cell = p_cell
 	def = def_for("chest_core" if kind == "chest" else kind)
-	var st: Array = def.get("size_tiles", [1, 1 if kind == "spike_trap" else 2])
-	size_tiles = Vector2i(int(st[0]), int(st[1]))
-	if is_door():
-		size_tiles = Vector2i(1, 3)   # 48 px doorway (Chaz); placeholder art stretches until the tile size is picked
-	elif kind in ["chest", "bed"]:
-		size_tiles = Vector2i(2, 1)
-	elif kind in FURNITURE or kind.ends_with("_wall"):
-		size_tiles = Vector2i(1, 1)
+	size_tiles = size_for(kind)
 	max_hp = float(def.get("hp", 1.0))
 	hp = max_hp
 	damaged_at = float(def.get("damaged_at", max_hp * 0.6))
@@ -245,9 +253,85 @@ func to_dict() -> Dictionary:
 		d["open"] = chest_open
 	return d
 
-# --- placeholder art (no house/defence atlas until the tile size is picked) ---
+# --- 32 px atlas art -----------------------------------------------------------------------------------------
+const SHEETS := {"house": "res://assets/house/house_32.png", "stone": "res://assets/stone/stone_32.png", "def": "res://assets/defences/defences_32.png"}
+## kind -> state -> [sheet, col, row]; size comes from size_tiles. Missing state falls back to "intact".
+const ART := {
+	"plank_door": {"intact": ["house", 0, 3], "open": ["house", 1, 3], "damaged": ["house", 2, 3], "broken": ["house", 3, 3]},
+	"stone_door": {"intact": ["stone", 0, 3], "open": ["stone", 1, 3], "damaged": ["stone", 2, 3], "broken": ["stone", 3, 3]},
+	"chest": {"closed": ["house", 3, 2], "open": ["house", 4, 2]},
+	"window": {"intact": ["house", 1, 2], "damaged": ["house", 1, 2], "broken": ["house", 2, 2]},
+	"wall_lantern": {"intact": ["house", 5, 2]},
+	"potted_fern": {"intact": ["house", 6, 2]},
+	"banner": {"intact": ["house", 4, 3]},
+	"bed": {"intact": ["house", 5, 3]},
+	"crafting_bench": {"intact": ["house", 5, 4]},
+	"spike_trap": {"intact": ["def", 0, 0], "damaged": ["def", 1, 0], "broken": ["def", 2, 0]},
+	"ward_totem": {"intact": ["def", 0, 1], "damaged": ["def", 1, 1], "broken": ["def", 2, 1]},
+	"barricade": {"intact": ["def", 3, 1], "damaged": ["def", 4, 1], "broken": ["def", 5, 1]},
+}
+static var _tex: Dictionary = {}
+## Squid's placement ghosts (assets/ghost): same cell layout as the source sheet, ok / blocked tint baked in.
+const GHOSTS := {"house": "res://assets/ghost/ghost_house_32", "stone": "res://assets/ghost/ghost_stone_32", "def": "res://assets/ghost/ghost_defences_32"}
+
+## [texture, region] of `k`'s placement ghost (ok or blocked), or [] if there is no art for it.
+static func ghost_region(k: String, ok: bool) -> Array:
+	var tbl: Dictionary = ART.get(k, {})
+	if tbl.is_empty():
+		return []
+	var a: Array = tbl.get("intact", tbl.values()[0])
+	var key := "ghost_%s_%s" % [a[0], "ok" if ok else "blocked"]
+	if not _tex.has(key):
+		var path := String(GHOSTS.get(String(a[0]), "")) + ("" if ok else "_blocked") + ".png"
+		_tex[key] = load(path) if ResourceLoader.exists(path) else null
+	var t: Texture2D = _tex[key]
+	if t == null:
+		return []
+	var T := World.TILE
+	var sz := size_for(k)
+	return [t, Rect2(int(a[1]) * T, int(a[2]) * T, sz.x * T, sz.y * T)]
+
+static func strip(path: String) -> Texture2D:
+	if not _tex.has(path):
+		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex[path]
+
+static func sheet(name: String) -> Texture2D:
+	if not _tex.has(name):
+		var path := String(SHEETS.get(name, ""))
+		_tex[name] = load(path) if path != "" and ResourceLoader.exists(path) else null
+	return _tex[name]
+
+## [texture, region] for this piece's current state, or [] (no art: draw the placeholder).
+func art_region() -> Array:
+	var tbl: Dictionary = ART.get(kind, {})
+	if tbl.is_empty():
+		return []
+	var st := state_name()
+	var a: Array = tbl.get(st, tbl.get("intact", tbl.values()[0]))
+	var t := sheet(String(a[0]))
+	if t == null:
+		return []
+	var T := World.TILE
+	return [t, Rect2(int(a[1]) * T, int(a[2]) * T, size_tiles.x * T, size_tiles.y * T)]
+
 func _draw() -> void:
 	if removed:
+		return
+	var ar := art_region()
+	if not ar.is_empty():
+		var rr := Rect2(Vector2(0, -size_tiles.y * World.TILE), Vector2(size_tiles) * World.TILE)
+		draw_texture_rect_region(ar[0], rr, ar[1])
+		if kind == "ward_totem" and raid_active and state_name() == "intact":   # calm 0.5 Hz breathing rune
+			var wt := strip("res://assets/defences/ward_totem_active.png")
+			if wt:
+				draw_texture_rect_region(wt, rr, Rect2((int(anim_t * 2.0) % 4) * 32, 0, 32, 64))
+		if kind == "spike_trap" and spike_frame() > 0:
+			var rise := strip("res://assets/defences/spike_trap_rise.png")
+			if rise:
+				draw_texture_rect_region(rise, rr, Rect2(spike_frame() * 32, 0, 32, 32))
+		if hp > 0.0 and hp < max_hp and max_hp > 1.0 and kind != "chest" and not (kind in FURNITURE):
+			draw_rect(Rect2(rr.position.x, rr.position.y - 4, rr.size.x * hp / max_hp, 2), Color("#e8c070"))
 		return
 	var r := Rect2(Vector2(0, -size_tiles.y * World.TILE), Vector2(size_tiles) * World.TILE)
 	var st := state_name()

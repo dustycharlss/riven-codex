@@ -27,7 +27,7 @@ func _physics_process(_d: float) -> void:
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					e.queue_free()
-				var e: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 3)
+				var e: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 2)
 				e.force_attack = "maul"
 				e.force_no_delay = true
 				p.deck.charge = 4.0
@@ -40,9 +40,9 @@ func _physics_process(_d: float) -> void:
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					e.queue_free()
-				var e: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 4)
+				var e: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 2)
 				e.force_attack = "tail_sweep"
-				var e2: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x - 4)
+				var e2: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x - 2)
 				e2.force_attack = "maul"
 			if frame == 64:
 				_save()
@@ -52,9 +52,9 @@ func _physics_process(_d: float) -> void:
 					e.queue_free()
 			if frame == 20:
 				var sx: int = main.world.gen.spawn_cell.x
-				var a: Enemy = main.spawn_enemy_at(sx + 5, "pitchurn")
-				var b: Enemy = main.spawn_enemy_at(sx - 4, "keywarden")
-				var c: Enemy = main.spawn_enemy_at(sx + 10, "glasschoir")
+				var a: Enemy = main.spawn_enemy_at(sx + 3, "pitchurn")
+				var b: Enemy = main.spawn_enemy_at(sx - 2, "keywarden")
+				var c: Enemy = main.spawn_enemy_at(sx + 5, "glasschoir")
 				for e in [a, b, c]:
 					e.set_meta("shot", true)
 			if frame == 60:
@@ -123,7 +123,7 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					e.queue_free()
 			if frame == 20:
-				var kw: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 3, "keywarden")
+				var kw: Enemy = main.spawn_enemy_at(main.world.gen.spawn_cell.x + 2, "keywarden")
 				kw.set_meta("shot", true)
 			if frame == 60:
 				for e in get_tree().get_nodes_in_group("enemies"):
@@ -151,24 +151,27 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
 						e.queue_free()
-				for x in range(dx + 1, dx + 12):
+				for x in range(dx + 1, dx + 17):   # flat east yard out to the raid spawn (lot + 6-10)
 					main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
-					for dy in range(1, 5):
+					for dy in range(1, 8):
 						main.world.set_tile(Vector2i(x, fl - dy), WorldGen.AIR)
 				p.global_position = World.cell_center(Vector2i(int(rd.house.center_x), fl - 2))
 				main.world.update_streaming(p.global_position, true)
 				main.camera.snap_to_target()
 			if frame == 10:
 				rd.place_defence("barricade", Vector2i(dx + 2, fl - 1), {}, false)
-				rd.place_defence("spike_trap", Vector2i(dx + 4, fl - 1), {}, false)
-				rd.place_defence("ward_totem", Vector2i(dx + 6, fl - 1), {}, false)
+				rd.place_defence("spike_trap", Vector2i(dx + 3, fl - 1), {}, false)
+				rd.place_defence("ward_totem", Vector2i(dx + 4, fl - 1), {}, false)
+				main.clock.clock_s = 700.0   # dusk: Standard raids hold through full day (clock arm)
+				main.clock.set_physics_process(false)
+				rd.force_side = "east"
 				rd.house_age_s = 9999.0
 				rd.grace_t = 0.0
 				rd.next_raid_in_s = 10.4
 			if frame == 60:
 				var k := 0
 				for e: Enemy in rd.raiders:
-					e.global_position = Vector2((dx + 9 + k * 2) * World.TILE, fl * World.TILE - e.SIZE.y * 0.5 - 1)
+					e.global_position = Vector2((dx + 6 + k * 1.2) * World.TILE, fl * World.TILE - e.SIZE.y * 0.5 - 1)
 					k += 1
 			if frame == 70 and shot == "raid_active":
 				rd.next_raid_in_s = 0.02
@@ -203,7 +206,7 @@ func _physics_process(_d: float) -> void:
 					var tn: Node2D = get_tree().get_first_node_in_group("traders")
 					p.global_position = tn.global_position + Vector2(-30, -14)
 				else:
-					p.global_position = World.cell_center(Vector2i(int(rd2.house.x0) + 5, int(rd2.house.floor) - 2))
+					p.global_position = World.cell_center(Vector2i(Vector2i(rd2.house.bench).x + 1, int(rd2.house.floor) - 2))
 				main.world.update_streaming(p.global_position, true)
 				main.camera.snap_to_target()
 			if frame == 40:
@@ -218,7 +221,7 @@ func _physics_process(_d: float) -> void:
 					panel.select(String(rs[1].id))
 			if frame == 70:
 				_save()
-		"breach":   # east night raid: the 3-tile (48 px) door is broken and a Keywarden walks in (16 px grid)
+		"breach":   # east night raid: the 2-tile (64 px) door is broken and a Keywarden walks in (32 px grid)
 			var rd3: RaidDirector = main.raids
 			var dx3: int = rd3.door.cell.x
 			var fl3 := int(rd3.house.floor)
@@ -226,9 +229,9 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
 						e.queue_free()
-				for x in range(dx3 + 1, dx3 + 12):
+				for x in range(dx3 + 1, dx3 + 17):
 					main.world.set_tile(Vector2i(x, fl3), WorldGen.STONE)
-					for dy in range(1, 5):
+					for dy in range(1, 8):
 						main.world.set_tile(Vector2i(x, fl3 - dy), WorldGen.AIR)
 				p.global_position = World.cell_center(Vector2i(int(rd3.house.x0) + 2, fl3 - 2))
 				p.facing = 1
@@ -243,7 +246,7 @@ func _physics_process(_d: float) -> void:
 			if frame == 20:
 				rd3.next_raid_in_s = 0.02
 			if frame == 30 and rd3.state == "active":
-				var kw3: Enemy = main.spawn_enemy_at(dx3 + 2, "keywarden")   # a Keywarden leads through the 48 px door
+				var kw3: Enemy = main.spawn_enemy_at(dx3 + 2, "keywarden")   # a Keywarden leads through the 64 px door
 				kw3.raider = true
 				kw3.raid = rd3
 				kw3.add_to_group("raiders")
@@ -251,7 +254,7 @@ func _physics_process(_d: float) -> void:
 				rd3.raiders.push_front(kw3)
 				var k := 0
 				for e: Enemy in rd3.raiders:
-					e.global_position = Vector2((dx3 + 1.5 + k * 2) * World.TILE, fl3 * World.TILE - e.SIZE.y * 0.5 - 1)
+					e.global_position = Vector2((dx3 + 1.5 + k * 1.2) * World.TILE, fl3 * World.TILE - e.SIZE.y * 0.5 - 1)
 					k += 1
 				rd3.door.take_damage(rd3.door.max_hp * 9.0)   # the door has given way (it keeps its own HP)
 			if frame == 98:   # the Keywarden is mid-doorway, walking in
@@ -264,11 +267,11 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
 						e.queue_free()
-				for x in range(x0w - 14, x0w):
+				for x in range(x0w - 17, x0w):   # flat west yard out to the raid spawn (lot - 6-10)
 					main.world.set_tile(Vector2i(x, flw), WorldGen.STONE)
-					for dy in range(1, 6):
+					for dy in range(1, 8):
 						main.world.set_tile(Vector2i(x, flw - dy), WorldGen.AIR)
-				p.global_position = World.cell_center(Vector2i(x0w + 5, flw - 2))
+				p.global_position = World.cell_center(Vector2i(x0w + 2, flw - 2))
 				p.facing = -1
 				main.world.update_streaming(p.global_position, true)
 				main.camera.snap_to_target()
@@ -281,7 +284,7 @@ func _physics_process(_d: float) -> void:
 			if frame == 20:
 				rw.next_raid_in_s = 0.02
 			if frame == 30:
-				var kw: Enemy = main.spawn_enemy_at(x0w - 2, "keywarden")   # a Keywarden leads: 36 px through the 48 px hole
+				var kw: Enemy = main.spawn_enemy_at(x0w - 2, "keywarden")   # a Keywarden leads: 36 px through the 64 px hole
 				kw.raider = true
 				kw.raid = rw
 				kw.add_to_group("raiders")
@@ -289,7 +292,7 @@ func _physics_process(_d: float) -> void:
 				rw.raiders.push_front(kw)
 				var k := 0
 				for e: Enemy in rw.raiders:
-					e.global_position = Vector2((x0w - 2 - k * 2) * World.TILE, flw * World.TILE - e.SIZE.y * 0.5 - 1)
+					e.global_position = Vector2((x0w - 1.5 - k * 1.2) * World.TILE, flw * World.TILE - e.SIZE.y * 0.5 - 1)
 					k += 1
 			if frame == 75 and rw.breach:
 				rw.breach.take_damage(rw.breach.max_hp * 2.0)   # the column gives way
@@ -317,7 +320,7 @@ func _physics_process(_d: float) -> void:
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					e.queue_free()
-				main.spawn_enemy_at(main.world.gen.spawn_cell.x + 2)
+				main.spawn_enemy_at(main.world.gen.spawn_cell.x + 1)
 				p.deck.charge = 5.0
 				p.deck.hand[0] = "downbeat"
 			if frame == 40:

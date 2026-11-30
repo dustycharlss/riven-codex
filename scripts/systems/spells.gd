@@ -66,10 +66,10 @@ static func _launch_heavy(p: Player, c: Dictionary, cue: bool) -> void:
 static func _ice_wall(p: Player, c: Dictionary, cue: bool) -> void:
 	var w := p.world
 	var feet := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
-	var col := feet.x + p.facing * 2
-	var height := int(c.height)
+	var col := feet.x + p.facing * World.legacy_tiles(2)
+	var height := World.legacy_tiles(float(c.height))   # cards.json is in 16 px tiles
 	var melt := float(c.cue_melt_after) if cue else float(c.melt_after)
-	var ledge_w := int(c.cue_ledge_width) if cue else int(c.ledge_width)
+	var ledge_w := World.legacy_tiles(float(c.cue_ledge_width) if cue else float(c.ledge_width))
 	var placed: Array[Vector2i] = []
 	for i in height:
 		var cell := Vector2i(col, feet.y - i)

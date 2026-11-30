@@ -1,0 +1,29 @@
+{
+ "spike_trap_rise": {
+  "fps": 20,
+  "frame": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "note": "once on trigger, hold frame 3 for the hit window (~0.3 s), play reversed to retract. Damage only on frames 2-3. No flash, no shake.",
+  "frames": 4
+ },
+ "ward_totem_active": {
+  "fps": 2,
+  "loop": true,
+  "frame": [
+   32,
+   64
+  ],
+  "pivot": [
+   16,
+   63
+  ],
+  "note": "calm breathing rune while a raid is active: 4 frames at 2 fps (one cycle per 2 s, about 0.5 Hz), at most one ramp step brighter. Idle outside raids: use the atlas tile (steady).",
+  "frames": 4
+ }
+}

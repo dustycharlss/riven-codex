@@ -157,14 +157,16 @@ func _after_world_ready(ms: int) -> void:
 	clock.clock_s = world.clock_s if world.clock_s >= 0.0 else 120.0
 	weather.setup(player.character.difficulty if player.character else "standard", st.seed_value)
 	var home := world.gen.find_structure("house")
-	if player.character and not home.is_empty() and (player.character.house == null or (player.character.house is Dictionary and (player.character.house as Dictionary).is_empty())):
+	var hb: Variant = player.character.house if player.character else null
+	var rebind := hb == null or (hb is Dictionary and ((hb as Dictionary).is_empty() or String((hb as Dictionary).get("world_id", "")) == st.world_id))
+	if player.character and not home.is_empty() and rebind:   # also re-points a 16 px binding at the 32 px door
 		player.character.bind_house(st.world_id, home.door)
 	world.update_streaming(player.global_position, true)
 	camera.set_world_limits(world.world_size_px())
 	camera.snap_to_target()
 	hud.seed_text = "%d · %s" % [st.seed_value, WorldSettings.TIER_NAMES[st.tier]]
 	if auto_spawn:
-		spawn_enemy_at(world.gen.spawn_cell.x + 14)
+		spawn_enemy_at(world.gen.spawn_cell.x + 7)
 	for stc in world.gen.structures:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
@@ -217,7 +219,7 @@ func spawn_enemy_at(x_cell: int, kind := "cinderhide") -> Enemy:
 	e.damage_mult = st.tier_damage_mult()
 	var sy := world.surface_y(x_cell)
 	var sz: Array = GameData.enemies.get(kind, {}).get("size", [22, 16])
-	e.position = World.cell_center(Vector2i(x_cell, sy - 1)) + Vector2(0, 8 - float(sz[1]) * 0.5 - 1)
+	e.position = World.cell_center(Vector2i(x_cell, sy - 1)) + Vector2(0, World.TILE * 0.5 - float(sz[1]) * 0.5 - 1)
 	add_child(e)
 	return e
 
@@ -270,22 +272,23 @@ func _maintain_enemies() -> void:
 	if near >= MAX_ENEMIES_NEAR:
 		return
 	var pc := World.to_cell(player.global_position).x
-	if absi(pc - world.gen.spawn_cell.x) < 6:
+	if absi(pc - world.gen.spawn_cell.x) < 3:
 		return   # keep the spawn valley quiet
 	var side := 1 if randf() < 0.5 else -1
-	var x := clampi(pc + side * randi_range(22, 32), 4, world.gen.width - 5)
+	var x := clampi(pc + side * randi_range(11, 16), 2, world.gen.width - 3)
 	if is_quiet(x):
 		return
 	spawn_enemy_at(x, pick_kind(world.gen.biome_at(x), randf()))
 
-## Quiet rules (BIOMES_WORLDGEN §4): spawn 6, house door 12, trader door 8, nave door 20.
+## Quiet rules (BIOMES_WORLDGEN §4, in 16 px tiles: spawn 6, house door 12, trader door 8, nave door 20) —
+## halved at 32 px so the quiet zones keep their pixel size.
 func is_quiet(x: int) -> bool:
-	if absi(x - world.gen.spawn_cell.x) < 6:
+	if absi(x - world.gen.spawn_cell.x) < 3:
 		return true
 	var nv := world.gen.find_structure("nave")
-	if not nv.is_empty() and x > int(nv.x0) - 20 and x < int(nv.x1) + 20:
-		return true   # the nave and 20 tiles around its doors stay quiet
-	var radii := {"house": 12, "trader_camp": 8, "nave": 20}
+	if not nv.is_empty() and x > int(nv.x0) - 10 and x < int(nv.x1) + 10:
+		return true   # the nave and 320 px around its doors stay quiet
+	var radii := {"house": 6, "trader_camp": 4, "nave": 10}
 	for stc in world.gen.structures:
 		if radii.has(stc.type):
 			var door: Vector2i = stc.get("door", stc.cell)
