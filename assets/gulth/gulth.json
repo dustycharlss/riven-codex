@@ -1,9 +1,10 @@
 {
- "note": "Gulth batch 2026-11-30 (Chaz 11:40). No \"gulth\" id existed in the codex (read only: data/*, gear.json, shop / list_panel / hud / drop / raid_piece); the live currency id is ash_coin. New ids: gulth, gulth_pile, hud_gulth_16 / _12, chest_cutstone / chest_ashwood / chest_frost. tab_sell reuses the live tab icon id. region = [x, y, w, h] px in file; pivot px inside one frame. Filter nearest. Nothing above 246; no _e (every glint is a painted, steady pixel).",
+ "note": "Gulth batch 2026-11-30 (Chaz 11:40). Codex ids (read only): the currency item id stays ash_coin, shown as \"Gulth\" (scripts/systems/gulth.gd Gulth.ID / NAME, commit 749aeac), so every coin piece carries item_id ash_coin; the art ids / file names are the ones gulth.gd already loads (Gulth.ICON / HUD16 / HUD12 / PICKUP / CHESTS, CHEST_ROW cutstone 0 / ashwood 1 / frost 2). Biome ids from world_gen / render_fx. tab_sell and tab_buy reuse the live tab icon ids. region = [x, y, w, h] px in file; pivot px inside one frame. Filter nearest. Nothing above 246; no _e (every glint is a painted, steady pixel).",
  "res_root": "res://assets/gulth/",
  "pieces": [
   {
    "id": "gulth",
+   "item_id": "ash_coin",
    "kind": "world_pickup",
    "name": "Gulth (world pickup)",
    "file": "world/gulth_pickup_16.png",
@@ -53,10 +54,12 @@
     8
    ],
    "still_frame": 0,
+   "in_game": "still: frame 0 only (Fern, comfort); the strip is kept for a later motion option",
    "note": "Replaces drop.gd's 6x6 square for item \"gulth\": centre pivot (the drop bobs around it). 0 face, 1 three-quarter, 2 near edge-on; ping-pong at 6 fps (0.67 s a turn). Same glint pixel value in every frame; mean brightness per coin pixel within 5% across frames (QA.txt). Reduce-motion: show still_frame only."
   },
   {
    "id": "gulth_pile",
+   "item_id": "ash_coin",
    "kind": "world_pickup",
    "name": "Gulth pile (big drop)",
    "file": "world/gulth_pile_32.png",
@@ -78,6 +81,7 @@
   },
   {
    "id": "gulth",
+   "item_id": "ash_coin",
    "kind": "icon",
    "name": "Gulth",
    "file": "icons/icons_gulth_32.png",
@@ -161,6 +165,30 @@
     16
    ],
    "note": "Same id as the live tab_sell (list_panel icon_tex(\"tab_\" + t)); sits at x 6..38 in shop_tab_idle / _active / _hover."
+  },
+  {
+   "id": "tab_buy",
+   "kind": "ui_icon",
+   "name": "Buy tab icon",
+   "file": "icons/icons_gulth_32.png",
+   "single": "icons/single/tab_buy.png",
+   "normal": "icons/icons_gulth_32_n.png",
+   "single_normal": "icons/single/tab_buy_n.png",
+   "emissive": null,
+   "region": [
+    64,
+    0,
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    16
+   ],
+   "live": "res://assets/icons/tab_buy.png (icons_32 (6,2)), 32x32; original backed up in _pre_refine_backup/gulth_tab_buy/",
+   "note": "Pair of tab_sell: same pouch, the gulth tips IN, brass down-arrow. Wire like tab_sell: ICON_ALIAS[\"tab_buy\"] = \"res://assets/gulth/icons/single/tab_buy.png\"."
   },
   {
    "id": "chest_cutstone",

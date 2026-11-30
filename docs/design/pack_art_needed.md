@@ -19,4 +19,4 @@ Steady states only (no pulse), nothing above 246 per channel, as with the rest o
    in; the coin drop and HUD counter are drawn (gold disc, darker rim, one fixed glint pixel).
 9. **Chests, closed / open, 2 biome variants**: the house chest cells of `house_32.png` (col 3 / 4, row 2) stand in
    for every biome (`WorldChest._draw`).
-10. **Sell tab icon**: Squid's existing `tab_sell` is used.
+10. **Sell tab icon**: landed with a matching Buy icon (`tab_buy`, landed just after 12:08 CST); both wired via ListPanel.ICON_ALIAS.

@@ -1,15 +1,16 @@
-colour PNGs: 8, with a pixel > 246: 0 []
+colour PNGs: 9, with a pixel > 246: 0 []
 _e masks: 0 (none wanted: every glint is a steady painted pixel)
 semi-transparent pixels: 0 files [] (wanted 0: hard pixel edges)
-manifest: 12 pieces, every file / region / normal checked
+manifest: 13 pieces, every file / region / normal checked
 spin: mean lum per coin px [161.2, 153.1, 162.2] (max deviation 3.6%, limit 5%), peak [227.7, 227.7, 227.7], coin px [92, 78, 64], glint px [1, 1, 1], centre x [7.5, 8.0, 8.0], bottom row [14, 14, 14]
   ping-pong 0 1 2 1 at 6 fps: total light per frame [15585, 12639, 11104]; neighbours in the loop never differ by more than 15% of the face area (no frame jumps straight from full face to edge)
-icons: gulth, tab_sell keep the 1 px clear border
+icons: gulth, tab_sell, tab_buy keep the 1 px clear border
+tab_buy: 32x32 (live tab_buy 32x32), 198 px differ from tab_sell (pair, not a copy); _n (32, 32)
 hud_gulth_12: 12x12, outer ring all ink: True
 hud_gulth_16: 16x16, outer ring all ink: True
 chest_cutstone: bottom row closed/open [31, 31], body x-span [(1, 30), (1, 30)], closed one-way top y 10 (polygon [-13, -6, 13, -6, 13, -2, -13, -2]), open collision none
 chest_ashwood: bottom row closed/open [31, 31], body x-span [(2, 29), (2, 29)], closed one-way top y 7 (polygon [-13, -9, 13, -9, 13, -5, -13, -5]), open collision none
 chest_frost: bottom row closed/open [31, 31], body x-span [(2, 29), (2, 29)], closed one-way top y 7 (polygon [-13, -9, 13, -9, 13, -5, -13, -5]), open collision none
 chests_32.tres: 3 one-way polygons (want 3)
-phone weight: 12 PNGs, 15.4 KB on disk, 12432 colour px (49 KB as RGBA8 in VRAM, x2 with normals); the spin is 3 tiny frames, no shader, no particles, no _e
+phone weight: 14 PNGs, 18.1 KB on disk, 14480 colour px (57 KB as RGBA8 in VRAM, x2 with normals); the spin is 3 tiny frames, no shader, no particles, no _e
 TOTAL PROBLEMS 0

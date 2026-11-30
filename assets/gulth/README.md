@@ -7,11 +7,12 @@ flashes, strobes or pulses. Phone-light: a dozen small PNGs, ~15 KB on disk in t
 `gulth.json` lists every piece with id, file, region, pivot, frames and fps. `QA.txt` = `tools/gulth_qa.py`.
 
 ## Ids (codex read only)
-No `gulth` id exists yet in `data/*`, `gear.json`, `shop.gd`, `list_panel.gd`, `hud.gd`, `drop.gd` or `raid_piece.gd`; the live
-currency is `ash_coin` (shop, drops, prices, bench / anvil costs). New ids: `gulth` (item), `gulth_pile` (big-drop sprite),
-`hud_gulth_16` / `hud_gulth_12`, `chest_cutstone` / `chest_ashwood` / `chest_frost` (biome ids from `world_gen` /
-`render_fx`). `tab_sell` is the live Sell tab icon id. Whether gulth sits beside ash_coin or replaces it is Fern's call;
-the art drops in either way (for a straight swap, `icon_tex("ash_coin")` -> `gulth` in list_panel and the 16 px HUD coin).
+At 11:40 the codex had no `gulth` id; Fern's commit 749aeac (11:51) added `Gulth` (`scripts/systems/gulth.gd`): the item
+id **stays `ash_coin`** and the player reads "Gulth". So every coin piece here carries `item_id: "ash_coin"`; the file
+names are exactly the paths `gulth.gd` loads (`Gulth.ICON`, `HUD16`, `HUD12`, `PICKUP`, `CHESTS`) and the chest rows match
+`Gulth.CHEST_ROW` (cutstone 0, ashwood 1, frost 2) and `WorldChest` (col 0 closed, col 1 open). `tab_sell` is the live Sell
+tab icon id. Fern's working tree shows the world coin as its still face only (`still_frame` 0); the spin strip stays here
+for a later motion option.
 
 ## The stamp
 The "riven mark": a small embossed lozenge, lit on its upper-left run and shaded on the lower-right, inside a raised rim
@@ -20,14 +21,15 @@ with a ring of 12 beads on the 32 px icon. Original; it copies no real-world coi
 ## 1. Gulth coin
 | file | size | frames / fps | pivot | use |
 |---|---|---|---|---|
-| `world/gulth_pickup_16.png` (+ `_n`) | 48x16 | 3, 6 fps, ping-pong 0 1 2 1 | (8, 8) | world drop (drop.gd draws centred on the node) |
+| `world/gulth_pickup_16.png` (+ `_n`) | 48x16 | **frame 0 = the still coin (in game)**; 3-frame spin kept, unused | (8, 8) | world drop: draw region (0, 0, 16, 16) only |
 | `icons/single/gulth.png` (= `icons/icons_gulth_32.png` cell 0, + `_n`) | 32x32 | 1 | (16, 16) | pack / hotbar / shop rows |
 | `hud/hud_gulth_16.png` | 16x16 | 1 | (8, 8) | list_panel 16x16 coin slot, HUD counters |
 | `hud/hud_gulth_12.png` | 12x12 | 1 | (6, 6) | inline with 8 px HUD text |
 
-Spin: 0 face, 1 three-quarter, 2 near edge-on (widths 11 / 9 / 6 px, kept close so the total light changes gently). The
-glint is the same pixel value in all frames; mean brightness per coin pixel stays within 5% (QA.txt). For a
-reduce-motion setting show frame 0 only (`still_frame`).
+**In game the coin is still: frame 0 (region 0, 0, 16, 16), the face-on coin, is THE world coin** (`still_frame: 0`; Fern
+keeps coins still for comfort, and `drop.gd` draws only that region). Frames 1-2 are a spare spin (0 face, 1 three-quarter,
+2 near edge-on; ping-pong 0 1 2 1 at 6 fps) kept only for a possible later motion option; nothing uses them. Its glint is
+the same pixel in every frame and mean brightness per coin pixel stays within 5% (QA.txt) should it ever be used.
 
 ## 2. Coin pile: `world/gulth_pile_32.png` (+ `_n`)
 32x32, one still sprite, pivot (16, 31) bottom centre on the floor. Coins in staggered courses, a crowning coin, two
@@ -45,10 +47,16 @@ footprint, so swapping state never shifts the chest. **Closed: one-way top** on 
 .tres, at the lid's top row). **Open: no collision** (lid up), the same as the house chest. The house-core chest in
 house_32 is untouched. The .tres paths are `res://assets/gulth/chests/`.
 
-## 4. Sell tab: `icons/single/tab_sell.png` (= `icons/icons_gulth_32.png` cell 1)
-32x32 for the live `tab_sell` slot (x 6..38 in `shop_tab_idle` / `_active` / `_hover`): a cream canvas pouch tied with a
-brass cord, one gulth lifting out, a cream up-arrow (up = out of your pack, as in the live icon). Plum / brass / cream from
-`tools/ui_lib.py`. `tab_buy` is unchanged (ask if you want a matching Buy icon).
+## 4. Trader tabs: `icons/single/tab_sell.png`, `icons/single/tab_buy.png` (= `icons/icons_gulth_32.png` cells 1, 2)
+32x32 for the live `tab_sell` / `tab_buy` slots (x 6..38 in `shop_tab_idle` / `_active` / `_hover`), a matched pair in the
+plum / brass / cream style (`tools/ui_lib.py`): the same cream canvas pouch with a brass cord in both.
+- **Sell**: one gulth lifting OUT of the open mouth, face-on, with a **cream up-arrow** (out of your pack).
+- **Buy**: one gulth tipping IN edge-first, half in the mouth, with a **brass down-arrow** (into your pack).
+Direction, coin pose and arrow colour all differ, so they read apart even at a glance or in greyscale (the brass arrow
+is darker than the cream one). `_n`: `icons/icons_gulth_32_n.png` (all three cells) and `icons/single/tab_buy_n.png`.
+The live `tab_buy` (`res://assets/icons/tab_buy.png`, icons_32 cell (6,2), 32x32) is backed up, untouched, in
+`_pre_refine_backup/gulth_tab_buy/codex_live/`. To wire it like tab_sell: `ICON_ALIAS["tab_buy"] =
+"res://assets/gulth/icons/single/tab_buy.png"` in list_panel.gd (or copy it over `assets/icons/tab_buy.png`).
 
 ## Checks
 `tools/gulth_qa.py` (QA.txt) and `tools/gulth_godot.sh <codex>` (Godot 4.7.2 on a scratch copy of the codex: import,

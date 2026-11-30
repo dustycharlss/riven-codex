@@ -41,7 +41,7 @@ var coin_header := false   # shop: the header is the coin count, shown in the ri
 
 var skin := "shop"           # Squid's frame set: shop_* or bench_* (assets/ui)
 static var _ui: Dictionary = {}
-const ICON_ALIAS := {"ash_coin": "res://assets/gulth/icons/single/gulth.png", "tab_sell": "res://assets/gulth/icons/single/tab_sell.png", "torch": "torch_wall", "cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit"}   # stone_wall has its own icon (Squid, 32 px)
+const ICON_ALIAS := {"ash_coin": "res://assets/gulth/icons/single/gulth.png", "tab_sell": "res://assets/gulth/icons/single/tab_sell.png", "tab_buy": "res://assets/gulth/icons/single/tab_buy.png", "torch": "torch_wall", "cinder_snap": "ember_page", "gale_lift": "gale_page", "glass_bind": "glass_page", "stone_door": "stone_door_kit"}   # stone_wall has its own icon (Squid, 32 px)
 
 static func ui_tex(name: String) -> Texture2D:
 	if not _ui.has(name):

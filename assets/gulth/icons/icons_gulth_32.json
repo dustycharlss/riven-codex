@@ -1,6 +1,6 @@
 {
  "tile_size": 32,
- "columns": 2,
+ "columns": 3,
  "rows": 1,
  "atlas": "icons_gulth_32.png",
  "normal": "icons_gulth_32_n.png",
@@ -35,6 +35,21 @@
     32
    ],
    "note": "shop Sell tab icon (list_panel loads icon_tex(\"tab_sell\"))"
+  },
+  {
+   "id": "tab_buy",
+   "group": "ui",
+   "atlas_coords": [
+    2,
+    0
+   ],
+   "region": [
+    64,
+    0,
+    32,
+    32
+   ],
+   "note": "shop Buy tab icon, pair of tab_sell (live: res://assets/icons/tab_buy.png, icons_32 (6,2))"
   }
  ]
 }

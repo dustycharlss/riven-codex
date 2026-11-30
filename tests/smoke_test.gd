@@ -5607,11 +5607,15 @@ func _comfort_text_tests(p: Player) -> void:
 	# --- Squid's Gulth art in place (copied into assets/gulth; incoming untouched)
 	var ic := ListPanel.icon_tex("ash_coin")
 	var ts := ListPanel.icon_tex("tab_sell")
-	var art_ok: bool = ic != null and ic.resource_path.contains("assets/gulth/") and ts != null and ts.resource_path.contains("assets/gulth/") and Gulth.tex(Gulth.PICKUP) != null and Gulth.tex(Gulth.CHESTS) != null and Gulth.tex(Gulth.HUD12) != null and Gulth.tex(Gulth.HUD16) != null
+	var tb := ListPanel.icon_tex("tab_buy")
+	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gulth/icons/icons_gulth_32.png"))
+	var buy1 := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gulth/icons/single/tab_buy.png"))
+	var sheet_ok: bool = sheet != null and sheet.get_size() == Vector2i(96, 32) and buy1 != null and sheet.get_region(Rect2i(64, 0, 32, 32)).get_data() == buy1.get_data()
+	var art_ok: bool = ic != null and ic.resource_path.contains("assets/gulth/") and ts != null and ts.resource_path.contains("assets/gulth/") and tb != null and tb.resource_path.contains("assets/gulth/") and sheet_ok and Gulth.tex(Gulth.PICKUP) != null and Gulth.tex(Gulth.CHESTS) != null and Gulth.tex(Gulth.HUD12) != null and Gulth.tex(Gulth.HUD16) != null
 	var dsrc := FileAccess.get_file_as_string("res://scripts/entities/drop.gd")
 	var still_ok := dsrc.contains("Rect2(0, 0, 16, 16)") and not dsrc.contains("Gulth.PICKUP, age")
 	var rows_ok: bool = Gulth.CHEST_ROW.get("cutstone") == 0 and Gulth.CHEST_ROW.get("ashwood") == 1 and Gulth.CHEST_ROW.get("frost") == 2
-	check("Gulth art: Squid's coin icon / 16 + 12 px HUD coins / Sell tab icon / biome chests are wired from assets/gulth; the world coin shows its still face only (no spin)", art_ok and still_ok and rows_ok, "%s %s %s" % [art_ok, still_ok, rows_ok])
+	check("Gulth art: Squid's coin icon / 16 + 12 px HUD coins / matched Buy + Sell tab icons (icons_gulth_32 is 96x32: coin / Sell / Buy) / biome chests are wired from assets/gulth; the world coin shows its still face only (no spin)", art_ok and still_ok and rows_ok, "%s %s %s" % [art_ok, still_ok, rows_ok])
 	# --- Chaz 11:54: a v7-or-older world says "Chests appear in new worlds." once, steadily, and remembers it
 	var w: World = main.world
 	var keep_v: int = w.gen.settings.gen_version
