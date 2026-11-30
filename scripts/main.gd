@@ -112,7 +112,8 @@ func _ready() -> void:
 		start_world(Session.world_settings)
 
 	if args.has("shot"):
-		var d: Node = preload("res://tools/shot_director.gd").new()
+		# load(), not preload(): tools/ is excluded from exports, and a preload made the web build fail to parse main.gd
+		var d: Node = (load("res://tools/shot_director.gd") as GDScript).new()
 		d.main = self
 		d.shot = String(args.shot)
 		d.out_path = String(args.get("out", "user://shot.png"))

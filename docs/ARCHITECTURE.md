@@ -180,4 +180,4 @@ Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision p
 0.15 comes from `blocks.json`. The starter house back wall uses `stone_32` backwall art once most of its walls are stone.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 285 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 286 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

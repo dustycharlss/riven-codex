@@ -197,6 +197,23 @@ func _run() -> void:
 	check("nave + house never omitted (structures 0)", not harsh.find_structure("nave").is_empty() and not harsh.find_structure("house").is_empty())
 	check("tier multipliers fixed by world", WorldSettings.make(1, "Small", "Classic", WorldSettings.Tier.WILD).tier_hp_mult() > 1.0)
 
+	# exports exclude docs/ tools/ tests/ (export_presets.cfg): game scripts must never preload from them
+	var bad_preloads: Array = []
+	var dirs: Array = ["res://scripts"]
+	while not dirs.is_empty():
+		var dpath: String = dirs.pop_back()
+		var da := DirAccess.open(dpath)
+		if da == null:
+			continue
+		for sub in da.get_directories():
+			dirs.append(dpath + "/" + sub)
+		for fn in da.get_files():
+			if fn.ends_with(".gd"):
+				var src_txt := FileAccess.get_file_as_string(dpath + "/" + fn)
+				for ex in ["tools/", "tests/", "docs/"]:
+					if src_txt.contains('preload("res://' + ex):
+						bad_preloads.append(fn)
+	check("export safety: no game script preloads from docs/ tools/ tests/ (excluded from the web build)", bad_preloads.is_empty(), str(bad_preloads))
 	# --- boot the real game ---
 	main = load("res://scenes/main.tscn").instantiate()
 	main.auto_spawn = false
