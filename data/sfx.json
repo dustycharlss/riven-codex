@@ -1,5 +1,5 @@
 {
- "_doc": "SFX events -> files in res://assets/sfx/ (Beans packs 1+2, CC0). Variations _01.._03 random, no immediate repeat. Unlisted names play the file base directly, bus by prefix_buses. Buses: Master -> SFX -> (Combat -> Tells, Spells, Foley, Voice, Boss); Master -> UI; Master -> Ambience. Nothing ducks Tells (no sidechain anywhere yet); if ducking is added later, exclude Tells.",
+ "_doc": "SFX events -> files in res://assets/sfx/ (Beans packs 1-6, CC0; 252 files credited in assets/sfx/credits.json). Variations _01.._03 random, no immediate repeat. Unlisted names play the file base directly, bus by prefix_buses. Buses: Master -> SFX -> (Combat -> Tells, Spells, Foley, Voice, Boss); Master -> UI; Master -> Ambience. Nothing ducks Tells (no sidechain anywhere yet); if ducking is added later, exclude Tells.",
  "events": {
   "hit_light": {
    "base": "hit_light",
@@ -151,6 +151,63 @@
    "bus": "Foley",
    "gain_db": 0.0,
    "cooldown_ms": 1800
+  },
+  "torch_place": {
+   "base": "torch_place",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "candle_place": {
+   "base": "candle_place",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "backwall_place_wood": {
+   "base": "backwall_place_wood",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "backwall_place_stone": {
+   "base": "backwall_place_stone",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "backwall_remove_wood": {
+   "base": "backwall_remove_wood",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "backwall_remove_stone": {
+   "base": "backwall_remove_stone",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "room_valid": {
+   "base": "room_valid",
+   "bus": "UI",
+   "gain_db": 0.0
+  },
+  "footstep_ice": {
+   "base": "footstep_ice",
+   "bus": "Foley",
+   "gain_db": 0.0,
+   "cooldown_ms": 120
+  },
+  "thin_ice_crack": {
+   "base": "thin_ice_crack",
+   "bus": "Foley",
+   "gain_db": 0.0,
+   "cooldown_ms": 400
+  },
+  "ice_slide": {
+   "base": "ice_slide",
+   "bus": "Foley",
+   "gain_db": 0.0
+  },
+  "torch_crackle": {
+   "base": "torch_crackle",
+   "bus": "Foley",
+   "gain_db": 0.0
   }
  },
  "card_sounds": {
@@ -177,6 +234,13 @@
   "pack_": "Foley",
   "trader_": "Voice",
   "weather_": "Ambience",
-  "clock_": "UI"
+  "clock_": "UI",
+  "torch_": "Foley",
+  "candle_": "Foley",
+  "backwall_": "Foley",
+  "footstep_": "Foley",
+  "ice_": "Foley",
+  "thin_ice": "Foley",
+  "room_": "UI"
  }
 }

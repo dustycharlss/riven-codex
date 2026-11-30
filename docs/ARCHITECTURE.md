@@ -1,8 +1,13 @@
-# Riven Codex — architecture (prototype, Godot 4.7, GDScript, GL Compatibility)
+# Riven Codex — architecture (0.2.0-beta, Godot 4.7, GDScript, GL Compatibility)
 
 ## Boot flow
 `scenes/frontend.tscn` (Title → Character Select → World Select/Create) → `scenes/menus/character_creator.tscn` → `scenes/main.tscn`.
 `Session` autoload carries the chosen `CharacterData` and `WorldSettings` between scenes.
+The version (`application/config/version`, now `0.2.0-beta`) shows on the title. World Create has two tabs, **World** (name, seed,
+Dice, Preview, Size / Preset / Tier) and **Tuning** (the ten world sliders as `◀ value ▶` step buttons in two columns of
+five). Each step clamps to the slider's range and snaps to its step. Every menu target (title, select, world create, all
+four creator tabs) is at least 40x40, and nothing on World Create scrolls at 640x360; the tests check this. The arrows
+are drawn in code because the UI font has no triangle glyphs.
 
 ## Folders
 - `scripts/autoload/` GameData (JSON data), Settings (comfort + assists), Session, Sfx (audio events).
@@ -152,6 +157,16 @@ siblings of SFX. No sidechain ducking anywhere, so Tells are never ducked. Prefi
 forced on `AudioStreamOggVorbis.loop`. `Sfx.play(event)` picks a
 random `_0N` variation (never the same twice in a row) with ±5% pitch; `data/sfx.json` maps events/cards → files and gain
 (pickaxe/block break +3.5 dB; Gale Lift uses dodge_whoosh until the wind set).
+Beans pack 6 (CC0, mono 48 kHz; credits in assets/sfx/credits.json now cover 252 files) is mapped in `sfx.json`:
+- `torch_place` / `candle_place` and `backwall_place|remove_wood|stone` (about 5 dB under pack_place / pack_up), on the Foley bus.
+- `room_valid` (UI bus): played once by `HUD._room_sound` when the inspect line first turns "Valid room". It does not replay on the 0.5 s re-check, and an invalid room makes no sound.
+- `footstep_ice_01..04` every 0.32 s while walking on ice, and `thin_ice_crack` once per thin pool-edge cell ("sheet_e" / "sheet_w"). Both come from `Player._ice_foley`.
+- `ice_slide`: a quiet loop while the player slides on ice.
+- `torch_crackle`: a quiet loop, only with Flame flicker on (default off) and a torch within 112 px (`Main.crackle_wanted`, checked every 0.25 s). It is never keyed to the 0.7 s lean.
+- Both loops live in `Sfx.set_loop` slots (Foley bus) that ease in and out over 0.4 s and go quiet while the game is paused.
+- `ambience/frost_loop` plays on Frost columns (`Main.ambience_for`). Every bed change cross-fades over 2.5 s (`Sfx.AMB_FADE_S`, linear gain).
+- Loop = On in the .import files of frost_loop, ice_slide and torch_crackle (and forced in code).
+- `Sfx.cue(event, fallback)` logs the call in `Sfx.cues` and plays the file if one exists, else the fallback. `ice_form`, `ice_melt`, `ice_break`, `torch_pack` and `candle_pack` are still hooks waiting for files.
 
 ## Camera / comfort
 Exponential follow (speed 2.4), long look-ahead blend, vertical deadzone, **no zoom, no shake** (shake slider defaults to 0),
@@ -206,7 +221,7 @@ columns are relabelled Frost after the pass (HUD "Frost reach", Ashwood's spawn 
 (World Creation, None / Low / Normal / High, default Normal = the classic mix bit for bit, golden checksums in the tests):
 Ashwood / Cutstone scale their band widths after the same rng draws (None gives the band to the other biome); Frost
 scales the reach width (x0.6 / x1.5) and High adds a reach. A frost reach (1 band, 2 on Large, width x Biome size, Ashwood preferred)
-gets surface ice patches and frozen cave pools (1-2 rows, 2 air rows above, some partly frozen); Wild / Riven worlds add
+gets surface ice patches and frozen cave pools (1-2 rows, never deeper: Chaz's call; 2 air rows above, some partly frozen); Wild / Riven worlds add
 2 / 3 small ponds on the highest 30 % of the ground. `ice_clear(x)` keeps the spawn valley, house lot, nave and camps
 free. Art: TileSet source 3 (`TilesetBuilder.SRC_FROST`) is Squid's sheet rows 20-28; `World.frost_art` paints snow tops
 (snow_grass / snow_dirt edge_n, fade_e / fade_w at plain grass), pond pieces + glazed join walls, water, and static props
@@ -234,4 +249,4 @@ Test and shot runs save into `user://scratch/run-<pid>/` (`Saves.root`) and dele
 `tools/publish_web.sh` exports, runs `tools/web_smoke.js` (headless Chromium, phone landscape, touch: title -> character
 -> world -> in game -> MENU -> BOOK -> tab hidden autosaves -> reload keeps the character + world; any console error or timeout fails) against the local build, deploys to gh-pages,
 waits for Pages to serve the new `version.txt`, then runs the same smoke against the live URL.
-`tools/test.sh` (headless, `--fixed-fps 60`, 345 checks; duels run on a flat stone pad), `tools/check.sh` (boot main and the title screen, 120 frames each), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 360 checks; duels run on a flat stone pad), `tools/check.sh` (boot main and the title screen, 120 frames each), `tools/shots.sh` (xvfb screenshots).

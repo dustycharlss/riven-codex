@@ -1,4 +1,4 @@
-# Beta checklist (Grok Bot, 2026-11-30)
+# Beta checklist (Grok Bot, 2026-11-30; updated for 0.2.0-beta)
 
 SLICE_GAPS.md has no beta list of its own, and its §1–§7 gaps are live now (wall breaching, pack-up, clock, trader
 HP / bolt / downed, Relentless weather, bench, Peddler shop, Downbeat grant). This list covers what a tester needs from
@@ -17,15 +17,22 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 
 ## Touch
 - [x] The HUD always shows the selected pack item, including back walls picked with BLK.
-- [ ] World Creation sliders are 12 px tall (below the 40 px touch-target rule). They need a layout pass: two columns or steppers (open, Grok Bot; needs no art).
+- [x] World Creation: `◀ value ▶` 40 px step buttons on two tabs (World / Tuning, two columns); nothing scrolls at 640x360 (Chaz).
+- [x] Every target on the title, character select and creator tabs is at least 40x40 (name box, Aa, tabs, Lock, footer, Keepsake, < Title).
+- [x] Creator: one Custom pronoun button (the data's blank "Custom" duplicate is skipped).
 
 ## QA / tooling
 - [x] `tools/check.sh` boots both the game and the title screen and fails on any engine error or leak at quit.
 - [x] Title-screen shot runs (`--shot=title|select|worlds`) stay silent, so they no longer report "2 resources still in use".
 - [x] The title shows the project version (`application/config/version`) for bug reports.
-- [ ] Version label: still `0.1.0-proto` (open: Chaz / user, whether to call it a beta).
+- [x] Version `0.2.0-beta` (Chaz).
 
-## Waiting on Chaz (not touched)
-- Cave background: natural cobble backdrop vs Squid's stone_32 bricks.
-- Frozen pools 2 rows deep (the mock) vs 3.
-- Light pool brightness (softer than Squid's mock under the 2.0 cap).
+## Audio (Beans)
+- [x] Beans pack 6 wired in: torch / candle place, back-wall place / remove, room_valid (once), frost_loop (2.5 s cross-fade),
+  footstep_ice, ice_slide, thin_ice_crack, and torch_crackle (only with Flame flicker on).
+- [ ] Still hooks, waiting for files: ice_form, ice_melt, ice_break, torch_pack, candle_pack (and an optional frost_cave_loop).
+
+## Chaz's calls (2026-11-30, kept and locked by tests)
+- Cave background: the darkened cobble in natural caves; Squid's stone_32 bricks only for the player's stone back wall.
+- Frozen pools: at most 2 rows deep.
+- Light pools: the softer setting (cap 2.0, x0.9 of Squid's mock).

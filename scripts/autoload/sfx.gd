@@ -102,6 +102,29 @@ func play(event: String, pitch_jitter := 0.05) -> int:
 		history.pop_front()
 	return idx
 
+## Hook points (Beans pack 6 filled torch_place, candle_place and backwall_*; ice_form / ice_melt / ice_break and
+## torch_pack / candle_pack still wait for files). Each call is logged in `cues`;
+## the event's own file plays once it lands in assets/sfx (event_01.ogg.. or event.ogg, or a data/sfx.json entry),
+## otherwise the existing `fallback` sound (if any) plays as before.
+const HOOKS := ["torch_place", "torch_pack", "candle_place", "candle_pack", "backwall_place_wood", "backwall_place_stone",
+	"backwall_remove_wood", "backwall_remove_stone", "ice_form", "ice_melt", "ice_break"]
+const AMB_HOOKS := ["frost_loop", "frost_cave_loop"]   # assets/ambience/<name>.ogg; Frost uses Ashwood's beds until then
+var cues: Array = []
+
+func cue(event: String, fallback := "") -> int:
+	cues.append(event)
+	if cues.size() > 64:
+		cues.pop_front()
+	if has_sound(event):
+		return play(event)
+	return play(fallback) if fallback != "" else -1
+
+func has_sound(event: String) -> bool:
+	return events.has(event) or not variations(event).is_empty()
+
+static func has_loop(name: String) -> bool:
+	return name != "" and ResourceLoader.exists("res://assets/ambience/%s.ogg" % name)
+
 ## A raw file base ("enemy_keywarden_hurt") with its bus picked by prefix; {} if no such file.
 func _auto_event(name: String) -> Dictionary:
 	if variations(name).is_empty():
@@ -116,20 +139,110 @@ func _auto_event(name: String) -> Dictionary:
 	return ev
 
 ## Biome bed: Loop = On in the .import files (Godot does not auto-loop Ogg); forced on here too.
+## Bed changes cross-fade over AMB_FADE_S (linear gain, no jumps): the old bed eases out on its own player while the
+## new one eases in, e.g. walking into or out of the Frost reach (frost_loop). The first bed after silence fades in too.
+const AMB_FADE_S := 2.5
+var _amb_out: AudioStreamPlayer      # the outgoing bed during a cross-fade
+var _amb_db := -4.0
+var _amb_gain := 0.0                 # 0..1 of the current bed
+var _amb_out_gain := 0.0
+
 func set_ambience(name: String, volume_db := -4.0) -> void:
 	if closed or name == _amb_name:
 		return
 	_amb_name = name
+	_amb_db = volume_db
+	if _amb_out == null:
+		_amb_out = AudioStreamPlayer.new()
+		_amb_out.bus = "Ambience"
+		add_child(_amb_out)
+	# the current bed becomes the outgoing one (from its present level)
+	if _amb.playing and _amb_gain > 0.001:
+		var t := _amb
+		_amb = _amb_out
+		_amb_out = t
+		_amb_out_gain = _amb_gain
+	_amb.stop()
+	_amb.stream = null
+	_amb_gain = 0.0
 	var path := "res://assets/ambience/%s.ogg" % name
 	if name == "" or not ResourceLoader.exists(path):
-		_amb.stop()
 		return
 	var st: AudioStream = load(path)
 	if st is AudioStreamOggVorbis:
 		(st as AudioStreamOggVorbis).loop = true
 	_amb.stream = st
-	_amb.volume_db = volume_db
+	_amb.volume_db = linear_to_db(0.0001) + volume_db
 	_amb.play()
+
+func _fade_ambience(d: float) -> void:
+	var step := d / AMB_FADE_S
+	if _amb and _amb.playing and _amb_gain < 1.0:
+		_amb_gain = minf(_amb_gain + step, 1.0)
+		_amb.volume_db = _amb_db + linear_to_db(maxf(_amb_gain, 0.0001))
+	if _amb_out and _amb_out.playing:
+		_amb_out_gain = maxf(_amb_out_gain - step, 0.0)
+		if _amb_out_gain <= 0.0:
+			_amb_out.stop()
+			_amb_out.stream = null
+		else:
+			_amb_out.volume_db = _amb_db + linear_to_db(_amb_out_gain)
+
+## Quiet foley loops (Beans pack 6: ice_slide while sliding on ice, torch_crackle near a torch with Flame flicker on).
+## One player per slot on the Foley bus; on / off eases over LOOP_FADE_S (no pulse, no sting). Paused game = off.
+const LOOP_FADE_S := 0.4
+var _loops: Dictionary = {}          # slot -> {p, name, db, on, gain}
+
+func set_loop(slot: String, name: String, volume_db := 0.0) -> void:
+	if closed:
+		return
+	var L: Dictionary = _loops.get(slot, {})
+	if L.is_empty():
+		var p := AudioStreamPlayer.new()
+		p.bus = "Foley"
+		add_child(p)
+		L = {"p": p, "name": "", "db": volume_db, "on": false, "gain": 0.0}
+		_loops[slot] = L
+	if name == "":
+		L.on = false
+		return
+	if name != String(L.name):
+		var list := variations(name)
+		if list.is_empty():
+			L.on = false
+			return
+		var st: AudioStream = list[0]
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = true
+		(L.p as AudioStreamPlayer).stop()
+		(L.p as AudioStreamPlayer).stream = st
+		L.name = name
+		L.gain = 0.0
+	L.db = volume_db
+	L.on = true
+	if not (L.p as AudioStreamPlayer).playing:
+		(L.p as AudioStreamPlayer).volume_db = volume_db + linear_to_db(maxf(float(L.gain), 0.0001))
+		(L.p as AudioStreamPlayer).play()
+
+## Is the loop in `slot` wanted on (it may still be fading)?
+func loop_on(slot: String) -> bool:
+	return _loops.has(slot) and bool(_loops[slot].on)
+
+func loop_name(slot: String) -> String:
+	return String(_loops[slot].name) if loop_on(slot) else ""
+
+func _fade_loops(d: float) -> void:
+	var paused := get_tree().paused
+	for L: Dictionary in _loops.values():
+		var p: AudioStreamPlayer = L.p
+		if not p.playing:
+			continue
+		var want := 1.0 if bool(L.on) and not paused else 0.0
+		L.gain = move_toward(float(L.gain), want, d / LOOP_FADE_S)
+		if float(L.gain) <= 0.0 and want == 0.0:
+			p.stop()
+		else:
+			p.volume_db = float(L.db) + linear_to_db(maxf(float(L.gain), 0.0001))
 
 ## Weather bed level (0..1, linear): the same overcast loop sits under both overcast and ash haze; the 20 s weather
 ## fade drives the volume, so it cross-fades with the visuals. 0 stops the player (keeps its stream for a resume).
@@ -195,7 +308,10 @@ func clean_quit(code := 0) -> void:
 	await get_tree().create_timer(QUIT_DRAIN_S, true, false, true).timeout
 	get_tree().quit(code)
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	if not closed:
+		_fade_ambience(d)
+		_fade_loops(d)
 	if _quit_frames > 0 and Engine.get_process_frames() >= _quit_frames:
 		_quit_frames = -1
 		clean_quit()
@@ -218,7 +334,14 @@ func _stop_all() -> bool:
 		p.stop()
 		p.stream = null
 	_streams.clear()
-	for ap: AudioStreamPlayer in [_amb, _wx]:
+	for L: Dictionary in _loops.values():
+		var lp: AudioStreamPlayer = L.p
+		was_playing = was_playing or lp.playing
+		lp.stop()
+		lp.stream = null
+		L.name = ""
+		L.on = false
+	for ap: AudioStreamPlayer in [_amb, _amb_out, _wx]:
 		if ap:
 			was_playing = was_playing or ap.playing
 			ap.stop()

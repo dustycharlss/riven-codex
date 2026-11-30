@@ -478,18 +478,42 @@ func sky_openness(c: Vector2i) -> float:
 			best = w
 	return best
 
+## Beans' optional torch_crackle: only with Flame flicker on (comfort, default off) and a torch within CRACKLE_PX.
+## A steady loop: never keyed to the 0.7 s flame lean, and light energy never changes.
+const CRACKLE_PX := 112.0
+func crackle_wanted() -> bool:
+	if not Settings.light_flicker or player == null:
+		return false
+	for l: Node in get_tree().get_nodes_in_group(Lights.GROUP):
+		if l is Node2D and String(l.get_meta("kind", "")).begins_with("torch") and (l as Node2D).global_position.distance_to(player.global_position) <= CRACKLE_PX:
+			return true
+	return false
+
+## Biome bed. Frost plays Beans' frost_loop (frost_cave_loop deeper, once it exists); Sfx cross-fades every change.
+static func ambience_for(bio: int, depth: float, sealed: bool) -> String:
+	if bio == WorldGen.Biome.CUTSTONE:
+		return "cutstone_loop" if depth > 0.3 or sealed else "cutstone_surface_loop"
+	if bio == WorldGen.Biome.FROST:
+		var want := "frost_cave_loop" if depth > 0.3 else "frost_loop"
+		if Sfx.has_loop(want):
+			return want
+		if Sfx.has_loop("frost_loop"):
+			return "frost_loop"
+	return "ashwood_loop"
+
 ## Darker underground; the player's soft light carries the caves (HD-2D-lite placeholder).
 func _update_light(delta: float) -> void:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var bio := world.gen.biome_at(cx)
-	Sfx.set_ambience("ashwood_loop" if bio != WorldGen.Biome.CUTSTONE else ("cutstone_loop" if depth > 0.3 or (arena and arena.sealed) else "cutstone_surface_loop"))
+	Sfx.set_ambience(ambience_for(bio, depth, arena != null and arena.sealed))
 	if arena and arena.tint_on:
 		return   # the boss phase tint owns CanvasModulate while the nave is sealed
 	_open_t -= delta
 	if _open_t <= 0.0:
 		_open_t = 0.25
 		cave_open = sky_openness(World.to_cell(player.global_position))
+		Sfx.set_loop("crackle", "torch_crackle" if crackle_wanted() else "")
 	light_tint.color = light_tint.color.lerp(light_want(), 1.0 - exp(-2.0 * delta))
 
 ## The CanvasModulate the light lerps toward at the player's spot. Clock (+ Relentless weather) lights the surface;

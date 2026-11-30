@@ -1,5 +1,5 @@
 // Headless Chromium smoke for the web build (tools/publish_web.sh runs it before and after every deploy).
-// Phone landscape 915x412 @2.625, touch. Title -> New character (Randomize, Confirm) -> Play > -> Create & Play ->
+// Phone landscape 915x412 @2.625, touch. Title -> New character (Randomize, Confirm) -> Play > -> Tuning (step) -> World -> Create & Play ->
 // in game -> tap MENU (pause opens) -> Resume -> tap BOOK (spellbook opens) -> tab hidden autosaves -> reload
 // -> the character and world are still there. Taps real buttons by label using the
 // game's ?smoke=1 hook (scripts/autoload/web_smoke.gd). Fails on any console error / page error / SCRIPT ERROR line,
@@ -77,6 +77,10 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   await tapButton('Confirm');
   await tapButton('Play  >');
   await shot('worlds');
+  await tapButton('Tuning');                              // World Creation: 40 px step buttons on two tabs
+  await tapButton('step_biome_density_frost_plus');
+  await shot('tuning');
+  await tapButton('World');
   await tapButton('Create & Play');
   await waitFor('in game', s => s.ingame);
   await p.waitForTimeout(2000);

@@ -2119,6 +2119,8 @@ func _late_features(p: Player, w: World) -> void:
 	await _frost_art_and_touch(p, w)
 	await _lights_backwalls_biomes(p, w)
 	await _beta_hardening(p, w)
+	await _beta_pass2(p, w)
+	await _audio_pack6(p, w)
 
 	# --- world travel, end to end ---
 	var wa_id: String = w.gen.settings.world_id
@@ -2520,3 +2522,278 @@ func _beta_hardening(p: Player, w: World) -> void:
 	check("HUD: the selected item always shows, even off the basic list (Q / BLK onto a back wall)", lbl == "wood back wall")
 	var fe: GDScript = load("res://scripts/frontend/frontend.gd")
 	check("title shows the project version (one source for bug reports)", String(fe.call("version_text")).contains(String(ProjectSettings.get_setting("application/config/version"))))
+
+func _controls_under(n: Node, out: Array) -> Array:
+	for c in n.get_children():
+		if c is Control:
+			out.append(c)
+		_controls_under(c, out)
+	return out
+
+## Beta pass 2: Chaz's calls (version, World Creation step buttons, pools / lights / cave look locked) + sound hooks.
+func _beta_pass2(p: Player, w: World) -> void:
+	check("version: the build is 0.2.0-beta and the title shows it", String(ProjectSettings.get_setting("application/config/version")) == "0.2.0-beta" and _frontend_version().begins_with("v0.2.0-beta · Godot "))
+	# --- World Creation: 40 px step buttons, two tabs, nothing scrolls or spills at 640x360 ---
+	var fe: Control = load("res://scripts/frontend/frontend.gd").new()
+	fe.set("embedded", true)
+	add_child(fe)
+	fe.position = Vector2.ZERO
+	fe.size = Vector2(640, 360)
+	fe.set("args", {"shot": "test"})
+	fe.call("_show_worlds")
+	await frames(2)
+	var report := {}
+	var view := Rect2(0, 0, 640, 360)
+	for tab in ["world", "tuning"]:
+		fe.call("_set_create_tab", tab)
+		await frames(1)
+		var small: Array = []
+		var spill: Array = []
+		var overlap: Array = []
+		var scrolls := 0
+		var targets: Array = []
+		for c: Control in _controls_under(fe.get("page"), []):
+			if not c.is_visible_in_tree():
+				continue
+			if c is ScrollContainer or c is ScrollBar or c is Slider:
+				scrolls += 1
+			var r := c.get_global_rect()
+			r.position -= fe.global_position
+			if not view.encloses(r):
+				spill.append("%s %s" % [c.get_class(), r])
+			if c is BaseButton or c is LineEdit:
+				if r.size.y < 40.0 or r.size.x < 40.0:
+					small.append("%s '%s' %s" % [c.get_class(), c.get("text"), r.size])
+				for q: Rect2 in targets:
+					if q.intersects(r):
+						overlap.append(str(r))
+				targets.append(r)
+		report[tab] = [small, spill, overlap, scrolls, targets.size()]
+	var steppers: Dictionary = fe.get("steppers")
+	var st_ok := steppers.size() == 13
+	for k in steppers.keys():
+		for b: Button in steppers[k]:
+			st_ok = st_ok and b.size.x >= 40.0 and b.size.y >= 40.0 and b.icon != null
+	var ok_layout := true
+	for tab in report.keys():
+		ok_layout = ok_layout and (report[tab][0] as Array).is_empty() and (report[tab][1] as Array).is_empty() and (report[tab][2] as Array).is_empty() and int(report[tab][3]) == 0 and int(report[tab][4]) >= 10
+	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier + all ten world sliders), no overlaps", st_ok and ok_layout, str(report))
+	check("World Creation: nothing scrolls or spills past the 640x360 view on either tab (World / Tuning)", ok_layout, str(report))
+	var ws: WorldSettings = fe.get("settings")
+	var vls: Dictionary = fe.get("value_labels")
+	var ore0 := ws.ore_abundance
+	(steppers.ore_abundance[1] as Button).pressed.emit()
+	var ore1 := ws.ore_abundance
+	for i in 3:
+		(steppers.biome_density_frost[1] as Button).pressed.emit()
+	var fr := ws.biome_density_frost
+	var fr_txt := String((vls.biome_density_frost as Label).text)
+	for i in 10:
+		(steppers.trader_count[0] as Button).pressed.emit()
+	for i in 40:
+		(steppers.raid_frequency[0] as Button).pressed.emit()
+	var tier0 := int(ws.tier)
+	(steppers.tier[1] as Button).pressed.emit()
+	check("World Creation steppers: one press = one step, clamped to the range (density None..High, camps >= 0, raids 0 = Off), tier still cycles", is_equal_approx(ore1, ore0 + 0.1) and fr == 3 and fr_txt == "High" and ws.trader_count == 0 and typeof(ws.trader_count) == TYPE_INT and is_zero_approx(ws.raid_frequency) and String((vls.raid_frequency as Label).text) == "Off" and int(ws.tier) == (tier0 + 1) % 3, "%f %f %d %s %d %f" % [ore0, ore1, fr, fr_txt, ws.trader_count, ws.raid_frequency])
+	fe.queue_free()
+	await frames(1)
+	# --- every menu target is 40 px for touch: title, character select, all four creator tabs ---
+	var fe2: Control = load("res://scripts/frontend/frontend.gd").new()
+	fe2.set("embedded", true)
+	add_child(fe2)
+	fe2.size = Vector2(640, 360)
+	fe2.set("args", {"shot": "test"})
+	var small_all: Array = []
+	for pg in ["_show_title", "_show_select"]:
+		fe2.call(pg)
+		await frames(2)
+		small_all.append_array(_small_targets(fe2.get("page"), pg))
+	fe2.queue_free()
+	var cr: Control = load("res://scenes/menus/character_creator.tscn").instantiate()
+	add_child(cr)
+	cr.size = Vector2(640, 360)
+	var customs := -1
+	for t: String in cr.get("TABS") if cr.get("TABS") != null else ["Appearance", "Identity", "Origin", "Difficulty"]:
+		cr.call("_show_tab", t)
+		await frames(2)
+		small_all.append_array(_small_targets(cr, t))
+		if t == "Identity":
+			customs = 0
+			for c: Control in _controls_under(cr, []):
+				if c is Button and c.is_visible_in_tree() and (c as Button).text == "Custom":
+					customs += 1
+	cr.queue_free()
+	await frames(1)
+	check("touch: every button / text box on the title, character select and all four creator tabs is at least 40x40 and inside 640x360", small_all.is_empty(), str(small_all.slice(0, 8)))
+	check("creator: one Custom pronoun button (it starts from the current pronouns), not two", customs == 1, str(customs))
+	# --- Chaz's calls, locked: frozen pools stay at most 2 rows; softer light pools (cap 2.0, x0.9) ---
+	var gp := WorldGen.new()
+	var pst := WorldSettings.make(4242)
+	pst.biome_density_frost = 3
+	gp.generate_with(pst)
+	var max_rows := 0   # longest vertical run of pool cells (one pool or pond, top + body)
+	for c: Vector2i in gp.pool.keys():
+		if gp.pool.has(c + Vector2i(0, -1)):
+			continue
+		var n := 0
+		while gp.pool.has(c + Vector2i(0, n)):
+			n += 1
+		max_rows = maxi(max_rows, n)
+	check("Chaz: frozen pools stay at most 2 rows deep; light pools stay the softer setting (cap 2.0, x0.9 of Squid's)", int(gp.ice_report.pools) > 0 and max_rows <= 2 and Lights.CAP == 2.0 and Lights.SCALE == 0.9, "pools %d max rows %d" % [int(gp.ice_report.pools), max_rows])
+	# --- sound hook points (Beans: torches, back walls, frost, ice) ---
+	Sfx.cues.clear()
+	var hook_ok := true
+	for ev: String in Sfx.HOOKS:
+		var r := Sfx.cue(ev)
+		hook_ok = hook_ok and Sfx.cues.back() == ev and (r == -1 or Sfx.has_sound(ev))
+	check("sound hooks: every hook point logs its cue and only plays a file that exists (silent until Beans' sounds land)", hook_ok and Sfx.HOOKS.size() == 11 and Sfx.has_sound("pack_place"))
+	Sfx.cues.clear()
+	main.raids._play_place("torch_wall")
+	main.raids._play_place("candle")
+	var inv_b := p.inventory.duplicate()
+	var sel_b := p.selected_item
+	var aim_b := p.use_mouse_aim
+	p.inventory["backwall_stone"] = 1
+	p.selected_item = "backwall_stone"
+	p.use_mouse_aim = true
+	var pc := World.to_cell(p.global_position) + Vector2i(0, -3)
+	for dx in range(-6, 7):
+		var cc := World.to_cell(p.global_position) + Vector2i(dx, -2)
+		if not w.is_solid_cell(cc) and not w.has_back_wall(cc):
+			pc = cc
+			break
+	var placed := p.place_back_wall(pc)
+	var mined := p.mine_back_wall(pc)
+	p.inventory = inv_b
+	p.selected_item = sel_b
+	p.use_mouse_aim = aim_b
+	var ice_c := Vector2i(-1, -1)
+	for dx in range(-8, 9):
+		var cc := World.to_cell(p.global_position) + Vector2i(dx, -4)
+		if w.get_tile(cc) == WorldGen.AIR and not w.temp_tiles.has(cc):
+			ice_c = cc
+			break
+	if ice_c.x >= 0:
+		w.set_temp_tile(ice_c, WorldGen.ICE, 0.01)
+	await frames(4)
+	var want := ["torch_place", "candle_place", "backwall_place_stone", "backwall_remove_stone", "ice_melt"]
+	var got_all := placed and mined and ice_c.x >= 0
+	for ev in want:
+		got_all = got_all and ev in Sfx.cues
+	check("sound hooks fire in play: torch / candle placed, stone back wall put up and taken down, spell ice melting", got_all and w.get_tile(ice_c) == WorldGen.AIR, str(Sfx.cues))
+	check("frost ambience hook: Frost keeps Ashwood's calm bed until frost_loop lands; Cutstone beds unchanged", Main.ambience_for(WorldGen.Biome.FROST, 0.0, false) == ("frost_loop" if Sfx.has_loop("frost_loop") else "ashwood_loop") and Main.ambience_for(WorldGen.Biome.CUTSTONE, 0.5, false) == "cutstone_loop" and Main.ambience_for(WorldGen.Biome.CUTSTONE, 0.0, true) == "cutstone_loop" and Main.ambience_for(WorldGen.Biome.CUTSTONE, 0.0, false) == "cutstone_surface_loop" and Main.ambience_for(WorldGen.Biome.ASHWOOD, 0.9, false) == "ashwood_loop")
+
+## Beans pack 6: torch / candle / back-wall files, room_valid once, Frost bed cross-fade, ice foley, crackle gating.
+func _audio_pack6(p: Player, w: World) -> void:
+	var files_ok := true
+	for ev in ["torch_place", "candle_place", "backwall_place_wood", "backwall_place_stone", "backwall_remove_wood", "backwall_remove_stone", "room_valid", "footstep_ice", "thin_ice_crack", "ice_slide", "torch_crackle"]:
+		files_ok = files_ok and Sfx.has_sound(ev) and Sfx.events.has(ev)
+	files_ok = files_ok and Sfx.variations("footstep_ice").size() == 4 and Sfx.has_loop("frost_loop")
+	var loops_ok := true
+	for path in ["res://assets/ambience/frost_loop.ogg", "res://assets/sfx/ice_slide.ogg", "res://assets/sfx/torch_crackle.ogg"]:
+		var st: AudioStream = load(path)
+		loops_ok = loops_ok and st is AudioStreamOggVorbis and (st as AudioStreamOggVorbis).loop
+	check("audio pack 6: torch / candle / back-wall / room / ice files mapped in sfx.json (footstep_ice x4); frost_loop, ice_slide, torch_crackle import with Loop on", files_ok and loops_ok and String(Sfx.events.room_valid.bus) == "UI" and String(Sfx.events.backwall_place_wood.bus) == "Foley")
+	var hud: Node = main.hud
+	Sfx.cues.clear()
+	hud.call("_room_sound", "Missing: door / light")
+	hud.call("_room_sound", "Valid room")
+	hud.call("_room_sound", "Valid room")                       # the 0.5 s re-check
+	hud.call("_room_sound", "Valid room · a trader moves in at dawn")
+	var n1 := Sfx.cues.count("room_valid")
+	hud.call("_room_sound", "Missing: light")
+	var n2 := Sfx.cues.count("room_valid")
+	hud.call("_room_sound", "Valid room")
+	check("room_valid: one soft tone when the check first becomes Valid room; not on the 0.5 s re-check; nothing for Missing", n1 == 1 and n2 == 1 and Sfx.cues.count("room_valid") == 2, "%d %d %d" % [n1, n2, Sfx.cues.count("room_valid")])
+	hud.set("_room_was_valid", false)
+	# Frost bed: Main picks frost_loop in the Frost reach, and bed changes cross-fade (no jump)
+	var prev := Sfx.ambience_name()
+	Sfx.set_ambience("")
+	Sfx.set_ambience("ashwood_loop")
+	Sfx._fade_ambience(Sfx.AMB_FADE_S)
+	Sfx.set_ambience("frost_loop")
+	var start_db: float = Sfx._amb.volume_db
+	var out_on: bool = Sfx._amb_out.playing
+	Sfx._fade_ambience(Sfx.AMB_FADE_S * 0.5)
+	var mid_in: float = Sfx._amb_gain
+	var mid_out: float = Sfx._amb_out_gain
+	Sfx._fade_ambience(Sfx.AMB_FADE_S * 0.6)
+	check("Frost reach bed: frost_loop in Frost; bed changes cross-fade over 2.5 s (new eases in from silence while the old eases out)", Main.ambience_for(WorldGen.Biome.FROST, 0.0, false) == "frost_loop" and start_db <= -60.0 and out_on and is_equal_approx(mid_in, 0.5) and is_equal_approx(mid_out, 0.5) and is_equal_approx(Sfx._amb_gain, 1.0) and not Sfx._amb_out.playing, "%f %s %f %f" % [start_db, out_on, mid_in, mid_out])
+	Sfx.set_ambience(prev)
+	# ice foley: steps on ice, the slide loop, one thin-ice crack per thin cell
+	await frames(20)
+	var under := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 + 2.0))
+	var t_b := w.get_tile(under)
+	var on_floor := p.is_on_floor()
+	w.set_tile(under, WorldGen.ICE)
+	var vel_b := p.velocity
+	Sfx.history.clear()
+	p.velocity = Vector2(120, 0)
+	p._ice_foley(0.016, 1.0)                  # walking on ice: a footstep, no slide
+	var walk_ok := Sfx.history.has("footstep_ice") and not p.ice_sliding and not Sfx.loop_on("ice_slide")
+	p._ice_foley(0.016, 0.0)                  # let go: sliding
+	var slide_ok := p.ice_sliding and Sfx.loop_name("ice_slide") == "ice_slide"
+	var pool_b: Variant = w.gen.pool.get(under, null)
+	w.gen.pool[under] = "sheet_e"
+	p._ice_foley(0.016, 0.0)
+	p._ice_foley(0.016, 0.0)
+	var cracks := Sfx.history.count("thin_ice_crack")
+	if pool_b == null:
+		w.gen.pool.erase(under)
+	else:
+		w.gen.pool[under] = pool_b
+	p.velocity = Vector2.ZERO
+	p._ice_foley(0.016, 0.0)
+	var stop_ok := not Sfx.loop_on("ice_slide")
+	w.set_tile(under, t_b)
+	p.velocity = vel_b
+	check("ice foley: footstep_ice while walking on ice, the quiet ice_slide loop only while sliding, thin_ice_crack once per thin cell", on_floor and walk_ok and slide_ok and cracks == 1 and stop_ok, "%s %s %s %d %s" % [on_floor, walk_ok, slide_ok, cracks, stop_ok])
+	# torch_crackle: only with Flame flicker on, near a torch; steady (no tie to the 0.7 s lean)
+	var flick_b := Settings.light_flicker
+	var fake := PointLight2D.new()
+	fake.set_meta("kind", "torch_wall")
+	fake.add_to_group(Lights.GROUP)
+	main.add_child(fake)
+	fake.global_position = p.global_position + Vector2(40, 0)
+	Settings.light_flicker = false
+	var off_near: bool = main.crackle_wanted()
+	Settings.light_flicker = true
+	var on_near: bool = main.crackle_wanted()
+	fake.global_position = p.global_position + Vector2(600, 0)
+	var on_far: bool = main.crackle_wanted()
+	fake.global_position = p.global_position + Vector2(40, 0)
+	main._open_t = 0.0
+	main._update_light(0.016)
+	var playing_on := Sfx.loop_name("crackle") == "torch_crackle"
+	Settings.light_flicker = false
+	main._open_t = 0.0
+	main._update_light(0.016)
+	var off_after := not Sfx.loop_on("crackle")
+	Settings.light_flicker = flick_b
+	fake.queue_free()
+	var rp_src := FileAccess.get_file_as_string("res://scripts/raids/raid_piece.gd")
+	check("torch_crackle: silent with Flame flicker off (the default); on near a torch only with it on; never keyed to the 0.7 s flame lean", not off_near and on_near and not on_far and playing_on and off_after and not rp_src.contains("crackle"), "%s %s %s %s %s" % [off_near, on_near, on_far, playing_on, off_after])
+	await frames(2)
+
+func _frontend_version() -> String:
+	var fe: GDScript = load("res://scripts/frontend/frontend.gd")
+	return fe.call("version_text")
+
+## Visible buttons / text boxes under `root` smaller than 40x40, or (outside a scroll list) past the 640x360 view.
+func _small_targets(root: Control, where: String) -> Array:
+	var out: Array = []
+	var view := Rect2(root.global_position, Vector2(640, 360))
+	for c: Control in _controls_under(root, []):
+		if not c.is_visible_in_tree() or not (c is BaseButton or c is LineEdit):
+			continue
+		var r := c.get_global_rect()
+		var in_scroll := false
+		var q := c.get_parent()
+		while q and q != root:
+			if q is ScrollContainer:
+				in_scroll = true
+				break
+			q = q.get_parent()
+		if r.size.x < 40.0 or r.size.y < 40.0 or (not in_scroll and not view.encloses(r)):
+			out.append("%s %s '%s' %s" % [where, c.get_class(), c.get("text"), r])
+	return out

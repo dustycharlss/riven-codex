@@ -22,7 +22,7 @@ Upstream Kenney packs (all CC0): [Impact Sounds](https://kenney.nl/assets/impact
 
 ## Godot import — loops
 
-The biome beds in `../ambience/` are **seamless loops**. Godot 4 does **not** auto-loop Ogg Vorbis. After you drop them in the project, select each `.ogg` in the FileSystem dock and in the **Import** tab set **Loop = On**, then Reimport. If you play them from code, `AudioStreamOggVorbis.loop` must be true. Do not trim or fade the files again or the loop points will click.
+The biome beds in `../ambience/` (`ashwood_loop`, `cutstone_loop`, `cutstone_surface_loop`, `menu_loop`, `menu_loop_m18`, `weather_overcast_loop`, `frost_loop`) and the short sfx loops (`ice_slide`, `torch_crackle`) are **seamless loops**. Godot 4 does **not** auto-loop Ogg Vorbis. After you drop them in the project, select each `.ogg` in the FileSystem dock and in the **Import** tab set **Loop = On**, then Reimport. If you play them from code, `AudioStreamOggVorbis.loop` must be true. Do not trim or fade the files again or the loop points will click.
 
 ## Suggested Godot 4 buses
 
@@ -32,11 +32,11 @@ The biome beds in `../ambience/` are **seamless loops**. Godot 4 does **not** au
 | **SFX** | Parent for gameplay one-shots |
 | **Combat** | `hit_*`, `enemy_hit`, `parry_*`, `dodge_*`, `jump_dodge`, `tell_*` |
 | **Spells** | `card_cast`, `spell_*` |
-| **Foley** | `card_draw`, `pickaxe_*`, `block_break`, `item_pickup` |
+| **Foley** | `card_draw`, `pickaxe_*`, `block_break`, `item_pickup`, `pack_*`, `torch_place`, `candle_place`, `backwall_*`, `footstep_ice_*`, `ice_slide`, `thin_ice_crack`, `torch_crackle` |
 | **Voice** | `enemy_*` idle / bark / hurt / death / effort, and boss intro / stagger / death vocals |
 | **Boss** | `boss_embercantor_*` (tells, downbeat, phase changes). Child of SFX; can sit a touch dryer than Spells. |
-| **Ambience** | `ashwood_loop`, `cutstone_loop` — target ‑24 LUFS already, so the bus can sit near 0 dB |
-| **UI** | `ui_click`, `raid_warning_horn` (sibling of SFX so combat ducking does not swallow them) |
+| **Ambience** | `ashwood_loop`, `cutstone_loop`, `cutstone_surface_loop`, `menu_loop`, `weather_overcast_loop`, `frost_loop` — target ‑24 LUFS already, so the bus can sit near 0 dB |
+| **UI** | `ui_click`, `raid_warning_horn`, `room_valid` (sibling of SFX so combat ducking does not swallow them) |
 
 Telegraph stingers (`tell_parry`, `tell_dodge`, `tell_jump`) should stay readable over combat — do not duck them as hard as foley.
 
@@ -64,6 +64,17 @@ To land a resolve on active start in phase 1, the player must *begin* a 27 f cas
 **furnace_exhale cone (README note, no file change):** the mid cone itself should reuse the existing `spell_fire_*` set. `boss_embercantor_tell_furnace_exhale` is only the gulp + diamond-crest telegraph; do not ship a second cone one-shot.
 
 Phase transitions (90 f / 1.5 s): `boss_embercantor_phase_change_oratory.ogg` (1→2, shutters rise) and `boss_embercantor_phase_change_furnace.ogg` (2→3, furnace opens). Slow choir swell, not a jump-scare sting.
+
+## Downbeat card — player spell (`CARD_BALANCE.md` §2, `SLICE_GAPS.md` §8.2)
+
+The Embercantor unlock **Downbeat** (`tempo_slam`, arcane, ceremonial gold `#ffe08a`, 16 damage / 20 poise, cost 2) uses the *ordinary* spell cue, not the boss window:
+
+| Event | File | When |
+|---|---|---|
+| Cast | `spell_downbeat_cast_*.ogg` | Card-cast start (`cast_time` 0.45 s / 27 f). A short wood-and-bell staff fall in the **player spell voice**. Spells bus. |
+| Card cue | `spell_downbeat_cue_*.ogg` | The card's own cue succeeds: resolve at 0.45 s within `cue_window` ±0.07 s / ±4 f. Refunds **1 Charge**. |
+
+**How this relates to the boss files.** `boss_embercantor_downbeat_hint` and `boss_embercantor_downbeat_cue` stay on the *boss-side* window (hint at windup f20 / f17; cue if resolve lands within ±6 f of `staff_downbeat` active start, +20 poise and +1 Charge). The player files share the `#ffe08a` gold family but are tighter, wood-forward, and have **no choir swell**, so when both cues land on one cast (which the doc allows) they read as two events, not one doubled sting. Until these shipped, Beans could reuse `spell_arcane`; do that no longer.
 
 ## Gale / wind wiring
 
@@ -103,13 +114,14 @@ Always a **10 s readable warning** (banner + a distant bell, no camera shake, no
 | Event | File | Notes |
 |---|---|---|
 | Warning start | `raid_warning_banner.ogg` + `raid_approach.ogg` (and/or the existing `raid_warning_horn.ogg`) | `raid_approach` is a 10 s distant-to-near one-shot that opens with a distant bell — the docs do not ask for an approach loop |
-| Door break | `raid_door_break_plank_*.ogg` | Relentless (and any door breach). Plank only |
-| Wall break | `raid_wall_break_plank_*.ogg` | Same plank as the door, heavier debris. No cutstone variant |
-| Raid end | `raid_end.ogg` | Kind relief / victory when the house is held |
+| Door break (starter house) | `raid_door_break_plank_*.ogg` | Relentless (and any door breach). Plank starter door |
+| Wall break (starter house) | `raid_wall_break_plank_*.ogg` | Same plank as the door, heavier debris |
+| Door break (upgrade) | `raid_door_break_stone_*.ogg` | Later house-upgrade / cutstone door |
+| Wall break (upgrade) | `raid_wall_break_stone_*.ogg` | Later house-upgrade / cutstone wall, heavier debris |
+| Raid end (held) | `raid_end.ogg` | Kind relief / victory when the house is held |
+| Raid lost | `raid_lost.ogg` | Sombre, not harsh, when the house core or chest is looted. No siren, no jump-scare. Design docs still have no written raid-lost state; this file is per the pack 4 brief |
 
-**No defence-trap triggers** ship in this pack: the design docs do not describe any house-defence trap types (the word "trap" appears only as "not a one-tile trap" cave mouths and "not a trap" shutter cover).
-
-**No raid-lost sting:** the docs have no raid-lost / raid-failed state. `raid_end` is the relief/victory sting only.
+House-defence pieces (spike trap, ward totem, barricade) are in **House defences** below. Defence rules land in `HOUSE_RAIDS.md` using those event names.
 
 ## Later six enemies — `ENEMY_ROSTER.md` (post-slice)
 
@@ -120,7 +132,7 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | Sootveil Cinderling (`sootveil`) | mid nip, 7 dmg | Dodge or parry | **0.40 s / 24 f** | specified. No low attack |
 | Rime-Bit Fox (`rimefox`) | mid bite, 12 dmg | Parry | 0.50 s / 30 f | **proposed** (docs omit frames) |
 | Rime-Bit Fox | low frost ribbon, 9 dmg, leaves a 2 s ice patch | Jump | 0.55 s / 33 f | **proposed** |
-| Sulfur Bellwether (`bellwether`) | mid bell-pulse, 8 dmg, nearby +0.15 speed / 4 s | Dodge | 0.55 s / 33 f (bell tilts) | **proposed**. Impact is a low, short chime — no pain-tone siren |
+| Sulfur Bellwether (`bellwether`) | mid bell-pulse, 8 dmg, nearby +0.15 speed / 4 s | Dodge | 0.55 s / 33 f (bell tilts) | **proposed**. Impact is a low, short chime — no pain-tone siren. Pack 4 shortened `enemy_bellwether_bell_pulse_impact_01` in place to **~0.60 s** with a natural fade (it had been ~1.55 s on the Kenney bell tail) |
 | Gleamscar Serpent (`gleamscar`) | mid lash, 18 dmg | Dodge, or parry if you wait | **0.50 s / 30 f** + 50% **0.40 s / 24 f** hold | specified. Windup file is 0.90 s; cut at 0.50 s if the hold does not roll |
 | Gleamscar Serpent | low coil, 12 dmg | Jump | 0.60 s / 36 f | **proposed** |
 | Lantern-Angler (`lanternangler`) | mid grab, 20 dmg | Parry or dodge | **0.667 s / 40 f** | specified |
@@ -129,12 +141,104 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | Choir-Iron Automata | low piston rake, 14 dmg | Jump | 0.60 s / 36 f | **proposed** |
 | Choir-Iron Automata | mid bolt volley, 12 dmg | Dodge | 0.55 s / 33 f | **proposed**. Ceremonial iron-and-glass, not a sci-fi laser |
 
+## House defences — pack 4 (Squid art states)
+
+The design docs originally did not specify trap or barricade types; pack 4 followed Chaz’s brief and Squid’s three art states (**intact**, **damaged**, **broken**). Naming: `defence_<piece>_<event>_01.ogg`. **Defence rules now land in `HOUSE_RAIDS.md` using these event names** (arm, trigger, hit_damaged, break — barricade has no trigger).
+
+| Piece | Arm | Trigger / fire | Damaged hit | Break |
+|---|---|---|---|---|
+| Spike trap | `defence_spike_trap_arm_01` — frame sets, mechanism latches | `defence_spike_trap_trigger_01` — spikes deploy (readable, not a jump-scare) | `defence_spike_trap_hit_damaged_01` | `defence_spike_trap_break_01` |
+| Ward totem | `defence_ward_totem_arm_01` — gold ward lights on a ceremonial stone pillar | `defence_ward_totem_trigger_01` — short protective pulse (not a siren) | `defence_ward_totem_hit_damaged_01` | `defence_ward_totem_break_01` |
+| Barricade | `defence_barricade_arm_01` — posts planted, plank brace | none (passive block, starter-house plank language) | `defence_barricade_hit_damaged_01` | `defence_barricade_break_01` |
+
+Play **arm** when the piece is placed or re-armed, **trigger** when it fires, **hit_damaged** on a blow that leaves the damaged art state, and **break** when it goes to the broken art state.
+
+## Menu loop
+
+`ambience/menu_loop.ogg` is a calm 60 s seamless bed for the title and character-creator screens (dark fantasy, gentle, no raid urgency). **Use this file at −24 LUFS as the default.** Chaz confirmed the −24 copy is the one to play.
+
+`ambience/menu_loop_m18.ogg` is the same loop at music level (about −18.7 LUFS, true-peak capped). It is the **alternate, not the default** — only use it if a later pass explicitly wants the menu to feel like score. Set **Loop = On** on whichever file you play, then Reimport.
+
+## Shop, bench, and packing — `SLICE_GAPS.md` §2, §6, §7, §8.2
+
+| File | When |
+|---|---|
+| `shop_open` | Interact with the Ashpack Peddler at the stall. Soft panel open, not a cash register. |
+| `shop_buy` / `shop_sell` | On a successful buy or sell. Buy is a rising confirm; sell is a falling, darker confirm. Leave the panel open. `ui_click` is still fine for tab / row navigation. |
+| `shop_close` | X, cancel, interact, or tap outside. |
+| `craft_succeed` | A recipe is paid at the bench. Short wood knock. Foley bus. |
+| `craft_fail` | Recipe cannot be paid (mats, cap, or already-known page). Muted deny, gentle, not a buzzer. Foley bus. |
+| `pack_up` / `pack_place` | Default **wood** pair. Play `pack_up` when the 0.8 s hold-interact completes; `pack_place` when the piece is set down. |
+| `pack_up_stone` / `pack_place_stone` | Same events for cutstone / stone-upgrade pieces. |
+
+## Ashpack Peddler — `SLICE_GAPS.md` §4
+
+| File | When |
+|---|---|
+| `trader_bolt` | Soft glass tick, colour `#cfe8ff`, 6 damage, every 4.0 s, 8-tile range. |
+| `trader_hurt` | Cloth-and-wood flinch when a raider rectangle overlaps them. Soft voice, no scream. Voice bus, −20 LUFS. |
+| `trader_downed` | Kneel at 0 HP. They **cannot die** — no death rattle, no scream. Stop bolting; stand up in 2.0 s when the raid ends. |
+
+The player cannot hit the trader. Raiders never retarget them.
+
+## Clock and Relentless weather — `SLICE_GAPS.md` §3, §5, §8.2
+
+`clock_dusk.ogg` is one soft, distant bell at the start of the 60 s dusk lerp (`clock_s` 660). Play it **once**. Never a siren, never a repeated chime, never on a 1-second tick, never automatically at dawn. The 60 s colour lerp is still the source of truth.
+
+`ambience/weather_overcast_loop.ogg` is the Relentless-only overcast (and ash-haze) bed: 60 s, seamless, −24 LUFS, no thunder, no rain sting, no sudden swell, no rhythmic pulse. It can stay on when `Settings.reduce_motion` is on (hide motes; keep the 20 s colour lerp). Sit it under the biome loop and duck a few dB if the sum feels loud — the doc allows “−24 or lower under the biome loop.” Clear weather adds no extra audio. Set **Loop = On**, then Reimport.
+
 ## Cutstone ambience note
 
 `BIOMES_WORLDGEN.md` §2.2 describes Cutstone as **terraced ruined streets / a fallen city, not a cave biome**. Two loops ship:
 
 - `cutstone_loop.ogg` — the pack 2 **masonry-hall / cave-ruin** bed (rumble, drips, echoes, rare far stone ticks, a quiet nave drone) for blob caverns and ruin halls.
 - `cutstone_surface_loop.ogg` — a **drier fallen-city-at-dusk** surface bed: terraced ruined streets, dry dusk wind, sparse masonry ticks, a rare far bell-tower, quiet gold-lock air, no cave drips.
+
+## Lights, back walls, housing inspect, and Frost — `ARCHITECTURE.md`
+
+Live `data/sfx.json` does not yet list these events. Prefix buses already include pack / craft / shop / trader / weather / clock. Map the new files as below and set **Loop = On**, then Reimport, on every loop.
+
+### Lights
+
+Torch recipe is 1 wood + 1 ember_ore → 3, hand-crafted. Floor placement is the 1×2 `torch_ground`; a back wall or a cell beside a wall is `torch_wall`. Candle recipe is 1 cutstone + 1 ember_ore → 1 at the bench, set on a floor or on a furniture top (bed / bench / chest). Every light is a static PointLight2D, never animated.
+
+| File | When |
+|---|---|
+| `torch_place` | A torch is set down. Wood-and-ember tap. Foley bus. |
+| `candle_place` | A candle is set down. Softer and smaller than the torch (a muted stone/wax tick and a hint of ember). Foley bus. About 2 dB under −20 on purpose. |
+| `torch_crackle` | **Optional** very quiet seamless ember bed. Play **only** when Comfort / Settings “Flame flicker” (`Settings.light_flicker`) is on. That toggle is default **off** and only swaps a 1 px lean every 0.7 s; light energy never changes. This loop must **not** pulse on that 0.7 s. Mute it when flicker is off. Targeted well under −20 (about −28 LUFS). Foley or a quiet SFX bus. **Loop = On**, then Reimport. |
+
+### Back walls
+
+Back walls are their own non-colliding layer (`World.back_walls`), not in the tile diff, saved as `back_walls`. Wood (`backwall_wood`) and stone (`backwall_stone`). Place with R / PUT; hold F / DIG on a cell with no block takes it down (item back). Never change solids, built, or raid paths.
+
+These files are **about 5 dB under their matching front-wall place / remove counterparts**, not under the louder raid wall-break stingers. Front-wall references: `pack_place` active −20.0 / `pack_place_stone` −20.3; `pack_up` −21.2 / `pack_up_stone` −22.3. Raid wall breaks (`raid_wall_break_plank_*`, `raid_wall_break_stone_*`) sit near −20 integrated and stay combat events. Place files target about **−25 LUFS**; remove files target about **−26.5** (wood) and **−27.3** (stone) so they stay ~5 dB under `pack_up` / `pack_up_stone`.
+
+| File | When |
+|---|---|
+| `backwall_place_wood` / `backwall_place_stone` | A wood or stone back wall is put up. Quiet panel / masonry set. Foley bus. |
+| `backwall_remove_wood` / `backwall_remove_stone` | A wood or stone back wall is taken down (item returns). Quiet lift, not a break. Foley bus. |
+
+### Housing inspect
+
+A room is valid when it is enclosed, 12–150 air tiles, has a 3-wide floor with 2 tiles of headroom, a door, a light inside, and full back-wall coverage. Inspect (I, the bench, or pause “Check room”) queues a valid room and shows one steady HUD line, “Valid room” or “Missing: door / light / …”, re-checked every 0.5 s while the player stays inside.
+
+| File | When |
+|---|---|
+| `room_valid` | A **very soft single tone** when inspect first finds a valid room. Not a chime fanfare, not a chord, not a sting. Play **once** when the result first becomes “Valid room” — do **not** retrigger on the 0.5 s re-check. UI bus. Targeted at −24 LUFS so it stays quieter than a UI click. |
+
+No `room_invalid` file ships in this pack. The missing-list HUD line is enough.
+
+### Frost and ice
+
+Frost is a live biome (`Biome.FROST`, HUD “Frost reach”). Pond ice is ICE; friction 0.15 from `blocks.json`. Surface ice patches and frozen cave pools; some are partly frozen (thin ice).
+
+| File | When |
+|---|---|
+| `ambience/frost_loop` | Calm Frost-reach bed: a 60 s seamless **wind hush**, no howl, no pulse, no thunder, no storm, no sudden swell. −24 LUFS. Sit under or in place of the Ashwood bed on Frost columns. **Loop = On**, then Reimport. |
+| `footstep_ice_01` … `footstep_ice_04` | Player steps on ICE. Pick uniformly at random. Foley bus. |
+| `ice_slide` | Quiet seamless loop while the player slides on ICE. Soft hiss, no howl, no pulse. Lives in `sfx/` (Foley), targeted at −24 LUFS so it sits under the footsteps. Start on slide, fade out when traction returns. **Loop = On**, then Reimport. |
+| `thin_ice_crack` | Soft frozen-pond crack when stepping onto thin / partly frozen pond ice. Not a full break, not a jump-scare, not a splash. Play once on first step onto a thin-ice cell. Foley bus. |
 
 ## File tables
 
@@ -200,6 +304,15 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | `spell_gale_land_01.ogg` | Landing puff after a Gale Lift (self or launched foe): air puff and a soft thud. | -24.20 | -21.60 | -20.00 | -3.10 | 0.25s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `footstep_grass_000.ogg` (CC0 1.0); Downward whoosh, dust puff, soft thump (original, CC0) |
 | `spell_gale_land_02.ogg` | Landing puff after a Gale Lift (self or launched foe): air puff and a soft thud. | -24.80 | -22.20 | -20.55 | -3.20 | 0.25s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `footstep_grass_002.ogg` (CC0 1.0); Downward whoosh, dust puff, soft thump (original, CC0) |
 
+### Downbeat card
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `spell_downbeat_cast_01.ogg` | Downbeat CAST variation 1: the player's staff-fall slam (CARD_BALANCE §2, element arcane, ceremonial gold #ffe08a, kind tempo_slam, 16 dmg / 20 poise). Wood-and-bell in the player spell voice, quieter and closer than the boss staff. Play at card-cast start (cast_time 0.45 s / 27 f). Not fire, no Ignite. Spells bus. | -17.70 | -16.40 | -19.96 | -3.10 | 0.92s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_000.ogg` (CC0 1.0); Staff whoosh, short thump, player gold tick (original, CC0) |
+| `spell_downbeat_cast_02.ogg` | Downbeat CAST variation 2: the player's staff-fall slam (CARD_BALANCE §2, element arcane, ceremonial gold #ffe08a, kind tempo_slam, 16 dmg / 20 poise). Wood-and-bell in the player spell voice, quieter and closer than the boss staff. Play at card-cast start (cast_time 0.45 s / 27 f). Not fire, no Ignite. Spells bus. | -18.70 | -16.30 | -20.08 | -3.00 | 0.95s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_000.ogg` (CC0 1.0); Staff whoosh, short thump, player gold tick (original, CC0) |
+| `spell_downbeat_cue_01.ogg` | Downbeat CARD CUE variation 1: play when the card's own cue succeeds — spell resolve at 0.45 s / 27 f within cue_window ±0.07 s / ±4 f (CARD_BALANCE §2). Refunds 1 Charge. Same #ffe08a gold family as boss_embercantor_downbeat_hint / _cue, but a tighter wood-and-bell tick with no choir, so the player can tell their card from the boss window. Landing both on one cast is allowed. This is not the boss-side Downbeat Cue (±6 f of staff_downbeat active start), which still uses boss_embercantor_downbeat_cue. | -23.30 | -20.60 | -19.93 | -5.20 | 0.34s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_002.ogg` (CC0 1.0); Tighter player gold tick, no choir (original, CC0) |
+| `spell_downbeat_cue_02.ogg` | Downbeat CARD CUE variation 2: play when the card's own cue succeeds — spell resolve at 0.45 s / 27 f within cue_window ±0.07 s / ±4 f (CARD_BALANCE §2). Refunds 1 Charge. Same #ffe08a gold family as boss_embercantor_downbeat_hint / _cue, but a tighter wood-and-bell tick with no choir, so the player can tell their card from the boss window. Landing both on one cast is allowed. This is not the boss-side Downbeat Cue (±6 f of staff_downbeat active start), which still uses boss_embercantor_downbeat_cue. | -23.40 | -20.70 | -20.02 | -3.60 | 0.34s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_003.ogg` (CC0 1.0); Tighter player gold tick, no choir (original, CC0) |
+
 ### Telegraph stingers
 
 | File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
@@ -210,6 +323,35 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | `tell_dodge_02.ogg` | Telegraph: DODGE. Sideways mid whoosh + flat second (side chevron). Readable over combat. | -25.50 | -23.10 | -20.00 | -6.00 | 0.20s | Horizontal whoosh and a level two-note (original, CC0) |
 | `tell_jump_01.ogg` | Telegraph: JUMP. Falling fourth + a low floor tick (down-chevron + ground line). Readable over combat. | -25.00 | -22.50 | -20.30 | -7.40 | 0.22s | Downward fourth and low floor tick (original, CC0) |
 | `tell_jump_02.ogg` | Telegraph: JUMP. Falling fourth + a low floor tick (down-chevron + ground line). Readable over combat. | -25.00 | -22.50 | -20.30 | -7.00 | 0.22s | Downward fourth and low floor tick (original, CC0) |
+
+### Shop, bench, and packing
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `craft_succeed.ogg` | Craft SUCCEED: a short bench knock when a recipe is paid and added (SLICE_GAPS §8.2). Foley bus. Wood-on-wood, not a UI chime and not a fanfare. | -24.10 | -21.30 | -19.96 | -4.40 | 0.30s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_000.ogg` (CC0 1.0); Short bench thump (original, CC0) |
+| `craft_fail.ogg` | Craft FAIL: a muted deny when a recipe cannot be paid (missing mats, cap, or already known page). Gentle, not punishing — no buzzer, no error sting, no red-flash. Foley bus. | -25.40 | -22.80 | -21.67 | -3.20 | 0.31s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_003.ogg` (CC0 1.0); [UI Audio (Kenney)](https://kenney.nl/assets/ui-audio) `click5.ogg` (CC0 1.0); Soft downward muted tick (original, CC0) |
+| `pack_up.ogg` | Pack UP (wood, default): a lift when a legal plank/wood piece finishes the 0.8 s hold-interact (`SLICE_GAPS.md` §2.1, fill bar #9fe0a0). Foley bus. Play at pack complete, not during the hold. | -23.70 | -20.70 | -21.24 | -3.10 | 0.45s | [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `cloth3.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_001.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `bookPlace2.ogg` (CC0 1.0); Rising lift whoosh (original, CC0) |
+| `pack_place.ogg` | Pack PLACE (wood, default): a set-down when a packed plank/wood piece is placed on the lot. Foley bus. Heavier than pack_up, not a break. | -21.40 | -20.00 | -19.96 | -3.80 | 0.40s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_000.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `bookPlace1.ogg` (CC0 1.0); Downward whoosh and short thump (original, CC0) |
+| `pack_up_stone.ogg` | Pack UP (stone): a lift for a cutstone / stone-upgrade piece (stone door, stone wall, ward totem, etc.). Same 0.8 s pack-up rule. Foley bus. | -23.90 | -20.60 | -22.25 | -3.30 | 0.59s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_003.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_002.ogg` (CC0 1.0); Rising lift whoosh (original, CC0) |
+| `pack_place_stone.ogg` | Pack PLACE (stone): a set-down for a cutstone / stone-upgrade piece. Foley bus. Masonry thud, not a wall-break. | -22.40 | -17.60 | -20.33 | -3.10 | 0.77s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_000.ogg` (CC0 1.0); Downward whoosh and short thump (original, CC0) |
+| `shop_open.ogg` | Shop OPEN: soft panel / stall open when the player interacts with the Ashpack Peddler at the stall (SLICE_GAPS §7.4). A book-and-cloth settle plus a muted click — not a cash register, not a sting. The Peddler plays this once, then shop_loop (animation). UI bus. | -24.20 | -20.70 | -20.00 | -5.30 | 0.35s | [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `bookOpen.ogg` (CC0 1.0); [UI Audio (Kenney)](https://kenney.nl/assets/ui-audio) `click4.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `cloth2.ogg` (CC0 1.0) |
+| `shop_close.ogg` | Shop CLOSE: soft panel close (X, cancel, interact, or tap outside). Darker and shorter than shop_open. Not a sting. UI bus. | -24.00 | -21.80 | -19.99 | -3.00 | 0.27s | [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `bookClose.ogg` (CC0 1.0); [UI Audio (Kenney)](https://kenney.nl/assets/ui-audio) `click5.ogg` (CC0 1.0) |
+| `shop_buy.ogg` | Shop BUY: a soft rising confirm when a buy succeeds (SLICE_GAPS §7.4). Brighter than shop_sell, not a cash-register sting. Leave the panel open. UI bus. ui_click remains fine for tab/row navigation. | -23.90 | -21.70 | -20.29 | -7.00 | 0.27s | [Interface Sounds (Kenney)](https://kenney.nl/assets/interface-sounds) `confirmation_001.ogg` (CC0 1.0); [UI Audio (Kenney)](https://kenney.nl/assets/ui-audio) `click1.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `handleCoins2.ogg` (CC0 1.0); Short rising gold tick (original, CC0) |
+| `shop_sell.ogg` | Shop SELL: a soft falling confirm when a sell succeeds. Darker and lower than shop_buy, so the two are clearly different. Still not a cash-register sting. Leave the panel open. UI bus. | -23.50 | -20.90 | -20.25 | -7.80 | 0.34s | [Interface Sounds (Kenney)](https://kenney.nl/assets/interface-sounds) `confirmation_003.ogg` (CC0 1.0); [UI Audio (Kenney)](https://kenney.nl/assets/ui-audio) `click3.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `handleCoins.ogg` (CC0 1.0); Short falling low tick (original, CC0) |
+
+### Ashpack Peddler
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `trader_bolt.ogg` | Trader BOLT: a soft glass tick when the Ashpack Peddler fires (6 damage, no root, no poise, colour #cfe8ff, every 4.0 s, nearest raider in 8 tiles). Pale glass, not gold, not a laser, not a scream. Voice/Spells-adjacent; keep at −20. | -24.10 | -21.40 | -20.03 | -4.30 | 0.29s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactGlass_light_002.ogg` (CC0 1.0); Pale #cfe8ff glass partials and a short whoosh (original, CC0) |
+| `trader_hurt.ogg` | Trader HURT: cloth-and-wood flinch when a raider attack rectangle overlaps the Ashpack Peddler (they are never a retarget; the player cannot hit them). Soft voice, no scream. Voice bus, −20 LUFS. | -23.80 | -20.90 | -20.56 | -3.10 | 0.37s | [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `cloth4.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_002.ogg` (CC0 1.0); Soft human effort, no scream (original, CC0) |
+| `trader_downed.ogg` | Trader DOWNED: a kneel-down when the Ashpack Peddler reaches 0 HP (SLICE_GAPS §4). They cannot die — no death rattle, no scream. They stop bolting, play idle at 0.4×, and stand up in 2.0 s when the raid ends. Voice bus, −20 LUFS. | -21.60 | -18.60 | -21.51 | -3.20 | 0.79s | [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `clothBelt.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `cloth1.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactSoft_medium_002.ogg` (CC0 1.0); Soft kneel effort and a low body settle (original, CC0) |
+
+### Clock
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `clock_dusk.ogg` | Clock DUSK (optional): one soft, distant bell at the start of the 60 s dusk lerp (SLICE_GAPS §3, §8.2). Play once when dusk begins (`clock_s` 660). Never a siren, never a repeated chime, never on a 1-second tick, never at dawn unless Fern explicitly wants a second file. Gentle enough to ship — the attack is muffled, the body is far, the decay is long and single. Visual lerp is still the source of truth if this is omitted. | -26.60 | -20.60 | -25.19 | -3.00 | 1.65s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_004.ogg` (CC0 1.0); Low distant partial and long hall (original, CC0) |
 
 ### Cinderhide Stalker
 
@@ -319,7 +461,7 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | `enemy_bellwether_death_01.ogg` | Bellwether death: the cracked bell goes dull and the hooded body slumps (no gore). | -21.90 | -17.70 | -20.19 | -5.30 | 0.76s | Original creature voice, CC0 (original, CC0) |
 | `enemy_bellwether_effort_01.ogg` | Bellwether attack effort / grunt on the bell-pulse. | -24.20 | -21.00 | -19.97 | -5.00 | 0.32s | Original creature voice, CC0 (original, CC0) |
 | `enemy_bellwether_bell_pulse_windup_01.ogg` | Bellwether bell-pulse windup (proposed 0.55 s / 33 f — docs describe a mid Dodge pulse and a bell-tilt shape tell, not the frame count). The cracked bell tilts. Answer: dodge. Not a siren. | -22.20 | -18.60 | -19.98 | -6.00 | 0.57s | Tilt creak, low breath, sulfur air, preparatory partial (original, CC0) |
-| `enemy_bellwether_bell_pulse_impact_01.ogg` | Bellwether bell-pulse impact: a low, short cracked-bell chime (doc sound note: no pain-tone siren). Mid pulse, 8 dmg, grants nearby foes +0.15 speed for 4 s (proposal). | -20.50 | -15.00 | -20.57 | -3.10 | 1.55s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_001.ogg` (CC0 1.0); Cracked inharmonic chime, short sulfur hiss (original, CC0) |
+| `enemy_bellwether_bell_pulse_impact_01.ogg` | Bellwether bell-pulse impact: a low, short cracked-bell chime (doc sound note: no pain-tone siren). Mid pulse, 8 dmg, grants nearby foes +0.15 speed for 4 s (proposal). Pack 4: shortened in place to ~0.60 s with a natural fade (was ~1.55 s on the Kenney bell tail). | -22.00 | -18.30 | -19.94 | -6.30 | 0.60s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_001.ogg` (CC0 1.0); Cracked inharmonic chime, short sulfur hiss (original, CC0) |
 
 ### Gleamscar Serpent
 
@@ -397,6 +539,22 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | `boss_embercantor_heart_hit.ogg` | Exposed Heart HIT: payoff when a hit or Red Hour execute lands on the open heart during the 3 s window. Warm gold-and-core strike, rewarding, not a scream. | -21.30 | -17.40 | -20.91 | -3.20 | 0.95s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPunch_heavy_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_003.ogg` (CC0 1.0); Sub thump, white-gold flash, sparkle (original, CC0) |
 | `boss_embercantor_heart_close.ogg` | Exposed Heart CLOSING: at 3.0 s the white-gold eases back to the steady ember core; the live 2-stack execute rule returns. Soft settle, not a slam. | -20.00 | -17.80 | -20.89 | -8.00 | 2.00s | Gold choir easing into ember roots, falling partial, short hall (original, CC0) |
 
+### House defences
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `defence_spike_trap_arm_01.ogg` | Spike-trap ARM (intact): the frame sets and the mechanism latches. Play when the piece is placed or re-armed. Iron latch + wooden frame, not a trigger and not a jump-scare. | -21.50 | -19.20 | -20.03 | -5.30 | 0.49s | [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `metalLatch.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_light_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_002.ogg` (CC0 1.0); Lock click and short thump (original, CC0) |
+| `defence_spike_trap_trigger_01.ogg` | Spike-trap TRIGGER (intact fires): the spikes deploy. A short iron whoosh and clack — readable, not a jump-scare, not gore. Play when the trap actually fires. | -21.20 | -19.70 | -20.19 | -6.70 | 0.46s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_medium_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_light_003.ogg` (CC0 1.0); Rising whoosh and short thump (original, CC0) |
+| `defence_spike_trap_hit_damaged_01.ogg` | Spike-trap HIT, DAMAGED: a blow that leaves the piece in Squid’s damaged art state (intact → damaged, or a further hit while damaged). Frame cracks, spikes rattle, it still stands. Lighter than break. | -22.90 | -19.00 | -19.97 | -6.00 | 0.50s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_light_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_light_002.ogg` (CC0 1.0); Short thump (original, CC0) |
+| `defence_spike_trap_break_01.ogg` | Spike-trap BREAK: the frame gives way and the spikes clatter down (Squid’s broken art state). Wood and iron debris, no gore. | -20.60 | -16.50 | -19.97 | -5.20 | 0.90s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_medium_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMetal_light_004.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_003.ogg` (CC0 1.0); Thump and splinter grit (original, CC0) |
+| `defence_ward_totem_arm_01.ogg` | Ward-totem ARM (intact): the ward lights on a ceremonial stone pillar. Soft gold chime and a stone settle — protective, not a siren. Play when the totem is placed or re-armed. Gold-lock language sits with `ward_key` / later house upgrades. | -21.60 | -17.00 | -20.39 | -3.10 | 0.89s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_000.ogg` (CC0 1.0); Gold ward partials and a short choir lift (original, CC0) |
+| `defence_ward_totem_trigger_01.ogg` | Ward-totem TRIGGER (intact fires): a short protective ward pulse when the totem engages a raider. Gold tick and a soft push — not a pain-tone siren, not a jump-scare. | -22.70 | -18.60 | -19.93 | -4.10 | 0.55s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_002.ogg` (CC0 1.0); Gold ward pulse and short whoosh (original, CC0) |
+| `defence_ward_totem_hit_damaged_01.ogg` | Ward-totem HIT, DAMAGED: a blow that leaves the totem in Squid’s damaged art state. Stone cracks, the gold ward wavers, it stays lit. Lighter than break. | -22.20 | -18.30 | -19.95 | -3.60 | 0.59s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_000.ogg` (CC0 1.0); Thump and wavering gold ward (original, CC0) |
+| `defence_ward_totem_break_01.ogg` | Ward-totem BREAK: the pillar splits and the gold ward goes out (Squid’s broken art state). Stone rubble and a falling ward tone, no gore, no siren. | -20.40 | -16.20 | -19.98 | -4.70 | 1.01s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_003.ogg` (CC0 1.0); Dying gold ward and falling partial (original, CC0) |
+| `defence_barricade_arm_01.ogg` | Barricade ARM (intact): posts are planted and the brace settles. Plank language, same as the starter house. Play when the barricade is placed. Passive defence — there is no trigger/fire event. | -22.00 | -17.60 | -20.00 | -4.80 | 0.70s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_003.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `footstep00.ogg` (CC0 1.0); Planting thump (original, CC0) |
+| `defence_barricade_hit_damaged_01.ogg` | Barricade HIT, DAMAGED: a blow that leaves the barricade in Squid’s damaged art state. Heavy plank hit and short splinters; it still holds. Lighter than break. | -22.10 | -18.60 | -19.92 | -5.80 | 0.55s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_003.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_001.ogg` (CC0 1.0); Thump and splinter grit (original, CC0) |
+| `defence_barricade_break_01.ogg` | Barricade BREAK: the plank brace collapses (Squid’s broken art state). Heavier debris than the damaged hit, no gore. | -20.30 | -16.20 | -20.04 | -5.10 | 1.00s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_004.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_003.ogg` (CC0 1.0); Deep thump and longer splinter debris (original, CC0) |
+
 ### Raid
 
 | File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
@@ -409,6 +567,45 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | `raid_wall_break_plank_01.ogg` | Raid WALL BREAK (plank) variation 1: starter-house walls are the same plank as the door (`BIOMES_WORLDGEN.md` §4). Heavier than the door break, longer debris. Docs list no other house-wall material, so no cutstone/stone variant is shipped. | -20.10 | -16.00 | -21.17 | -5.20 | 1.45s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_000.ogg` (CC0 1.0); Deeper sub thump and longer splinter debris (original, CC0) |
 | `raid_wall_break_plank_02.ogg` | Raid WALL BREAK (plank) variation 2: starter-house walls are the same plank as the door (`BIOMES_WORLDGEN.md` §4). Heavier than the door break, longer debris. Docs list no other house-wall material, so no cutstone/stone variant is shipped. | -20.00 | -16.00 | -21.13 | -5.90 | 1.45s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_heavy_003.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_000.ogg` (CC0 1.0); Deeper sub thump and longer splinter debris (original, CC0) |
 | `raid_end.ogg` | Raid END (relief / victory): the house is held and the raid is over. Kind, ceremonial settle — not a martial fanfare, not a jump-scare. No loss / raid-failed variant: the design docs have no raid-lost state. | -20.00 | -17.60 | -20.88 | -7.30 | 2.94s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_000.ogg` (CC0 1.0); Warm low choir swell, settled bells (original, CC0) |
+| `raid_lost.ogg` | Raid LOST: a sombre, not harsh sting when the house core or chest is looted. Falling minor choir, a soft lid, the dim core going out. No siren, no jump-scare, no red-flash sting. Pair as the loss counterpart to raid_end (relief/victory). Design docs still have no written raid-lost state — this file is per the pack 4 brief. | -19.90 | -16.30 | -20.73 | -6.80 | 3.38s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_medium_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_003.ogg` (CC0 1.0); Low minor choir swell, dim core tone, falling partial (original, CC0) |
+| `raid_door_break_stone_01.ogg` | Raid DOOR BREAK (stone) variation 1: a later house-upgrade / cutstone door (not the plank starter door). Masonry slam, stone latch, short rubble. Distinct from raid_door_break_plank_*. | -19.90 | -15.50 | -19.92 | -3.80 | 1.15s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_medium_000.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `metalLatch.ogg` (CC0 1.0); Sub thump and stone grit (original, CC0) |
+| `raid_door_break_stone_02.ogg` | Raid DOOR BREAK (stone) variation 2: a later house-upgrade / cutstone door (not the plank starter door). Masonry slam, stone latch, short rubble. Distinct from raid_door_break_plank_*. | -19.90 | -15.00 | -19.48 | -4.20 | 1.16s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_003.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_medium_001.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `metalLatch.ogg` (CC0 1.0); Sub thump and stone grit (original, CC0) |
+| `raid_wall_break_stone_01.ogg` | Raid WALL BREAK (stone) variation 1: a later house-upgrade / cutstone wall. Heavier than the stone door, longer masonry debris. Distinct from raid_wall_break_plank_*. | -19.90 | -15.60 | -20.77 | -5.90 | 1.45s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_heavy_000.ogg` (CC0 1.0); Deeper sub thump and longer stone debris (original, CC0) |
+| `raid_wall_break_stone_02.ogg` | Raid WALL BREAK (stone) variation 2: a later house-upgrade / cutstone wall. Heavier than the stone door, longer masonry debris. Distinct from raid_wall_break_plank_*. | -19.90 | -15.80 | -20.95 | -5.80 | 1.45s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_heavy_001.ogg` (CC0 1.0); Deeper sub thump and longer stone debris (original, CC0) |
+
+### Lights
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `torch_place.ogg` | Torch PLACE: a wood-and-ember tap when a torch is set on a floor (torch_ground) or a wall (torch_wall). Foley bus. Short, not a fire spell, not a flicker loop. | -24.70 | -21.10 | -20.01 | -5.20 | 0.31s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_001.ogg` (CC0 1.0); Short ember crackle tap (original, CC0) |
+| `candle_place.ogg` | Candle PLACE: a soft set-down when a candle is placed on a floor or on a bed / bench / chest top. Quieter and smaller than torch_place — a muted stone/wax tick and a hint of ember, no flicker. Foley bus. | -24.50 | -24.50 | -21.90 | -5.60 | 0.22s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactSoft_medium_001.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_004.ogg` (CC0 1.0); Tiny ember tick (original, CC0) |
+| `torch_crackle.ogg` | Torch CRACKLE (optional): a very quiet seamless ember bed. Play only when Comfort / Settings "Flame flicker" (`light_flicker`) is on — that toggle is default off and only swaps a 1 px lean every 0.7 s; this loop must not pulse on that 0.7 s. Light energy never changes. Mute if the player turns flicker off. Targeted well under −20 so it sits under torch_place and the room. Foley or a quiet SFX bus. Godot: Loop = On, then Reimport. | -28.20 | -27.40 | -28.19 | -15.30 | 7.30s | Sparse irregular ember ticks on a faint warm hiss, no regular pulse (original, CC0) |
+
+### Back walls
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `backwall_place_wood.ogg` | Back-wall PLACE (wood): a quiet panel set when a wood back wall is put up (R / PUT). No collision — decorative layer only. About 5 dB under pack_place / front-wall place (target −25 LUFS). Foley bus. | -27.90 | -27.90 | -24.97 | -9.70 | 0.21s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_002.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `bookPlace3.ogg` (CC0 1.0); Light thump (original, CC0) |
+| `backwall_place_stone.ogg` | Back-wall PLACE (stone): a quiet masonry set when a stone back wall is put up. About 5 dB under pack_place_stone. Foley bus. | -28.40 | -24.00 | -24.94 | -5.60 | 0.50s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_004.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_001.ogg` (CC0 1.0); Light thump (original, CC0) |
+| `backwall_remove_wood.ogg` | Back-wall REMOVE (wood): a quiet lift when a wood back wall is taken down (hold F / DIG on an empty cell; the item returns). About 5 dB under pack_up. Not a break or a raid hole. Foley bus. | -30.80 | -28.20 | -26.62 | -7.20 | 0.28s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactWood_light_000.ogg` (CC0 1.0); [RPG Audio (Kenney)](https://kenney.nl/assets/rpg-audio) `cloth2.ogg` (CC0 1.0); Short lift whoosh (original, CC0) |
+| `backwall_remove_stone.ogg` | Back-wall REMOVE (stone): a quiet masonry lift when a stone back wall is taken down (item back). About 5 dB under pack_up_stone. Not a wall-break. Foley bus. | -29.10 | -26.50 | -27.50 | -7.60 | 0.48s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_002.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactPlate_light_003.ogg` (CC0 1.0); Short lift whoosh (original, CC0) |
+
+### Housing inspect
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `room_valid.ogg` | Room VALID: a very soft single tone when inspect (I / bench / pause Check room) finds a valid room (`ARCHITECTURE.md` housing). Not a chime fanfare, not a chord, not a sting. Play once when the result first becomes "Valid room" — do not retrigger on the 0.5 s re-check while the player stays inside. UI bus. Targeted softer than a UI click. | -26.60 | -22.70 | -23.90 | -13.50 | 0.55s | Single 392 Hz tone with a soft attack and a quiet octave body (original, CC0) |
+
+### Ice / Frost
+
+| File | What it is | I (LUFS) | max M | active | TP (dBTP) | Dur | Sources |
+|---|---|---:|---:|---:|---:|---:|---|
+| `footstep_ice_01.ogg` | Ice FOOTSTEP variation 1: a short crisp step on ICE (friction 0.15). Light crust, not a heavy boot, not a glass smash. Foley bus. | -23.60 | -23.60 | -19.96 | -5.00 | 0.18s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactSoft_medium_000.ogg` (CC0 1.0); Ice-crust ticks and a light thump (original, CC0) |
+| `footstep_ice_02.ogg` | Ice FOOTSTEP variation 2: a short crisp step on ICE (friction 0.15). Light crust, not a heavy boot, not a glass smash. Foley bus. | -23.50 | -23.50 | -19.95 | -5.90 | 0.18s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactSoft_medium_001.ogg` (CC0 1.0); Ice-crust ticks and a light thump (original, CC0) |
+| `footstep_ice_03.ogg` | Ice FOOTSTEP variation 3: a short crisp step on ICE (friction 0.15). Light crust, not a heavy boot, not a glass smash. Foley bus. | -23.60 | -23.60 | -19.98 | -5.50 | 0.18s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactSoft_medium_002.ogg` (CC0 1.0); Ice-crust ticks and a light thump (original, CC0) |
+| `footstep_ice_04.ogg` | Ice FOOTSTEP variation 4: a short crisp step on ICE (friction 0.15). Light crust, not a heavy boot, not a glass smash. Foley bus. | -23.50 | -23.50 | -19.95 | -4.90 | 0.18s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactSoft_medium_003.ogg` (CC0 1.0); Ice-crust ticks and a light thump (original, CC0) |
+| `ice_slide.ogg` | Ice SLIDE: a quiet seamless loop while the player slides on ICE (friction 0.15). Soft hiss and a faint scrape, no howl, no pulse, no sudden swell. Lives in sfx/ (Foley), not the biome folder. Targeted quieter than the footstep one-shots so it sits under gait. Godot: Loop = On, then Reimport. Start on slide, fade out when traction returns. | -24.40 | -23.60 | -24.36 | -12.70 | 6.50s | Smooth pink hiss and a faint mid scrape, no events (original, CC0) |
+| `thin_ice_crack.ogg` | Thin-ice CRACK: a soft frozen-pond crack when stepping onto thin pond ice. Not a full break, not a jump-scare, not a splash. Foley bus. Play once on first step onto a thin-ice cell. | -22.70 | -20.70 | -20.14 | -8.60 | 0.35s | A few high ice ticks and a short crust crackle (original, CC0) |
 
 ### Ambience
 
@@ -417,14 +614,18 @@ Same structure as pack 2 (idle ×2, bark, hurt ×2, death, effort, windup and im
 | `ambience/ashwood_loop.ogg` | Ashwood surface loop: burnt woodland under a violet-to-ember dusk. Dry wind through charred timber, sparse residual-fire ticks, no bright birds. 60 s class, seamless. | -24.20 | -22.50 | -24.18 | -8.00 | 60.00s | Layered wind beds, sparse ember ticks, timber creaks, low dusk drone (original, CC0) |
 | `ambience/cutstone_loop.ogg` | Cutstone loop: dark masonry hall / cave-ruin. Low rumble, drips with distant echoes, rare far stone ticks. Built for Cutstone caves and ruin halls (see README for the surface-vs-cave note). | -24.10 | -21.80 | -24.14 | -7.20 | 60.00s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_000.ogg` (CC0 1.0); Brown/pink rumble and hall air, synthesized drips with 2-tap echoes, quiet nave drone (original, CC0) |
 | `ambience/cutstone_surface_loop.ogg` | Cutstone ruin-SURFACE loop: fallen city at dusk (`BIOMES_WORLDGEN.md` §2.2). Terraced ruined streets, dry dusk wind, sparse masonry ticks, a rare far bell-tower, quiet gold-lock air. Drier than cutstone_loop.ogg (that one stays the masonry-hall / cave-ruin bed with drips). 60 s class, seamless, −24 LUFS. | -24.40 | -22.80 | -24.41 | -9.60 | 60.00s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactMining_000.ogg` (CC0 1.0); [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_004.ogg` (CC0 1.0); Dry dusk wind beds, dust, masonry ticks, quiet dusk drone (original, CC0) |
+| `ambience/menu_loop.ogg` | Title and character-creator menu loop: calm dark-fantasy bed, soft and gentle. Slow low pad, quiet choir swells, a rare far bell, light air. No raid urgency, no ember threat, no siren. 60 s class, seamless. Canonical level is −24 LUFS integrated (ambience standard). A music-level −18 LUFS alternate ships as menu_loop_m18.ogg. | -24.10 | -20.00 | -24.11 | -8.00 | 60.00s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_000.ogg` (CC0 1.0); Soft dusk wind, slow D-minor pad, sparse choir swells, faint gold air (original, CC0) |
+| `ambience/menu_loop_m18.ogg` | Title and character-creator menu loop, music-level alternate (target −18 LUFS integrated). Same bed as menu_loop.ogg, slightly soft-clipped so the louder gain can land closer to −18 without exceeding −3 dBTP. Prefer this if the menu should feel like music; keep menu_loop.ogg (−24) if it should sit under UI as room tone. | -18.70 | -14.80 | -18.70 | -3.30 | 60.00s | [Impact Sounds (Kenney)](https://kenney.nl/assets/impact-sounds) `impactBell_heavy_000.ogg` (CC0 1.0); Soft dusk wind, slow D-minor pad, sparse choir swells, faint gold air (original, CC0) |
+| `ambience/weather_overcast_loop.ogg` | Relentless-tier OVERCAST weather loop (SLICE_GAPS §5): a very quiet grey-air bed under the biome loop. 60 s, seamless, −24 LUFS. No thunder, no rain sting, no sudden swell, no lightning, no siren, no storm alarm. No rhythmic pulse (slow 0.03 Hz breath only), so it can stay on when Settings.reduce_motion is on. The same bed may sit under ash_haze (a barely-there sift is already in the loop). Clear weather uses no extra audio. | -24.30 | -23.30 | -24.33 | -9.60 | 60.00s | Still overcast wind beds and a barely-there high sift, no events (original, CC0) |
+| `ambience/frost_loop.ogg` | Frost biome loop: a 60 s seamless wind hush for the Frost reach (`ARCHITECTURE.md`). Calm, cold air, no howl, no pulse, no thunder, no storm, no sudden swell. −24 LUFS. Sit under or in place of the Ashwood bed on Frost columns. Godot: Loop = On, then Reimport. | -24.40 | -23.40 | -24.43 | -10.90 | 60.00s | Still mid-high wind hush and a faint cold sift, no events, no LFO (original, CC0) |
 
 
 ## Preview
 
 - `preview.html` — click-to-play list, grouped
-- `preview_all.ogg` — montage of every **sfx** one-shot (not the long ambience loops) with 0.40 s gaps
+- `preview_all.ogg` — montage of every **sfx** one-shot (not ambience or sfx loops) with 0.40 s gaps
 - `preview_cues.txt` — cue list for that montage
-- Ambience loops can be auditioned from `preview.html` or directly as `../ambience/*.ogg`
+- Ambience and sfx loops can be auditioned from `preview.html` (or `../ambience/*.ogg` for the biome beds)
 
 ## Processing
 

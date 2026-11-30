@@ -9,7 +9,13 @@ var args: Dictionary = {}
 var characters: Array[CharacterData] = []
 var selected: CharacterData
 var settings: WorldSettings
-var sliders: Dictionary = {}
+var steppers: Dictionary = {}       # key -> [minus, plus] step buttons (World Creation)
+var tab_buttons: Dictionary = {}
+var world_box: Control
+var tune_box: Control
+var create_tab := "world"
+var embedded := false   # tests build pages inside the game scene: no music, no boot flow
+
 var value_labels: Dictionary = {}
 var preview_rect: TextureRect
 var select_doll: PaperDoll
@@ -18,6 +24,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = UiKit.make_theme()
 	args = UiKit.user_args()
+	if embedded:
+		return
 	Sfx.set_weather_bed(0.0)
 	var shot := String(args.get("shot", ""))
 	if shot == "":   # screenshot runs stay silent: a real audio driver could still hold the loop's playback at quit
@@ -51,7 +59,10 @@ func _new_page(title: String) -> void:
 	var t := UiKit.label(title, 16, Color("#ffd9a0"))
 	t.position = Vector2(16, 8)
 	page.add_child(t)
-	sliders.clear()
+	steppers.clear()
+	tab_buttons.clear()
+	world_box = null
+	tune_box = null
 	value_labels.clear()
 
 func _place(c: Control, pos: Vector2) -> Control:
@@ -136,7 +147,7 @@ func _show_select() -> void:
 	var play := UiKit.button("Play  >", _show_worlds, Vector2(80, 40))
 	play.disabled = selected == null
 	_place(play, Vector2(544, 314))
-	_place(UiKit.button("< Title", _show_title, Vector2(70, 32)), Vector2(16, 318))
+	_place(UiKit.button("< Title", _show_title, Vector2(80, 40)), Vector2(16, 316))
 
 func _show_select_keep() -> void:
 	if selected:
@@ -208,69 +219,145 @@ func _show_worlds() -> void:
 		var b := UiKit.button("%s\n%s · %s" % [st.get("world_name", "?"), st.get("size_preset", ""), WorldSettings.TIER_NAMES[int(st.get("tier", 0))]], func(): _play_saved(w.data), Vector2(176, 40))
 		b.add_theme_font_size_override("font_size", 8)
 		vb.add_child(b)
-	# create panel
+	# create panel: two tabs (World / Tuning) so every target is a 40 px step button and nothing scrolls at 640x360
 	var cp := Panel.new()
 	cp.size = Vector2(410, 272)
 	_place(cp, Vector2(214, 40))
 	var x := 222.0
-	_place(UiKit.label("New world", 10, Color("#ffd9a0")), Vector2(x, 44))
+	world_box = Control.new()
+	tune_box = Control.new()
+	for t in [["World", "world", x], ["Tuning", "tuning", x + 96]]:
+		var tab_id: String = t[1]
+		var tb := UiKit.button(t[0], func(): _set_create_tab(tab_id), Vector2(90, 40))
+		tb.toggle_mode = true
+		tab_buttons[tab_id] = tb
+		_place(tb, Vector2(t[2], 44))
+	_place(UiKit.label("New world", 10, Color("#ffd9a0")), Vector2(x + 200, 56))
+	for box in [world_box, tune_box]:
+		box.set_anchors_preset(Control.PRESET_FULL_RECT)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		page.add_child(box)
+	# World tab: name / seed / dice / preview, then Size / Preset / Tier steppers beside the map preview
+	_put(world_box, UiKit.label("World name", 8, Color(0.75, 0.75, 0.8)), Vector2(x, 88))
+	_put(world_box, UiKit.label("Seed", 8, Color(0.75, 0.75, 0.8)), Vector2(x + 156, 88))
 	var ne := LineEdit.new()
 	ne.text = settings.world_name
-	ne.size = Vector2(130, 24)
+	ne.custom_minimum_size = Vector2(150, 40)
 	ne.text_changed.connect(func(t): settings.world_name = t)
-	_place(ne, Vector2(x + 70, 42))
-	_place(UiKit.label("Seed", 9), Vector2(x + 210, 46))
+	_put(world_box, ne, Vector2(x, 100))
 	var se := LineEdit.new()
 	se.text = str(settings.seed_value)
-	se.size = Vector2(80, 24)
+	se.custom_minimum_size = Vector2(90, 40)
 	se.text_changed.connect(func(t): settings.seed_value = int(t) if t.is_valid_int() else t.hash() & 0x7fffffff)
-	_place(se, Vector2(x + 240, 42))
-	_place(UiKit.button("Dice", func():
+	_put(world_box, se, Vector2(x + 156, 100))
+	_put(world_box, UiKit.button("Dice", func():
 		settings.seed_value = randi() % 1000000
 		se.text = str(settings.seed_value)
-		_preview(), Vector2(44, 24)), Vector2(x + 326, 42))
-	var y := 72.0
+		_preview(), Vector2(56, 40)), Vector2(x + 252, 100))
+	_put(world_box, UiKit.button("Preview", _preview, Vector2(84, 40)), Vector2(x + 314, 100))
+	var y := 146.0
 	for row in [["Size", "size"], ["Preset", "preset"], ["Tier (frozen)", "tier"]]:
-		_place(UiKit.label(row[0], 9), Vector2(x, y + 4))
 		var k: String = row[1]
-		_place(UiKit.button("<", func(): _step_world(k, -1), Vector2(24, 22)), Vector2(x + 80, y))
-		var v := UiKit.label("", 9)
-		value_labels[k] = v
-		_place(v, Vector2(x + 110, y + 4))
-		_place(UiKit.button(">", func(): _step_world(k, 1), Vector2(24, 22)), Vector2(x + 196, y))
-		y += 26.0
-	var tier_note := UiKit.label("Tier is world-side: enemy HP/damage, spawns, loot.\nParry windows follow character difficulty only.", 8, Color(0.75, 0.75, 0.8))
-	_place(tier_note, Vector2(x, y))
-	y += 26.0
-	for s in SLIDERS:
-		_place(UiKit.label(s[0], 8), Vector2(x, y))
-		var sl := HSlider.new()
-		sl.min_value = s[2]
-		sl.max_value = s[3]
-		sl.step = s[4]
-		sl.value = settings.get(s[1])
-		sl.size = Vector2(80, 12)
-		var key: String = s[1]
-		var dens := key.begins_with("biome_density")   # per-biome density: None / Low / Normal / High (default Normal)
-		var vl := UiKit.label(WorldGen.DENSITY_NAMES[int(sl.value)] if dens else str(snappedf(sl.value, 0.01)), 8)
-		sl.value_changed.connect(func(v):
-			settings.set(key, int(v) if key == "trader_count" or dens else v)
-			vl.text = WorldGen.DENSITY_NAMES[int(v)] if dens else str(snappedf(v, 0.01)))
-		_place(sl, Vector2(x + 104, y + 2))
-		_place(vl, Vector2(x + 188, y))
-		sliders[key] = sl
-		y += 14.0
+		_stepper(world_box, row[0], k, Vector2(x, y), 120, func(d): _step_world(k, d))
+		y += 44.0
+	var tier_note := UiKit.label("Tier is world-side: enemy HP/damage, spawns, loot. Parry windows follow character difficulty only.", 8, Color(0.75, 0.75, 0.8))
+	tier_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tier_note.custom_minimum_size = Vector2(278, 0)
+	_put(world_box, tier_note, Vector2(x, y - 2))
 	preview_rect = TextureRect.new()
-	preview_rect.size = Vector2(176, 180)
+	preview_rect.custom_minimum_size = Vector2(112, 128)
+	preview_rect.size = Vector2(112, 128)
 	preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_place(preview_rect, Vector2(x + 222, 72))
-	_place(UiKit.button("Preview", _preview, Vector2(70, 28)), Vector2(x + 222, 268))
-	_place(UiKit.button("< Characters", _show_select_keep, Vector2(100, 32)), Vector2(16, 318))
-	_place(UiKit.button("Create & Play", _play_new, Vector2(120, 32)), Vector2(504, 318))
+	_put(world_box, preview_rect, Vector2(x + 288, 146))
+	# Tuning tab: the ten world sliders as step buttons, two columns of five
+	for i in SLIDERS.size():
+		var sd: Array = SLIDERS[i]
+		var key: String = sd[1]
+		_stepper(tune_box, String(sd[0]).strip_edges() + (" biome" if key.begins_with("biome_density") else ""), key, Vector2(x + (i / 5) * 198, 92 + (i % 5) * 44), 40, func(d): _step_slider(key, d))
+	_place(UiKit.button("< Characters", _show_select_keep, Vector2(120, 40)), Vector2(16, 316))
+	_place(UiKit.button("Create & Play", _play_new, Vector2(120, 40)), Vector2(504, 316))
+	_set_create_tab(String(args.get("tab", create_tab)))
 	_refresh_world()
 	_preview()
+
+## Step arrows (◀ ▶): the UI font has no triangle glyphs, so they are drawn here (placeholder art, 10x12 px).
+static var _arrows: Array = []
+static func step_arrow(right: bool) -> Texture2D:
+	if _arrows.is_empty():
+		for dir in [-1, 1]:
+			var img := Image.create(10, 12, false, Image.FORMAT_RGBA8)
+			for yy in 12:
+				for xx in 10:
+					var from_tip := float(xx) if dir < 0 else 9.0 - xx   # the tip points the way the button steps
+					if absf(yy - 5.5) <= (from_tip + 0.5) * 0.6:
+						img.set_pixel(xx, yy, Color(0.95, 0.88, 0.75))
+			_arrows.append(ImageTexture.create_from_image(img))
+	return _arrows[1 if right else 0]
+
+func _put(box: Control, c: Control, pos: Vector2) -> Control:
+	c.position = pos
+	box.add_child(c)
+	return c
+
+## One "label  [<] value [>]" row; the buttons are 40x40 touch targets.
+func _stepper(box: Control, text: String, key: String, pos: Vector2, value_w: float, cb: Callable) -> void:
+	var lab := UiKit.label(text, 8)
+	lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lab.custom_minimum_size = Vector2(68, 0)
+	lab.size = Vector2(68, 40)
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_put(box, lab, pos)
+	var minus := UiKit.button("", func(): cb.call(-1), Vector2(40, 40))
+	minus.icon = step_arrow(false)
+	minus.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	minus.tooltip_text = "Less"
+	minus.name = "step_%s_minus" % key
+	_put(box, minus, pos + Vector2(70, 0))
+	var v := UiKit.label("", 9)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.custom_minimum_size = Vector2(value_w, 40)
+	v.size = Vector2(value_w, 40)
+	v.clip_text = true
+	value_labels[key] = v
+	_put(box, v, pos + Vector2(112, 0))
+	var plus := UiKit.button("", func(): cb.call(1), Vector2(40, 40))
+	plus.icon = step_arrow(true)
+	plus.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plus.tooltip_text = "More"
+	plus.name = "step_%s_plus" % key
+	_put(box, plus, pos + Vector2(114 + value_w, 0))
+	steppers[key] = [minus, plus]
+
+func _set_create_tab(tab: String) -> void:
+	create_tab = "tuning" if tab == "tuning" else "world"
+	if world_box:
+		world_box.visible = create_tab == "world"
+		tune_box.visible = create_tab == "tuning"
+	for k in tab_buttons.keys():
+		(tab_buttons[k] as Button).set_pressed_no_signal(k == create_tab)
+
+## One step of a tuning value (clamped to its range, snapped to its step).
+func _step_slider(key: String, d: int) -> void:
+	for sd: Array in SLIDERS:
+		if sd[1] == key:
+			var v := clampf(snappedf(float(settings.get(key)) + d * float(sd[4]), float(sd[4])), float(sd[2]), float(sd[3]))
+			settings.set(key, int(v) if slider_is_int(key) else v)
+	_refresh_world()
+
+static func slider_is_int(key: String) -> bool:
+	return key == "trader_count" or key.begins_with("biome_density")
+
+static func slider_text(key: String, v: float) -> String:
+	if key.begins_with("biome_density"):
+		return WorldGen.DENSITY_NAMES[int(v)]
+	if key == "raid_frequency" and v <= 0.0:
+		return "Off"
+	if key == "trader_count":
+		return str(int(v))
+	return ("%.2f" % v) if key in ["biome_size", "cave_density", "structure_density"] else ("%.1f" % v)
 
 func _step_world(key: String, d: int) -> void:
 	match key:
@@ -280,8 +367,6 @@ func _step_world(key: String, d: int) -> void:
 		"preset":
 			var keys: Array = WorldSettings.CONTENT_PRESETS.keys()
 			settings.apply_content(keys[posmod(keys.find(settings.content_preset) + d, keys.size())])
-			for k in sliders.keys():
-				sliders[k].value = settings.get(k)
 		"tier":
 			settings.tier = posmod(settings.tier + d, 3) as WorldSettings.Tier
 	_refresh_world()
@@ -290,6 +375,9 @@ func _refresh_world() -> void:
 	value_labels["size"].text = "%s %dx%d" % [settings.size_preset, settings.width, settings.height]
 	value_labels["preset"].text = settings.content_preset
 	value_labels["tier"].text = WorldSettings.TIER_NAMES[settings.tier]
+	for sd: Array in SLIDERS:
+		if value_labels.has(sd[1]):
+			value_labels[sd[1]].text = slider_text(sd[1], float(settings.get(sd[1])))
 
 func _preview() -> void:
 	var g := WorldGen.new()

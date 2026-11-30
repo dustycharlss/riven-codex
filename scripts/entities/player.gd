@@ -263,11 +263,45 @@ func _physics_process(delta: float) -> void:
 		jumping = false
 
 	move_and_slide()
+	_ice_foley(delta, dir)
 	_inject_press.clear()
 	_update_doll()
 	if world and global_position.y > world.world_size_px().y + 64:
 		_die()
 	queue_redraw()
+
+## Beans pack 6 ice foley: footstep_ice_01..04 every ICE_STEP_S while walking on ice, the quiet ice_slide loop while
+## sliding (moving on ice with no input, or pushing against the slide), and thin_ice_crack once when stepping onto a
+## partly frozen pond's thin edge (pool "sheet_e" / "sheet_w" cell). All steady, no pulse.
+const ICE_STEP_S := 0.32
+var _step_t := 0.0
+var _thin_cell := Vector2i(-1, -1)
+var ice_sliding := false
+
+func _ice_foley(delta: float, dir: float) -> void:
+	if world == null or state == S.DEAD:
+		ice_sliding = false
+		Sfx.set_loop("ice_slide", "")
+		return
+	var under := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 + 2.0))
+	var on_ice := is_on_floor() and world.get_tile(under) == WorldGen.ICE
+	var moving := absf(velocity.x) > 30.0
+	ice_sliding = on_ice and moving and (dir == 0.0 or signf(dir) != signf(velocity.x))
+	Sfx.set_loop("ice_slide", "ice_slide" if ice_sliding else "")
+	if on_ice and moving and not ice_sliding:
+		_step_t -= delta
+		if _step_t <= 0.0:
+			_step_t = ICE_STEP_S
+			Sfx.play("footstep_ice")
+	else:
+		_step_t = 0.0
+	var role := String(world.gen.pool.get(under, "")) if on_ice else ""
+	if role.begins_with("sheet"):
+		if under != _thin_cell:
+			_thin_cell = under
+			Sfx.play("thin_ice_crack")
+	elif is_on_floor():
+		_thin_cell = Vector2i(-1, -1)
 
 func _set_state(s: S) -> void:
 	state = s
@@ -560,8 +594,12 @@ func _handle_building(delta: float) -> void:
 				var tid := world.get_tile(target)
 				Sfx.play("pickaxe_stone" if tid in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
 			if mine_t >= 1.0:
+				var was_ice := world.get_tile(target) == WorldGen.ICE
 				world.break_tile(target)
-				Sfx.play("block_break")
+				if was_ice:
+					Sfx.cue("ice_break", "block_break")
+				else:
+					Sfx.play("block_break")
 				stats.blocks_mined += 1
 				mine_t = 0.0
 	else:
@@ -633,7 +671,7 @@ func mine_back_wall(c: Vector2i) -> bool:
 	if mat == "":
 		return false
 	add_item("backwall_" + mat, 1)
-	Sfx.play("pickaxe_stone" if mat == "stone" else "pickaxe_dirt")
+	Sfx.cue("backwall_remove_" + mat, "pickaxe_stone" if mat == "stone" else "pickaxe_dirt")
 	return true
 
 ## Place the selected back wall: the aimed cell, else the cells the player stands in (walls go behind you).
@@ -650,6 +688,7 @@ func place_back_wall(c: Vector2i) -> bool:
 			if int(inventory[selected_item]) <= 0:
 				inventory.erase(selected_item)
 			stats.blocks_placed += 1
+			Sfx.cue("backwall_place_" + mat)   # silent until Beans' back-wall sound lands (hook point)
 			return true
 	return false
 

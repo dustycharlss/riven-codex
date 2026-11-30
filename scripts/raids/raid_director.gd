@@ -1099,7 +1099,8 @@ static func is_stone_piece(kind: String) -> bool:
 	return kind.begins_with("stone") or kind in ["ward_totem", "wall_lantern"]
 
 func _play_place(kind: String) -> void:
-	if Sfx.play("pack_place_stone" if is_stone_piece(kind) else "pack_place") < 0:
+	var fb := "pack_place_stone" if is_stone_piece(kind) else "pack_place"
+	if (Sfx.cue(String(LIGHT_ITEM[kind]) + "_place", fb) if LIGHT_ITEM.has(kind) else Sfx.play(fb)) < 0:
 		Sfx.play("defence_barricade_arm")
 
 func _wall_cell_near(cell: Vector2i, plank_only: bool) -> Vector2i:
@@ -1223,7 +1224,8 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 		furniture.erase(pc)
 		room_pieces.erase(pc)
 		pc.queue_free()
-	if Sfx.play("pack_up_stone" if is_stone_piece(pc.kind) else "pack_up") < 0:
+	var fb_up := "pack_up_stone" if is_stone_piece(pc.kind) else "pack_up"
+	if (Sfx.cue(String(LIGHT_ITEM[pc.kind]) + "_pack", fb_up) if LIGHT_ITEM.has(pc.kind) else Sfx.play(fb_up)) < 0:
 		Sfx.play("ui_click")
 	return ""
 

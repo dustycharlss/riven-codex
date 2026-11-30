@@ -323,10 +323,14 @@ func _process(delta: float) -> void:
 		temp_tiles[c].t -= delta
 		if temp_tiles[c].t <= 0.0:
 			expired.append(c)
+	var melted := false
 	for c in expired:
 		var then_id: int = temp_tiles[c].then
+		melted = melted or get_tile(c) == WorldGen.ICE
 		temp_tiles.erase(c)
 		set_tile(c, then_id)
+	if melted:
+		Sfx.cue("ice_melt")   # one cue per batch (hook point; silent until the sound lands)
 
 # --- streaming -------------------------------------------------------------
 func update_streaming(focus: Vector2, force_all := false) -> void:

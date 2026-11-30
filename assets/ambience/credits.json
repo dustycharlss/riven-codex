@@ -213,6 +213,34 @@
         }
       ],
       "processing": "Smooth ffmpeg/pink wind, gusts near zero, no event layer, 6 s equal-power loop crossfade, post-encode seal. No pulse to mute for reduce_motion.; loop-safe, no end fades; gain +2.40 dB targeting I=-26.4 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "frost_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Frost biome loop: a 60 s seamless wind hush for the Frost reach (`ARCHITECTURE.md`). Calm, cold air, no howl, no pulse, no thunder, no storm, no sudden swell. \u221224 LUFS. Sit under or in place of the Ashwood bed on Frost columns. Godot: Loop = On, then Reimport.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -23.4,
+        "active_LUFS": -24.42823179565126,
+        "true_peak_dBTP": -10.9,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Still mid-high wind hush and a faint cold sift, no events, no LFO",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Smooth wind beds, gusts near zero, no amplitude pulse, 6 s equal-power crossfade, post-encode seal.; loop-safe, no end fades; gain +2.80 dB targeting I=-26.8 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
     }
   ]
 }

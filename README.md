@@ -15,4 +15,4 @@ Move A/D or stick · Jump Space/A · Light J/X · Heavy K/Y · Dodge L/B · Parr
 Mine F/LMB · Place R/RMB · Cycle block Q · Save F5 · New world F2 · Touch overlay F3. Interact E: tap = door / chest stash-take / repair / bed (set spawn) / bench (craft menu) / Peddler (shop); **hold 0.8 s = pack up** a house piece for a refund · G place the selected crafted kit · H cycle kits · F6 weather visuals on/off (Relentless).
 
 See `docs/ARCHITECTURE.md`, `docs/BESTIARY_THEMES.md`, and Chaz's specs in `docs/design/` (read-only).
-Credits: SFX CC0 (Kenney + Beans), see `assets/sfx/README.md`. Hero and tile art by Squid.
+Credits: SFX CC0 (Kenney + Beans, packs 1-6: 252 files in `assets/sfx/credits.json`), see `assets/sfx/README.md`. Hero and tile art by Squid.

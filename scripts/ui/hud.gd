@@ -17,18 +17,27 @@ var room_text := ""          # the steady room inspect line (Housing.inspect_tex
 var room_cells := {}         # cells of the inspected room (shown while the player stays inside)
 var room_anchor := Vector2i(-1, -1)
 var _room_t := 0.0
+var _room_was_valid := false   # room_valid plays once when the check first becomes "Valid room" (not on the 0.5 s re-check)
 var saved_t := 0.0           # autosave note: a steady "Saved" in the bottom-right corner while > 0 (no fade, no blink)
 
 ## Show the inspect check for the room at `cell`. It stays on, steady (no blink, no fade), while the player is in
 ## that room, and re-checks every 0.5 s so it updates as walls / doors / lights go in. Leaving the room hides it.
 func room_check(text: String, cell: Vector2i) -> void:
 	room_text = text
+	_room_sound(text)
 	room_anchor = cell
 	room_cells.clear()
 	if world:
 		for c: Vector2i in Housing.check(world, cell).cells:
 			room_cells[c] = true
 	_room_t = 0.5
+
+## Beans' soft room_valid tone: only on the change to "Valid room"; nothing for an invalid room.
+func _room_sound(text: String) -> void:
+	var ok := text.begins_with("Valid room")
+	if ok and not _room_was_valid:
+		Sfx.cue("room_valid")
+	_room_was_valid = ok
 
 ## Short name for the selected pack item ("backwall_wood" -> "wood back wall").
 func selected_label() -> String:
@@ -47,6 +56,7 @@ func _process(d: float) -> void:
 		var inside := room_cells.has(pc) if not room_cells.is_empty() else pc.distance_to(room_anchor) <= 3.0
 		if not inside:
 			room_text = ""
+			_room_was_valid = false
 		else:
 			_room_t -= d
 			if _room_t <= 0.0:
@@ -55,6 +65,7 @@ func _process(d: float) -> void:
 					room_anchor = pc
 				var r := Housing.check(world, room_anchor)
 				room_text = Housing.inspect_text(world, room_anchor)
+				_room_sound(room_text)
 				room_cells.clear()
 				for c: Vector2i in r.cells:
 					room_cells[c] = true

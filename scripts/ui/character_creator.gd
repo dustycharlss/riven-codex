@@ -61,7 +61,7 @@ func _build() -> void:
 	add_child(nl)
 	name_edit = LineEdit.new()
 	name_edit.position = Vector2(44, 4)
-	name_edit.size = Vector2(160, 28)
+	name_edit.size = Vector2(160, 40)   # every target 40 px tall (touch)
 	name_edit.max_length = 20
 	name_edit.placeholder_text = "Your name"
 	name_edit.text = character.char_name
@@ -71,19 +71,20 @@ func _build() -> void:
 		dirty = true
 		_validate())
 	add_child(name_edit)
-	var ts := UiKit.button("Aa", _cycle_text_scale, Vector2(40, 28))
+	var ts := UiKit.button("Aa", _cycle_text_scale, Vector2(40, 40))
 	ts.position = Vector2(210, 4)
 	ts.tooltip_text = "Text size"
 	add_child(ts)
 	name_error = UiKit.label("", 8, Color("#ffb3a0"))
-	name_error.position = Vector2(10, 32)
+	name_error.position = Vector2(12, 48)   # top of the preview pane, under the 40 px name box
+	name_error.z_index = 1
 	add_child(name_error)
 	# tabs (outlined when active, not colour-only)
 	var tabs := HBoxContainer.new()
 	tabs.position = Vector2(262, 4)
 	add_child(tabs)
 	for t in TABS:
-		var b := UiKit.button(t, func(): _show_tab(t), Vector2(84, 28))
+		var b := UiKit.button(t, func(): _show_tab(t), Vector2(84, 40))
 		tabs.add_child(b)
 		tab_buttons[t] = b
 	# preview pane
@@ -125,7 +126,8 @@ func _build() -> void:
 	var rm := CheckBox.new()
 	rm.text = "Reduce motion"
 	rm.button_pressed = Settings.reduce_motion
-	rm.position = Vector2(140, 6)
+	rm.position = Vector2(138, 2)
+	rm.custom_minimum_size = Vector2(102, 40)
 	rm.add_theme_font_size_override("font_size", 8)
 	rm.toggled.connect(func(on): Settings.reduce_motion = on)
 	pane.add_child(rm)
@@ -139,22 +141,22 @@ func _build() -> void:
 	options_box.custom_minimum_size = Vector2(350, 0)
 	scroll.add_child(options_box)
 	# footer: Randomize/Undo left, Back/Confirm right, big gap between
-	var rnd := UiKit.button("Randomize", func(): pass, Vector2(88, 32))
-	rnd.position = Vector2(8, 324)
+	var rnd := UiKit.button("Randomize", func(): pass, Vector2(88, 40))
+	rnd.position = Vector2(8, 319)
 	rnd.button_down.connect(func(): _rand_down_at = Time.get_ticks_msec() / 1000.0)
 	rnd.button_up.connect(func():
 		var held := Time.get_ticks_msec() / 1000.0 - _rand_down_at
 		randomize_all(held >= 0.8))
 	rnd.tooltip_text = "Hold 0.8 s for full random (also voice + difficulty)"
 	add_child(rnd)
-	undo_btn = UiKit.button("Undo", _undo, Vector2(64, 32))
-	undo_btn.position = Vector2(104, 324)
+	undo_btn = UiKit.button("Undo", _undo, Vector2(64, 40))
+	undo_btn.position = Vector2(104, 319)
 	add_child(undo_btn)
-	var back := UiKit.button("Back", _back, Vector2(64, 32))
-	back.position = Vector2(452, 324)
+	var back := UiKit.button("Back", _back, Vector2(64, 40))
+	back.position = Vector2(452, 319)
 	add_child(back)
-	confirm_btn = UiKit.button("Confirm", _confirm, Vector2(100, 32))
-	confirm_btn.position = Vector2(532, 324)
+	confirm_btn = UiKit.button("Confirm", _confirm, Vector2(100, 40))
+	confirm_btn.position = Vector2(532, 319)
 	confirm_btn.add_theme_font_size_override("font_size", int(12 * Settings.text_scale))
 	add_child(confirm_btn)
 	discard_dialog = ConfirmationDialog.new()
@@ -187,7 +189,7 @@ func _section(title: String, lock_key := "") -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_child(UiKit.label(title, 10, Color("#ffd9a0")))
 	if lock_key != "":
-		var lk := UiKit.button("Locked" if locks.get(lock_key, false) else "Lock", func(): pass, Vector2(52, 24))
+		var lk := UiKit.button("Locked" if locks.get(lock_key, false) else "Lock", func(): pass, Vector2(56, 40))
 		lk.toggle_mode = true
 		lk.button_pressed = locks.get(lock_key, false)
 		lk.add_theme_font_size_override("font_size", 8)
@@ -240,11 +242,15 @@ func _build_identity() -> void:
 	var cur := String(character.pronouns.get("id", "they"))
 	for p in HeroLayers.opts().get("pronouns", []):
 		var pid := String(p.id)
+		if pid == "custom":
+			continue   # one Custom button (below): it starts from the current pronouns instead of blanks
 		var b := UiKit.button(String(p.get("label", pid)), func(): _set_pronouns(p), Vector2(60, 40))
 		if pid == cur:
 			b.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
 		f.add_child(b)
 	var custom := UiKit.button("Custom", func(): _set_pronouns({"id": "custom", "subject": character.pronouns.get("subject", ""), "object": character.pronouns.get("object", ""), "possessive": character.pronouns.get("possessive", ""), "possessive_pronoun": character.pronouns.get("possessive_pronoun", ""), "reflexive": character.pronouns.get("reflexive", "")}), Vector2(60, 40))
+	if cur == "custom":
+		custom.add_theme_stylebox_override("normal", UiKit._box(Color(0.22, 0.15, 0.12, 1), Color(1, 0.9, 0.65), 2))
 	f.add_child(custom)
 	if cur == "custom":
 		for k in ["subject", "object", "possessive", "possessive_pronoun", "reflexive"]:
@@ -254,7 +260,7 @@ func _build_identity() -> void:
 			r.add_child(l)
 			var e := LineEdit.new()
 			e.max_length = 16
-			e.custom_minimum_size = Vector2(160, 28)
+			e.custom_minimum_size = Vector2(160, 40)
 			e.text = String(character.pronouns.get(k, ""))
 			e.text_changed.connect(func(t):
 				character.pronouns[k] = t
@@ -331,6 +337,7 @@ func _build_difficulty() -> void:
 	var ks := CheckBox.new()
 	ks.text = "Assist: Keepsake (keep everything on death)"
 	ks.button_pressed = Settings.assist_keepsake
+	ks.custom_minimum_size = Vector2(0, 40)   # 40 px touch target
 	ks.toggled.connect(func(on): Settings.assist_keepsake = on)
 	options_box.add_child(ks)
 
