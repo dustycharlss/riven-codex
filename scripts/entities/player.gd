@@ -144,14 +144,16 @@ func inject_hold(action: String, on: bool) -> void:
 	else:
 		_inject_hold.erase(action)
 
+var input_locked := false   # a shop / bench panel is open: keys and pads go to the panel (tests still inject)
+
 func _pressed(a: String) -> bool:
-	return _inject_press.has(a) or Input.is_action_just_pressed(a)
+	return _inject_press.has(a) or (not input_locked and Input.is_action_just_pressed(a))
 
 func _held(a: String) -> bool:
-	return _inject_hold.has(a) or Input.is_action_pressed(a)
+	return _inject_hold.has(a) or (not input_locked and Input.is_action_pressed(a))
 
 func _axis() -> float:
-	var v := Input.get_axis("move_left", "move_right")
+	var v := 0.0 if input_locked else Input.get_axis("move_left", "move_right")
 	if _inject_hold.has("move_left"):
 		v -= 1.0
 	if _inject_hold.has("move_right"):

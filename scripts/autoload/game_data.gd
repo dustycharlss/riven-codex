@@ -10,7 +10,8 @@ var blocks: Array = []          # index = tile id
 var placeable: Dictionary = {}  # item id -> tile id
 var origins: Dictionary = {}
 var difficulties: Dictionary = {}
-var defences: Dictionary = {}   # data/defences.json: raid rules + structures + the three defences (HOUSE_RAIDS.md)
+var defences: Dictionary = {}
+var slice: Dictionary = {}     # data/slice.json: SLICE_GAPS.md blocks (clock, weather, breach, pack-up, bench, shop, trader)   # data/defences.json: raid rules + structures + the three defences (HOUSE_RAIDS.md)
 
 func _ready() -> void:
 	reload()
@@ -30,6 +31,7 @@ func reload() -> void:
 	origins = o.get("origins", {})
 	difficulties = o.get("difficulties", {})
 	defences = _load_json("res://data/defences.json")
+	slice = _load_json("res://data/slice.json")
 
 func block(id: int) -> Dictionary:
 	if id >= 0 and id < blocks.size():

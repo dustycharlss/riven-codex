@@ -1,13 +1,13 @@
 # Boss 01 — The Embercantor
 
-> **Live sync (2026-11-29, 21:10 CT).** No boss exists in code yet. Card rules are now hand 5 / deck 1–100. World tier HP / damage multipliers are live (1.00 / 1.35 / 1.80 and 1.00 / 1.25 / 1.60). `WorldGen` has trader camps but no reserved nave. Downbeat remains a proposed unlock only (`cards.proposed.json`). Guard Breaker (live, 40–65 poise vs this boss's 80) is the new poise plan to account for.
+> **Live sync (2026-11-29, pass 2 / e672b49).** The Embercantor fight, fixed-camera nave, and `ArenaSpec` are live. Arena numbers in §3–§4 match `data/enemies.json` → `embercantor.arena` and switch with `World.TILE` (still 16 in `world.gd`; 32 px is ready in data). The **Downbeat** reward card is fully specified in §6.1 and `CARD_BALANCE.md`; it is still not in `data/cards.json` (`NaveArena._on_won` waits on it).
 
 
 Vertical-slice world boss. Working title: **The Embercantor**. Id: `embercantor`. Fern implements; this file does not change any existing data or code.
 
 The Embercantor is a seated, then standing, choirmaster of fused Cutstone masonry and Ashwood ember-wood — a furnace for a chest, stained-glass "wings" that are actually nave shutters, not a flying creature. Calamity-huge *in body and presence*, but **the camera stays calm**: no zoom, no punch-in, no freeze, no default shake. The arena is built so the boss and the player stay on screen at `Camera2D.zoom = (1, 1)`.
 
-**Sources:** `scripts/camera/camera_rig.gd`, `scripts/autoload/settings.gd`, `data/cards.json`, `data/enemies.json`, `scripts/entities/player.gd`, `scripts/entities/enemy.gd`. Related: `ENEMY_ROSTER.md` (Glasschoir is a shard of this nave), `BIOMES_WORLDGEN.md` (reserved structure), `CARD_BALANCE.md` (cue windows, Red Hour execute), `CHARACTER_CREATOR.md` (world tier is fixed; character difficulty is separate).
+**Sources:** `scripts/systems/arena_spec.gd`, `scripts/systems/nave_arena.gd`, `scripts/systems/world_gen.gd` (`GEN_VERSION` 4, `_place_nave`), `scripts/entities/boss.gd`, `scripts/camera/camera_rig.gd`, `data/enemies.json` (`embercantor.arena`), `data/cards.json`. Related: `CARD_BALANCE.md`, `ENEMY_ROSTER.md`, `HOUSE_RAIDS.md` (no raid while the nave is sealed).
 
 All timings are at **60 fps**. HP and damage are **settled-tier / Standard** and marked **(proposal)** unless noted.
 
@@ -45,43 +45,50 @@ Ignite works as on any enemy (2 HP/s per stack, 4 s, max 5). At 5 stacks that is
 
 ---
 
-## 3. Camera — a hard constraint
+## 3. Camera — a hard constraint (live)
 
-Copied from the live `CameraRig` / `Settings` and tightened for a large body:
+The nave is sized so the **entire footprint fits one 640×360 screen**. While the fight is sealed, the camera is **fixed**: `NaveArena.seal()` calls `camera.lock_to(framing_point())`. No follow, no look-ahead, no zoom, no punch-in, no freeze, no default shake.
 
-- `zoom` stays `(1, 1)`. No punch-in on phase change, no "big boss" pull-back.
+- `zoom` stays `(1, 1)`.
 - `Settings.camera_shake` stays **0** by default. **Do not call `add_shake`** on slams, landings, or transitions. Hit feedback is the live hitstop (0.05–0.08 s) plus a colour flash on the boss, not the camera.
-- Follow speed stays `Settings.camera_follow_speed` **2.4**. Look-ahead stays 40 px with `LOOK_BLEND` 0.9. Vertical dead zone 28 px while airborne.
-- When the nave seals, set camera limits to the **arena bounds** (32 tiles × 16 px = 512 px wide, plus 64 px margins so a 640 px view can show the whole floor when centred). The Embercantor never walks so far that it leaves the frame.
-- Phase transitions shift `CanvasModulate` (already used for cave dark) slowly over **1.5 s**. No cut, no strobe, no bloom spike. `Settings.screen_flash` stays off unless the player has turned it on.
-- The boss does not leap, fly, or burrow. Stained-glass shutters open in place.
+- **Floor at screen y 304** of 360 (`embercantor.arena.floor_screen_y`, live). That parks jump-dodge tells and floor lines *above* the five-card hand. `framing_point()` is `center_x, floor_y * TILE - (304 - 180)`, so this is tile-size agnostic.
+- Outside the nave, `CameraRig` still uses follow speed 2.4, 40 px look-ahead, and a 28 px vertical dead zone. Those rules do not apply once the camera is locked.
+- Phase transitions shift `CanvasModulate` slowly over **~1.5 s** (`NaveArena.phase_tint`, live). No cut, no strobe, no bloom spike. `Settings.screen_flash` stays off unless the player has turned it on.
+- The boss does not leap, fly, or burrow. The movement band is **20 tiles at 16 px, 10 tiles at 32 px** (`band_tiles` in the per-size table, live `boss.band_px = band_tiles * World.TILE`), centred on the nave, so it cannot pin the player to a gate.
+- Stained-glass shutters open in place.
 
 ---
 
-## 4. Arena layout (proposal)
+## 4. Arena layout (live numbers)
 
-All units in **tiles** (`World.TILE` is 16 today). If the art atlas later moves to 32 px, keep the tile counts.
+The nave is specified **in tiles**, and the tile counts **change with `World.TILE`**. Live data is `data/enemies.json` → `embercantor.arena.by_tile_px`, read by `ArenaSpec.for_tile(World.TILE)` and used by `_place_nave` / `NaveArena`. `World.TILE` is **16** today; when the project switches to the 32 px atlas, the 32 px row is used automatically. Do not keep a single 32-tile interior at 32 px — that footprint would be 1088 px wide and would force a zoom, which is forbidden.
+
+Viewport is **640×360**. The whole nave (interior + 2 wall columns + floor row + ceiling row) must satisfy `ArenaSpec.fits_one_screen`.
+
+| | **16 px tiles** (live default) | **32 px tiles** |
+|--|-------------------------------|-----------------|
+| Interior (clear floor × clear height) | **32 × 12** | **18 × 9** |
+| With walls (inner + 2, clear + floor + ceiling) | **34 × 14** = **544 × 224 px** | **20 × 11** = **640 × 352 px** |
+| Floor on screen | y **304** of 360 | y **304** of 360 |
+| Movement band (`band_tiles`) | **20** tiles (320 px) | **10** tiles (320 px) |
+| Platforms `platform_x`, width, top | 8 and 24, w 3, top 4 | 4 and 11, w 3, top 3 |
+| Gates `gate_h` | 4 | 3 |
+| Shutter columns `column_x`, w, h | 8 and 24, w 2, h 6 | 4 and 12, w 2, h 5 |
 
 ```
-|<---------------  32 tiles clear floor  --------------->|
-|  gate   plat@1/4          nave             plat@3/4  gate
-|  [=]    [--] @ height 4                     [--]     [=]
-|  wall   3 tiles wide                      3 tiles    wall
-|         2 tiles deep                      wide
-|
-|  Floor: cutstone, flat, no pits, no spikes.
-|  Clear height: 12 tiles. Ceiling of cutstone (stops infinite juggle cheese
-|  if a later double-jump lands; today the player has one jump).
-|  Back wall: darker backwall stone, still nave silhouette, slow parallax only.
+16 px:  |<------- 32 tile interior ------->|     footprint 34 x 14 tiles
+         wall  platforms        platforms  wall     = 544 x 224 px
+32 px:  |<---- 18 tile interior ---->|            footprint 20 x 11 tiles
+         wall  plat          plat   wall           = 640 x 352 px  (8 px shy of 360)
+Floor is a flat cutstone row. Ceiling is cutstone. No pits, no spikes, no void.
 ```
 
-- **Width 32 / height 12 clear.** A 640×360 view shows the entire floor when the camera is centred, with ~4 tiles of side margin. Player and boss are always visible without zoom.
-- **Flat floor.** Low attacks (`cinder_aisle`, `kneel_sweep`, `collapsing_nave`) must be jumpable from any standing position. No hidden pits.
-- **Two platforms** at x = 8 and x = 24, top at +4 tiles, 3×2 cutstone. Used to land a jump-dodge and to place a Rime Wall ledge (`rime_wall` height 3, freeze 1.6 s). They must not hide glyphs.
-- **Gates** at both ends: cutstone, 4 tiles high, close when the player walks past x = 3 and the fight arms. Reopen on victory or on player death (the player already respawns at `spawn_point` after 1.2 s — send them to the nave threshold, not the world spawn, once a per-world bed exists; until then, world spawn is acceptable and the gates reset).
-- **No falling void.** World bounds already exist; the nave is a closed box.
-- **Reserved placement:** flatten 32 tiles of surface, carve 12 tiles of air, write a nave of cutstone. Do this in WorldGen after `_decorate`, from the `generation_seed`, so the same seed + settings always produce the same nave. It counts as a structure (see `WORLD_CREATION.md` structure frequency: the *boss nave is mandatory* and does not scale down on Harsh or Scarce).
-- **Quiet radius:** no regular enemy spawns inside 20 tiles of the nave door (stronger than the live spawn-valley rule of ±6).
+- **Fixed camera, one screen.** At 16 px the 544 px-wide nave sits inside 640 with 48 px of side margin. At 32 px the 640 px footprint is exactly the view width and 352 of 360 tall — 8 px remain under the floor for the card hand, which is why the floor is pinned at screen y 304.
+- **Flat floor.** Low attacks (`cinder_aisle`, `kneel_sweep`, `collapsing_nave`) must be jumpable from any standing position.
+- **Two platforms** use the per-size `platform_*` values above (cutstone). They are for jump-dodge landings and a Rime Wall ledge, and must not hide glyphs.
+- **Gates** at both ends close when the player walks well inside the interior (`NaveArena` uses a 3-tile inset) and reopen on victory or player death. On death the boss resets and the camera unlocks (live). Prefer respawning at the nave threshold once the house bed / spawn hook is used; world spawn is the current fallback.
+- **Reserved placement (live):** `_place_nave` runs after `_decorate`, +X of spawn, prefers Cutstone, always placed, never scaled by structure density (`GEN_VERSION` 4).
+- **Quiet radius (live):** no regular enemy spawns inside 20 tiles of the nave door (`main.gd`).
 
 ---
 
@@ -107,9 +114,9 @@ Weights (proposal): downbeat 0.40, aisle 0.30, reach 0.30.
 
 ### Phase 2 — Glass Oratory (60–30%, 324–162 HP)
 
-**Transition (90 f / 1.5 s):** the seated body stands; two stained-glass **shutters** rise as solid columns at the 1/4 and 3/4 marks, 2 tiles wide, 6 tiles tall, on top of (or replacing) the platforms' inner edge. Super-armour, **0 damage**, slow `CanvasModulate` warm-up. The player can heal attention and walk. No roar-shake, no zoom.
+**Transition (90 f / 1.5 s):** the seated body stands; two stained-glass **shutters** rise as solid columns at the per-size `column_x` (16 px: 8 and 24, 2×6; 32 px: 4 and 12, 2×5), on top of (or replacing) the platforms' inner edge. Super-armour, **0 damage**, slow `CanvasModulate` warm-up. The player can heal attention and walk. No roar-shake, no zoom.
 
-The Embercantor now walks slowly (speed 28) but stays inside a 20-tile centre band so it cannot pin the player to a gate.
+The Embercantor now walks slowly (speed 28) but stays inside the **movement band** (20 tiles at 16 px, 10 at 32 px) so it cannot pin the player to a gate.
 
 | Id | Dmg | Windup | Delay | Active | Recovery | Low | Answer | Tell |
 |----|-----|--------|-------|--------|----------|-----|--------|------|
@@ -152,10 +159,56 @@ On death, collapse into cold masonry and a dim core (no gore, same tone as Cinde
 | `ash_coin` | 15–25 | Live currency; no spend sink yet, still drop it. |
 | `ember_ore` | 3–6 | Mining conveniences, not a unique skip. |
 | `cutstone` | 8–12 | House / nave souvenir. |
-| Unique card **Downbeat** (`downbeat`) | 1 copy added to the *character* deck if there is room under `max_copies` and the deck-size cap; otherwise placed in the chest | See `CARD_BALANCE.md`. Not in the 8-card starter. New kind `tempo_slam` needs a `Spells` branch; until then it can ship as a 16-damage front rectangle with a cue Charge refund. |
+| Unique card **Downbeat** (`downbeat`) | 1 copy into the character **collection**, and into the deck if `deck.size() < 100`; otherwise into the nave chest | Full spec in §6.1. Not in any starter. Still missing from `data/cards.json`. |
 | Nave remains | Permanent | The shutters and dais stay as a player-usable hall (a second house-like room). Not raided (arena is sealed from the raid system). |
 
 Loot quality still follows **world tier only** (`CHARACTER_CREATOR.md` §6): `wild` / `riven` may bump the coin and ore ranges 25% / 50%, but they do not add a second unique card. Character difficulty never changes this table.
+
+---
+
+## 6.1 The Downbeat reward card (proposal)
+
+Full card spec, also in `CARD_BALANCE.md` §2 and `docs/design/cards.proposed.json`. Not live. `NaveArena._on_won` already has the hook (`collection.has("downbeat")`) and then `pass`es.
+
+This is a **player card**. Its cue uses the ordinary spell-cue window (`cue_time` 0.28 s / 17 f, `cue_window` ±0.07 s / ±4 f, resolve at `cast_time` 0.45 s / 27 f). That is separate from the boss-side **Downbeat Cue** in §5 (a spell *resolve* within ±6 f of `staff_downbeat` active start, which already grants +20 poise and +1 Charge on the boss). Landing both in one cast is allowed and is the intended “I learned the fight” flourish.
+
+| Field | Value | Why these numbers |
+|-------|--------|-------------------|
+| `id` | `downbeat` | |
+| Name | Downbeat | |
+| `tag` | Choir | Souvenir tag, not a new class. HUD already prints tags as text. |
+| `element` | `arcane` | Live chip frame `frame_arcane.png`. Ceremonial gold, not fire — it must not pretend to be an Ignite card. |
+| `cost` | **2** | Same pip as Flare Thrust, Rift Step, Glass Bind, Guard Breaker, Vein Draw. |
+| `kind` | `tempo_slam` | New `Spells` branch. **Do not** reuse `lunge_burst` (that detonates Ignite) or `armored_heavy` (that is Guard Breaker’s identity). |
+| `damage` | **16** | Equal to the live melee heavy (16), just under Guard Breaker (18) and a cued Cinder Snap (14) is smaller. Un-cued Red Hour stays the 4-cost nuke at 30. |
+| `poise` | **20** | A quarter of the Embercantor’s 80, two-thirds of a Cinderhide’s 30. Does **not** one-shot-stagger a Cinderhide (needs 30) or a Keywarden (50). Guard Breaker (40 / 65 cued) remains the poise specialist. |
+| `cue_refund` | **1** | Cued, net cost is 1 — the same cue language as Flare Thrust and Slip Cut, and the same +1 Charge the boss’s Downbeat Cue already taught. |
+| Cue window | live `0.28 ± 0.07` s | No special window on the card itself. |
+| Hitbox | `_front_rect` **32 × 28** | Mid slam, no launch, no Ignite, no root, no heal. |
+| `color` | `#ffe08a` | The gold bar already used for card cues and the boss hint. |
+
+On victory: add `"downbeat"` to `character.collection`. If `character.deck.size() < rules.deck_max` (100), also append one copy to the deck (`max_copies` is 0, so no copy cap). If the deck is already 100, put the copy in the nave chest (or the house chest if the nave has no chest entity yet). Never silently eat the reward.
+
+Paste-ready entry (same object as in `cards.proposed.json`):
+
+```json
+"downbeat": {
+  "name": "Downbeat",
+  "tag": "Choir",
+  "element": "arcane",
+  "cost": 2,
+  "kind": "tempo_slam",
+  "damage": 16,
+  "poise": 20,
+  "cue_refund": 1,
+  "color": "#ffe08a",
+  "desc": "A staff-fall slam. Heavy poise damage.",
+  "cue": "Refund 1 Charge",
+  "unlock": "embercantor"
+}
+```
+
+Fallback until `tempo_slam` is written: a 32×28 front-rectangle hit, 16 damage, 20 poise, no launch, cue refunds 1 Charge. Squid still needs `assets/cards/chips/chip_downbeat.png`; the frame can reuse `frame_arcane.png`. Beans can reuse `spell_arcane_*` for the cast until a dedicated `spell_downbeat_*` exists.
 
 ---
 
@@ -166,26 +219,25 @@ Loot quality still follows **world tier only** (`CHARACTER_CREATOR.md` §6): `wi
 - **Tells:** diamond crest, floor lines, side chevrons, and the gold downbeat bar must read at 16 px tiles and in cave-dark (`CanvasModulate` down to ~0.28). Shape first, colour second.
 - **Heart:** a single steady core, not a strobing light. During the 3 s Exposed Heart window it shifts to white-gold and holds, then eases back.
 - **Death:** light goes out, the timber slumps, bricks settle. A small, still core remains on the dais as a chest marker.
-- **Scale vs camera:** designed to sit in a 640×360 view with both feet on the 32-tile floor. No "taller than the screen" moments, no requested zoom.
+- **Scale vs camera:** designed to sit in a 640×360 view with both feet on the floor of the per-size nave (32-tile interior at 16 px, 18-tile at 32 px). No "taller than the screen" moments, no requested zoom.
 - **Sound notes for Beans (not this file's owner):** staff downbeat is a low, short wood-and-bell hit, not a scream. Phase transitions are a slow choir swell, not a jump-scare sting. Cue the gold bar with a soft tick the player can hear without flinching.
 
 ---
 
 ## 8. Implementation notes for Fern
 
-- Prefer a `Boss` scene or an `Enemy` kind with a phase table rather than hard-coding another Cinderhide. Reuse `start_attack`, `on_parried`, Ignite, and drop spawning.
-- Camera limit override is a new hook on `CameraRig.set_world_limits` (arena rect while sealed).
-- Downbeat Cue is a small check in attack-active vs the player's current or just-resolved cast. Do not change global `cue_window` (0.07 s live).
-- WorldGen: a reserved structure function `_embercantor_nave(seed)` called from `generate()`, after `_decorate` and before `_make_spawn` (so the spawn valley still wins if they ever overlap, which they should not — nave is +X of mid).
-- Smoke tests later: entering the nave seals gates; dying reopens; a forced `staff_downbeat` can be parried; camera zoom never leaves 1.
+Pass 2 already has `Boss`, `NaveArena`, `ArenaSpec`, `_place_nave`, the Downbeat Cue (`±6` frames, live), and the fixed camera lock. Remaining:
+
+- Merge the `downbeat` card into `data/cards.json`, add a `tempo_slam` branch, and finish `NaveArena._on_won` so the collection / deck / chest reward actually lands.
+- Keep using `lock_to(framing_point())` while sealed; do not go back to a follow-camera with limits.
+- Smoke already worth keeping: entering the nave seals gates; dying reopens and resets the boss; zoom stays 1; `fits_one_screen` is true for 16 and 32.
 
 ---
 
 ## 9. Conflicts with live data and code
 
-1. No boss type, no phase machine, no arena, no reserved structures in `WorldGen`. `main.gd` only maintains three Cinderhides.
-2. `CameraRig` has world limits but no arena-limit mode and must not gain default shake on slams.
-3. Card **Downbeat** and the Downbeat Cue are new. `data/cards.json` has no such id. Rewards cannot be wired until a chest / character-deck unlock exists (no chest entity today, only tile drops).
-4. Player death respawns at `spawn_point` (world mid) after 1.2 s, inventory kept. The nave will feel far if that hook is not added.
-5. Tile size 16 px vs 32 px art target: arena is specified in tiles so it survives either.
+1. The fight, nave, and Downbeat Cue are live. The **Downbeat card** is not: `data/cards.json` has no `downbeat` id, there is no `tempo_slam` branch, and `_on_won` still `pass`es on the collection hook. Boss *item* drops (`ash_coin` 15–25, `ember_ore` 3–6, `cutstone` 8–12) do fire from `Boss._die`.
+2. `World.TILE` is still 16. The 32 px row is in data and must be the one used when `TILE` flips; do not keep the 32×12 interior after that flip (it would be 1088 px wide).
+3. Player death still respawns at `spawn_point` (world mid / house bed once bound) after 1.2 s. The nave threshold is the nicer fight-reset, and is not wired yet.
+4. Phase-2 shutter sizes now come from `column_*` in the per-size table (5 tall at 32 px, not 6).
 

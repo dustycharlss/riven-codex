@@ -139,6 +139,20 @@
       "desc": "Short hit that restores a sliver of health.",
       "cue": "Bigger restore",
       "element": "shadow"
+    },
+    "downbeat": {
+      "name": "Downbeat",
+      "tag": "Choir",
+      "element": "arcane",
+      "cost": 2,
+      "kind": "tempo_slam",
+      "damage": 16,
+      "poise": 20,
+      "cue_refund": 1,
+      "color": "#ffe08a",
+      "desc": "A staff-fall slam. Heavy poise damage.",
+      "cue": "Refund 1 Charge",
+      "unlock": "embercantor"
     }
   },
   "starter_deck": [

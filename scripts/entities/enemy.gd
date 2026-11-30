@@ -223,6 +223,8 @@ func start_attack(name: String) -> void:
 	fired = false
 	if has_meta("piece_hit"):
 		remove_meta("piece_hit")
+	if has_meta("trader_hit"):
+		remove_meta("trader_hit")
 	_set_state(S.WINDUP)
 	# audio: answer stinger (Combat bus, not ducked) + this creature's windup, both at windup start
 	Sfx.play("tell_" + answer_of(attack))
@@ -270,9 +272,17 @@ func _resolve_attack(p: Player) -> void:
 			_fire_projectile()
 		return
 	if raider and raid_target and is_instance_valid(raid_target) and raid_target.has_method("take_damage") and not has_meta("piece_hit"):
-		if attack_rect().grow(2.0).intersects(raid_target.rect()):
+		var ar := attack_rect().grow(2.0)
+		if String(raid_target.get("kind")).ends_with("_wall"):
+			ar = ar.grow_individual(0, 64, 0, 0)   # breach target sits above the doorway: vertical leniency
+		if ar.intersects(raid_target.rect()):
 			set_meta("piece_hit", true)
 			raid_target.take_damage(float(attack.damage) * damage_mult, kind in ["pitchurn", "cinderhide"])
+	if raider and not has_meta("trader_hit"):   # a raider's swing can clip a defending trader (never a target)
+		for tr: Node in get_tree().get_nodes_in_group("traders"):
+			if tr.has_method("take_raider_hit") and attack_rect().intersects(tr.hit_rect()):
+				set_meta("trader_hit", true)
+				tr.take_raider_hit(float(attack.damage) * damage_mult)
 	if attack_resolved or p == null:
 		return
 	var r := attack_rect()

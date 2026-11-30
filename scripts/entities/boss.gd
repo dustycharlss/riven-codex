@@ -461,6 +461,8 @@ func _die() -> void:
 		for item in def.get("drops", {}).keys():
 			var r: Array = def.drops[item]
 			var n := rng.randi_range(int(r[0]), int(r[1]))
+			if item in ["ash_coin", "ember_ore"]:   # BOSS_01 §6: Wild / Riven bump coin + ore 25% / 50% (world tier only)
+				n = int(round(n * RaidDirector.tier_loot_mult(world.gen.settings.tier)))
 			if n > 0:
 				world.spawn_drop(item, global_position + Vector2(0, SIZE.y * 0.5 - 8), n)
 	defeated.emit()

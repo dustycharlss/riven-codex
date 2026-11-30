@@ -111,6 +111,108 @@
         }
       ],
       "processing": "Pink-noise wind beds (ffmpeg) + sparse dry events, 6 s equal-power loop crossfade, post-encode seal.; loop-safe, no end fades; gain +1.80 dB targeting I=-25.8 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "menu_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Title and character-creator menu loop: calm dark-fantasy bed, soft and gentle. Slow low pad, quiet choir swells, a rare far bell, light air. No raid urgency, no ember threat, no siren. 60 s class, seamless. Canonical level is \u221224 LUFS integrated (ambience standard). A music-level \u221218 LUFS alternate ships as menu_loop_m18.ogg.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.1,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -24.112271099892805,
+        "true_peak_dBTP": -8.0,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft dusk wind, slow D-minor pad, sparse choir swells, faint gold air",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Wind beds + slow pad + sparse choir swells, 6 s equal-power loop crossfade, post-encode seal. Target \u221224 LUFS I.; loop-safe, no end fades; gain +0.70 dB targeting I=-24.7 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "menu_loop_m18.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Title and character-creator menu loop, music-level alternate (target \u221218 LUFS integrated). Same bed as menu_loop.ogg, slightly soft-clipped so the louder gain can land closer to \u221218 without exceeding \u22123 dBTP. Prefer this if the menu should feel like music; keep menu_loop.ogg (\u221224) if it should sit under UI as room tone.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -18.7,
+        "max_momentary_LUFS": -14.8,
+        "active_LUFS": -18.702338823199277,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 60.0,
+        "target_lufs": -18.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft dusk wind, slow D-minor pad, sparse choir swells, faint gold air",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Identical loop to menu_loop.ogg, gain-staged to \u221218 LUFS I, TP cap \u2264 \u22123 dBTP, post-encode seal.; loop-safe, no end fades; gain +3.58 dB targeting I=-22.2 \u2192 -18.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "weather_overcast_loop.ogg",
+      "folder": "ambience",
+      "kind": "ambience",
+      "description": "Relentless-tier OVERCAST weather loop (SLICE_GAPS \u00a75): a very quiet grey-air bed under the biome loop. 60 s, seamless, \u221224 LUFS. No thunder, no rain sting, no sudden swell, no lightning, no siren, no storm alarm. No rhythmic pulse (slow 0.03 Hz breath only), so it can stay on when Settings.reduce_motion is on. The same bed may sit under ash_haze (a barely-there sift is already in the loop). Clear weather uses no extra audio.",
+      "licence": "CC0 1.0",
+      "loop": true,
+      "loudness": {
+        "I_LUFS": -24.3,
+        "max_momentary_LUFS": -23.3,
+        "active_LUFS": -24.33245021752082,
+        "true_peak_dBTP": -9.6,
+        "duration_s": 60.0,
+        "target_lufs": -24.0
+      },
+      "sources": [
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Still overcast wind beds and a barely-there high sift, no events",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Smooth ffmpeg/pink wind, gusts near zero, no event layer, 6 s equal-power loop crossfade, post-encode seal. No pulse to mute for reduce_motion.; loop-safe, no end fades; gain +2.40 dB targeting I=-26.4 \u2192 -24.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
     }
   ]
 }

@@ -20,6 +20,7 @@ static func resolve(p: Player, id: String, cue: bool) -> void:
 		"blink_through": _blink_through(p, c, cue)
 		"armored_heavy": _armored_heavy(p, c, cue)
 		"siphon_hit": _siphon_hit(p, c, cue)
+		"tempo_slam": _tempo_slam(p, c, cue)
 		_: push_warning("Unknown card kind for %s" % id)
 
 static func _enemies(p: Player) -> Array:
@@ -50,6 +51,7 @@ static func _lunge_burst(p: Player, c: Dictionary, cue: bool) -> void:
 			e.take_hit(dmg, Vector2(p.facing * 160.0, -60.0), {"poise": 14.0})
 	if cue:
 		p.deck.add_charge(float(c.get("cue_refund", 1)))
+		Sfx.play("spell_downbeat_cue")
 
 static func _launch_heavy(p: Player, c: Dictionary, cue: bool) -> void:
 	var r := _front_rect(p, 34, 30)
@@ -132,6 +134,16 @@ static func _blocked(p: Player, at: Vector2) -> bool:
 		if p.world.is_solid_at(at + corner):
 			return true
 	return false
+
+## Downbeat (Embercantor unlock, CARD_BALANCE §2): staff-fall slam, 32x28 front rect, mid, poise, no launch /
+## Ignite / root / heal. Cue refunds 1 Charge. The boss-side Downbeat Cue (±6 f) can land on the same cast.
+static func _tempo_slam(p: Player, c: Dictionary, cue: bool) -> void:
+	var r := _front_rect(p, 32, 28)
+	for e in _enemies(p):
+		if r.intersects(e.hurtbox()):
+			e.take_hit(float(c.damage), Vector2(p.facing * 40.0, 0.0), {"poise": float(c.get("poise", 20))})
+	if cue:
+		p.deck.add_charge(float(c.get("cue_refund", 1)))
 
 static func _armored_heavy(p: Player, c: Dictionary, cue: bool) -> void:
 	p.mercy = maxf(p.mercy, 0.3)   # armor through the swing

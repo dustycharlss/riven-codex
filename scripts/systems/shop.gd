@@ -1,0 +1,118 @@
+## Ashpack Peddler economy (SLICE_GAPS §7). Currency ash_coin. One price list; sell = 40% of buy (floor), min 1 if
+## buy >= 3; dirt / wood sell for 0; pages and the stone door kit can't be sold. Stock per world tier, rolled at
+## world creation and raised to a fresh roll at each dawn. Shelves live in World.shop_state (world save).
+class_name Shop
+extends RefCounted
+
+const PAGES := ["cinder_snap", "gale_lift", "glass_bind"]
+
+static func cfg() -> Dictionary:
+	return GameData.slice.get("shop", {})
+
+static func buy_price(item: String) -> int:
+	return int(cfg().get("buy", {}).get(item, -1))
+
+## -1 = the Peddler will not buy it; 0 = buys for nothing (shown dim).
+static func sell_price(item: String) -> int:
+	if item in cfg().get("no_sell", []) or item.begins_with("card_") or RaidDirector.is_unique(item):
+		return -1
+	var ex: Dictionary = cfg().get("sell_exceptions", {})
+	if ex.has(item):
+		return int(ex[item])
+	var b := buy_price(item)
+	if b < 0:
+		return -1
+	var raw := int(floor(b * float(cfg().get("sell_rate", 0.4))))
+	if raw == 0 and b >= int(cfg().get("sell_min_one_if_buy_ge", 3)):
+		return 1
+	return raw
+
+static func display_name(item: String) -> String:
+	if item in PAGES:
+		return "%s page" % String(GameData.cards.get(item, {}).get("name", item))
+	if item == "stone_door_kit":
+		return "Stone door kit"
+	return item.capitalize()
+
+static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData) -> Dictionary:
+	var t: Dictionary = cfg().get("stock_" + RaidDirector.tier_key(tier), {})
+	var out := {}
+	for k: String in t.keys():
+		var r: Array = t[k]
+		var n := 0
+		if r.size() > 2 and String(r[2]) == "p50":
+			n = 1 if rng.randf() < 0.5 else 0
+		else:
+			n = rng.randi_range(int(r[0]), int(r[1]))
+		if k in PAGES and character and character.collection.has(k):
+			n = 0   # a page the visitor already owns leaves the slot empty this cycle
+		out[k] = n
+	return out
+
+static func ensure_stock(w: World, key: String, tier: int, p_seed: int, character: CharacterData) -> void:
+	if w.shop_state.has(key):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = p_seed * 7919 + key.hash()
+	w.shop_state[key] = {"stock": roll(tier, rng, character), "restocks": 0}
+
+## Dawn restock: materials rise to max(current, new roll); a page / kit slot only refills if it is empty.
+static func restock(w: World, key: String, tier: int, p_seed: int, character: CharacterData) -> void:
+	ensure_stock(w, key, tier, p_seed, character)
+	var st: Dictionary = w.shop_state[key]
+	st.restocks = int(st.get("restocks", 0)) + 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = p_seed * 7919 + key.hash() + int(st.restocks) * 104729
+	var fresh := roll(tier, rng, character)
+	var stock: Dictionary = st.stock
+	for k: String in fresh.keys():
+		if k in PAGES or k == "stone_door_kit":
+			if int(stock.get(k, 0)) <= 0:
+				stock[k] = fresh[k]
+		else:
+			stock[k] = maxi(int(stock.get(k, 0)), int(fresh[k]))
+
+static func stock_of(w: World, key: String) -> Dictionary:
+	return (w.shop_state.get(key, {}) as Dictionary).get("stock", {})
+
+static func buy(main: Node, key: String, item: String, qty: int) -> String:
+	var p: Player = main.player
+	var stock := stock_of(main.world, key)
+	var price := buy_price(item)
+	if price < 0 or int(stock.get(item, 0)) < qty or qty <= 0:
+		return "Out of stock"
+	if item in PAGES:
+		qty = 1
+		if Unlocks.knows(main, item):
+			return "Already known"
+	var cost := price * qty
+	if int(p.inventory.get("ash_coin", 0)) < cost:
+		return "Need %d ash_coin" % cost
+	p.inventory["ash_coin"] = int(p.inventory["ash_coin"]) - cost
+	stock[item] = int(stock[item]) - qty
+	if item in PAGES:
+		Unlocks.grant_card(main, item)
+	elif item == "stone_door_kit":
+		p.add_item("stone_door", qty)   # the crafted stone door (placeable kit)
+	else:
+		p.add_item(item, qty)
+	if Sfx.play("shop_buy") < 0:
+		Sfx.play("ui_click")
+	return ""
+
+static func sell(main: Node, key: String, item: String, qty: int) -> String:
+	var p: Player = main.player
+	var price := sell_price(item)
+	if price <= 0:
+		return "The Peddler won't buy that"
+	if int(p.inventory.get(item, 0)) < qty or qty <= 0:
+		return "You don't have that many"
+	p.inventory[item] = int(p.inventory[item]) - qty
+	if int(p.inventory[item]) <= 0:
+		p.inventory.erase(item)
+	p.add_item("ash_coin", price * qty)
+	var stock := stock_of(main.world, key)
+	stock[item] = int(stock.get(item, 0)) + qty
+	if Sfx.play("shop_sell") < 0:
+		Sfx.play("ui_click")
+	return ""

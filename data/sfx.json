@@ -163,13 +163,20 @@
   "slip_cut": "spell_wind_step",
   "rift_step": "spell_wind_step",
   "vein_draw": "spell_shadow",
-  "guard_breaker": "spell_arcane"
+  "guard_breaker": "spell_arcane",
+  "downbeat": "spell_downbeat_cast"
  },
  "prefix_buses": {
   "enemy_": "Voice",
   "boss_embercantor_": "Boss",
   "raid_": "UI",
   "tell_": "Tells",
-  "defence_": "Foley"
+  "defence_": "Foley",
+  "craft_": "Foley",
+  "shop_": "UI",
+  "pack_": "Foley",
+  "trader_": "Voice",
+  "weather_": "Ambience",
+  "clock_": "UI"
  }
 }

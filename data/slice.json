@@ -1,0 +1,386 @@
+{
+ "_doc": "Paste-ready blocks from docs/design/SLICE_GAPS.md (Chaz owns the numbers).",
+ "wall_breach": {
+  "path_blocked_s": 8.0,
+  "max_wall_tiles_broken_ratio": 0.25,
+  "max_wall_tiles_broken_abs": 6,
+  "starters": [
+   "cinderhide",
+   "keywarden"
+  ],
+  "ranged_contributors": [
+   "pitchurn"
+  ],
+  "never": [
+   "glasschoir"
+  ],
+  "never_target": [
+   "bed",
+   "crafting_bench",
+   "trader",
+   "nave",
+   "window"
+  ],
+  "prefer_adjacent_to_doorway": true,
+  "plank_wall": {
+   "hp": 90,
+   "damaged_at": 54,
+   "flammable": true,
+   "fire_mult": 1.25
+  },
+  "stone_wall": {
+   "hp": 200,
+   "damaged_at": 120,
+   "flammable": false
+  }
+ },
+ "pack_up": {
+  "channel_s": 0.8,
+  "intact": 1.0,
+  "damaged": 0.5,
+  "broken": 0.25,
+  "round": "down",
+  "min_one_if_craft_ge": 2,
+  "allowed_during_raid": [
+   "barricade"
+  ],
+  "block_if_raider_active_hit": true,
+  "bed": "cannot_pack_last",
+  "chest": "empty_only"
+ },
+ "clock": {
+  "day_s": 720,
+  "night_s": 360,
+  "dusk_s": 60,
+  "dawn_s": 60,
+  "cycle_s": 1080,
+  "raid_arm_standard_hard": "dusk_or_night",
+  "raid_arm_relentless": "any",
+  "raid_does_not_cancel_at_dawn": true,
+  "night_roam_pack_mult": 1.2,
+  "modulate": {
+   "day": "#fffaf0",
+   "dusk": "#b89e8c",
+   "night": "#6b7584"
+  },
+  "min_fade_s": 60,
+  "no_flicker": true,
+  "sky_drift_px_s": 8
+ },
+ "trader_raid": {
+  "hp": 80,
+  "hp_scales_with": "tier_hp_mult",
+  "assist_range_tiles": 80,
+  "bolt_range_tiles": 8,
+  "bolt_damage": 6,
+  "bolt_interval_s": 4.0,
+  "bolt_color": "#cfe8ff",
+  "downed_at": 0,
+  "cannot_die": true,
+  "get_up_s": 2.0,
+  "rebuild_crate": {
+   "wood": 16,
+   "stone": 4
+  },
+  "player_cannot_hit": true,
+  "raiders_do_not_retarget": true
+ },
+ "relentless_weather": {
+  "applies_to": "character_difficulty == relentless",
+  "states": [
+   "clear",
+   "overcast",
+   "ash_haze"
+  ],
+  "clear_s": [
+   240,
+   480
+  ],
+  "overcast_s": [
+   240,
+   480
+  ],
+  "ash_haze_s": [
+   180,
+   300
+  ],
+  "fade_s": 20,
+  "overcast_tint_day": "#d8d4ce",
+  "overcast_cloud_opacity": 0.35,
+  "haze_veil_opacity": 0.2,
+  "cloud_drift_px_s": 8,
+  "mote_max": 8,
+  "mote_speed_px_s": 12,
+  "combat_modifiers": false,
+  "no_lightning": true,
+  "no_camera_move": true
+ },
+ "bench_recipes": [
+  {
+   "id": "spike_trap",
+   "tab": "defence",
+   "craft": {
+    "wood": 6,
+    "stone": 4,
+    "ember_ore": 1
+   }
+  },
+  {
+   "id": "ward_totem",
+   "tab": "defence",
+   "craft": {
+    "wood": 4,
+    "cutstone": 10,
+    "ember_ore": 2
+   }
+  },
+  {
+   "id": "barricade",
+   "tab": "defence",
+   "craft": {
+    "wood": 12,
+    "stone": 2
+   }
+  },
+  {
+   "id": "plank_door",
+   "tab": "house",
+   "craft": {
+    "wood": 8,
+    "stone": 2
+   }
+  },
+  {
+   "id": "stone_door",
+   "tab": "house",
+   "craft": {
+    "cutstone": 10,
+    "wood": 2
+   }
+  },
+  {
+   "id": "plank_wall",
+   "tab": "house",
+   "craft": {
+    "wood": 2
+   }
+  },
+  {
+   "id": "stone_wall",
+   "tab": "house",
+   "craft": {
+    "cutstone": 2
+   },
+   "replaces": "plank_wall"
+  },
+  {
+   "id": "window",
+   "tab": "house",
+   "craft": {
+    "wood": 4,
+    "cutstone": 2
+   }
+  },
+  {
+   "id": "chest",
+   "tab": "house",
+   "craft": {
+    "wood": 8,
+    "stone": 2
+   }
+  },
+  {
+   "id": "bed",
+   "tab": "house",
+   "craft": {
+    "wood": 10,
+    "dirt": 4
+   }
+  },
+  {
+   "id": "crafting_bench",
+   "tab": "house",
+   "craft": {
+    "wood": 8,
+    "stone": 4
+   },
+   "max_per_lot": 1
+  },
+  {
+   "id": "wall_lantern",
+   "tab": "house",
+   "craft": {
+    "cutstone": 3,
+    "ember_ore": 1
+   },
+   "max_per_lot": 4
+  },
+  {
+   "id": "banner",
+   "tab": "house",
+   "craft": {
+    "wood": 4,
+    "dirt": 2
+   },
+   "max_per_lot": 4
+  },
+  {
+   "id": "potted_fern",
+   "tab": "house",
+   "craft": {
+    "wood": 2,
+    "dirt": 2
+   },
+   "max_per_lot": 6
+  },
+  {
+   "id": "ember_page",
+   "tab": "page",
+   "craft": {
+    "ember_ore": 4,
+    "wood": 6,
+    "ash_coin": 12
+   },
+   "unlocks": "cinder_snap",
+   "once_per_character": true
+  },
+  {
+   "id": "glass_page",
+   "tab": "page",
+   "craft": {
+    "cutstone": 6,
+    "ember_ore": 2,
+    "ash_coin": 8
+   },
+   "unlocks": "glass_bind",
+   "once_per_character": true
+  }
+ ],
+ "shop": {
+  "currency": "ash_coin",
+  "buy": {
+   "dirt": 1,
+   "wood": 2,
+   "stone": 3,
+   "cutstone": 6,
+   "ember_ore": 12,
+   "cinder_snap": 28,
+   "gale_lift": 36,
+   "glass_bind": 48,
+   "stone_door_kit": 30
+  },
+  "sell_rate": 0.4,
+  "sell_round": "down",
+  "sell_min_one_if_buy_ge": 3,
+  "sell_exceptions": {
+   "dirt": 0,
+   "wood": 0
+  },
+  "no_sell": [
+   "cinder_snap",
+   "gale_lift",
+   "glass_bind",
+   "stone_door_kit",
+   "cards",
+   "uniques"
+  ],
+  "restock_s": 720,
+  "restock_at": "dawn",
+  "restock_mode": "raise_to_new_roll",
+  "stock_settled": {
+   "wood": [
+    24,
+    40
+   ],
+   "stone": [
+    16,
+    28
+   ],
+   "dirt": [
+    12,
+    20
+   ],
+   "cutstone": [
+    4,
+    10
+   ],
+   "ember_ore": [
+    1,
+    3
+   ],
+   "cinder_snap": [
+    0,
+    1,
+    "p50"
+   ]
+  },
+  "stock_wild": {
+   "wood": [
+    20,
+    32
+   ],
+   "stone": [
+    20,
+    32
+   ],
+   "dirt": [
+    8,
+    16
+   ],
+   "cutstone": [
+    8,
+    16
+   ],
+   "ember_ore": [
+    3,
+    6
+   ],
+   "gale_lift": [
+    0,
+    1,
+    "p50"
+   ],
+   "stone_door_kit": [
+    1,
+    1
+   ]
+  },
+  "stock_riven": {
+   "wood": [
+    16,
+    24
+   ],
+   "stone": [
+    24,
+    36
+   ],
+   "dirt": [
+    6,
+    12
+   ],
+   "cutstone": [
+    12,
+    20
+   ],
+   "ember_ore": [
+    5,
+    8
+   ],
+   "glass_bind": [
+    0,
+    1,
+    "p50"
+   ],
+   "stone_door_kit": [
+    1,
+    1
+   ]
+  },
+  "panel_px": [
+   360,
+   260
+  ],
+  "row_h": 44,
+  "min_target_px": 40
+ }
+}

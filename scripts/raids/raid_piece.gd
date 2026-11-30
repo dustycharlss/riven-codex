@@ -7,6 +7,10 @@ extends StaticBody2D
 signal broke(piece: RaidPiece)
 
 var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
+                                     # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
+const FURNITURE := ["bed", "crafting_bench", "window", "wall_lantern", "banner", "potted_fern", "chest"]
+var removed := false                 # packed door / chest slot: invisible, passable, keeps its place for a new kit
+var core := false                    # the house-core chest raiders loot
 var def: Dictionary = {}
 var cell := Vector2i.ZERO            # bottom (foot) cell
 var size_tiles := Vector2i(1, 2)
@@ -36,8 +40,10 @@ func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
 	def = def_for("chest_core" if kind == "chest" else kind)
 	var st: Array = def.get("size_tiles", [1, 1 if kind == "spike_trap" else 2])
 	size_tiles = Vector2i(int(st[0]), int(st[1]))
-	if kind == "chest":
+	if kind in ["chest", "bed"]:
 		size_tiles = Vector2i(2, 1)
+	elif kind in FURNITURE or kind.ends_with("_wall"):
+		size_tiles = Vector2i(1, 1)
 	max_hp = float(def.get("hp", 1.0))
 	hp = max_hp
 	damaged_at = float(def.get("damaged_at", max_hp * 0.6))
@@ -74,6 +80,8 @@ func flammable() -> bool:
 
 ## Solid pieces block movement; a door the player opened, or anything broken, is a path.
 func blocks() -> bool:
+	if removed:
+		return false
 	match kind:
 		"plank_door", "stone_door":
 			return hp > 0.0 and not is_open
@@ -90,7 +98,7 @@ func _update_collision() -> void:
 
 ## A raider (or anything) hits this piece. Fire (Pitchurn glob, Cinderhide maul) deals 1.25x to flammable pieces.
 func take_damage(dmg: float, fire := false) -> void:
-	if kind == "chest" or hp <= 0.0 or max_hp <= 1.0:
+	if removed or kind in FURNITURE or hp <= 0.0 or max_hp <= 1.0:
 		return
 	if fire and flammable():
 		dmg *= float(GameData.defences.get("rules", {}).get("flammable_fire_multiplier", 1.25))
@@ -198,8 +206,36 @@ func spike_frame() -> int:
 		return 3
 	return clampi(3 - int((spike_t - up - 0.3) * 20.0), 0, 3)
 
+## Pack-up refund (SLICE_GAPS §2): craft cost x 100% intact / 50% damaged / 25% broken, floor per material,
+## then at least 1 of any material whose craft count >= 2 and whose raw refund is > 0.
+static func refund_for(craft: Dictionary, hp_v: float, max_v: float, dmg_at: float) -> Dictionary:
+	var pu: Dictionary = GameData.slice.get("pack_up", {})
+	var ratio := float(pu.get("intact", 1.0))
+	if max_v > 1.0 and hp_v <= 0.0:
+		ratio = float(pu.get("broken", 0.25))
+	elif max_v > 1.0 and hp_v <= dmg_at:
+		ratio = float(pu.get("damaged", 0.5))
+	var out := {}
+	for k: String in craft.keys():
+		var c := int(craft[k])
+		var raw := c * ratio
+		var n := int(floor(raw))
+		if n == 0 and raw > 0.0 and c >= int(pu.get("min_one_if_craft_ge", 2)):
+			n = 1
+		if n > 0:
+			out[k] = n
+	return out
+
+func refund() -> Dictionary:
+	var craft: Dictionary = Bench.recipe(kind).get("craft", def.get("craft", {}))
+	return refund_for(craft, hp, max_hp, damaged_at)
+
 func to_dict() -> Dictionary:
 	var d := {"kind": kind, "cell": [cell.x, cell.y], "hp": hp}
+	if removed:
+		d["removed"] = true
+	if core:
+		d["core"] = true
 	if is_door():
 		d["open"] = is_open
 	if kind == "chest":
@@ -209,6 +245,8 @@ func to_dict() -> Dictionary:
 
 # --- placeholder art (no house/defence atlas until the tile size is picked) ---
 func _draw() -> void:
+	if removed:
+		return
 	var r := Rect2(Vector2(0, -size_tiles.y * World.TILE), Vector2(size_tiles) * World.TILE)
 	var st := state_name()
 	var wood := Color("#7a5236")
@@ -256,6 +294,34 @@ func _draw() -> void:
 					draw_colored_polygon(PackedVector2Array([Vector2(sx, r.end.y - 3), Vector2(sx + 1.5, r.end.y - 3 - h), Vector2(sx + 3, r.end.y - 3)]), stone.lightened(0.1))
 				if fr == 0:
 					draw_rect(Rect2(r.position.x + 1, r.end.y - 2, r.size.x - 2, 1), ember.darkened(0.4))   # dim steady armed seam
+		"plank_wall", "stone_wall":   # breach target: cracks over the live wall tile (no flash)
+			if hp < max_hp:
+				var k := 1.0 - hp / max_hp
+				draw_line(r.position + Vector2(3, 2), r.position + Vector2(3 + 9 * k, 6 + 8 * k), Color(0, 0, 0, 0.7), 1.0)
+				draw_line(r.position + Vector2(12, 3), r.position + Vector2(12 - 6 * k, 9 + 6 * k), Color(0, 0, 0, 0.6), 1.0)
+		"bed":
+			draw_rect(Rect2(r.position + Vector2(0, 6), Vector2(r.size.x, r.size.y - 6)), wood)
+			draw_rect(Rect2(r.position + Vector2(2, 3), Vector2(r.size.x - 4, 6)), Color("#c9b8a0"))
+			draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(8, 5)), Color("#efe6d6"))
+		"crafting_bench":
+			draw_rect(Rect2(r.position + Vector2(0, 4), Vector2(r.size.x, 3)), wood.lightened(0.2))
+			draw_rect(Rect2(r.position + Vector2(1, 7), Vector2(2, r.size.y - 7)), wood)
+			draw_rect(Rect2(r.end.x - 3, r.position.y + 7, 2, r.size.y - 7), wood)
+			draw_rect(Rect2(r.position + Vector2(4, 1), Vector2(5, 3)), stone)   # vice / hammer head
+		"window":
+			draw_rect(r.grow(-2), Color("#8fb4d8") if st != "broken" else Color(0.1, 0.1, 0.12))
+			draw_rect(r.grow(-2), wood.darkened(0.3), false, 1.0)
+			draw_line(Vector2(r.get_center().x, r.position.y + 2), Vector2(r.get_center().x, r.end.y - 2), wood.darkened(0.3), 1.0)
+		"wall_lantern":   # steady glow, never flickers
+			draw_rect(Rect2(r.get_center() - Vector2(2, 3), Vector2(5, 7)), Color("#3a3438"))
+			draw_rect(Rect2(r.get_center() - Vector2(1, 2), Vector2(3, 4)), Color("#ffd27a"))
+		"banner":
+			draw_rect(Rect2(r.position.x + 3, r.position.y, r.size.x - 6, r.size.y - 3), Color("#8a2d3a"))
+			draw_rect(Rect2(r.position.x + 6, r.position.y + 4, r.size.x - 12, 3), Color("#d8b46a"))
+		"potted_fern":
+			draw_rect(Rect2(r.position.x + 4, r.end.y - 6, r.size.x - 8, 6), Color("#9a5a3a"))
+			for k in 3:
+				draw_line(Vector2(r.get_center().x, r.end.y - 6), Vector2(r.position.x + 3 + k * 5, r.position.y + 4), Color("#5e8a4a"), 1.0)
 		"chest":
 			var cr := Rect2(r.position + Vector2(2, 4), r.size - Vector2(4, 4))
 			draw_rect(cr, wood)

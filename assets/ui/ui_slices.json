@@ -1,0 +1,286 @@
+{
+ "note": "Margins in px for Godot NinePatchRect patch_margin_* / StyleBoxTexture texture_margin_*. Filter nearest, integer scale. All targets meet the 40x40 minimum (SLICE_GAPS \u00a77.4).",
+ "pieces": {
+  "shop_panel": {
+   "size": [
+    360,
+    260
+   ],
+   "margins": {
+    "left": 16,
+    "top": 16,
+    "right": 16,
+    "bottom": 16
+   },
+   "content_rect": [
+    16,
+    16,
+    328,
+    228
+   ],
+   "compact": "shop_panel_9s_48.png",
+   "note": "Edges: Stretch or Tile (constant cross-section). Centre: flat colour, any mode."
+  },
+  "shop_panel_9s_48": {
+   "size": [
+    48,
+    48
+   ],
+   "margins": {
+    "left": 16,
+    "top": 16,
+    "right": 16,
+    "bottom": 16
+   }
+  },
+  "bench_panel": {
+   "size": [
+    360,
+    260
+   ],
+   "margins": {
+    "left": 16,
+    "top": 16,
+    "right": 16,
+    "bottom": 16
+   },
+   "content_rect": [
+    16,
+    16,
+    328,
+    228
+   ],
+   "compact": "bench_panel_9s_48.png",
+   "note": "Edges: Stretch or Tile (constant cross-section). Centre: flat colour, any mode."
+  },
+  "bench_panel_9s_48": {
+   "size": [
+    48,
+    48
+   ],
+   "margins": {
+    "left": 16,
+    "top": 16,
+    "right": 16,
+    "bottom": 16
+   }
+  },
+  "shop_tab_idle": {
+   "size": [
+    72,
+    40
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "state": "idle",
+   "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right"
+  },
+  "shop_tab_active": {
+   "size": [
+    72,
+    40
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 4
+   },
+   "state": "active",
+   "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right"
+  },
+  "bench_tab_idle": {
+   "size": [
+    72,
+    40
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 8
+   },
+   "state": "idle",
+   "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right"
+  },
+  "bench_tab_active": {
+   "size": [
+    72,
+    40
+   ],
+   "margins": {
+    "left": 8,
+    "top": 8,
+    "right": 8,
+    "bottom": 4
+   },
+   "state": "active",
+   "note": "icon (32x32 tab_* in icons/) centred at x 6..38; label to the right"
+  },
+  "button_96x40_normal": {
+   "size": [
+    96,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "normal"
+  },
+  "button_40x40_normal": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "normal"
+  },
+  "button_96x40_pressed": {
+   "size": [
+    96,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "pressed"
+  },
+  "button_40x40_pressed": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "pressed"
+  },
+  "button_96x40_disabled": {
+   "size": [
+    96,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "disabled"
+  },
+  "button_40x40_disabled": {
+   "size": [
+    40,
+    40
+   ],
+   "margins": {
+    "left": 6,
+    "top": 6,
+    "right": 6,
+    "bottom": 6
+   },
+   "state": "disabled"
+  },
+  "row_44_normal": {
+   "size": [
+    64,
+    44
+   ],
+   "margins": {
+    "left": 4,
+    "top": 4,
+    "right": 4,
+    "bottom": 4
+   },
+   "state": "normal",
+   "note": "icon 32x32 at (6, 6); dim rows: also modulate the icon and text to about 0.55"
+  },
+  "row_44_selected": {
+   "size": [
+    64,
+    44
+   ],
+   "margins": {
+    "left": 4,
+    "top": 4,
+    "right": 4,
+    "bottom": 4
+   },
+   "state": "selected",
+   "note": "icon 32x32 at (6, 6); dim rows: also modulate the icon and text to about 0.55"
+  },
+  "row_44_dim": {
+   "size": [
+    64,
+    44
+   ],
+   "margins": {
+    "left": 4,
+    "top": 4,
+    "right": 4,
+    "bottom": 4
+   },
+   "state": "dim",
+   "note": "icon 32x32 at (6, 6); dim rows: also modulate the icon and text to about 0.55"
+  },
+  "focus_ring": {
+   "size": [
+    24,
+    24
+   ],
+   "margins": {
+    "left": 4,
+    "top": 4,
+    "right": 4,
+    "bottom": 4
+   },
+   "note": "gamepad / keyboard focus: draw over any button, row or tab, expanded 2 px. Steady, never pulses."
+  },
+  "glyph_x": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "centre on a 40x40 button; disabled: modulate 0.5"
+  },
+  "glyph_minus": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "centre on a 40x40 button; disabled: modulate 0.5"
+  },
+  "glyph_plus": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "centre on a 40x40 button; disabled: modulate 0.5"
+  },
+  "glyph_check": {
+   "size": [
+    16,
+    16
+   ],
+   "note": "centre on a 40x40 button; disabled: modulate 0.5"
+  }
+ }
+}

@@ -16,6 +16,10 @@ var backdrop: Node2D
 var light_tint: CanvasModulate
 var arena: NaveArena
 var raids: RaidDirector
+var clock: WorldClock
+var weather: Weather
+var shop: ShopPanel
+var bench_ui: BenchPanel
 var world_seed := 0
 var spawn_timer := 0.0
 var args: Dictionary = {}
@@ -40,6 +44,16 @@ func _ready() -> void:
 
 	light_tint = CanvasModulate.new()
 	add_child(light_tint)
+	clock = WorldClock.new()
+	clock.name = "Clock"
+	add_child(clock)
+	clock.day_began.connect(_on_day_began)
+	var wx_layer := CanvasLayer.new()
+	wx_layer.layer = 4
+	add_child(wx_layer)
+	weather = Weather.new()
+	wx_layer.add_child(weather)
+	backdrop.weather = weather
 
 	world = World.new()
 	world.name = "World"
@@ -58,6 +72,7 @@ func _ready() -> void:
 	camera.make_current()
 	backdrop.camera = camera
 	backdrop.world = world
+	backdrop.clock = clock
 
 	var ui := CanvasLayer.new()
 	ui.layer = 10
@@ -66,6 +81,12 @@ func _ready() -> void:
 	hud.player = player
 	hud.world = world
 	ui.add_child(hud)
+	shop = ShopPanel.new()
+	shop.main = self
+	ui.add_child(shop)
+	bench_ui = BenchPanel.new()
+	bench_ui.main = self
+	ui.add_child(bench_ui)
 
 	touch = preload("res://scripts/ui/touch_controls.gd").new()
 	add_child(touch)
@@ -133,6 +154,8 @@ func _after_world_ready(ms: int) -> void:
 	player.inventory = keep_inv
 	if player.character and not (st.world_name in player.character.worlds_visited):
 		player.character.worlds_visited.append(st.world_name)
+	clock.clock_s = world.clock_s if world.clock_s >= 0.0 else 120.0
+	weather.setup(player.character.difficulty if player.character else "standard", st.seed_value)
 	var home := world.gen.find_structure("house")
 	if player.character and not home.is_empty() and (player.character.house == null or (player.character.house is Dictionary and (player.character.house as Dictionary).is_empty())):
 		player.character.bind_house(st.world_id, home.door)
@@ -146,7 +169,10 @@ func _after_world_ready(ms: int) -> void:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
 			tn.position = Vector2((stc.cell.x + 0.5) * World.TILE, (stc.cell.y + 1) * World.TILE)
+			tn.camp_key = "%d" % stc.cell.x
+			tn.tier = st.tier
 			add_child(tn)
+			Shop.ensure_stock(world, tn.camp_key, st.tier, st.seed_value, player.character)
 	var nv := world.gen.find_structure("nave")
 	if not nv.is_empty():
 		arena = NaveArena.new()
@@ -157,12 +183,21 @@ func _after_world_ready(ms: int) -> void:
 		add_child(raids)
 		raids.setup(self, world, home, player.character.difficulty if player.character else "standard")
 
+## Dawn restock for every trader camp (SLICE_GAPS §7).
+func _on_day_began(_a = null) -> void:
+	if world == null or world.gen == null:
+		return
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC:
+			Shop.restock(world, t.camp_key, t.tier, world.gen.settings.seed_value, player.character if player else null)
+
 func save_all() -> void:
 	if player.character:
 		player.character.inventory = player.inventory
 		print("[save] character -> ", Saves.save_character(player.character))
 	if raids:
 		world.raid_state = raids.to_dict()
+	world.clock_s = clock.clock_s
 	print("[save] world -> ", Saves.save_world(world))
 	if arena and arena.sealed:
 		arena.seal_gates()   # saving restores arena tiles; put the gates back
@@ -197,6 +232,9 @@ func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
 	if Input.is_action_just_pressed("new_world"):
 		new_world(randi() % 1000000)
+	if Input.is_action_just_pressed("toggle_weather"):
+		Settings.weather_visuals = not Settings.weather_visuals
+		spawn_float("Weather visuals %s" % ("on" if Settings.weather_visuals else "off"), Color.WHITE, player.global_position + Vector2(0, -30))
 	if Input.is_action_just_pressed("toggle_touch"):
 		Settings.show_touch_controls = not Settings.show_touch_controls
 		touch.visible = Settings.show_touch_controls
@@ -205,6 +243,8 @@ func _physics_process(delta: float) -> void:
 		spawn_timer -= delta
 		if spawn_timer <= 0.0:
 			spawn_timer = 6.0 / maxf(world.gen.settings.enemy_spawn_rate, 0.05)
+			if WorldClock.is_night(clock.clock_s):   # mild night bump (SLICE_GAPS §3.2): x1.20, no stat change
+				spawn_timer /= float(WorldClock.cfg().get("night_roam_pack_mult", 1.2))
 			_maintain_enemies()
 
 ## Darker underground; the player's soft light carries the caves (HD-2D-lite placeholder).
@@ -215,7 +255,11 @@ func _update_light(delta: float) -> void:
 	Sfx.set_ambience("ashwood_loop" if bio == WorldGen.Biome.ASHWOOD else ("cutstone_loop" if depth > 0.3 or (arena and arena.sealed) else "cutstone_surface_loop"))
 	if arena and arena.tint_on:
 		return   # the boss phase tint owns CanvasModulate while the nave is sealed
-	var want := Color(0.92, 0.86, 0.84).lerp(Color(0.28, 0.26, 0.32), depth)
+	# clock (+ Relentless weather) lights the surface; caves keep their own dark. min() so night never
+	# multiplies cave dark a second time (SLICE_GAPS §3.3). Lerp only.
+	var surf := WorldClock.surface_color(clock.clock_s) * weather.tint()
+	var cave := Color(0.92, 0.86, 0.84).lerp(Color(0.28, 0.26, 0.32), depth)
+	var want := Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
 	light_tint.color = light_tint.color.lerp(want, 1.0 - exp(-2.0 * delta))
 
 func _maintain_enemies() -> void:

@@ -1,0 +1,63 @@
+{
+ "overcast_near": {
+  "size": [
+   640,
+   160
+  ],
+  "tile": "x",
+  "max_alpha": 0.298,
+  "drift_px_s": 8,
+  "screen_y_suggest": [
+   0,
+   160
+  ]
+ },
+ "overcast_far": {
+  "size": [
+   640,
+   120
+  ],
+  "tile": "x",
+  "max_alpha": 0.071,
+  "drift_px_s": 4,
+  "screen_y_suggest": [
+   20,
+   140
+  ]
+ },
+ "stacked_max_alpha": 0.348,
+ "ash_haze_veil": {
+  "size": [
+   64,
+   360
+  ],
+  "tile": "x",
+  "max_alpha": 0.2
+ },
+ "ash_motes": {
+  "sheet": "ash_motes.png",
+  "cell": [
+   4,
+   4
+  ],
+  "count": 4,
+  "max_on_screen": 8,
+  "fall_px_s": [
+   6,
+   12
+  ],
+  "sway_px": 4,
+  "sway_period_s": [
+   5,
+   8
+  ],
+  "alpha": 0.78,
+  "note": "one static sprite per mote (pick a cell at spawn, never swap cells), no rotation, no blink, fade in / out over 1.0 s at spawn / despawn"
+ },
+ "state_fade_s": 20,
+ "reduce_motion": "hide motes and stop cloud drift; keep only the 20 s colour lerp",
+ "modulate": {
+  "overcast_day": "#d8d4ce (multiply toward)",
+  "overcast_night": "use the night modulate * 0.95 (flatter)"
+ }
+}

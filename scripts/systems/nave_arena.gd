@@ -22,6 +22,7 @@ var banner_t := 0.0
 var base_tint := Color(0.92, 0.86, 0.84)
 var tint_on := false
 var tint := Color.WHITE
+var reward := ""   # where the Downbeat copy went: "deck" | "collection" | "chest"
 
 func setup(p_main: Node, p_world: World, p_nave: Dictionary) -> void:
 	main = p_main
@@ -139,9 +140,10 @@ func _on_won() -> void:
 	won = true
 	nave["defeated"] = true
 	unseal()
+	reward = ""
 	if main.player and main.player.character and not main.player.character.collection.has("downbeat"):
-		pass   # Downbeat card reward waits for the card (CARD_BALANCE.md); drops spawn from Boss._die
-	banner("THE NAVE FALLS QUIET", 3.0)
+		reward = Unlocks.grant_card(main, "downbeat")   # collection + deck (< 100), else the house chest
+	banner("THE NAVE FALLS QUIET" if reward == "" else "THE NAVE FALLS QUIET  ·  DOWNBEAT LEARNED", 4.0)
 
 func _draw_ui() -> void:
 	if sealed and boss and not boss.is_dead():

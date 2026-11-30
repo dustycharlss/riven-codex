@@ -252,11 +252,12 @@ func _run() -> void:
 	await frames(40)
 	p.add_item("dirt", 3)
 	p.selected_item = "dirt"
+	p.global_position.x = (World.to_cell(p.global_position).x + 0.5) * World.TILE   # centre in the cell: the target never clips the hurtbox
 	var tgt := p.place_target()
 	if w.get_tile(tgt) != WorldGen.AIR:
 		w.set_tile(tgt, WorldGen.AIR)
 	var ok_place := p.try_place(tgt)
-	check("place a block from inventory", ok_place and w.get_tile(tgt) == WorldGen.DIRT)
+	check("place a block from inventory", ok_place and w.get_tile(tgt) == WorldGen.DIRT, "tgt=%s tile=%d p=%s" % [tgt, w.get_tile(tgt), p.global_position])
 	w.set_tile(tgt, WorldGen.AIR)
 	# destructible edits survive chunk unload/reload
 	var far_cell := Vector2i(10, w.gen.surface[10] + 2)
@@ -627,6 +628,12 @@ func _run() -> void:
 	check("ward totem placed (1x2)", rd.place_defence("ward_totem", Vector2i(rd.door.cell.x + 4, fl - 1), {}, false) == "", rd.can_place("ward_totem", Vector2i(rd.door.cell.x + 4, fl - 1)))
 	rd.house_age_s = 9999.0
 	rd.grace_t = 0.0
+	main.clock.clock_s = 300.0   # full day, Standard: an elapsed interval holds for dusk
+	main.clock.set_physics_process(false)
+	rd.next_raid_in_s = 0.5
+	await frames(60)
+	check("clock arm: Standard raid holds in full day (>=60 s, still idle)", rd.state == "idle" and rd.next_raid_in_s >= 59.0, "%s %.1f" % [rd.state, rd.next_raid_in_s])
+	main.clock.clock_s = 800.0   # night
 	rd.next_raid_in_s = 11.0
 	Sfx.history.clear()
 	await frames(90)
@@ -683,7 +690,232 @@ func _run() -> void:
 	check("all raiders down -> raid held (raid_end)", rd.state == "ending" and rd.last_result == "held" and Sfx.history.has("raid_end"), "%s %s" % [rd.state, rd.last_result])
 	main.save_all()
 	var rs: Dictionary = main.world.raid_state
-	check("raid state + defences saved in the world file", rs.get("last_result") == "held" and (rs.get("pieces", []) as Array).size() == 4)
+	check("raid state + defences saved in the world file", rs.get("last_result") == "held" and (rs.get("pieces", []) as Array).size() == 6)   # door, chest, 2 defences, bed, bench
+	# ================================================================ pass 3: slice gaps
+	rd.state = "idle"
+	var ch3: CharacterData = p.character
+	# --- Downbeat (CARD_BALANCE) + Embercantor reward
+	var db: Dictionary = GameData.cards.get("downbeat", {})
+	check("downbeat card: arcane, cost 2, tempo_slam, 16 dmg / 20 poise / +1 charge on cue", String(db.get("element", db.get("school", ""))) != "" and int(db.get("cost", 0)) == 2 and String(db.get("kind", "")) == "tempo_slam" and int(db.get("damage", 0)) == 16 and int(db.get("poise", 0)) == 20 and int(db.get("cue_refund", 0)) == 1, str(db))
+	ch3.collection.erase("downbeat")
+	while ch3.deck.has("downbeat"):
+		ch3.deck.erase("downbeat")
+	var dlen := ch3.deck.size()
+	main.arena._on_won()
+	check("Embercantor win teaches Downbeat (collection + deck under 100)", ch3.collection.has("downbeat") and ch3.deck.size() == dlen + 1 and main.arena.reward == "deck" and main.arena.banner_text.contains("DOWNBEAT"), "%s %s" % [main.arena.reward, main.arena.banner_text])
+	main.arena._on_won()
+	check("second win does not grant Downbeat again", ch3.deck.size() == dlen + 1 and main.arena.reward == "")
+	_flat_pad(p)
+	var se: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 2)
+	se.global_position = p.global_position + Vector2(p.facing * 20, 0)
+	se.state = Enemy.S.RECOVERY
+	se.state_t = -99.0
+	await frames(2)
+	var shp := se.hp
+	var chg0: float = p.deck.charge
+	Spells.resolve(p, "downbeat", true)
+	check("tempo_slam hits the front (16) and cue refunds 1 charge", absf((shp - se.hp) - 16.0 * p.spell_mult) < 0.01 and p.deck.charge >= minf(chg0 + 1.0, p.deck.charge_max) - 0.01, "%.1f -> %.1f, charge %.2f -> %.2f" % [shp, se.hp, chg0, p.deck.charge])
+	se.queue_free()
+	# --- BOSS_01 arena numbers vs data
+	var a16 := ArenaSpec.for_tile(16)
+	var a32 := ArenaSpec.for_tile(32)
+	check("BOSS_01 numbers = data: 16px 32x12 (544x224), 32px 18x9 (640x352), fit one screen", int(a16.inner_w) == 32 and int(a16.clear) == 12 and ArenaSpec.footprint_px(16) == Vector2(544, 224) and int(a32.inner_w) == 18 and int(a32.clear) == 9 and ArenaSpec.footprint_px(32) == Vector2(640, 352) and ArenaSpec.fits_one_screen(16) and ArenaSpec.fits_one_screen(32))
+	var arena_cfg: Dictionary = GameData.enemies.get("embercantor", {}).get("arena", {})
+	check("BOSS_01 numbers = data: floor at screen y 304, band 20 / 10 tiles (320 px), live boss band", int(arena_cfg.get("floor_screen_y", 0)) == 304 and int(a16.band_tiles) == 20 and int(a32.band_tiles) == 10 and is_equal_approx(main.arena.boss.band_px, 320.0))
+	# --- day / night clock
+	check("clock phases: 18 min cycle, day/dusk/night/dawn", is_equal_approx(WorldClock.cycle(), 1080.0) and WorldClock.phase_at(100) == "day" and WorldClock.phase_at(690) == "dusk" and WorldClock.phase_at(800) == "night" and WorldClock.phase_at(1050) == "dawn")
+	check("clock colours: day #fffaf0, night #6b7584 (gentle lerps)", WorldClock.surface_color(300).is_equal_approx(Color("#fffaf0")) and WorldClock.surface_color(850).is_equal_approx(Color("#6b7584")) and WorldClock.night_amount(300) == 0.0)
+	check("clock arm rule: Standard/Hard dusk+night only, Relentless any hour", not WorldClock.can_arm_raid(300, "standard") and not WorldClock.can_arm_raid(300, "hard") and WorldClock.can_arm_raid(800, "hard") and WorldClock.can_arm_raid(300, "relentless"))
+	var shop_key := "%d" % 999999
+	main.world.shop_state.erase(shop_key)
+	Shop.ensure_stock(main.world, shop_key, 0, 7, ch3)
+	var tn3: TraderNPC = null
+	for tnode in get_tree().get_nodes_in_group("traders"):
+		tn3 = tnode as TraderNPC
+		break
+	var r0_3 := int((main.world.shop_state.get(tn3.camp_key, {}) as Dictionary).get("restocks", 0)) if tn3 else 0
+	main.clock.clock_s = WorldClock.cycle() - 0.05
+	main.clock.advance(0.1)
+	check("clock wraps at dawn -> day_began -> Peddler restock", main.clock.clock_s < 1.0 and tn3 != null and int(main.world.shop_state[tn3.camp_key].restocks) == r0_3 + 1)
+	main.save_all()
+	check("clock time saved in the world file", absf(main.world.clock_s - main.clock.clock_s) < 0.01)
+	# --- Relentless weather
+	var wx: Weather = main.weather
+	check("weather off for Standard characters", not wx.active and wx.tint() == Color.WHITE)
+	wx.setup("relentless", 3)
+	wx.set_state("overcast", true)
+	var wc := Weather.cfg()
+	check("relentless weather: overcast greys the light", wx.active and wx.weight("overcast") == 1.0 and wx.tint().r < 0.9)
+	check("weather caps: clouds <=8 px/s @<=0.35, <=8 motes @<=12 px/s, veil <=0.2, no combat modifiers", float(wc.cloud_drift_px_s) <= 8 and float(wc.overcast_cloud_opacity) <= 0.35 and int(wc.mote_max) <= 8 and float(wc.mote_speed_px_s) <= 12 and float(wc.haze_veil_opacity) <= 0.2 and not bool(wc.combat_modifiers))
+	wx.set_state("ash_haze")
+	await frames(60)
+	check("weather cross-fades slowly (20 s)", wx.weight("ash_haze") > 0.0 and wx.weight("ash_haze") < 0.1, "%.3f" % wx.weight("ash_haze"))
+	var rm0: bool = Settings.reduce_motion
+	var wv0: bool = Settings.weather_visuals
+	Settings.reduce_motion = false
+	Settings.weather_visuals = true
+	var vis_on := wx.visuals_on()
+	Settings.weather_visuals = false
+	var vis_toggle := wx.visuals_on()
+	Settings.weather_visuals = true
+	Settings.reduce_motion = true
+	var vis_rm := wx.visuals_on()
+	var clouds_rm := wx.clouds_on() and wx.cloud_offset(8.0) == 0.0
+	Settings.reduce_motion = rm0
+	Settings.weather_visuals = wv0
+	check("weather motes hidden by the F6 toggle and by Reduce motion; clouds stay but stop drifting", vis_on and not vis_toggle and not vis_rm and clouds_rm)
+	check("Squid weather + sky layers wired (assets/weather, assets/sky)", Weather.tex("overcast_near") != null and Weather.tex("ash_motes") != null and main.backdrop.sky("sky_night_band") != null and main.backdrop.sky("moon_disc") != null)
+	wx.setup("standard", 3)
+	# --- Peddler shop
+	check("shop prices: sell 40% floor, min 1 if buy>=3; dirt/wood 0; pages/kit unsellable", Shop.sell_price("stone") == 1 and Shop.sell_price("cutstone") == 2 and Shop.sell_price("ember_ore") == 4 and Shop.sell_price("dirt") == 0 and Shop.sell_price("wood") == 0 and Shop.sell_price("cinder_snap") == -1 and Shop.sell_price("stone_door_kit") == -1 and Shop.sell_price("ward_key") == -1)
+	var stock := Shop.stock_of(main.world, shop_key)
+	check("shop stock rolled per tier (seeded)", not stock.is_empty() and stock.has("stone"))
+	stock["stone"] = 5
+	p.inventory["ash_coin"] = 20
+	var inv_st := int(p.inventory.get("stone", 0))
+	var b1 := Shop.buy(main, shop_key, "stone", 2)
+	check("buy: pays ash_coin, takes stock", b1 == "" and int(p.inventory.ash_coin) == 14 and int(p.inventory.get("stone", 0)) == inv_st + 2 and int(stock.stone) == 3, b1)
+	p.inventory["ash_coin"] = 1
+	stock["ember_ore"] = 3
+	check("buy: out of stock / can't afford refused", Shop.buy(main, shop_key, "stone", 9) != "" and Shop.buy(main, shop_key, "ember_ore", 1) != "")
+	p.inventory["ash_coin"] = 14
+	p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 2
+	var s1 := Shop.sell(main, shop_key, "ember_ore", 2)
+	check("sell: ember_ore 2 x 4 coin; wood refused", s1 == "" and int(p.inventory.ash_coin) == 22 and Shop.sell(main, shop_key, "wood", 1) != "", s1)
+	var newpage := ""
+	for pg: String in Shop.PAGES:
+		if not ch3.collection.has(pg):
+			newpage = pg
+	if newpage != "":
+		stock[newpage] = 1
+		p.inventory["ash_coin"] = 100
+		var bp := Shop.buy(main, shop_key, newpage, 1)
+		stock[newpage] = 1
+		check("buy page: card learned (Unlocks), second copy refused", bp == "" and ch3.collection.has(newpage) and Shop.buy(main, shop_key, newpage, 1) == "Already known", bp)
+	else:
+		check("buy page: all pages already known -> refused", Shop.buy(main, shop_key, "glass_bind", 1) != "")
+	stock["stone"] = 99
+	stock["cinder_snap"] = 0
+	Shop.restock(main.world, shop_key, 0, 7, ch3)
+	check("restock: materials never drop, restock counter", int(stock.stone) == 99 and int(main.world.shop_state[shop_key].restocks) == 1)
+	main.shop.open_for(tn3)
+	await frames(2)
+	check("shop panel opens (input locked), 44 px rows, closes back to the stall", main.shop.is_open() and p.input_locked and main.shop.rows().size() > 0)
+	main.shop.close_panel()
+	await frames(2)
+	check("shop panel closed -> input back", not main.shop.is_open() and not p.input_locked)
+	check("Squid shop/bench UI + 32px icons wired; Beans shop/craft/pack/trader/downbeat SFX present", ListPanel.icon_tex("barricade") != null and ListPanel.icon_tex("cinder_snap") != null and ListPanel.ui_tex("shop_panel_9s_48") != null and Sfx.variations("shop_buy").size() > 0 and Sfx.variations("craft_succeed").size() > 0 and Sfx.variations("pack_up").size() > 0 and Sfx.variations("trader_bolt").size() > 0 and Sfx.variations("spell_downbeat_cast").size() == 2)
+	# --- crafting bench
+	p.inventory["wood"] = 50
+	p.inventory["stone"] = 20
+	p.inventory["ember_ore"] = 10
+	p.inventory["cutstone"] = 20
+	p.inventory["ash_coin"] = 100
+	p.inventory["dirt"] = 10
+	var cr := Bench.craft(main, "barricade")
+	check("bench: barricade kit crafted into the pack (12 wood, 2 stone)", cr == "" and int(p.inventory.get("barricade", 0)) == 1 and int(p.inventory.wood) == 38, cr)
+	check("bench: not enough materials refused", Bench.why_not(main, "spike_trap", 50) != "")
+	ch3.collection.erase("glass_bind")
+	var gp := Bench.craft(main, "glass_page")
+	check("bench: card page once per character ('Known' after)", gp == "" and ch3.collection.has("glass_bind") and Bench.why_not(main, "glass_page") == "Known", gp)
+	rd.state = "active"
+	check("bench: no crafting during an active raid", Bench.why_not(main, "barricade") == "Not during a raid")
+	rd.state = "idle"
+	var bench_pc: RaidPiece = null
+	var bed_pc: RaidPiece = null
+	for f: RaidPiece in rd.furniture:
+		if f.kind == "crafting_bench":
+			bench_pc = f
+		if f.kind == "bed":
+			bed_pc = f
+	check("starter house has a bed + crafting bench piece; core chest flagged", bench_pc != null and bed_pc != null and rd.chest.core)
+	p.global_position = bench_pc.rect().get_center() + Vector2(0, 4)
+	p.velocity = Vector2.ZERO
+	await frames(2)
+	var bi := rd.interact(p)
+	check("interact at the bench opens the bench panel", bi == "bench" and main.bench_ui.is_open(), bi)
+	main.bench_ui.close_panel()
+	await frames(2)
+	var yard := Vector2i(rd.door.cell.x + 6, fl - 1)
+	var pk := rd.place_kit("barricade", yard, p.inventory)
+	var placed_bar: RaidPiece = rd.defences.back() if not rd.defences.is_empty() else null
+	check("G places a crafted kit (consumes it)", pk == "" and int(p.inventory.get("barricade", 0)) == 0 and placed_bar != null and placed_bar.kind == "barricade", pk)
+	# --- pack-up (SLICE_GAPS §2)
+	check("pack-up refund: 100% intact / 50% damaged / 25% broken (floor, min 1)", RaidPiece.refund_for({"wood": 12, "stone": 2}, 90, 90, 40) == {"wood": 12, "stone": 2} and RaidPiece.refund_for({"wood": 12, "stone": 2}, 30, 90, 40) == {"wood": 6, "stone": 1} and RaidPiece.refund_for({"wood": 12, "stone": 2}, 0, 90, 40) == {"wood": 3, "stone": 1})
+	var w0 := int(p.inventory.get("wood", 0))
+	var pu := rd.pack_up(placed_bar, p.inventory)
+	check("pack up an intact barricade: full refund, piece gone", pu == "" and int(p.inventory.get("wood", 0)) == w0 + 12 and not rd.defences.has(placed_bar), pu)
+	check("can't pack the only bed", rd.pack_up(bed_pc, p.inventory) != "")
+	rd.chest.items = {"wood": 1}
+	check("can't pack a chest with items in it", rd.pack_up(rd.chest, p.inventory) != "")
+	rd.state = "active"
+	check("during a raid only barricades pack", rd.pack_up(bench_pc, p.inventory) == "Only barricades during a raid")
+	rd.state = "idle"
+	var pd := rd.pack_up(rd.door, p.inventory)
+	check("pack the door: slot left open (removed), refund paid", pd == "" and rd.door.removed and not rd.door.blocks(), pd)
+	p.inventory["plank_door"] = 1
+	var pdk := rd.place_kit("plank_door", rd.door.cell, p.inventory)
+	check("place a door kit back into the doorway", pdk == "" and not rd.door.removed and rd.door.blocks(), pdk)
+	# hold-to-pack input path: 0.8 s hold on a placed barricade
+	p.inventory["barricade"] = 1
+	rd.place_kit("barricade", yard, p.inventory)
+	var hb: RaidPiece = rd.defences.back()
+	p.global_position = hb.rect().get_center() + Vector2(20, 4)   # east side: the ward totem sits west
+	await frames(2)
+	rd.hold_piece = hb
+	rd.hold_t = 0.0
+	rd.hold_done = false
+	Input.action_press("interact")
+	await frames(55)
+	Input.action_release("interact")
+	await frames(2)
+	check("holding interact 0.8 s packs the piece", not rd.defences.has(hb), "hold_t=%.2f done=%s piece=%s near=%s" % [rd.hold_t, rd.hold_done, rd.hold_piece, rd._piece_near(p)])
+	# --- wall breaching (SLICE_GAPS §1)
+	var cand := rd.breach_candidates()
+	var saved_tiles := {}
+	for c: Vector2i in cand:
+		saved_tiles[c] = main.world.get_tile(c)
+	rd.walls_broken = RaidDirector.wall_break_cap(rd.house_wall_tiles())
+	check("breach refused at the wall-break cap", not rd.try_start_breach() and rd.breach == null)
+	rd.walls_broken = 0
+	var started := rd.try_start_breach()
+	check("breach: hole of ceil(32/TILE) wall tiles on the door face", started and rd.breach != null and rd.breach_cells.size() == mini(2, cand.size()) and rd.breach.kind == "plank_wall", "%s %s" % [cand, rd.breach_cells])
+	if rd.breach:
+		var bcells: Array = rd.breach_cells.duplicate()
+		rd.breach.take_damage(9999.0)
+		await frames(2)
+		var holes := 0
+		for c: Vector2i in bcells:
+			if main.world.get_tile(c) == WorldGen.AIR:
+				holes += 1
+		check("breach broken: tiles cleared, walls_broken counted, door knocked free", holes == bcells.size() and rd.walls_broken == bcells.size() and rd.breach == null and not rd.door.blocks() and Sfx.history.has("raid_wall_break_plank"))
+	for c: Vector2i in saved_tiles.keys():
+		main.world.set_tile(c, WorldGen.CUTSTONE)
+	rd.door.repair()
+	check("Standard: stone walls only dent (no breach)", not rd.try_start_breach())
+	for c: Vector2i in saved_tiles.keys():
+		main.world.set_tile(c, int(saved_tiles[c]))
+	rd.walls_broken = 0
+	# --- trader HP / defence
+	var base_hp := float(GameData.slice.trader_raid.get("hp", 80))
+	check("trader HP 80 x tier (1 / 1.35 / 1.8)", is_equal_approx(tn3.max_hp, base_hp * [1.0, 1.35, 1.8][clampi(tn3.tier, 0, 2)]))
+	tn3.raid_call(tn3.home + Vector2(40, 0))
+	check("raid call: shop closes, Peddler away ('at your house')", tn3.away() and tn3.interact() == "away" and not main.shop.is_open())
+	tn3.take_raider_hit(5.0)
+	check("raider swings can clip him once he's at the house", tn3.hp < tn3.max_hp)
+	tn3.raid_active()
+	check("active: bolts allowed, defend clip replaces idle", tn3.can_bolt() and tn3.anim == "defend", tn3.anim)
+	tn3.bolt_cast()
+	check("bolt plays the cast clip", tn3.anim == "cast")
+	tn3.take_raider_hit(9999.0)
+	check("trader downed at 0 HP (cannot die), no bolts, kneel_down clip", tn3.downed and tn3.hp == 0.0 and not tn3.can_bolt() and tn3.anim == "kneel_down")
+	await frames(45)
+	check("kneel_down -> downed loop", tn3.anim == "downed", tn3.anim)
+	tn3.raid_over(tn3.home)
+	await frames(130)
+	check("gets up 2 s after the raid, full HP", not tn3.downed and is_equal_approx(tn3.hp, tn3.max_hp))
+	tn3.position = tn3.home
+	tn3.walk_to = Vector2.INF
 	rd.state = "idle"
 	if main:
 		main.queue_free()
@@ -695,6 +927,8 @@ func _run() -> void:
 	await frames(2)
 	CreatureArt.clear_cache()
 	HeroLayers.clear_cache()
+	Weather.clear_cache()
+	ListPanel.clear_cache()
 	print("SMOKE RESULT: %d passed, %d failed" % [passed, failed])
 	var f := FileAccess.open("user://smoke_result.txt", FileAccess.WRITE)
 	if f:

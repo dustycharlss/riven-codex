@@ -94,23 +94,55 @@ Oathbound can open a fight with three Guard Breakers — another reason to watch
 
 ## 2. Proposed unlock — Downbeat
 
-Reward from `BOSS_01.md`. One copy added to the character's collection / deck if they want it. Not in any starter.
+Reward from the Embercantor (`BOSS_01.md` §6.1). One copy is added to the character **collection**, and to the deck if `deck.size() < 100`; otherwise it goes in the nave / house chest. Not in any starter. Still absent from live `data/cards.json`.
+
+The **card cue** is the ordinary spell window (`cue_time` 0.28 s / 17 f, `cue_window` ±0.07 s / ±4 f, resolve at `cast_time` 0.45 s / 27 f). That is *not* the boss-side Downbeat Cue (`±6` f of `staff_downbeat` active start, already live in `boss.gd`). Landing both on one cast is allowed.
 
 ```
 id:            downbeat
 name:          Downbeat
-tag:           Step
+tag:           Choir
+element:       arcane          (live frame_arcane.png; ceremonial gold, not fire, no Ignite)
 cost:          2
-kind:          tempo_slam     (new branch; do NOT reuse lunge_burst — that detonates Ignite)
+kind:          tempo_slam      (new Spells branch; do NOT reuse lunge_burst — that detonates Ignite —
+                               and do not reuse armored_heavy, which is Guard Breaker's identity)
 damage:        16
 poise:         20
 cue_refund:    1
+hitbox:        _front_rect 32 × 28, mid, no launch, no root, no heal, no Ignite
 color:         #ffe08a
 desc:          A staff-fall slam. Heavy poise damage.
 cue:           Refund 1 Charge
+unlock:        embercantor
 ```
 
-16 damage at cost 2 sits next to a melee heavy (16) and below a cued Guard Breaker in poise (20 vs 40–65), so it does not obsolete Oathbound. It is the "I killed the choirmaster" souvenir: a mid slam that also refunds Charge on cue, matching the boss's Downbeat Cue habit. Fallback if `tempo_slam` is not ready: a `_front_rect` 32×28 hit, 16 dmg, 20 poise, no launch, cue refund 1.
+Why these numbers, against live `data/cards.json`:
+
+- Cost 2 matches Flare Thrust, Rift Step, Glass Bind, Guard Breaker, and Vein Draw.
+- 16 damage equals the live melee heavy and sits just under Guard Breaker (18). A cued Cinder Snap is 14; un-cued Red Hour stays the 4-cost 30-damage nuke.
+- 20 poise is a quarter of the Embercantor’s live 80 and two-thirds of a Cinderhide’s 30 — it does **not** stagger a Cinderhide (needs 30) or a Keywarden (50) on its own. Guard Breaker (40 / 65 cued) remains the poise specialist, so this does not obsolete Oathbound.
+- A cued refund of 1 Charge is the same language as Flare Thrust and Slip Cut, and the same +1 the boss already taught. No `cue_poise` and no `cue_damage`, so the card does not also compete with Guard Breaker on the cue.
+
+Fallback if `tempo_slam` is not ready: a `_front_rect` 32×28 hit, 16 dmg, 20 poise, no launch, cue refund 1. Squid still needs `chip_downbeat.png` (and ideally `art_downbeat.png`); Beans can reuse `spell_arcane` until a dedicated `spell_downbeat_*` exists.
+
+Paste-ready entry (same object as in `cards.proposed.json`):
+
+```json
+"downbeat": {
+  "name": "Downbeat",
+  "tag": "Choir",
+  "element": "arcane",
+  "cost": 2,
+  "kind": "tempo_slam",
+  "damage": 16,
+  "poise": 20,
+  "cue_refund": 1,
+  "color": "#ffe08a",
+  "desc": "A staff-fall slam. Heavy poise damage.",
+  "cue": "Refund 1 Charge",
+  "unlock": "embercantor"
+}
+```
 
 ---
 
@@ -134,7 +166,7 @@ World tier multiplies *enemy* HP and damage only (`WorldSettings.tier_hp_mult` 1
 - Live `starter_deck` and live `rules` (hand 5, deck 1–100, max_copies 0).
 - New id `downbeat` only.
 
-A safe merge is to copy `cards.downbeat` into `data/cards.json` once the boss exists. Do not paste older 20/4 rule blocks; they were withdrawn.
+A safe merge is to copy `cards.downbeat` into `data/cards.json` (the fight is already live; the card is the missing reward). Do not paste older 20/4 rule blocks; they were withdrawn. Do not overwrite the ten live cards.
 
 ---
 

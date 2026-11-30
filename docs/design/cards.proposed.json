@@ -1,5 +1,5 @@
 {
-  "_doc": "PROPOSAL patch only. Do not overwrite data/cards.json. Live rules (hand 5, deck 1-100, max_copies 0) and all ten live cards are copied unchanged. The only new id is downbeat, the Embercantor unlock from docs/design/BOSS_01.md and CARD_BALANCE.md. GameData ignores unknown top-level keys; a safe merge is to add cards.downbeat.",
+  "_doc": "PROPOSAL patch only. Do not overwrite data/cards.json. Live rules (hand 5, deck 1-100, max_copies 0) and all ten live cards are copied unchanged, including the live `element` field. The only new id is downbeat, the Embercantor unlock from docs/design/BOSS_01.md \u00a76.1 and CARD_BALANCE.md \u00a72. GameData ignores unknown top-level keys; a safe merge is to add cards.downbeat.",
   "cards": {
     "cinder_snap": {
       "name": "Cinder Snap",
@@ -132,14 +132,15 @@
     },
     "downbeat": {
       "name": "Downbeat",
-      "tag": "Step",
+      "tag": "Choir",
+      "element": "arcane",
       "cost": 2,
       "kind": "tempo_slam",
       "damage": 16,
       "poise": 20,
       "cue_refund": 1,
       "color": "#ffe08a",
-      "desc": "A staff-fall slam. Heavy poise damage. Embercantor unlock; not a starter card.",
+      "desc": "A staff-fall slam. Heavy poise damage.",
       "cue": "Refund 1 Charge",
       "unlock": "embercantor"
     }

@@ -1,0 +1,70 @@
+## Ashpack Peddler shop (SLICE_GAPS §7.4): Buy / Sell tabs, ash_coin in the header, rows dim when unaffordable.
+class_name ShopPanel
+extends ListPanel
+
+var trader: Node2D
+
+func _ready() -> void:
+	sfx_open = "shop_open"
+	sfx_close = "shop_close"
+	super._ready()
+	set_tabs(["buy", "sell"], 150)
+
+func open_for(t: Node2D) -> void:
+	trader = t
+	_title.text = "Ashpack Peddler"
+	tab = "buy"
+	open_panel()
+
+func _on_closed() -> void:
+	if trader and is_instance_valid(trader):
+		trader.call("shop_closed")
+
+func coins() -> int:
+	return int(main.player.inventory.get("ash_coin", 0))
+
+func header() -> String:
+	return "ash_coin: %d" % coins()
+
+func rows() -> Array:
+	var out: Array = []
+	if trader == null:
+		return out
+	if tab == "buy":
+		var stock := Shop.stock_of(main.world, trader.camp_key)
+		var keys := stock.keys()
+		keys.sort_custom(func(a, b): return Shop.buy_price(a) < Shop.buy_price(b))
+		for k: String in keys:
+			var n := int(stock[k])
+			var pr := Shop.buy_price(k)
+			var known: bool = k in Shop.PAGES and Unlocks.knows(main, k)
+			out.append({"id": k, "name": Shop.display_name(k), "info": "known" if known else "x%d" % n, "price": "%d c" % pr,
+				"enabled": n > 0 and coins() >= pr and not known, "color": _col(k)})
+	else:
+		var inv: Dictionary = main.player.inventory
+		var keys2 := inv.keys()
+		keys2.sort()
+		for k: String in keys2:
+			var sp := Shop.sell_price(k)
+			if k == "ash_coin" or sp < 0:
+				continue
+			out.append({"id": k, "name": Shop.display_name(k), "info": "carry %d" % int(inv[k]), "price": "%d c" % sp,
+				"enabled": sp > 0 and int(inv[k]) > 0, "color": _col(k)})
+	return out
+
+func _col(k: String) -> String:
+	if k in Shop.PAGES:
+		return String(GameData.cards.get(k, {}).get("color", "#ffe08a"))
+	return {"wood": "#8a5a3a", "stone": "#7c7a80", "dirt": "#6a4a32", "cutstone": "#a8a29a", "ember_ore": "#ff8a3c"}.get(k, "#6b5a48")
+
+func _max_qty(id: String) -> int:
+	if id == "":
+		return 1
+	if tab == "buy":
+		var n := int(Shop.stock_of(main.world, trader.camp_key).get(id, 0))
+		var pr := maxi(Shop.buy_price(id), 1)
+		return 1 if id in Shop.PAGES else mini(n, coins() / pr)
+	return int(main.player.inventory.get(id, 0))
+
+func do_confirm(t: String, id: String, q: int) -> String:
+	return Shop.buy(main, trader.camp_key, id, q) if t == "buy" else Shop.sell(main, trader.camp_key, id, q)

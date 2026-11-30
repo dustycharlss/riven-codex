@@ -1,0 +1,50 @@
+{
+ "band_size": [
+  64,
+  360
+ ],
+ "tile": "x",
+ "sun": {
+  "size": [
+   40,
+   40
+  ],
+  "pivot": [
+   20,
+   20
+  ],
+  "screen_pos_suggest": [
+   488,
+   70
+  ]
+ },
+ "moon": {
+  "size": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   16
+  ],
+  "screen_pos_suggest": [
+   150,
+   62
+  ]
+ },
+ "clock": {
+  "day_s": 720,
+  "night_s": 360,
+  "dusk": [
+   660,
+   720
+  ],
+  "dawn": [
+   1020,
+   1080
+  ],
+  "fade_s": 60
+ },
+ "blend": "night_a = clamp((clock_s - 660) / 60, 0, 1) during dusk; night_a = 1 - clamp((clock_s - 1020) / 60, 0, 1) during dawn; 1 at night, 0 by day. Draw day band, then night band with modulate.a = night_a. sun.modulate.a = 1 - night_a, moon.modulate.a = night_a. Linear, no easing curve needed.",
+ "optional_dusk": "3-key: k = night_a; dusk_a = 1 - abs(2k - 1); draw day, dusk (a = dusk_a), night (a = max(0, 2k - 1))."
+}

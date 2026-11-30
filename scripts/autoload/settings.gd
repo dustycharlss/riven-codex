@@ -11,7 +11,8 @@ var assist_wide_cue: bool = false     # spell cue window x1.7
 var assist_auto_cue: bool = false     # spell cue always succeeds
 var assist_keepsake: bool = false     # keep everything on death (was a difficulty; now an assist)
 var text_scale: float = 1.0           # 0.85 | 1.0 | 1.25 | 1.5 (menus)
-var reduce_motion: bool = false       # creator preview: no auto-turn
+var reduce_motion: bool = false       # creator preview: no auto-turn; outline pulse steady; weather motes off
+var weather_visuals: bool = true      # Relentless weather sheets / motes (F6). Colour lerp stays either way.
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \

@@ -32,6 +32,8 @@ func setup(p_seed: int, w: int = 800, h: int = 220) -> void:
 func setup_with(st: WorldSettings) -> void:
 	edits.clear()
 	raid_state = {}
+	clock_s = -1.0
+	shop_state = {}
 	for c in chunks.values():
 		c.fg.queue_free()
 		c.bg.queue_free()
@@ -83,7 +85,9 @@ func biome_name_at(p: Vector2) -> String:
 
 # --- edits -----------------------------------------------------------------
 ## Arena gates / shutter columns: world-owned temporary tiles that are never written to the save diff.
-var raid_state: Dictionary = {}   # RaidDirector.to_dict(): saved under "raids" in the world file
+var raid_state: Dictionary = {}
+var clock_s := -1.0                # WorldClock time (-1 = new world, clock picks its default)
+var shop_state: Dictionary = {}    # Peddler stock per trader camp + restock bookkeeping   # RaidDirector.to_dict(): saved under "raids" in the world file
 var arena_tiles: Dictionary = {}   # cell -> original id
 
 func set_arena_tile(c: Vector2i, id: int) -> void:

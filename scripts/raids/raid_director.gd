@@ -47,6 +47,15 @@ var ui: CanvasLayer
 var hud: Control
 var fx: Node2D
 var enabled := true
+var furniture: Array = []           # bed, crafting_bench, extra chests, window, wall_lantern, banner, potted_fern
+var breach: RaidPiece = null        # wall tile(s) being breached (SLICE_GAPS §1)
+var breach_cells: Array = []
+var path_blocked_s := 0.0
+var hold_t := -1.0                  # interact held on a piece (0.8 s = pack up)
+var hold_piece: RaidPiece = null
+var hold_done := false
+var selected_kit := ""
+const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "wall_lantern", "banner", "potted_fern"]
 
 # ---------------------------------------------------------------- pure rules (unit-tested)
 static func _rules() -> Dictionary:
@@ -135,33 +144,49 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 	rules = _rules()
 	enabled = world.gen.settings.raids_enabled()
 	var saved: Dictionary = world.raid_state
-	# pieces: door in the doorway, chest on its marker (house core)
+	# starter pieces: door in the doorway, house-core chest on its marker, bed, crafting bench
 	var dk := String(saved.get("door_kind", "plank_door"))
 	door = _add_piece(dk, Vector2i(house.door))
 	chest = _add_piece("chest", Vector2i(house.chest.x, house.chest.y - 1))
-	for pd: Dictionary in saved.get("pieces", []):
+	chest.core = true
+	var saved_pieces: Array = saved.get("pieces", [])
+	var has_furn := false
+	for pd: Dictionary in saved_pieces:
+		if String(pd.get("kind", "")) in ["bed", "crafting_bench"]:
+			has_furn = true
+	if not has_furn:
+		furniture.append(_add_piece("bed", Vector2i(house.bed)))
+		furniture.append(_add_piece("crafting_bench", Vector2i(int(house.x0) + 3, int(house.floor) - 1)))
+	for pd: Dictionary in saved_pieces:
 		var k := String(pd.get("kind", ""))
 		var c: Array = pd.get("cell", [0, 0])
+		var cell := Vector2i(int(c[0]), int(c[1]))
 		var pc: RaidPiece
-		if k == dk:
+		if k == dk and cell == door.cell:
 			pc = door
-		elif k == "chest":
+		elif k == "chest" and (bool(pd.get("core", false)) or cell == chest.cell):
 			pc = chest
 		elif k in DEF_KINDS:
-			pc = _add_piece(k, Vector2i(int(c[0]), int(c[1])))
+			pc = _add_piece(k, cell)
 			defences.append(pc)
+		elif k in RaidPiece.FURNITURE:
+			pc = _add_piece(k, cell)
+			furniture.append(pc)
 		else:
 			continue
 		pc.hp = float(pd.get("hp", pc.max_hp))
+		pc.removed = bool(pd.get("removed", false))
 		pc.is_open = bool(pd.get("open", false)) if pc.is_door() else pc.is_open
-		if pc == chest:
-			chest.items = (pd.get("items", {}) as Dictionary).duplicate()
-			chest.chest_open = bool(pd.get("open", false))
+		if k == "chest":
+			pc.items = (pd.get("items", {}) as Dictionary).duplicate()
+			pc.chest_open = bool(pd.get("open", false))
 		pc._update_collision()
+		pc.queue_redraw()
 	_apply_stone_rules(door)
 	next_raid_in_s = float(saved.get("next_raid_in_s", interval_s(world.gen.settings.tier, world.gen.settings.raid_frequency, difficulty)))
 	house_age_s = float(saved.get("house_age_s", 0.0))
 	grace_t = float(saved.get("grace_t", 0.0))
+	walls_broken = int(saved.get("walls_broken", 0))
 	last_result = saved.get("last_result", null)
 	rebuild_crate_pending = bool(saved.get("rebuild_crate_pending", false))
 	var s := String(saved.get("state", "idle"))
@@ -195,18 +220,21 @@ func _apply_stone_rules(pc: RaidPiece) -> void:
 	else:
 		pc.floor_hp = 0.0
 
+func all_pieces() -> Array:
+	return [door, chest] + defences + furniture
+
 func to_dict() -> Dictionary:
-	var pieces: Array = [door.to_dict(), chest.to_dict()]
-	for d: RaidPiece in defences:
-		pieces.append(d.to_dict())
+	var pieces: Array = []
+	for pc: RaidPiece in all_pieces():
+		pieces.append(pc.to_dict())
 	return {
 		"enabled": enabled, "next_raid_in_s": next_raid_in_s, "state": state, "warning_t": maxf(next_raid_in_s, 0.0) if state == "warning" else 0.0,
 		"wave_t": wave_t, "last_result": last_result, "rebuild_crate_pending": rebuild_crate_pending,
-		"house_age_s": house_age_s, "grace_t": grace_t, "door_kind": door.kind, "pieces": pieces,
+		"house_age_s": house_age_s, "grace_t": grace_t, "door_kind": door.kind, "pieces": pieces, "walls_broken": walls_broken,
 	}
 
 func cleanup() -> void:
-	for pc in [door, chest] + defences:
+	for pc in all_pieces() + ([breach] if breach else []):
 		if pc and is_instance_valid(pc):
 			pc.queue_free()
 	if fx and is_instance_valid(fx):
@@ -231,6 +259,20 @@ func lot_center_px() -> Vector2:
 func house_wall_tiles() -> int:
 	return 2 * (int(house.h) - 1) - 2 + int(house.w)   # two side walls (minus the doorway) + roof
 
+## House envelope cells (side walls + roof) — the wall tiles a breach / stone upgrade / window may use.
+func house_wall_cells() -> Array:
+	var out: Array = []
+	var x0 := int(house.x0)
+	var w := int(house.w)
+	var fl := int(house.floor)
+	var h := int(house.h)
+	for dy in range(1, h):
+		out.append(Vector2i(x0, fl - dy))
+		out.append(Vector2i(x0 + w - 1, fl - dy))
+	for k in w:
+		out.append(Vector2i(x0 + k, fl - h))
+	return out
+
 # ---------------------------------------------------------------- scheduler
 func eligible() -> bool:
 	if not enabled or not world.gen.settings.raids_enabled():
@@ -241,7 +283,11 @@ func eligible() -> bool:
 		return false
 	if grace_t > 0.0:
 		return false
-	return true   # no day/night clock yet: every hour counts as night (HOUSE_RAIDS §2.2)
+	return true
+
+## Standard / Hard raids only arm (leave idle for the omen) at dusk or night; Relentless any hour (SLICE_GAPS §3.2).
+func can_arm() -> bool:
+	return main.clock == null or WorldClock.can_arm_raid(main.clock.clock_s, difficulty)
 
 func _physics_process(delta: float) -> void:
 	anim_t += delta
@@ -249,6 +295,7 @@ func _physics_process(delta: float) -> void:
 	house_age_s += delta
 	_tick_repair(delta)
 	_handle_input()
+	_tick_hold(delta)
 	match state:
 		"idle", "omen":
 			if main.arena and main.arena.sealed:
@@ -257,7 +304,9 @@ func _physics_process(delta: float) -> void:
 				grace_t = maxf(grace_t - delta, 0.0)
 				if eligible():
 					next_raid_in_s -= delta
-					if next_raid_in_s <= 60.0 and state == "idle":
+					if state == "idle" and not can_arm():
+						next_raid_in_s = maxf(next_raid_in_s, 60.5)   # interval elapsed in full day: hold, wait for dusk
+					elif next_raid_in_s <= 60.0 and state == "idle":
 						state = "omen"
 					if next_raid_in_s <= 10.0:
 						begin_warning()
@@ -272,6 +321,7 @@ func _physics_process(delta: float) -> void:
 			_tick_trader(delta)
 			for d: RaidPiece in defences:
 				d.tick_defence(delta, raiders)
+			_tick_breach(delta)
 			_tick_channel(delta)
 			if state == "active":
 				if raiders.is_empty():
@@ -302,7 +352,7 @@ func begin_warning() -> void:
 	Sfx.play("raid_approach")
 	_spawn_raiders()
 	if trader:
-		trader.call("raid_call", Vector2((door.cell.x - 1) * World.TILE, door.position.y))
+		trader.call("raid_call", Vector2((door.cell.x + 2) * World.TILE, door.position.y))
 
 func _spawn_raiders() -> void:
 	raiders.clear()
@@ -326,6 +376,9 @@ func begin_active() -> void:
 	banner_t = 0.0
 	for d: RaidPiece in defences:
 		d.raid_active = true
+	path_blocked_s = 0.0
+	if trader:
+		trader.call("raid_active")
 	raid_started.emit()
 
 func end_raid(won: bool) -> void:
@@ -353,8 +406,12 @@ func end_raid(won: bool) -> void:
 	channel.clear()
 	grace_t = float(rules.get("interval_seconds", {}).get("grace_after_raid_s", 180))
 	next_raid_in_s = interval_s(tier, world.gen.settings.raid_frequency, difficulty) + grace_t
+	if breach and is_instance_valid(breach):
+		breach.queue_free()   # an unfinished breach stays a dented wall (the tile is untouched)
+	breach = null
 	if trader:
-		trader.call("raid_over", trader_home)
+		var sx := lot_x1() + 4
+		trader.call("raid_over", trader_home, Vector2.INF if won else Vector2(sx * World.TILE, 0))
 	raid_ended.emit(won)
 
 ## Loss: only the house-core chest, capped; stolen goods drop as a scatter pile 4 tiles east of the lot,
@@ -384,6 +441,9 @@ func _prune_raiders() -> void:
 
 func _tick_channel(delta: float) -> void:
 	var need := float(rules.get("loot_channel_s", 2.0))
+	if chest.removed:
+		channel.clear()
+		return   # the core chest was packed: nothing to loot
 	for e: Enemy in raiders:
 		var id := e.get_instance_id()
 		var at_chest := e.raid_target == chest and _dist_to(e, chest.rect()) <= World.TILE * 1.0
@@ -401,6 +461,95 @@ func _tick_channel(delta: float) -> void:
 			end_raid(false)
 			return
 
+# ---------------------------------------------------------------- wall breaching (SLICE_GAPS §1)
+static func breach_cfg() -> Dictionary:
+	return GameData.slice.get("wall_breach", {})
+
+## Wall cells for a hole: on the door's face, nearest the doorway first; never the floor or roof row, never a
+## window cell. A hole is ceil(32 / TILE) tiles tall so it reads the same at 16 and 32 px.
+func breach_candidates() -> Array:
+	var x := door.cell.x
+	var fl := int(house.floor)
+	var roof := fl - int(house.h)
+	var out: Array = []
+	var y := door.cell.y - 2
+	while y > roof:
+		var c := Vector2i(x, y)
+		var t := world.get_tile(c)
+		var windowed := false
+		for f: RaidPiece in furniture:
+			if f.kind == "window" and f.cell == c:
+				windowed = true
+		if (t == WorldGen.PLANK or t == WorldGen.CUTSTONE) and not windowed:
+			out.append(c)
+		y -= 1
+	return out
+
+func _tick_breach(delta: float) -> void:
+	if breach != null:
+		return
+	if not door.blocks():
+		path_blocked_s = 0.0
+		return
+	var attacking := false
+	for e: Enemy in raiders:
+		var t: Node2D = e.raid_target
+		if t and (t == door or (t is RaidPiece and t.kind == "barricade")) and e.state in [Enemy.S.WINDUP, Enemy.S.HOLD, Enemy.S.ACTIVE, Enemy.S.RECOVERY]:
+			attacking = true
+	if attacking:
+		path_blocked_s += delta
+	if path_blocked_s >= float(breach_cfg().get("path_blocked_s", 8.0)):
+		try_start_breach()
+
+## Start a hole if the cap and the difficulty allow it. Returns true when a breach piece now exists.
+func try_start_breach() -> bool:
+	var cap := wall_break_cap(house_wall_tiles())
+	var room := cap - walls_broken
+	if room <= 0:
+		return false
+	var cand := breach_candidates()
+	var hole_h := maxi(1, int(ceil(32.0 / World.TILE)))
+	var cells: Array = cand.slice(0, mini(hole_h, mini(room, cand.size())))
+	if cells.is_empty():
+		return false
+	var stone := false
+	for c: Vector2i in cells:
+		if world.get_tile(c) == WorldGen.CUTSTONE:
+			stone = true
+	if stone and bool(stone_rule(difficulty, "stone_wall").floor):
+		return false   # Standard / Hard: stone walls only dent — raiders keep hitting the door
+	var kind := "stone_wall" if stone else "plank_wall"
+	breach = _add_piece(kind, cells[0])
+	var bc: Dictionary = breach_cfg().get(kind, {})
+	breach.max_hp = float(bc.get("hp", breach.max_hp))
+	breach.hp = breach.max_hp
+	breach.damaged_at = float(bc.get("damaged_at", breach.damaged_at))
+	breach.size_tiles = Vector2i(1, cells.size())
+	breach.position = Vector2(cells[0].x * World.TILE, (cells[0].y + 1) * World.TILE)
+	breach.broke.connect(_on_breach_broken)
+	breach_cells = cells
+	for f: RaidPiece in furniture:   # cosmetic: a window on that face cracks when the wall is first hit
+		if f.kind == "window" and f.cell.x == door.cell.x:
+			f.set_meta("cracked", true)
+			f.queue_redraw()
+	return true
+
+func _on_breach_broken(pc: RaidPiece) -> void:
+	for c: Vector2i in breach_cells:
+		world.set_tile(c, WorldGen.AIR)
+	walls_broken += breach_cells.size()
+	Sfx.play("raid_wall_break_stone" if pc.kind == "stone_wall" else "raid_wall_break_plank")
+	path_blocked_s = 0.0
+	# 16 px starter geometry: the door face has no floor-level wall, so the hole is cut above the doorway and
+	# the door is knocked out of its frame — the path to the chest opens (flagged for Chaz in the pass-3 notes).
+	if door.blocks():
+		door.hp = 0.0
+		door._update_collision()
+		door.queue_redraw()
+	pc.queue_free()
+	breach = null
+	breach_cells = []
+
 # ---------------------------------------------------------------- raider brain (called from Enemy._chase)
 func _dist_to(e: Node2D, r: Rect2) -> float:
 	var x := e.global_position.x
@@ -408,6 +557,10 @@ func _dist_to(e: Node2D, r: Rect2) -> float:
 
 ## The first blocking piece between the raider and the chest (closed door, barricade, totem), else the chest.
 func target_for(e: Enemy) -> RaidPiece:
+	var wb := breach_cfg()
+	if breach and is_instance_valid(breach) and breach.hp > 0.0:
+		if e.kind in wb.get("starters", []) or e.kind in wb.get("ranged_contributors", []):
+			return breach
 	var ex := e.global_position.x
 	var cx := chest.rect().get_center().x
 	var best: RaidPiece = null
@@ -470,7 +623,7 @@ func drive_raider(e: Enemy, p: Player, delta: float) -> bool:
 # ---------------------------------------------------------------- trader assist (§9)
 func _find_trader() -> void:
 	trader = null
-	var best := 80.0 * World.TILE
+	var best := float(GameData.slice.get("trader_raid", {}).get("assist_range_tiles", 80)) * World.TILE
 	for t: Node2D in main.get_tree().get_nodes_in_group("traders"):
 		var d := absf(t.global_position.x - lot_center_px().x)
 		if d <= best:
@@ -482,9 +635,10 @@ func _find_trader() -> void:
 func _tick_trader(delta: float) -> void:
 	if trader == null or not is_instance_valid(trader) or state != "active":
 		return
+	var tr: Dictionary = GameData.slice.get("trader_raid", {})
 	trader_bolt_t -= delta
 	var near: Enemy = null
-	var bd := float(rules.get("trader_assist", {}).get("range_tiles", 8)) * 0.0 + 8.0 * World.TILE
+	var bd := float(tr.get("bolt_range_tiles", 8)) * World.TILE   # walk range is 80 tiles (_find_trader); bolt is 8
 	for e: Enemy in raiders:
 		var d := e.global_position.distance_to(trader.global_position)
 		if d <= bd:
@@ -492,9 +646,11 @@ func _tick_trader(delta: float) -> void:
 			near = e
 	if near:
 		trader.set("facing", 1 if near.global_position.x > trader.global_position.x else -1)
-		if trader_bolt_t <= 0.0:
-			trader_bolt_t = float(rules.get("trader_assist", {}).get("bolt_interval_s", 4.0))
-			near.take_hit(float(rules.get("trader_assist", {}).get("bolt_damage", 6)), Vector2.ZERO, {})
+		if trader_bolt_t <= 0.0 and trader.call("can_bolt"):
+			trader_bolt_t = float(tr.get("bolt_interval_s", 4.0))
+			near.take_hit(float(tr.get("bolt_damage", 6)), Vector2.ZERO, {})
+			Sfx.play("trader_bolt")
+			trader.call("bolt_cast")
 			bolts.append({"from": trader.global_position + Vector2(0, -30), "to": near.global_position, "t": 0.25})
 
 # ---------------------------------------------------------------- player: place / repair / door / chest
@@ -504,68 +660,217 @@ func can_place(kind: String, cell: Vector2i) -> String:
 	if not on_lot(cell):
 		return "Only on your house lot"
 	var d := RaidPiece.def_for(kind)
+	var mx := int(d.get("max_per_lot", Bench.recipe(kind).get("max_per_lot", 99)))
 	var count := 0
-	for pc: RaidPiece in defences:
-		if pc.kind == kind:
+	for pc: RaidPiece in defences + furniture:
+		if pc.kind == kind and not pc.removed:
 			count += 1
-	if count >= int(d.get("max_per_lot", 4)):
-		return "Max %d" % int(d.get("max_per_lot", 4))
-	var h := int((d.get("size_tiles", [1, 1]) as Array)[1])
-	if not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
+	if count >= mx:
+		return "Max %d" % mx
+	var sz := Vector2i(2, 1) if kind in ["chest", "bed"] else Vector2i(1, int((d.get("size_tiles", [1, 1]) as Array)[1]))
+	if kind in ["wall_lantern", "banner"]:
+		sz = Vector2i(1, 1)
+	if kind not in ["wall_lantern", "banner"] and not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
 		return "Needs a floor"
-	for dy in h:
-		var c := cell - Vector2i(0, dy)
-		if world.is_solid_at(World.cell_center(c)):
-			return "Blocked"
-		if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - 1 and c.y <= door.cell.y:
-			return "Keep the bed and door clear"
-	for pc: RaidPiece in [door, chest] + defences:
-		if pc.rect().grow(-1).intersects(Rect2(World.cell_center(cell) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
-			return "Occupied"
+	for dx in sz.x:
+		for dy in sz.y:
+			var c := cell + Vector2i(dx, -dy)
+			if world.is_solid_at(World.cell_center(c)):
+				return "Blocked"
+			if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - 1 and c.y <= door.cell.y:
+				return "Keep the bed and door clear"
+			for pc: RaidPiece in all_pieces():
+				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
+					return "Occupied"
 	return ""
 
 func place_defence(kind: String, cell: Vector2i, inv: Dictionary, pay := true) -> String:
 	var why := can_place(kind, cell)
 	if why != "":
 		return why
-	var cost: Dictionary = RaidPiece.def_for(kind).get("craft", {})
-	if pay:
+	if int(inv.get(kind, 0)) > 0:   # a kit crafted at the bench
+		_take(inv, kind, 1)
+	elif pay:
+		var cost: Dictionary = RaidPiece.def_for(kind).get("craft", {})
 		for k: String in cost.keys():
 			if int(inv.get(k, 0)) < int(cost[k]):
 				return "Need %d %s" % [int(cost[k]), k]
 		for k: String in cost.keys():
-			inv[k] = int(inv[k]) - int(cost[k])
+			_take(inv, k, int(cost[k]))
+	else:
+		pass   # tests / shots: free placement
 	var pc := _add_piece(kind, cell)
 	defences.append(pc)
 	pc._sfx("arm")
 	return ""
 
+static func _take(inv: Dictionary, k: String, n: int) -> void:
+	inv[k] = int(inv.get(k, 0)) - n
+	if int(inv[k]) <= 0:
+		inv.erase(k)
+
+## Place a kit from the pack at `cell` (G). Walls / windows look for a house wall cell near `cell`.
+func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
+	if int(inv.get(kind, 0)) <= 0:
+		return "Craft it at the bench"
+	if kind in DEF_KINDS:
+		return place_defence(kind, cell, inv, false)
+	if state == "active":
+		return "Not during a raid"
+	match kind:
+		"plank_door", "stone_door":
+			if not door.removed and door.hp > 0.0:
+				return "Pack the old door first (hold E)"
+			if not on_lot(cell) or absi(cell.x - door.cell.x) > 2:
+				return "Stand at the doorway"
+			var old := door
+			door = _add_piece(kind, Vector2i(house.door))
+			_apply_stone_rules(door)
+			old.queue_free()
+		"plank_wall":
+			if not on_lot(cell) or world.is_solid_at(World.cell_center(cell)):
+				return "Needs an empty cell on the lot"
+			world.set_tile(cell, WorldGen.PLANK)
+		"stone_wall", "window":
+			var wc := _wall_cell_near(cell, kind == "stone_wall")
+			if wc == Vector2i(-1, -1):
+				return "Face a plank house wall"
+			if kind == "stone_wall":
+				world.set_tile(wc, WorldGen.CUTSTONE)   # the plank tile is consumed (no refund on the swap)
+			else:
+				furniture.append(_add_piece("window", wc))
+		_:
+			var why := can_place(kind, cell)
+			if why != "":
+				return why
+			var pc := _add_piece(kind, cell)
+			if kind == "chest" and chest.removed:
+				chest.queue_free()   # the new chest becomes the house core
+				chest = pc
+				pc.core = true
+			else:
+				furniture.append(pc)
+			if kind == "bed":
+				main.player.spawn_point = pc.rect().get_center() - Vector2(0, 8)   # latest bed = active spawn
+	_take(inv, kind, 1)
+	if Sfx.play("pack_place_stone" if kind.begins_with("stone") or kind in ["wall_lantern"] else "pack_place") < 0:
+		Sfx.play("defence_barricade_arm")
+	return ""
+
+func _wall_cell_near(cell: Vector2i, plank_only: bool) -> Vector2i:
+	var walls := house_wall_cells()
+	var best := Vector2i(-1, -1)
+	var bd := 999.0
+	for c: Vector2i in walls:
+		var t := world.get_tile(c)
+		if t != WorldGen.PLANK and (plank_only or t != WorldGen.CUTSTONE):
+			continue
+		var taken := false
+		for f: RaidPiece in furniture:
+			if f.kind == "window" and f.cell == c:
+				taken = true
+		if taken:
+			continue
+		var d := Vector2(c - cell).length()
+		if d < bd and d <= 3.0:
+			bd = d
+			best = c
+	return best
+
 func _handle_input() -> void:
 	var p: Player = main.player
-	if p == null or p.state == Player.S.DEAD:
+	if p == null or p.state == Player.S.DEAD or p.input_locked:
 		return
 	if Input.is_action_just_pressed("defence_cycle"):
-		selected_def = (selected_def + 1) % DEF_KINDS.size()
-		main.spawn_float(String(RaidPiece.def_for(DEF_KINDS[selected_def]).get("name", "")), Color("#ffe0a8"), p.global_position + Vector2(0, -34))
+		var kits := kits_in_pack(p.inventory)
+		if not kits.is_empty():
+			selected_kit = String(kits[(kits.find(selected_kit) + 1) % kits.size()])
+			main.spawn_float(selected_kit.capitalize(), Color("#ffe0a8"), p.global_position + Vector2(0, -34))
 	if Input.is_action_just_pressed("defence_place"):
+		var kits2 := kits_in_pack(p.inventory)
+		if selected_kit == "" or not selected_kit in kits2:
+			selected_kit = String(kits2[0]) if not kits2.is_empty() else ""
 		var c := World.to_cell(p.global_position + Vector2(p.facing * World.TILE * 1.2, Player.SIZE.y * 0.5 - 2))
-		var why := place_defence(DEF_KINDS[selected_def], c, p.inventory)
+		var why := place_kit(selected_kit, c, p.inventory) if selected_kit != "" else "Craft defences at the bench"
 		main.spawn_float(why if why != "" else "Placed", Color("#ffe0a8") if why == "" else Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
 	if Input.is_action_just_pressed("interact"):
-		interact(p)
+		var pc := _piece_near(p)
+		if pc:
+			hold_piece = pc
+			hold_t = 0.0
+			hold_done = false
+	if hold_t >= 0.0 and not Input.is_action_pressed("interact"):
+		if not hold_done and hold_piece:
+			interact(p)   # a tap: repair / door / chest / bed / bench
+		hold_t = -1.0
+		hold_piece = null
 
-func _piece_near(p: Player) -> RaidPiece:
+func kits_in_pack(inv: Dictionary) -> Array:
+	var out: Array = []
+	for k: String in KITS:
+		if int(inv.get(k, 0)) > 0:
+			out.append(k)
+	return out
+
+## Hold interact 0.8 s on a piece to pack it (SLICE_GAPS §2). A tap still does the live action.
+func _tick_hold(delta: float) -> void:
+	if hold_t < 0.0 or hold_done or hold_piece == null:
+		return
+	hold_t += delta
+	if hold_t >= float(GameData.slice.get("pack_up", {}).get("channel_s", 0.8)):
+		hold_done = true
+		var why := pack_up(hold_piece, main.player.inventory)
+		main.spawn_float(why if why != "" else "Packed", Color("#9fe0a0") if why == "" else Color(0.8, 0.8, 0.85), main.player.global_position + Vector2(0, -34))
+
+## "" on success (refund paid into `inv`), else why not.
+func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
+	if pc == null or pc.removed or not on_lot(pc.cell):
+		return "Nothing to pack"
+	var pu: Dictionary = GameData.slice.get("pack_up", {})
+	if state == "active":
+		if not pc.kind in pu.get("allowed_during_raid", ["barricade"]):
+			return "Only barricades during a raid"
+		for e: Enemy in raiders:
+			if e.raid_target == pc and e.state == Enemy.S.ACTIVE:
+				return "It's being hit"
+	match pc.kind:
+		"bed":
+			var beds := 0
+			for f: RaidPiece in furniture:
+				if f.kind == "bed" and not f.removed:
+					beds += 1
+			if beds <= 1:
+				return "Can't pack your only bed"
+		"chest":
+			if not pc.items.is_empty():
+				return "Empty the chest first"
+	var refund := pc.refund()
+	for k: String in refund.keys():
+		inv[k] = int(inv.get(k, 0)) + int(refund[k])
+	if pc == door or pc == chest:
+		pc.removed = true   # the doorway / chest slot stays (a gap) until a new kit is placed
+		pc._update_collision()
+		pc.queue_redraw()
+	else:
+		defences.erase(pc)
+		furniture.erase(pc)
+		pc.queue_free()
+	if Sfx.play("pack_up_stone" if pc.kind.begins_with("stone") or pc.kind in ["ward_totem", "wall_lantern"] else "pack_up") < 0:
+		Sfx.play("ui_click")
+	return ""
+
+func _piece_near(p: Node2D) -> RaidPiece:
 	var best: RaidPiece = null
 	var bd := World.TILE * 2.0
-	for pc: RaidPiece in [door, chest] + defences:
+	for pc: RaidPiece in all_pieces():
+		if pc.removed:
+			continue
 		var d := _dist_to(p, pc.rect())
 		if d <= bd and absf(pc.rect().get_center().y - p.global_position.y) < World.TILE * 3:
 			bd = d
 			best = pc
 	return best
 
-## E near a piece: repair it (1.2 s / 2.0 s channel, mats from the pack), else open/close a door,
-## else stash / take resources at the chest.
 func interact(p: Player) -> String:
 	var pc := _piece_near(p)
 	if pc == null:
@@ -582,20 +887,32 @@ func interact(p: Player) -> String:
 	if pc.is_door():
 		pc.toggle_door()
 		return "door"
-	if pc == chest:
+	if pc.kind == "crafting_bench":
+		if state == "active":
+			main.spawn_float("Not during a raid", Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
+			return "raid"
+		if main.bench_ui:
+			main.bench_ui.open_bench()
+		return "bench"
+	if pc.kind == "bed":
+		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
+		main.spawn_float("Spawn set", Color("#ffe0a8"), p.global_position + Vector2(0, -34))
+		return "bed"
+	if pc.kind == "chest":
+		var box := pc
 		var moved := 0
 		for k in RESOURCE_ITEMS:
 			var n := int(p.inventory.get(k, 0))
 			if n > 0:
-				chest.items[k] = int(chest.items.get(k, 0)) + n
+				box.items[k] = int(box.items.get(k, 0)) + n
 				p.inventory.erase(k)
 				moved += n
 		if moved == 0:
-			for k: String in chest.items.keys():
-				p.add_item(k, int(chest.items[k]))
-			chest.items.clear()
-		chest.chest_open = false
-		chest.queue_redraw()
+			for k: String in box.items.keys():
+				p.add_item(k, int(box.items[k]))
+			box.items.clear()
+		box.chest_open = false
+		box.queue_redraw()
 		main.spawn_float("Stashed %d" % moved if moved > 0 else "Took all", Color("#ffe0a8"), p.global_position + Vector2(0, -34))
 		return "chest"
 	return ""
@@ -650,6 +967,19 @@ func _draw_ui() -> void:
 		hud.draw_rect(Rect2(at + Vector2(-6, 0), Vector2(12, 8)), col)
 		var label := "raid %ds" % int(ceil(next_raid_in_s)) if state != "active" else "raid %ds" % int(ceil(wave_t))
 		hud.draw_string(f, at + Vector2(-60, 6), label, HORIZONTAL_ALIGNMENT_RIGHT, 48, 8, Color(1, 0.92, 0.8))
+	var pl: Player = main.player
+	if pl and on_lot(World.to_cell(pl.global_position)):
+		var kits := kits_in_pack(pl.inventory)
+		if not kits.is_empty():
+			var sk := selected_kit if selected_kit in kits else String(kits[0])
+			hud.draw_string(f, Vector2(8, hud.size.y - 50), "G place %s x%d  ·  H cycle" % [sk.capitalize(), int(pl.inventory[sk])], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.92, 0.8, 0.9))
+	if hold_t > 0.1 and not hold_done and hold_piece:
+		# pack-up progress: a plain filling bar (no pulsing)
+		var need := float(GameData.slice.get("pack_up", {}).get("channel_s", 0.8))
+		var cp := hud.size * 0.5 + Vector2(-20, 26)
+		hud.draw_rect(Rect2(cp, Vector2(40, 4)), Color(0, 0, 0, 0.6))
+		hud.draw_rect(Rect2(cp, Vector2(40 * clampf(hold_t / need, 0, 1), 4)), Color("#9fe0a0"))
+		hud.draw_string(f, cp + Vector2(-20, -3), "pack up", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, Color(0.9, 1, 0.9))
 	if banner_t > 0.0:
 		var ba := clampf(banner_t / 0.5, 0.0, 1.0)
 		hud.draw_rect(Rect2(0, 64, hud.size.x, 22), Color(0.08, 0.06, 0.08, 0.55 * ba))

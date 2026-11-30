@@ -174,6 +174,94 @@ func _physics_process(_d: float) -> void:
 				rd.next_raid_in_s = 0.02
 			if (frame == 100 and shot == "raid") or (frame == 200 and shot == "raid_active"):
 				_save()
+		"dusk", "night":   # day/night clock: surface modulate + sky bands + static sun/moon discs
+			if frame == 2:
+				main.clock.clock_s = 700.0 if shot == "dusk" else 860.0
+				main.clock.set_physics_process(false)
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+			if frame == 90:
+				_save()
+		"weather_overcast", "weather_haze":   # Relentless only: calm sheets / veil + <=8 motes
+			if frame == 2:
+				main.weather.setup("relentless", 7)
+				main.weather.set_state("overcast" if shot == "weather_overcast" else "ash_haze", true)
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+			if frame == 120:
+				_save()
+		"shop", "bench":
+			var rd2: RaidDirector = main.raids
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				p.inventory.merge({"ash_coin": 46, "wood": 30, "stone": 12, "ember_ore": 3, "cutstone": 8, "dirt": 6}, true)
+				if shot == "shop":
+					var tn: Node2D = get_tree().get_first_node_in_group("traders")
+					p.global_position = tn.global_position + Vector2(-30, -14)
+				else:
+					p.global_position = World.cell_center(Vector2i(int(rd2.house.x0) + 5, int(rd2.house.floor) - 2))
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 40:
+				if shot == "shop":
+					get_tree().get_first_node_in_group("traders").interact()
+				else:
+					main.bench_ui.open_bench()
+			if frame == 50:
+				var panel: ListPanel = main.shop if shot == "shop" else main.bench_ui
+				var rs: Array = panel.rows()
+				if rs.size() > 1:
+					panel.select(String(rs[1].id))
+			if frame == 70:
+				_save()
+		"breach":   # raider broke the wall above the doorway (placeholder plank crack art; 16 px grid)
+			var rd3: RaidDirector = main.raids
+			var dx3: int = rd3.door.cell.x
+			var fl3 := int(rd3.house.floor)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for x in range(dx3 + 1, dx3 + 12):
+					main.world.set_tile(Vector2i(x, fl3), WorldGen.STONE)
+					for dy in range(1, 5):
+						main.world.set_tile(Vector2i(x, fl3 - dy), WorldGen.AIR)
+				p.global_position = World.cell_center(Vector2i(int(rd3.house.center_x), fl3 - 2))
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 760.0
+				main.clock.set_physics_process(false)
+				rd3.house_age_s = 9999.0
+				rd3.grace_t = 0.0
+				rd3.next_raid_in_s = 10.05
+			if frame == 20:
+				rd3.next_raid_in_s = 0.02
+			if frame == 30 and rd3.state == "active":
+				var k := 0
+				for e: Enemy in rd3.raiders:
+					e.global_position = Vector2((dx3 + 2 + k * 2) * World.TILE, fl3 * World.TILE - e.SIZE.y * 0.5 - 1)
+					k += 1
+				rd3.try_start_breach()
+			if frame == 60 and rd3.breach:
+				rd3.breach.take_damage(rd3.breach.max_hp * 0.7)
+			if frame == 110:
+				_save()
+		"downbeat":   # Embercantor reward card: arcane tempo slam
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				main.spawn_enemy_at(main.world.gen.spawn_cell.x + 2)
+				p.deck.charge = 5.0
+				p.deck.hand[0] = "downbeat"
+			if frame == 40:
+				p.facing = 1
+				p.try_cast(0)
+			if frame == 50:
+				_save()
 		"ice":
 			if frame == 10:
 				p.facing = 1
@@ -236,4 +324,6 @@ func _save() -> void:
 	await get_tree().process_frame
 	CreatureArt.clear_cache()
 	HeroLayers.clear_cache()
+	Weather.clear_cache()
+	ListPanel.clear_cache()
 	get_tree().quit(0 if err == OK else 1)

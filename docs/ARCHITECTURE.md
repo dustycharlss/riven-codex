@@ -58,8 +58,9 @@
 ## House raids (HOUSE_RAIDS.md, data/defences.json = docs/design/defences.proposed.json)
 - `RaidDirector` (scripts/raids/raid_director.gd): idle → omen (T−60 HUD pip) → warning (T−10 banner + horn/banner/approach,
   raiders walk in from 20–28 tiles off the lot) → active (90 s) → ending → idle (+180 s grace). Interval
-  `max(240, tier_base / freq × difficulty_mult)`; first-house grace 600 s; paused while the nave is sealed; no day clock yet so
-  every hour counts as night (§2.2).
+  `max(240, tier_base / freq × difficulty_mult)`; first-house grace 600 s; paused while the nave is sealed. Standard/Hard only
+  arm at dusk/night (`WorldClock.can_arm_raid`): an interval that runs out by day holds at 60.5 s (idle) until dusk; Relentless
+  any hour.
 - Raiders = slice enemies with `raider=true`; `Enemy._chase` defers to `RaidDirector.drive_raider` (player within 40 px →
   normal fight; else the first blocking piece toward the chest, then a 2 s uninterrupted loot channel at the chest).
 - `RaidPiece` (scripts/raids/raid_piece.gd): plank/stone door, barricade, ward totem, spike trap, chest. HP states
@@ -68,13 +69,48 @@
 - Anti-grief: house-core chest only, ≤20% per stack, ≤8 stacks, skip 1–4, never uniques; 70% scatter pile + 16 wood/4 stone
   rebuild crate 4 tiles east of the lot; pack/deck/bed never touched. Trader within 80 tiles walks to the yard and bolts
   the nearest raider (6 dmg / 4 s) — idle/talk clips only (no defend clip yet).
-- Not yet: wall-breaking AI (rule + cap functions exist), repair-in-place UI hold, pack/salvage refunds, day/night clock,
-  trader HP/downed state, stone door art, Relentless weather.
+- Starter pieces: door, house-core chest (`core`), bed (2×1), crafting bench. Saved in `world.raid_state.pieces` with
+  `removed` / `core` flags; a save without furniture gets the defaults.
+
+## Slice gaps (SLICE_GAPS.md → data/slice.json, paste-ready blocks)
+- **Wall breach** (`RaidDirector._tick_breach / try_start_breach`): door blocks + a raider attacking the door/barricade for
+  `path_blocked_s` (8 s) → starters (cinderhide/keywarden; pitchurn adds damage; glasschoir never) hit a `plank_wall` /
+  `stone_wall` RaidPiece promoted over the wall cells. Cap `wall_break_cap(house_wall_tiles())`; Standard/Hard stone walls
+  only dent (no breach). **16 px interpretation:** the starter house has no floor-level wall on the door face, so the hole is
+  cut in the ceil(32/TILE)=2 wall tiles directly above the doorway and the door is knocked out of its frame (door hp → 0) so
+  the path opens — flag for Chaz. Enemies get +64 px vertical leniency on `*_wall` targets.
+- **Pack-up** (`pack_up`, hold E 0.8 s): `RaidPiece.refund_for` 100/50/25% (floor, min 1 if cost ≥2). Only barricades during a
+  raid (not mid-hit), never the last bed, chests only when empty. Door / core chest leave a `removed` slot (a gap) until a
+  new kit is placed. House wall tiles are still "packed" by mining (tile grid undecided).
+- **Bench** (`scripts/raids/bench.gd` + `BenchPanel`): 16 recipes → kits in the pack (item id = recipe id) placed with G
+  (`place_kit`, H cycles): defences, doors into the doorway gap, plank_wall (PLANK tile), stone_wall (upgrades a PLANK house
+  tile to CUTSTONE), window (wall cell), furniture (`max_per_lot`); newest bed = spawn. Card pages once per character via
+  `Unlocks.grant_card` (collection, + deck if < 100, else house chest). No crafting during a raid.
+- **Clock** (`WorldClock`, main child): 1080 s = 660 day + 60 dusk + 300 night + 60 dawn; saved as `world.clock_s`.
+  Surface CanvasModulate = clock colour × weather tint, min'd with the cave darkness. Sky: Squid's static day/night bands
+  cross-faded linearly + sun/moon discs (nothing moves). Roaming spawns ×1.2 at night. `day_began` → Peddler restock.
+  `clock_dusk` one-shot at dusk.
+- **Trader** (`TraderNPC`): HP 80 × [1, 1.35, 1.8]; only raider swing rects hurt him; downed at 0 (kneel_down → downed loop,
+  invulnerable, no bolts), gets up 2 s after the raid; `defend` clip while active, `cast` per bolt (range 8 tiles, 6 dmg/4 s);
+  away = shop closed ("They're at your house."). On a loss he walks via the scatter point, then home.
+- **Peddler shop** (`Shop` + `ShopPanel`, both on `ListPanel` 360×260, 44 px rows, ≥40 px targets): one price list, sell 40%
+  floor (min 1 if buy ≥3; dirt/wood 0; pages, stone door kit, cards, uniques unsellable). Stock per tier, seeded at world
+  creation, saved in `world.shop_state`; dawn restock raises materials to max(current, roll), refills empty page/kit slots.
+- **Relentless weather** (`Weather`, CanvasLayer 4 + backdrop): clear → overcast → ash_haze, rolled durations, 20 s fades.
+  Overcast sheets drawn in the sky backdrop (≤0.35 alpha, near 8 / far 4 px/s, whole-pixel steps, stop under Reduce
+  motion); haze veil (≤0.20, kept under Reduce motion — it's colour) + ≤8 motes ≤12 px/s (hidden by Reduce motion or F6).
+  No lightning/flash/camera. Standard/Hard: off.
+- **Downbeat** (cards.json from cards.proposed.json): arcane, cost 2, `tempo_slam` 16 dmg / 20 poise in a 32×28 front box,
+  cue +1 charge. Taught by the Embercantor win (`NaveArena._on_won`, once).
+- UI art: Squid's 9-slice panels/buttons/tabs/rows (`assets/ui`) + 32 px icons (`assets/icons`, stone_wall has no icon yet
+  → colour slot). SFX: Beans' shop_/craft_/pack_(stone)/trader_/clock_dusk/spell_downbeat_* wired with ui_click fallbacks.
+- Not wired: `ghost/` placement ghosts (32 px tile-grid art — tile size undecided), `weather_overcast_loop` ambience
+  (copied, no second ambience player yet), house/defence/stone-door tile art (16 px placeholders stay).
 
 ## Audio
 Buses (`default_bus_layout.tres`): Master → SFX → Combat (→ Tells) | Spells | Foley | Voice | Boss; UI and Ambience are
 siblings of SFX. No sidechain ducking anywhere, so Tells are never ducked. Prefix routing in `sfx.json`: `tell_` Tells,
-`enemy_` Voice, `boss_embercantor_` Boss, `raid_` UI, `defence_` Foley. Ambience loops: `loop=true` in the .import files and
+`enemy_` Voice, `boss_embercantor_` Boss, `raid_` UI, `defence_`/`craft_`/`pack_` Foley, `shop_`/`clock_` UI, `trader_` Voice, `weather_` Ambience. Ambience loops: `loop=true` in the .import files and
 forced on `AudioStreamOggVorbis.loop`. `Sfx.play(event)` picks a
 random `_0N` variation (never the same twice in a row) with ±5% pitch; `data/sfx.json` maps events/cards → files and gain
 (pickaxe/block break +3.5 dB; Gale Lift uses dodge_whoosh until the wind set).
@@ -88,4 +124,4 @@ hit-stop is animation-only. Framing is set by internal resolution (640×360), ne
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, ~130 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 188 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
