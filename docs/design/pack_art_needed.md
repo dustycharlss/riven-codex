@@ -13,3 +13,10 @@ The Terraria-style pack ships on existing art. Placeholders / stand-ins to repla
 7. Optional: up / down arrows for the crafting list pages (left / right 16 px arrows used now).
 
 Steady states only (no pulse), nothing above 246 per channel, as with the rest of the UI kit.
+
+## Gulth (2026-11-30 11:41): placeholders until Squid's batch lands
+8. **Gulth coin icon** (32 px, for the grid / shop / costs): `assets/icons/ash_coin.png` (Squid's old ash coin) stands
+   in; the coin drop and HUD counter are drawn (gold disc, darker rim, one fixed glint pixel).
+9. **Chests, closed / open, 2 biome variants**: the house chest cells of `house_32.png` (col 3 / 4, row 2) stand in
+   for every biome (`WorldChest._draw`).
+10. **Sell tab icon**: Squid's existing `tab_sell` is used.

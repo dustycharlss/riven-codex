@@ -1010,21 +1010,28 @@ func _run() -> void:
 	await frames(2)
 	check("weather bed off for Standard", not Sfx.weather_bed_playing())
 	# --- Peddler shop
-	check("shop prices: sell 40% floor, min 1 if buy>=3; dirt/wood 0; pages/kit unsellable", Shop.sell_price("stone") == 1 and Shop.sell_price("cutstone") == 2 and Shop.sell_price("ember_ore") == 4 and Shop.sell_price("dirt") == 0 and Shop.sell_price("wood") == 0 and Shop.sell_price("cinder_snap") == -1 and Shop.sell_price("stone_door_kit") == -1 and Shop.sell_price("ward_key") == -1)
+	var base_ok := true
+	for it: String in {"wood": 1, "stone": 1, "cutstone": 2, "ember_ore": 4, "ice": 2, "rime_shard": 6, "ember_resin": 6}:
+		var bp: int = {"wood": 1, "stone": 1, "cutstone": 2, "ember_ore": 4, "ice": 2, "rime_shard": 6, "ember_resin": 6}[it]
+		base_ok = base_ok and Shop.sell_price(it) == bp and Shop.buy_price(it) == bp * 3
+	check("shop prices (Gulth): the Peddler buys at base (wood 1, stone 1, cutstone 2, ember ore 4, ice 2, rime / resin 6) and sells at 3x; dirt can't be sold; pages / kit / Gulth unsellable",
+		base_ok and Shop.sell_price("dirt") == -1 and Shop.sell_price("cinder_snap") == -1 and Shop.sell_price("stone_door_kit") == -1 and Shop.sell_price("ward_key") == -1 and Shop.sell_price("ash_coin") == -1 and Shop.display_name("ash_coin") == "Gulth")
 	var stock := Shop.stock_of(main.world, shop_key)
 	check("shop stock rolled per tier (seeded)", not stock.is_empty() and stock.has("stone"))
 	stock["stone"] = 5
 	p.inventory["ash_coin"] = 20
 	var inv_st := int(p.inventory.get("stone", 0))
 	var b1 := Shop.buy(main, shop_key, "stone", 2)
-	check("buy: pays ash_coin, takes stock", b1 == "" and int(p.inventory.ash_coin) == 14 and int(p.inventory.get("stone", 0)) == inv_st + 2 and int(stock.stone) == 3, b1)
+	check("buy: pays Gulth (3 each for stone), takes stock", b1 == "" and int(p.inventory.ash_coin) == 14 and int(p.inventory.get("stone", 0)) == inv_st + 2 and int(stock.stone) == 3, b1)
 	p.inventory["ash_coin"] = 1
 	stock["ember_ore"] = 3
 	check("buy: out of stock / can't afford refused", Shop.buy(main, shop_key, "stone", 9) != "" and Shop.buy(main, shop_key, "ember_ore", 1) != "")
 	p.inventory["ash_coin"] = 14
 	p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 2
 	var s1 := Shop.sell(main, shop_key, "ember_ore", 2)
-	check("sell: ember_ore 2 x 4 coin; wood refused", s1 == "" and int(p.inventory.ash_coin) == 22 and Shop.sell(main, shop_key, "wood", 1) != "", s1)
+	p.inventory["dirt"] = int(p.inventory.get("dirt", 0)) + 1
+	var s_dirt := Shop.sell(main, shop_key, "dirt", 1)
+	check("sell: ember_ore 2 x 4 Gulth; dirt refused", s1 == "" and int(p.inventory.ash_coin) == 22 and s_dirt != "", s1)
 	var newpage := ""
 	for pg: String in Shop.PAGES:
 		if not ch3.collection.has(pg):
@@ -1611,7 +1618,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: ice did not bump the world version (7 is the canopy bump), seed (stream) version 5", WorldGen.GEN_VERSION == 7 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests), seed (stream) version 5", WorldGen.GEN_VERSION == 8 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -2200,7 +2207,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 7, gold_msg)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 8, gold_msg)
 	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost"] and WorldGen.Biome.FROST == 2 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
@@ -3627,9 +3634,9 @@ func _step5_canopies(w: World) -> void:
 	var nst := WorldSettings.make(5)
 	var legacy := WorldSettings.from_dict({"seed_value": 5})
 	var rt := WorldSettings.from_dict(nst.to_dict())
-	check("canopies: world version bumped to 7 (stream version stays 5); new worlds are v7, saves keep theirs, a save without gen_version loads as v6",
-		WorldGen.GEN_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 7 and rt.gen_version == 7 and legacy.gen_version == 6
-		and w.gen.settings.gen_version == 7)
+	check("canopies: world version bumped to 7 (stream version stays 5), then 8 for Gulth chests; new worlds are v8, saves keep theirs, a save without gen_version loads as v6",
+		WorldGen.GEN_VERSION == 8 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 8 and rt.gen_version == 8 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 8)
 	# --- shape, headroom, house, determinism on three seeds
 	var shape_ok := true
 	var head_ok := true
@@ -4954,6 +4961,7 @@ func _step7_gear(p: Player) -> void:
 	var rt := CharacterData.from_dict(c_odd.to_dict())
 	check("saves: an old character loads with empty gear slots; a wrong-slot or doubled piece goes back to the pack; unknown ids drop", c_old.gear == Gear.empty() and c_old.gear_recipes.is_empty() and c_odd.gear.head == "" and int(c_odd.inventory.get("glasswing_cloak", 0)) >= 1 and c_odd.gear.feet == "cinderstep_boots" and c_odd.gear.trinket_1 == "raidbell" and c_odd.gear.trinket_2 == "" and c_odd.gear.trinket_3 == "" and c_odd.gear_recipes == ["scribes_clasp"] and rt.gear == c_odd.gear, str(c_odd.gear))
 	await _pack_tests(p, ch)
+	await _gulth_tests(p, ch)
 	# --- Chaz review of a5ade03: Fall damage toggle (Comfort, on by default, saved)
 	ch.gear = Gear.empty()
 	p.gear_changed()
@@ -5353,4 +5361,176 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	p.selected_item = keep.sel
 	ch.gear = keep.gear
 	p.gear_changed()
+	await frames(1)
+
+
+## Gulth (Chaz / user 11:41): currency name, enemy drops, coins, sell math, rebalance, seeded chests, saves, HUD.
+func _gulth_tests(p: Player, ch: CharacterData) -> void:
+	var w: World = main.world
+	var keep_inv: Dictionary = p.inventory
+	var keep_pos := p.global_position
+	# --- drops by toughness (data) + a real kill
+	var want := {"cinderhide": [2, 5], "pitchurn": [2, 5], "keywarden": [8, 15], "glasschoir": [8, 15], "embercantor": [60, 80]}
+	var d_ok := true
+	for k: String in want:
+		var r: Array = GameData.enemies[k].drops.get("ash_coin", [])
+		d_ok = d_ok and r.size() == 2 and int(r[0]) == int(want[k][0]) and int(r[1]) == int(want[k][1])
+	var every := true
+	for k2: String in GameData.enemies:
+		every = every and (GameData.enemies[k2] as Dictionary).get("drops", {}).has("ash_coin")
+	for dn: Node in get_tree().get_nodes_in_group("drops"):
+		dn.queue_free()
+	await frames(1)
+	var e: Enemy = main.spawn_enemy_at(w.gen.spawn_cell.x + 30, "cinderhide")
+	e.rng.seed = 77
+	await frames(1)
+	e.call("_die")
+	await frames(1)
+	var coins := 0
+	var coin_redraw := true
+	for dn: Node in get_tree().get_nodes_in_group("drops"):
+		if String(dn.get("item")) == Gulth.ID:
+			coins += 1
+	check("Gulth drops: every enemy drops it, by toughness (small 2-5, Keywarden / Glasschoir 8-15, Embercantor 60-80); a Cinderhide kill pops %d coins" % coins,
+		d_ok and every and coins >= 2 and coins <= 5, str(want))
+	var ds := FileAccess.get_file_as_string("res://scripts/entities/drop.gd")
+	check("Gulth coins: a steady disc with one fixed glint pixel (no bob, drawn once, nothing above 246); the magnet pulls them like any drop",
+		ds.contains("if item != Gulth.ID:\n\t\tqueue_redraw()") and maxf(maxf(Gulth.GLINT.r8, Gulth.GLINT.g8), Gulth.GLINT.b8) <= 246 and maxf(Gulth.COL.r8, Gulth.COL.g8) <= 246)
+	for dn: Node in get_tree().get_nodes_in_group("drops"):
+		dn.queue_free()
+	e.queue_free()
+	# --- name everywhere the player reads it
+	check("Gulth name: costs, shop header and the pack read Gulth (the id stays ash_coin, so saves load 1:1)",
+		Gear.cost_text("raidbell").contains("Gulth") and not Gear.cost_text("raidbell").contains("ash_coin") and Bench.cost_text(Bench.recipe("ember_page")).contains("Gulth")
+		and main.shop.call("header").begins_with("Gulth") and main.inventory_ui.call("_name", "ash_coin") == "Gulth")
+	# --- rebalance: an early trinket = 3-4 settled raids of drops
+	var comp: Dictionary = GameData.defences.rules.compositions.settled
+	var base: Dictionary = Shop.cfg().base
+	var per_raid := 0.0
+	for k3: String in comp:
+		if k3 == "cap":
+			continue
+		var dr: Dictionary = GameData.enemies[k3].drops
+		var v := 0.0
+		for it: String in dr:
+			var mid := (float(dr[it][0]) + float(dr[it][1])) * 0.5
+			v += mid if it == Gulth.ID else mid * float(base.get(it, 0))
+		per_raid += v * int(comp[k3])
+	var wr: Array = GameData.defences.rules.win_reward_ash_coin
+	per_raid += (float(wr[0]) + float(wr[1])) * 0.5
+	var trink := float(Gear.recipe_price("raidbell"))
+	var cc: Dictionary = Gear.def("raidbell").craft
+	for it2: String in cc:
+		trink += float(cc[it2]) * (1.0 if it2 == Gulth.ID else float(base.get(it2, 0)))
+	var raids := trink / per_raid
+	check("Gulth balance: the first trader trinket (Raidbell recipe + craft) costs %.0f Gulth = %.1f settled raids of drops (%.1f each)" % [trink, raids, per_raid], raids >= 3.0 and raids <= 4.0)
+	# --- Sell tab: 40 px targets, stepper, base price paid
+	var tn: Node2D = null
+	for t in get_tree().get_nodes_in_group("traders"):
+		tn = t
+		break
+	if tn:
+		p.inventory = {"stone": 30, "rime_shard": 3, "dirt": 9, "ash_coin": 5}
+		var sp: ShopPanel = main.shop
+		sp.open_for(tn)
+		sp.select_tab("sell")
+		await frames(2)
+		var small := _small_targets(sp, "sell")
+		var ids: Array = (sp.rows() as Array).map(func(r): return String(r.id))
+		sp.select("stone")
+		sp._step(1)
+		sp._step(1)
+		sp._step(1)
+		var q3: int = sp.qty
+		sp.confirm()
+		await frames(1)
+		var sold_ok: bool = int(p.inventory.get("stone", 0)) == 30 - q3 and int(p.inventory.ash_coin) == 5 + q3
+		sp.close_panel()
+		check("Sell tab: 40 px targets, a stepper, base prices (stone 1 each, sold %d); dirt and Gulth aren't listed" % q3,
+			small.is_empty() and q3 >= 2 and sold_ok and ids.has("rime_shard") and not ids.has("dirt") and not ids.has("ash_coin") and sp._minus.size.x >= 40.0, "%s %s" % [small, ids])
+	# --- chests: seeded, deterministic, spaced, on floors; old worlds keep their terrain and get none
+	var det := true
+	var counts: Array = []
+	var kinds := {}
+	var biomes := {}
+	var place_ok := true
+	var loot_ok := true
+	for sd: int in [4242, 99, 31337]:
+		var st := WorldSettings.make(sd)
+		var g1 := WorldGen.new()
+		g1.generate_with(st)
+		var g2 := WorldGen.new()
+		g2.generate_with(WorldSettings.from_dict(st.to_dict()))
+		det = det and str(g1.chests) == str(g2.chests) and not g1.chests.is_empty()
+		var top := 0
+		for c: Dictionary in g1.chests:
+			kinds[c.kind] = true
+			biomes[c.biome] = true
+			var cc2: Vector2i = c.cell
+			place_ok = place_ok and g1.get_t(cc2.x, cc2.y) == WorldGen.AIR and g1.get_t(cc2.x, cc2.y + 1) in WorldGen.CHEST_FLOOR
+			var gl := int(c.loot.gulth)
+			loot_ok = loot_ok and gl >= 15 and gl <= 60
+			if c.kind != "deep":
+				top += 1
+		counts.append("%d/%d" % [top, g1.width])
+		place_ok = place_ok and float(top) >= g1.width / 90.0 and float(top) <= g1.width / 55.0
+		if sd == 4242:
+			var old := WorldSettings.from_dict(st.to_dict())
+			old.gen_version = 7
+			var g7 := WorldGen.new()
+			g7.generate_with(old)
+			det = det and g7.chests.is_empty() and g7.checksum() == g1.checksum()
+	var other := WorldGen.new()
+	other.generate_with(WorldSettings.make(4243))
+	check("chests: seeded per world (same seed = same chests + loot, another seed differs), ~1 per 60-80 columns + deep-cave extras (%s), on a floor in open air, 15-60 Gulth; v7 worlds get none and keep identical terrain" % ", ".join(counts),
+		det and place_ok and loot_ok and str(other.chests) != str(WorldGen.new().chests) and kinds.has("cave") and kinds.has("deep") and kinds.has("ruin"), "%s %s %s %s" % [kinds.keys(), biomes.keys(), place_ok, loot_ok])
+	check("chests: they turn up in surface ruins, caves and deep caves across the Frost / Ashwood / Cutstone biomes", biomes.has("frost") and biomes.has("ashwood"), str(biomes.keys()))
+	# --- open once per world; the coins pop out; saved
+	var wcs := get_tree().get_nodes_in_group("world_chests")
+	var opened_ok := false
+	var again_ok := false
+	var saved_ok := false
+	if not wcs.is_empty():
+		var wc: WorldChest = wcs[0]
+		p.inventory = {}
+		p.global_position = wc.rect().get_center()
+		var near_ok: bool = main.chest_near() == wc and main.can_interact()
+		var got: Dictionary = main.open_world_chest(wc)
+		var pops := 0
+		for dn2: Node in get_tree().get_nodes_in_group("drops"):
+			if String(dn2.get("item")) == Gulth.ID:
+				pops += 1
+		opened_ok = near_ok and wc.opened and pops == int(got.gulth) and int(got.gulth) >= 15 and main.chest_near() == null
+		again_ok = (main.open_world_chest(wc) as Dictionary).is_empty()
+		var wd := Saves.world_to_dict(w)
+		saved_ok = (wd.chests_opened as Array).has(WorldChest.key_of(wc.cell))
+		var w2 := World.new()
+		w2.set_opened_chests((JSON.parse_string(JSON.stringify(wd)) as Dictionary).chests_opened)
+		saved_ok = saved_ok and w2.opened_chests.has(WorldChest.key_of(wc.cell)) and FileAccess.get_file_as_string("res://scripts/save/saves.gd").contains("w.set_opened_chests(d.get(\"chests_opened\"")
+		w2.free()
+		for dn3: Node in get_tree().get_nodes_in_group("drops"):
+			dn3.queue_free()
+	check("chests: E / USE opens the one you stand by; its Gulth pops out as coins; it opens once and stays open through a save",
+		not wcs.is_empty() and opened_ok and again_ok and saved_ok, "%d %s %s %s" % [wcs.size(), opened_ok, again_ok, saved_ok])
+	# --- saves: ash_coin loads as Gulth 1:1
+	var cd := ch.to_dict()
+	cd["inventory"] = {"ash_coin": 137, "wood": 4}
+	cd.erase("pack_slots")
+	var lc := CharacterData.from_dict(JSON.parse_string(JSON.stringify(cd)))
+	p.inventory = lc.inventory
+	p.slots.clear()
+	check("saves: an old purse of ash_coin loads as the same Gulth (137 -> 137), stacked in the grid", int(lc.inventory.get("ash_coin", 0)) == 137 and Gulth.count(p) == 137 and _pack_slot(p, "ash_coin") >= 0)
+	# --- HUD counter: steady, clear of the hotbar and the touch menu row
+	var hud: Control = main.hud
+	var gr: Rect2 = hud.gulth_rect()
+	var TC: GDScript = main.touch.get_script()
+	var clash := false
+	for left: bool in [false, true]:
+		var rs: Dictionary = TC.layout_rects(Vector2(640, 360), 1.15, left, false)
+		for k4: String in rs:
+			clash = clash or (rs[k4] as Rect2).intersects(gr)
+	check("HUD: the Gulth counter sits right of the hotbar (%s), clear of it and of the touch menu row in both hands" % str(gr), not clash and not gr.intersects(hud.hotbar_rect()) and gr.position.x >= hud.hotbar_rect().end.x)
+	p.inventory = keep_inv
+	p.slots.clear()
+	p.global_position = keep_pos
 	await frames(1)

@@ -207,7 +207,10 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
 						e.queue_free()
-				p.inventory.merge({"ash_coin": 46, "wood": 30, "stone": 12, "ember_ore": 3, "cutstone": 8, "dirt": 6}, true)
+				p.inventory.merge({"ash_coin": 46, "wood": 30, "stone": 12, "ember_ore": 3, "cutstone": 8, "dirt": 6, "rime_shard": 3}, true)
+				if "--touch" in OS.get_cmdline_user_args():
+					Settings.show_touch_controls = true
+					main.touch.visible = true
 				if shot == "shop":
 					var tn: Node2D = get_tree().get_first_node_in_group("traders")
 					p.global_position = tn.global_position + Vector2(-30, -14)
@@ -220,12 +223,44 @@ func _physics_process(_d: float) -> void:
 					get_tree().get_first_node_in_group("traders").interact()
 				else:
 					main.bench_ui.open_bench()
+			if frame == 45 and shot == "shop" and "--sell" in OS.get_cmdline_user_args():
+				main.shop.select_tab("sell")
 			if frame == 50:
 				var panel: ListPanel = main.shop if shot == "shop" else main.bench_ui
 				var rs: Array = panel.rows()
-				if rs.size() > 1:
+				if "--sell" in OS.get_cmdline_user_args():
+					panel.select("stone")
+					for i in 4:
+						panel.call("_step", 1)
+				elif rs.size() > 1:
 					panel.select(String(rs[1].id))
 			if frame == 70:
+				_save()
+		"chest":   # Gulth: the nearest surface-ruin / cave chest (--open: just opened, its coins popping out)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var best: WorldChest = null
+				var bd := 1e9
+				for n: Node in get_tree().get_nodes_in_group("world_chests"):
+					var wc := n as WorldChest
+					var dd: float = absf(wc.position.x - p.global_position.x) + (0.0 if String(wc.data.kind) == "ruin" else 4000.0)
+					if dd < bd:
+						bd = dd
+						best = wc
+				set_meta("chest", best)
+				print("[shot] chest %s at %s: %s" % [best.data.kind, best.cell, best.data.loot])
+				if "--touch" in OS.get_cmdline_user_args():
+					Settings.show_touch_controls = true
+					main.touch.visible = true
+				p.global_position = World.cell_center(best.cell + Vector2i(-2, 0)) + Vector2(0, 14)
+				p.facing = 1
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 40 and "--open" in OS.get_cmdline_user_args():
+				main.open_world_chest(get_meta("chest"))
+			if frame == (52 if "--open" in OS.get_cmdline_user_args() else 70):
 				_save()
 		"breach":   # east night raid: the 2-tile (64 px) door is broken and a Keywarden walks in (32 px grid)
 			var rd3: RaidDirector = main.raids

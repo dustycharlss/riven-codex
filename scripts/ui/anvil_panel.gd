@@ -23,4 +23,4 @@ func open_anvil() -> void:
 
 func header() -> String:
 	var inv: Dictionary = main.player.inventory
-	return "rime %d  resin %d  cutstone %d  ember %d  wood %d  coin %d" % [int(inv.get("rime_shard", 0)), int(inv.get("ember_resin", 0)), int(inv.get("cutstone", 0)), int(inv.get("ember_ore", 0)), int(inv.get("wood", 0)), int(inv.get("ash_coin", 0))]
+	return "rime %d  resin %d  cutstone %d  ember %d  wood %d  Gulth %d" % [int(inv.get("rime_shard", 0)), int(inv.get("ember_resin", 0)), int(inv.get("cutstone", 0)), int(inv.get("ember_ore", 0)), int(inv.get("wood", 0)), int(inv.get("ash_coin", 0))]

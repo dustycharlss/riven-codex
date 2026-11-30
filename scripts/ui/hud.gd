@@ -200,6 +200,7 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 	else:
 		for i in Pack.HOT:
 			out.append(hot_rect(i))
+		out.append(gulth_rect())
 	if hint_alpha() > 0.0:
 		out.append(line.call(Vector2(8, HINT_Y), HINT_1, true))
 		out.append(line.call(Vector2(8, HINT_Y + 10), HINT_2, true))
@@ -480,6 +481,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), Color("#8fd3ff"))
 	if not _pack_open():
 		_draw_hotbar()
+		_draw_gulth()
 	if saved_t > 0.0:
 		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
 	var ha := hint_alpha()
@@ -510,3 +512,15 @@ func _draw_hotbar() -> void:
 		if int(s.n) > 1:
 			var t := str(int(s.n))
 			_text(Vector2(r.end.x - 2.0 - _str_w(t), r.end.y - 3.0), t, 8, Color(0.95, 0.93, 0.88))
+
+## Gulth counter (11:41): a coin and the count, right of the hotbar (x 364, y 46-58), steady; clear of the touch menu
+## row (x >= 452, y <= 44) in both hands. The pack grid shows its own count while it is open.
+const GULTH_AT := Vector2(370, 52)
+func gulth_rect() -> Rect2:
+	return Rect2(GULTH_AT - Vector2(5, 6), Vector2(12 + _str_w(str(Gulth.count(player))) + 2, 12))
+
+func _draw_gulth() -> void:
+	draw_circle(GULTH_AT, 4.0, Color8(150, 112, 40))
+	draw_circle(GULTH_AT, 3.0, Gulth.COL)
+	draw_rect(Rect2(GULTH_AT + Vector2(-2, -2), Vector2(1, 1)), Gulth.GLINT)
+	_text(GULTH_AT + Vector2(7, 4), str(Gulth.count(player)), 8, Color(0.95, 0.9, 0.72))

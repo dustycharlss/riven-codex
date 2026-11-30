@@ -308,7 +308,7 @@
   "currency": "ash_coin",
   "buy": {
    "dirt": 1,
-   "wood": 2,
+   "wood": 3,
    "stone": 3,
    "cutstone": 6,
    "ember_ore": 12,
@@ -321,28 +321,28 @@
    "frost_lance": 40,
    "hex_needle": 34,
    "star_fall": 52,
-   "war_hymn": 48
+   "war_hymn": 48,
+   "ice": 6,
+   "rime_shard": 18,
+   "ember_resin": 18
   },
-  "sell_rate": 0.4,
+  "sell_rate": 0.33,
   "sell_round": "down",
   "sell_min_one_if_buy_ge": 3,
-  "sell_exceptions": {
-   "dirt": 0,
-   "wood": 0
-  },
   "no_sell": [
+   "cards",
    "cinder_snap",
+   "dirt",
+   "ember_fan",
+   "frost_lance",
    "gale_lift",
    "glass_bind",
-   "ember_fan",
-   "quicken",
-   "frost_lance",
    "hex_needle",
+   "quicken",
    "star_fall",
-   "war_hymn",
    "stone_door_kit",
-   "cards",
-   "uniques"
+   "uniques",
+   "war_hymn"
   ],
   "restock_s": 720,
   "restock_at": "dawn",
@@ -471,6 +471,18 @@
    260
   ],
   "row_h": 44,
-  "min_target_px": 40
+  "min_target_px": 40,
+  "currency_name": "Gulth",
+  "base": {
+   "dirt": 0,
+   "wood": 1,
+   "stone": 1,
+   "cutstone": 2,
+   "ember_ore": 4,
+   "ice": 2,
+   "rime_shard": 6,
+   "ember_resin": 6
+  },
+  "markup": 3
  }
 }

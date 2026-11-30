@@ -1,4 +1,4 @@
-## Ashpack Peddler shop (SLICE_GAPS §7.4): Buy / Sell tabs, ash_coin in the header, rows dim when unaffordable.
+## Ashpack Peddler shop (SLICE_GAPS §7.4): Buy / Sell tabs, Gulth in the header, rows dim when unaffordable.
 class_name ShopPanel
 extends ListPanel
 
@@ -28,7 +28,7 @@ func coin_count() -> int:
 	return coins()
 
 func header() -> String:
-	return "ash_coin: %d" % coins()
+	return "%s: %d" % [Gulth.NAME, coins()]
 
 func rows() -> Array:
 	var out: Array = []
@@ -42,7 +42,7 @@ func rows() -> Array:
 			var n := int(stock[k])
 			var pr := Shop.buy_price(k)
 			var known: bool = (k in Shop.PAGES and Unlocks.knows(main, k)) or (Shop.is_recipe(k) and main.player.character.gear_recipes.has(k.trim_prefix("recipe_")))
-			out.append({"id": k, "name": Shop.display_name(k), "info": "known" if known else (Gear.stat_line(k.trim_prefix("recipe_")) if Shop.is_recipe(k) and n > 0 else "x%d" % n), "icon_id": k.trim_prefix("recipe_"), "price": "%d c" % pr,
+			out.append({"id": k, "name": Shop.display_name(k), "info": "known" if known else (Gear.stat_line(k.trim_prefix("recipe_")) if Shop.is_recipe(k) and n > 0 else "x%d" % n), "icon_id": k.trim_prefix("recipe_"), "price": "%d G" % pr,
 				"enabled": n > 0 and coins() >= pr and not known, "color": _col(k)})
 	else:
 		var inv: Dictionary = main.player.inventory
@@ -52,7 +52,7 @@ func rows() -> Array:
 			var sp := Shop.sell_price(k)
 			if k == "ash_coin" or sp < 0:
 				continue
-			out.append({"id": k, "name": Shop.display_name(k), "info": "carry %d" % int(inv[k]), "price": "%d c" % sp,
+			out.append({"id": k, "name": Shop.display_name(k), "info": "carry %d  ·  sells %d G each" % [int(inv[k]), sp], "price": "%d G" % sp,
 				"enabled": sp > 0 and int(inv[k]) > 0, "color": _col(k)})
 	return out
 

@@ -1,5 +1,7 @@
-## Ashpack Peddler economy (SLICE_GAPS §7). Currency ash_coin. One price list; sell = 40% of buy (floor), min 1 if
-## buy >= 3; dirt / wood sell for 0; pages and the stone door kit can't be sold. Stock per world tier, rolled at
+## Ashpack Peddler economy (SLICE_GAPS §7). Currency: Gulth (item id ash_coin, see Gulth). Gulth pass (11:41): the
+## Peddler BUYS at a base price (shop.base: wood 1, stone 1, cutstone 2, ember ore 4, ice 2, rime / resin 6; dirt 0 =
+## won't buy) and SELLS at about 3x that (shop.markup). Anything else he stocks sells back at a third of his price
+## (floor); pages, kits, cards and uniques can't be sold. Stock per world tier, rolled at
 ## world creation and raised to a fresh roll at each dawn. Shelves live in World.shop_state (world save).
 class_name Shop
 extends RefCounted
@@ -21,16 +23,15 @@ static func buy_price(item: String) -> int:
 static func sell_price(item: String) -> int:
 	if is_recipe(item) or item in cfg().get("no_sell", []) or item.begins_with("card_") or RaidDirector.is_unique(item):
 		return -1
-	var ex: Dictionary = cfg().get("sell_exceptions", {})
-	if ex.has(item):
-		return int(ex[item])
+	var base: Dictionary = cfg().get("base", {})
+	if base.has(item):
+		return int(base[item]) if int(base[item]) > 0 else -1
+	if item == Gulth.ID:
+		return -1
 	var b := buy_price(item)
 	if b < 0:
 		return -1
-	var raw := int(floor(b * float(cfg().get("sell_rate", 0.4))))
-	if raw == 0 and b >= int(cfg().get("sell_min_one_if_buy_ge", 3)):
-		return 1
-	return raw
+	return int(floor(b / float(cfg().get("markup", 3))))
 
 static func display_name(item: String) -> String:
 	if item in PAGES:
@@ -39,6 +40,8 @@ static func display_name(item: String) -> String:
 		return "Stone door kit"
 	if is_recipe(item) or Gear.is_gear(item) or item in Gear.MATERIALS:
 		return Gear.name_of(item)
+	if item == Gulth.ID:
+		return Gulth.NAME
 	return item.capitalize()
 
 static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData) -> Dictionary:
@@ -101,7 +104,7 @@ static func buy(main: Node, key: String, item: String, qty: int) -> String:
 			return "Already known"
 	var cost := price * qty
 	if int(p.inventory.get("ash_coin", 0)) < cost:
-		return "Need %d ash_coin" % cost
+		return "Need %d %s" % [cost, Gulth.NAME]
 	p.inventory["ash_coin"] = int(p.inventory["ash_coin"]) - cost
 	stock[item] = int(stock[item]) - qty
 	if item in PAGES:

@@ -22,7 +22,7 @@ static func name_of(id: String) -> String:
 static func cost_text(r: Dictionary) -> String:
 	var parts: Array = []
 	for k: String in (r.get("craft", {}) as Dictionary).keys():
-		parts.append("%d %s" % [int(r.craft[k]), k])
+		parts.append("%d %s" % [int(r.craft[k]), Gulth.label(k)])
 	var y := yield_of(String(r.get("id", "")))
 	return ", ".join(parts) + (" → %d" % y if y > 1 else "")
 
@@ -49,7 +49,7 @@ static func why_not(main: Node, id: String, qty := 1) -> String:
 	var inv: Dictionary = main.player.inventory
 	for k: String in (r.get("craft", {}) as Dictionary).keys():
 		if int(inv.get(k, 0)) < int(r.craft[k]) * qty:
-			return "Need %d %s" % [int(r.craft[k]) * qty, k]
+			return "Need %d %s" % [int(r.craft[k]) * qty, Gulth.label(k)]
 	return ""
 
 static func craft(main: Node, id: String, qty := 1) -> String:

@@ -163,6 +163,13 @@ func biome_name_at(p: Vector2) -> String:
 var raid_state: Dictionary = {}
 var clock_s := -1.0                # WorldClock time (-1 = new world, clock picks its default)
 var built: Dictionary = {}         # cells the player placed (walls a raid may breach under the 8 s sealed-path rule)
+var opened_chests: Dictionary = {}   # "x,y" -> true: worldgen chests already opened (each opens once per world)
+func set_opened_chests(keys: Variant) -> void:
+	opened_chests = {}
+	if keys is Array:
+		for k: Variant in keys:
+			opened_chests[String(k)] = true
+
 var shop_state: Dictionary = {}    # Peddler stock per trader camp + restock bookkeeping   # RaidDirector.to_dict(): saved under "raids" in the world file
 var arena_tiles: Dictionary = {}   # cell -> original id
 var holes: Dictionary = {}         # raid wall holes: cell -> {"mat": "plank"|"stone", "role": "top"|"bottom"} (AIR, drawn as Squid's hole cells)

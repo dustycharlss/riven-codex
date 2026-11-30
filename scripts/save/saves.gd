@@ -197,6 +197,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"raids": extra.get("raids", w.raid_state if not w.raid_state.is_empty() else {"enabled": w.gen.settings.raids_enabled(), "next_raid_in_s": (900.0 / w.gen.settings.raid_frequency) if w.gen.settings.raids_enabled() else -1.0}),
 		"clock_s": w.clock_s,                     # day / night clock (SLICE_GAPS §3)
 		"shop": w.shop_state,
+		"chests_opened": w.opened_chests.keys(),
 		"housing_pending": w.housing_pending.duplicate(true),
 		"back_walls": w.back_walls.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.back_walls[c])]),   # own layer
 		"built": w.built.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),   # player-placed cells (raid sealed-path rule)                     # Peddler shelves (SLICE_GAPS §7)
@@ -296,6 +297,7 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	w.raid_state = (d.get("raids", {}) as Dictionary).duplicate(true)
 	w.clock_s = float(d.get("clock_s", -1.0))
 	w.shop_state = (d.get("shop", {}) as Dictionary).duplicate(true)
+	w.set_opened_chests(d.get("chests_opened", []))
 	w.built = {}
 	for bc: Array in d.get("built", []):
 		w.built[Vector2i(int(bc[0]), int(bc[1]))] = true

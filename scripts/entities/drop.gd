@@ -40,7 +40,8 @@ func _physics_process(delta: float) -> void:
 		global_position = nx
 	if age > 120.0:
 		queue_free()
-	queue_redraw()
+	if item != Gulth.ID:
+		queue_redraw()   # coins never change how they look: drawn once
 
 func _draw() -> void:
 	var col := Color("#8a6a4a")
@@ -52,6 +53,11 @@ func _draw() -> void:
 		"ash_coin": col = Color("#f2d16b")
 		"rime_shard": col = Color("#bfe6f6")
 		"ember_resin": col = Color("#e8803a")
+	if item == Gulth.ID:   # a Gulth coin: a steady 6 px disc, darker rim, one fixed glint pixel (no bob, no blink)
+		draw_circle(Vector2.ZERO, 3.5, Color8(150, 112, 40))
+		draw_circle(Vector2.ZERO, 2.6, Gulth.COL)
+		draw_rect(Rect2(-2, -2, 1, 1), Gulth.GLINT)
+		return
 	var bob := sin(age * 4.0) * 1.0
 	draw_rect(Rect2(-3, -3 + bob, 6, 6), col)
 	draw_rect(Rect2(-3, -3 + bob, 6, 6), col.lightened(0.4), false, 1.0)

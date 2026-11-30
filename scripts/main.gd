@@ -254,6 +254,7 @@ func _after_world_ready(ms: int) -> void:
 	hud.seed_text = "%d · %s" % [st.seed_value, WorldSettings.TIER_NAMES[st.tier]]
 	if auto_spawn:
 		spawn_enemy_at(world.gen.spawn_cell.x + 7)
+	spawn_world_chests()
 	for stc in world.gen.structures:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
@@ -300,6 +301,8 @@ func inspect_room() -> String:
 func can_interact() -> bool:
 	if player == null:
 		return false
+	if chest_near() != null:
+		return true
 	if raids and raids._piece_near(player) != null:
 		return true
 	for t: Node in get_tree().get_nodes_in_group("traders"):
@@ -483,6 +486,10 @@ func _physics_process(delta: float) -> void:
 			spawn_float(why_b, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
 	if Input.is_action_just_pressed("inspect_room") and not player.input_locked:
 		inspect_room()
+	if Input.is_action_just_pressed("interact") and not player.input_locked:
+		var wc := chest_near()
+		if wc:
+			open_world_chest(wc)
 	if Input.is_action_just_pressed("inventory") and not player.input_locked:
 		open_inventory()
 	if Input.is_action_just_pressed("hand_craft") and not player.input_locked:
@@ -690,3 +697,65 @@ static func pick_kind(biome_idx: int, roll: float) -> String:
 		if roll <= acc:
 			return String(k)
 	return "cinderhide"
+
+
+# --- Gulth chests (WorldGen.chests, 11:41) ----------------------------------------------------------------------
+func spawn_world_chests() -> void:
+	for n: Node in get_tree().get_nodes_in_group("world_chests"):
+		n.remove_from_group("world_chests")
+		n.queue_free()
+	for c: Dictionary in world.gen.chests:
+		var wc := WorldChest.new()
+		wc.cell = c.cell
+		wc.data = c
+		wc.opened = world.opened_chests.has(WorldChest.key_of(c.cell))
+		world.add_child(wc)
+
+## The closed chest the hero stands by (within 40 px), or null.
+func chest_near() -> WorldChest:
+	if player == null:
+		return null
+	for n: Node in get_tree().get_nodes_in_group("world_chests"):
+		var wc := n as WorldChest
+		if wc and not wc.opened and wc.rect().grow(40.0).has_point(player.global_position):
+			return wc
+	return null
+
+## Open once per world: the Gulth pops out as coins (the magnet pulls them in), materials as drops; a recipe you
+## don't know is learned (known: +15 Gulth instead); a card page you don't have is added (have it: +15 Gulth).
+func open_world_chest(wc: WorldChest) -> Dictionary:
+	if wc.opened:
+		return {}
+	var k := WorldChest.key_of(wc.cell)
+	world.opened_chests[k] = true
+	wc.set_opened(true)
+	var loot: Dictionary = wc.data.get("loot", {})
+	var at := wc.rect().get_center() + Vector2(0, -8)
+	var g := int(loot.get("gulth", 0))
+	var got := {"gulth": g, "items": (loot.get("items", {}) as Dictionary).duplicate(), "recipe": "", "card": ""}
+	var r := String(loot.get("recipe", ""))
+	if r != "":
+		if player.character and not player.character.gear_recipes.has(r):
+			player.character.gear_recipes.append(r)
+			got.recipe = r
+		else:
+			got.gulth = int(got.gulth) + 15
+	var cd := String(loot.get("card", ""))
+	if cd != "":
+		if not Unlocks.knows(self, cd):
+			Unlocks.grant_card(self, cd)
+			got.card = cd
+		else:
+			got.gulth = int(got.gulth) + 15
+	world.spawn_drop(Gulth.ID, at, int(got.gulth))
+	for it: String in got.items:
+		world.spawn_drop(it, at, int(got.items[it]))
+	if Sfx.play("chest_open") < 0:
+		Sfx.play("ui_click")
+	var line := "%d %s" % [int(got.gulth), Gulth.NAME]
+	if got.recipe != "":
+		line += " · recipe: %s" % Gear.name_of(String(got.recipe))
+	if got.card != "":
+		line += " · page: %s" % Shop.display_name(String(got.card))
+	spawn_float(line, Color8(242, 209, 107), player.global_position + Vector2(0, -34))
+	return got

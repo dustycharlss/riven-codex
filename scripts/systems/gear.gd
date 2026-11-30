@@ -162,7 +162,7 @@ static func cost_text(id: String) -> String:
 	var parts: Array = []
 	var c: Dictionary = def(id).get("craft", {})
 	for k: String in c:
-		parts.append("%d %s" % [int(c[k]), k])
+		parts.append("%d %s" % [int(c[k]), Gulth.label(k)])
 	return ", ".join(parts)
 
 ## "" if `id` can be made at station `st` now, else why not.
@@ -182,7 +182,7 @@ static func why_not(main: Node, id: String, st: String) -> String:
 	var c: Dictionary = def(id).get("craft", {})
 	for k: String in c:
 		if int(p.inventory.get(k, 0)) < int(c[k]):
-			return "Need %d %s" % [int(c[k]), k]
+			return "Need %d %s" % [int(c[k]), Gulth.label(k)]
 	return ""
 
 static func craft(main: Node, id: String, st: String) -> String:

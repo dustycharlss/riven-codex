@@ -47,6 +47,7 @@ var compass_btn: Button       # the Pathfinder Compass arrow (home / new biome /
 var _info: Label
 var _craft_lbl: Label
 var _page_lbl: Label
+var gulth_lbl: Label           # "Gulth 143": the purse, steady, bottom right of the plate
 var _bg: Panel
 var _press_i := -1
 var _press_t := 0.0
@@ -122,7 +123,10 @@ func _ready() -> void:
 	compass_btn.tooltip_text = "Pathfinder Compass arrow: home / new biome / off"
 	_page_lbl = _label(Vector2(CRAFT_X + 92, 226), 8, Color(0.85, 0.82, 0.76))
 	_info = _label(INFO.position, 8, Color(0.95, 0.88, 0.74))
-	_info.size = INFO.size
+	_info.size = INFO.size - Vector2(96, 0)
+	gulth_lbl = _label(Vector2(INFO.end.x - 92, INFO.position.y), 9, Color8(242, 209, 107))
+	gulth_lbl.size = Vector2(92, 14)
+	gulth_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_info.clip_text = true
 
@@ -338,6 +342,8 @@ func accept_event_on(c: Control) -> void:
 
 # --- moves -----------------------------------------------------------------------------------------------------
 func _name(id: String) -> String:
+	if id == Gulth.ID:
+		return Gulth.NAME
 	if Gear.is_gear(id) or id in Gear.MATERIALS:
 		return Gear.name_of(id)
 	return Bench.name_of(id) if not Bench.recipe(id).is_empty() else id.replace("_", " ").capitalize()
@@ -667,3 +673,4 @@ func refresh() -> void:
 	down_btn.disabled = craft_page >= pages - 1
 	var hint := "Tap a stack, then a slot (place / swap) · hold or Split = half · double-tap gear to wear" if Settings.show_touch_controls else "Click a stack, then a slot · Shift+click quick move · right-click half · double-click gear to wear"
 	_info.text = msg if msg != "" else hint
+	gulth_lbl.text = "%s %d" % [Gulth.NAME, Gulth.count(p)]

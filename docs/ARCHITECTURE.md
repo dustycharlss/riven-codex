@@ -403,6 +403,18 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   stations in reach (hand; bench / anvil within 4 tiles) can make now. Tap pick / place / merge / swap, long-press
   (0.45 s) / Split / right-click = half, double-tap or Shift+click gear = wear (the replaced piece takes its slot),
   Shift+click = hotbar <-> backpack. Touches are handled as presses; Godot's emulated mouse copies are skipped.
+- **Gulth** (`Gulth`, user / Chaz 11:41): the gold currency. Shown as Gulth everywhere; the item id stays `ash_coin`
+  so saves, recipes and stock load 1:1. Every enemy drops it by toughness (small 2-5, Keywarden / Glasschoir 8-15,
+  Embercantor 60-80) as steady coin drops (one fixed glint pixel, no bob, drawn once) the magnet pulls in. HUD
+  counter right of the hotbar (x 365, y 46); the pack shows "Gulth N". Peddler: buys at `shop.base` (wood 1, stone 1,
+  cutstone 2, ember ore 4, ice 2, rime / resin 6; dirt won't sell), sells at `shop.markup` 3x; trader recipes 50-80
+  (Raidbell recipe + craft = 68 Gulth = 3.0 settled raids at 22.5 each, tested).
+- **Chests** (`WorldGen.chests`, gen v8 = `CHEST_VERSION`): a read-only post-pass on its own stream, ~1 per 60-80
+  columns (surface ruin floor or cave floor) + a 40 % deep-cave extra per stretch; never near spawn / house / nave /
+  camps or in water. Loot rolled at gen from the seed (15-45 Gulth, deep 40-60; biome material; recipe 12 % / 25 %
+  deep, card page 10 % / 15 % deep; known ones turn into +15 Gulth). `WorldChest` nodes, E / touch USE opens once
+  (`World.opened_chests`, saved as `chests_opened`). v7 and older worlds keep their terrain and get no chests (the
+  whole map is generated at creation, so there are no ungenerated chunks to add them to).
 - **Doll overlays** (`PaperDoll.set_gear`): Squid's wearables batch in `assets/player/layers/{boots,cape_back,cape_front,pack,headwear}/<id>`
   (same rig, frames, pivots, body types); boots / cape replace the creator piece while worn, pack goes after top,
   headwear after hair; item palettes `assets/player/palettes/gear`; _e masks get a steady unshaded twin.

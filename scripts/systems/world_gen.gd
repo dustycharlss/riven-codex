@@ -3,8 +3,9 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 7   # 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 8   # 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
 const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
+const CHEST_VERSION := 8    # first gen_version with worldgen chests (older worlds keep their terrain and get none)
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
@@ -32,6 +33,7 @@ var ice_pass := true
 var pool := {}                      # Vector2i -> "top" | "body" | "sheet_e" | "sheet_w" | "water_top" | "water_body"
 var pool_join := {}                 # cave wall cell beside a pool row -> "l" | "l_low" | "r" | "r_low"
 var frost_props := {}               # air cell -> "icicles_small" | "icicles_large" | "shrub" | "rime_rock" (decor, passable)                # tests: false = the same world without the ice post-pass                # what the ice post-pass placed (tests / shots)
+var chests: Array = []              # [{"cell", "kind": ruin|cave|deep, "biome", "loot": {gulth, items, recipe, card}}]
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
 const NAVE_CLEAR := 12
@@ -87,6 +89,9 @@ func generate_with(st: WorldSettings) -> void:
 		_prune_canopies()               # structures cleared their lots: drop crowns left over them / cut off from a trunk
 	if ice_pass:
 		_place_ice(_rng("ice"))           # post-pass, own stream: adds ice only, never reshuffles the terrain above
+	chests.clear()
+	if settings.gen_version >= CHEST_VERSION:
+		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
 
 func _rng(stream: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -893,3 +898,95 @@ func checksum() -> String:
 
 func biome_at(x: int) -> int:
 	return biome[clampi(x, 0, width - 1)]
+
+
+# --- Gulth chests (11:41) ---------------------------------------------------------------------------------------
+## About one chest per 60-80 columns (a surface ruin floor when the stretch has a ruin and the coin says so, else a
+## cave floor), plus a rarer deep-cave chest (40 % of stretches, the bottom third). Never near the starter house, the
+## nave, a trader camp or the spawn; never in water. Contents are rolled here from the seed, so a seed always hides the
+## same chests with the same loot; each opens once per world (World.opened_chests).
+const CHEST_FLOOR := [DIRT, ASH_GRASS, STONE, CUTSTONE, EMBER_ORE, ICE, BEDROCK, PLANK, ASH_SOIL]
+func _place_chests(rng: RandomNumberGenerator) -> void:
+	var avoid: Array = [[spawn_cell.x, 10]]
+	for st: Dictionary in structures:
+		var t := String(st.type)
+		if t in ["house", "nave", "trader_camp"]:
+			avoid.append([int((st.cell as Vector2i).x), {"house": 10, "nave": 22, "trader_camp": 8}[t]])
+	var x := rng.randi_range(8, 24)
+	while x < width - 8:
+		var x1 := mini(x + rng.randi_range(60, 80), width - 8)
+		var c := Vector2i(-1, -1)
+		var kind := "cave"
+		var ruins: Array = structures.filter(func(s): return String(s.type) == "ruin" and int(s.center_x) >= x and int(s.center_x) < x1)
+		if not ruins.is_empty() and rng.randf() < 0.6:
+			c = _ruin_floor(rng, int(ruins[rng.randi_range(0, ruins.size() - 1)].center_x), avoid)
+			kind = "ruin"
+		if c.x < 0:
+			c = _cave_floor(rng, x, x1, false, avoid)
+			kind = "cave"
+		if c.x >= 0:
+			_add_chest(c, kind)
+		if rng.randf() < 0.4:
+			var dc := _cave_floor(rng, x, x1, true, avoid)
+			if dc.x >= 0:
+				_add_chest(dc, "deep")
+		x = x1
+
+func _chest_ok(c: Vector2i, avoid: Array) -> bool:
+	if c.x < 2 or c.x >= width - 2 or c.y < 3 or c.y >= height - 2:
+		return false
+	for a: Array in avoid:
+		if absi(c.x - int(a[0])) < int(a[1]):
+			return false
+	for ch: Dictionary in chests:
+		if (ch.cell as Vector2i).distance_to(c) < 12.0:
+			return false
+	return get_t(c.x, c.y) == AIR and get_t(c.x, c.y - 1) == AIR and int(get_t(c.x, c.y + 1)) in CHEST_FLOOR \
+		and not pool.has(c) and not pool.has(c + Vector2i(0, 1))
+
+func _ruin_floor(rng: RandomNumberGenerator, cx: int, avoid: Array) -> Vector2i:
+	for i in 8:
+		var x := cx + rng.randi_range(-3, 3)
+		for y in range(2, height - 2):
+			if get_t(x, y) != AIR and get_t(x, y) != LEAVES and get_t(x, y) != TRUNK:
+				var c := Vector2i(x, y - 1)
+				if _chest_ok(c, avoid):
+					return c
+				break
+	return Vector2i(-1, -1)
+
+func _cave_floor(rng: RandomNumberGenerator, x0: int, x1: int, deep: bool, avoid: Array) -> Vector2i:
+	for i in 60:
+		var x := rng.randi_range(x0, x1 - 1)
+		var top := int(height * 0.7) if deep else surface[x] + 6
+		var bot := height - 4 if deep else int(height * 0.68)
+		if bot <= top:
+			continue
+		var y := rng.randi_range(top, bot)
+		if get_t(x, y) != AIR:
+			continue
+		while y < height - 2 and get_t(x, y + 1) == AIR:
+			y += 1
+		var c := Vector2i(x, y)
+		if (deep or y > surface[x] + 4) and _chest_ok(c, avoid):
+			return c
+	return Vector2i(-1, -1)
+
+func _add_chest(c: Vector2i, kind: String) -> void:
+	var b := "frost" if frost.size() > c.x and frost[c.x] == 1 else String(BIOME_NAMES[biome[c.x]]).to_lower()
+	var lr := RandomNumberGenerator.new()
+	lr.seed = _sseed("chest_loot") + c.x * 7919 + c.y * 104729
+	var deep := kind == "deep"
+	var loot := {"gulth": lr.randi_range(40, 60) if deep else lr.randi_range(15, 45), "items": {}, "recipe": "", "card": ""}
+	if lr.randf() < (0.7 if deep else 0.5):
+		var mat: String = {"frost": "rime_shard", "ashwood": "ember_resin", "cutstone": "cutstone"}.get(b, "ember_ore")
+		loot.items[mat] = lr.randi_range(2, 4) if mat != "cutstone" else lr.randi_range(4, 8)
+		if lr.randf() < 0.5:
+			loot.items["ember_ore"] = int(loot.items.get("ember_ore", 0)) + lr.randi_range(1, 3)
+	var roll := lr.randf()
+	var pool_r := Gear.trader_pool()
+	if roll < (0.25 if deep else 0.12) and not pool_r.is_empty():
+		loot.recipe = String(pool_r[lr.randi_range(0, pool_r.size() - 1)])
+	elif roll < (0.40 if deep else 0.22):
+		loot.card = String(Shop.PAGES[lr.randi_range(0, Shop.PAGES.size() - 1)])
+	chests.append({"cell": c, "kind": kind, "biome": b, "loot": loot})

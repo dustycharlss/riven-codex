@@ -31,7 +31,7 @@ func open_hand() -> String:
 
 func header() -> String:
 	var inv: Dictionary = main.player.inventory
-	return "wood %d  stone %d  cutstone %d  ember %d  dirt %d  coin %d" % [int(inv.get("wood", 0)), int(inv.get("stone", 0)), int(inv.get("cutstone", 0)), int(inv.get("ember_ore", 0)), int(inv.get("dirt", 0)), int(inv.get("ash_coin", 0))]
+	return "wood %d  stone %d  cutstone %d  ember %d  dirt %d  Gulth %d" % [int(inv.get("wood", 0)), int(inv.get("stone", 0)), int(inv.get("cutstone", 0)), int(inv.get("ember_ore", 0)), int(inv.get("dirt", 0)), int(inv.get("ash_coin", 0))]
 
 ## Which gear station this panel is (Gear.recipes_at): the hand menu, the bench, or the Tinker's Anvil.
 func gear_station() -> String:

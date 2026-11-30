@@ -3,12 +3,12 @@
   "trinket_slots": 2,
   "trinket_slots_after_boss": 3,
   "recipe_price": {
-    "pathfinder_compass": 28,
-    "raidbell": 24,
-    "scribes_clasp": 40,
-    "kindling_band": 34,
-    "bramble_brooch": 30,
-    "steadyhand_locket": 36
+    "raidbell": 50,
+    "pathfinder_compass": 56,
+    "bramble_brooch": 60,
+    "kindling_band": 66,
+    "steadyhand_locket": 70,
+    "scribes_clasp": 80
   },
   "items": {
     "cinderstep_boots": {

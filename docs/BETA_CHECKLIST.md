@@ -89,3 +89,9 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Tap pick / place / swap, long-press / Split half, double-tap quick-equip; desktop click / Shift+click / right-click
 - [x] Stacks 999 (gear 1); full grid leaves drops; old saves fill the grid in order; layout saves as is
 - [x] Fall damage toggle (Comfort, on by default); Keeper's Satchel 15 % seeded bonus drop; 1x1 Tinker's Anvil
+
+## Gulth (user / Chaz 2026-11-30 11:41)
+- [x] Gulth replaces ash_coin on screen (id kept: saves 1:1); HUD counter by the hotbar; stacks in the grid
+- [x] Enemy drops by toughness as steady coins; Peddler buys at base, sells ~3x; recipes rebalanced (3.0 raids)
+- [x] Seeded worldgen chests (ruins, caves, deep caves; Frost / Ashwood / Cutstone), open once per world, v8 worlds only
+- [ ] Squid's Gulth coin, biome chests (closed / open x 2) and Sell tab icon: placeholders in use until they land
