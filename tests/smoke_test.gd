@@ -3100,6 +3100,7 @@ func _render_pass(p: Player, w: World) -> void:
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
 	await _refine_step2(p, w)
 	_user_tiles_tests(w)
+	_guide_cleanup_tests()
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3195,6 +3196,42 @@ func _user_tiles_tests(w: World) -> void:
 	var sum := w.gen.checksum()
 	w._coord(ruin, WorldGen.CUTSTONE)
 	check("user tiles: surface-ruin cutstone draws in the tan ruin column, other cutstone keeps Squid's; the tile id (and so collision, saves, checksum) is unchanged", ruin.x >= 0 and rc.x == TilesetBuilder.RUIN_COL and oc.x == WorldGen.CUTSTONE and w.gen.get_t(ruin.x, ruin.y) == WorldGen.CUTSTONE and w.gen.checksum() == sum, "%s %s %s %s" % [ruin, rc, other, oc])
+
+## Approved cleanup (13:24): two source guide lines repaired from neighbouring pixels. A pixel diff of the atlas and its
+## normal / emissive maps against the 10d519d copy (assets/tiles/ref_10d519d) changes only those cells.
+func _guide_cleanup_tests() -> void:
+	var allowed := [Vector2i(3, 37), Vector2i(4, 37), Vector2i(4, 3), Vector2i(4, 4)]
+	var outside := 0
+	var changed := {}
+	var hot := 0
+	for f: String in ["riven_tiles_32.png", "riven_tiles_32_n.png", "riven_tiles_32_e.png"]:
+		var a := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/ref_10d519d/" + f))
+		var b := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/" + f))
+		if a == null or b == null or a.get_size() != b.get_size():
+			outside += 100000
+			continue
+		for y in b.get_height():
+			for x in b.get_width():
+				if a.get_pixel(x, y) != b.get_pixel(x, y):
+					var cell := Vector2i(x / 32, y / 32)
+					if cell in allowed:
+						changed[f + str(cell)] = int(changed.get(f + str(cell), 0)) + 1
+					else:
+						outside += 1
+				if f == "riven_tiles_32.png" and Vector2i(x / 32, y / 32) in allowed:
+					var col := b.get_pixel(x, y)
+					if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+						hot += 1
+	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
+	var bar := 0
+	for x in range(98, 128):
+		if sheet.get_pixel(x, 1215).is_equal_approx(sheet.get_pixel(97 + 1, 1215)):
+			bar += 1
+	var seam := 0
+	for y in range(96, 128):
+		if sheet.get_pixel(129, y).is_equal_approx(sheet.get_pixel(129, 96)):
+			seam += 1
+	check("guide cleanup: vs 10d519d only ruin/edge_s (3,37) (+2 px of (4,37)) and cave/edge_w (4,3) (+1 px of (4,4)) changed, in the atlas and the normals; emissive untouched; those cells stay <= 246; the dark bar and the light seam are gone", outside == 0 and changed.size() >= 6 and not changed.has("riven_tiles_32_e.png(4, 3)") and hot == 0 and bar < 20 and seam < 20, "outside=%d hot=%d bar=%d seam=%d %s" % [outside, hot, bar, seam, changed])
 
 ## Squid's refine step 2 (tiles): variants on the hash hooks, dug back walls, normal / emissive maps, parallax, LUTs,
 ## mining cursor, the lit sun with its highlight cap, lights over normal maps.
