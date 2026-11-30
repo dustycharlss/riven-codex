@@ -20,8 +20,8 @@ const FAST_FALL_MULT := 1.7
 const MAX_FALL := 430.0
 const JUMP_VELOCITY := -360.0      # 32 px port: apex ~68 px so a full jump clears 2 tiles (was -335, apex 59)
 const JUMP_CUT := 0.45           # variable jump: release early -> short hop
-const COYOTE_TIME := 0.12
-const JUMP_BUFFER := 0.10
+const COYOTE_TIME := 6.0 / 60.0   # 6 frames (Chaz)
+const JUMP_BUFFER := 6.0 / 60.0   # 6 frames (Chaz)
 # --- defense ---
 const DODGE_TIME := 0.22
 const DODGE_SPEED := 270.0
@@ -269,7 +269,16 @@ func _move(dir: float, delta: float, control: float) -> void:
 	var accel := ACCEL_GROUND if is_on_floor() else ACCEL_AIR
 	if dir == 0.0 or control == 0.0:
 		accel = FRICTION if is_on_floor() else ACCEL_AIR * 0.5
+	if is_on_floor():
+		accel *= floor_friction()   # ice (Squid's tile json: friction 0.15): slow to start and to stop
 	velocity.x = move_toward(velocity.x, target, accel * delta)
+
+## Friction of the tile under the feet (blocks.json "friction", default 1).
+func floor_friction() -> float:
+	if world == null:
+		return 1.0
+	var c := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 + 2.0))
+	return float(GameData.block(world.get_tile(c)).get("friction", 1.0))
 
 func _try_jump() -> void:
 	if jump_buffer > 0.0 and coyote > 0.0:

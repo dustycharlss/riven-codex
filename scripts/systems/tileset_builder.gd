@@ -1,7 +1,7 @@
 ## Builds the runtime TileSet from Squid's 32 px atlases (assets/tiles/riven_tiles_32.png for terrain,
 ## assets/house/house_32.png for plank walls). Each block id in data/blocks.json owns atlas column `id`;
-## rows are variants: 0 = fill A, 1 = fill B, 2 = top exposed (grass cap / stone lip / plank top).
-## Ids without 32 px art yet (leaves, ice) are painted procedurally at 32 px.
+## rows are variants: 0 = fill A, 1 = fill B, 2 = top exposed (grass cap / stone lip / leaf / ice top);
+## trunk only: 3 = base, 4 = crown (inside leaves), 5 = snag (no leaves touching). All ids use Squid's art now.
 class_name TilesetBuilder
 extends RefCounted
 
@@ -9,7 +9,7 @@ const T := 32
 const BACKWALL_EARTH := 12
 const BACKWALL_STONE := 13
 const ATLAS_COUNT := 14
-const VARIANTS := 3
+const VARIANTS := 6
 const TERRAIN := "res://assets/tiles/riven_tiles_32.png"
 const HOUSE := "res://assets/house/house_32.png"
 ## id -> [fill A, fill B, top] as [sheet, col, row] (sheet "t" terrain / "h" house); null = procedural.
@@ -18,15 +18,17 @@ const MAP := {
 	2: [["t", 2, 0], ["t", 2, 0], ["t", 2, 0]],      # ash grass: forest edge_n (grass cap)
 	3: [["t", 0, 3], ["t", 1, 3], ["t", 2, 3]],      # stone: cave fill / cave lip
 	4: [["t", 7, 6], ["t", 7, 6], ["t", 7, 6]],      # cutstone: block/cut_plain
-	5: [["t", 2, 7], ["t", 2, 7], ["t", 2, 7]],      # trunk (non-solid): bg/forest_bark
+	5: [["t", 1, 10], ["t", 2, 10], ["t", 3, 10], ["t", 0, 10], ["t", 5, 10], ["t", 4, 10]],   # trunk: mid_a, mid_b, top, base, crown, snag
+	6: [["t", 0, 14], ["t", 1, 14], ["t", 2, 14]],   # leaves (passable): fill_a, fill_b, edge_n
+	9: [["t", 0, 17], ["t", 1, 17], ["t", 2, 17]],   # ice: fill_a, fill_b, edge_n
 	7: [["t", 0, 6], ["t", 1, 6], ["t", 0, 6]],      # ember ore
 	8: [["t", 0, 3], ["t", 1, 3], ["t", 0, 3]],      # bedrock: cave fill, darkened below
 	10: [["h", 0, 0], ["h", 1, 0], ["h", 2, 0]],     # plank: house wall set
-	11: [["t", 1, 0], ["t", 0, 0], ["t", 1, 0]],     # ash soil
+	11: [["t", 0, 11], ["t", 1, 11], ["t", 2, 11]],  # ash soil: fill_a, fill_b, edge_n
 	12: [["t", 1, 7], ["t", 0, 7], ["t", 1, 7]],     # back wall earth: bg/forest_soil
 	13: [["t", 4, 7], ["t", 5, 7], ["t", 4, 7]],     # back wall stone: bg/cave_rock
 }
-const HAS_TOP := [2, 3, 10]   # ids whose row 2 differs (only used when the cell above is open)
+const HAS_TOP := [2, 3, 6, 9, 10, 11]   # ids whose row 2 differs (only used when the cell above is open)
 
 static func build() -> TileSet:
 	var tex := ImageTexture.create_from_image(atlas_image())
@@ -74,6 +76,7 @@ const SRC_STONE := 2
 ## Wall-piece names in Squid's order; N1 E2 S4 W8 side mask -> piece (stone/README.md).
 const MASK_PIECE := {15: "fill_a", 14: "edge_n", 11: "edge_s", 7: "edge_w", 13: "edge_e", 6: "outer_nw", 12: "outer_ne",
 	3: "outer_sw", 9: "outer_se", 4: "col_top", 5: "col_mid", 1: "col_bot", 2: "row_l", 10: "row_mid", 8: "row_r", 0: "single"}
+const FRAME := {6: "frame_nw", 12: "frame_ne", 3: "frame_sw", 9: "frame_se"}
 static var _info: Dictionary = {}
 
 ## {png, pieces: name -> coord, lintel, hole: {top: {mask: coord}, bottom: {...}}, solid: [coords], holes: [coords], back: name -> coord}
@@ -110,9 +113,12 @@ static func wall_info(sid: int) -> Dictionary:
 	return out
 
 ## Wall piece for a side mask (diagonals ignored: 15 alternates fill_a / fill_b by cell).
-static func wall_piece(sid: int, mask: int, cell: Vector2i) -> Vector2i:
+## `open_diag`: for corner masks the inner diagonal is not wall (a 1-thick room frame): use frame_* (Squid, 8x5 house).
+static func wall_piece(sid: int, mask: int, cell: Vector2i, open_diag := false) -> Vector2i:
 	var info := wall_info(sid)
 	var nm := String(MASK_PIECE.get(mask, "single"))
+	if open_diag and FRAME.has(mask) and (info.pieces as Dictionary).has(FRAME[mask]):
+		nm = FRAME[mask]
 	if mask == 15 and ((cell.x * 7 + cell.y * 13) & 1) == 1:
 		nm = "fill_b"
 	return info.pieces.get(nm, Vector2i(0, 0))
@@ -141,7 +147,7 @@ static func atlas_image() -> Image:
 		for v in VARIANTS:
 			var dst := Vector2i(id * T, v * T)
 			var m: Array = MAP.get(id, [])
-			var sh: Image = sheets.get(String(m[v][0])) if not m.is_empty() else null
+			var sh: Image = sheets.get(String(m[v][0])) if v < m.size() else null
 			if sh != null:
 				img.blit_rect(sh, Rect2i(int(m[v][1]) * T, int(m[v][2]) * T, T, T), dst)
 				if id == WorldGen.BEDROCK:
@@ -152,7 +158,24 @@ static func atlas_image() -> Image:
 				_paint(img, id, rng, dst)
 	return img
 
-## Atlas coord for block `id` at `cell`, given whether the cell above is open (not solid).
+const TRUNK_TOP := 2    # variant rows of block 5 (MAP order: mid_a, mid_b, top, base, crown, snag)
+const TRUNK_BASE := 3
+const TRUNK_CROWN := 4
+const TRUNK_SNAG := 5
+
+## Trunk art: base when the cell below isn't trunk, crown at the top inside leaves, snag at a bare top, else mid.
+## Trunk cell art (Squid): base where the cell below isn't trunk; the top cell is crown inside the canopy (leaves at
+## its side), top under a canopy (leaves only above), snag with no leaves touching; mid_a / mid_b otherwise.
+static func trunk_coord(cell: Vector2i, below_trunk: bool, above_trunk: bool, leaves_side: bool, leaves_above := false) -> Vector2i:
+	if not below_trunk:
+		return Vector2i(5, TRUNK_BASE)
+	if not above_trunk:
+		if leaves_side:
+			return Vector2i(5, TRUNK_CROWN)
+		return Vector2i(5, TRUNK_TOP if leaves_above else TRUNK_SNAG)
+	return Vector2i(5, (cell.x * 7 + cell.y * 13) & 1)
+
+## Atlas coord for block `id` at `cell`, given whether the cell above is open (not solid; for leaves: not leaves).
 static func coord_for(id: int, cell: Vector2i, open_above: bool) -> Vector2i:
 	if open_above and id in HAS_TOP:
 		return Vector2i(id, 2)

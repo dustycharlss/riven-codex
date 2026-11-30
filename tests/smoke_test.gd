@@ -154,8 +154,28 @@ func _run() -> void:
 			if ga.get_t(xx, yy) != WorldGen.AIR:
 				clear = false
 	check("nave: flat cutstone floor, clear interior", flat and clear)
-	check("worldgen 32 px: tile counts halve, every cave tunnel >= 2 tiles tall (52 px hero fits)", WorldGen.GEN_VERSION == 5 and ga.min_cave_air_run() >= 2, "min run %d" % ga.min_cave_air_run())
-	check("32 px house: 5x3 tiles (160x96 px), 2-tile door under a plank lintel, 2-tile west column", int(house.w) == 5 and int(house.h) == 3 and house.lintels == [Vector2i(house.door) + Vector2i(0, -2)] and (house.breach_col as Array).size() == 2)
+	check("worldgen 32 px: tile counts halve, every cave tunnel >= 2 tiles tall (52 px hero fits)", WorldGen.GEN_VERSION == 6 and WorldGen.STREAM_VERSION == 5 and ga.min_cave_air_run() >= 2, "min run %d" % ga.min_cave_air_run())
+	var hbx := int(house.x0)
+	var bench_in: bool = Vector2i(house.bench).x > hbx and Vector2i(house.bench).x < hbx + int(house.w) - 1 and Vector2i(house.bed).x > hbx and Vector2i(house.chest).x > hbx
+	check("32 px house: 8x5 tiles outside (256x160 px, Squid's mock), 2-tile door under a lintel, bench inside", int(house.w) == 8 and int(house.h) == 5 and house.lintels == [Vector2i(house.door) + Vector2i(0, -2)] and bench_in, str(house))
+	check("8x5 house: west breach column = the 2 floor tiles of the new west wall (x0)", (house.breach_col as Array) == [Vector2i(hbx, int(house.floor) - 1), Vector2i(hbx, int(house.floor) - 2)], str(house.breach_col))
+	var ash_cols := 0
+	var ash_ok := 0
+	for xx in ga.width:
+		if ga.biome_at(xx) == WorldGen.Biome.ASHWOOD and ga.get_t(xx, ga.surface[xx]) == WorldGen.ASH_GRASS:
+			ash_cols += 1
+			if ga.get_t(xx, ga.surface[xx] + 1) == WorldGen.ASH_SOIL:
+				ash_ok += 1
+	check("world_gen: ash soil row under the ash grass (d < 2 fix)", ash_cols > 0 and ash_ok > ash_cols * 0.8 and GameData.is_solid(WorldGen.ASH_SOIL), "%d/%d" % [ash_ok, ash_cols])
+	var tm: Dictionary = TilesetBuilder.MAP
+	check("tiles: Squid's trunk / leaves / ice / ash soil cells (riven_tiles_32 rows 10, 14, 17, 11)", tm[5] == [["t", 1, 10], ["t", 2, 10], ["t", 3, 10], ["t", 0, 10], ["t", 5, 10], ["t", 4, 10]] and tm[6] == [["t", 0, 14], ["t", 1, 14], ["t", 2, 14]] and tm[9] == [["t", 0, 17], ["t", 1, 17], ["t", 2, 17]] and tm[11] == [["t", 0, 11], ["t", 1, 11], ["t", 2, 11]] and 6 in TilesetBuilder.HAS_TOP and 9 in TilesetBuilder.HAS_TOP and 11 in TilesetBuilder.HAS_TOP)
+	check("tiles: trunk + leaves passable, ash soil + ice solid", not GameData.is_solid(WorldGen.TRUNK) and not GameData.is_solid(WorldGen.LEAVES) and GameData.is_solid(WorldGen.ICE) and GameData.is_solid(WorldGen.ASH_SOIL))
+	var tc := Vector2i(10, 10)
+	check("trunk art: base on the ground, crown inside leaves, top under a canopy, snag bare, mid between", TilesetBuilder.trunk_coord(tc, false, true, false) == Vector2i(5, TilesetBuilder.TRUNK_BASE) and TilesetBuilder.trunk_coord(tc, true, false, true) == Vector2i(5, TilesetBuilder.TRUNK_CROWN) and TilesetBuilder.trunk_coord(tc, true, false, false, true) == Vector2i(5, TilesetBuilder.TRUNK_TOP) and TilesetBuilder.trunk_coord(tc, true, false, false) == Vector2i(5, TilesetBuilder.TRUNK_SNAG) and TilesetBuilder.trunk_coord(tc, true, true, true).y <= 1)
+	var hp_info: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).pieces
+	var st_info: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_STONE).pieces
+	check("8x5 house art: frame corners + floor pieces (house_32) and stone frame corners (stone_32)", hp_info.has("frame_nw") and hp_info.has("frame_se") and hp_info.has("floor_l") and hp_info.has("floor_r") and hp_info.has("floor_a") and hp_info.has("floor_b") and st_info.has("frame_nw") and TilesetBuilder.wall_piece(TilesetBuilder.SRC_PLANK, 6, tc, true) == hp_info.frame_nw and TilesetBuilder.wall_piece(TilesetBuilder.SRC_PLANK, 6, tc, false) == hp_info.outer_nw, str(hp_info.keys()))
+	check("ice: friction 0.15 (Squid's tile json) in blocks.json", float(GameData.block(WorldGen.ICE).get("friction", 1.0)) == 0.15)
 	check("house: plank room west of spawn with east door", ga.get_t(house.door.x, house.door.y) == WorldGen.AIR and ga.get_t(house.door.x, house.door.y - 1) == WorldGen.AIR and ga.get_t(house.door.x, house.door.y - 2) == WorldGen.PLANK and house.door.x < ga.spawn_cell.x)
 	var harsh := WorldGen.new()
 	var sh := WorldSettings.make(13579, "Small", "Harsh")
@@ -242,6 +262,19 @@ func _run() -> void:
 	p.jump_buffer = 0.05
 	p._try_jump()
 	check("coyote: jump allowed shortly after leaving ground", p.velocity.y < -300.0)
+	check("Chaz: jump -360 kept, 6-frame jump buffer + 6-frame coyote", Player.JUMP_VELOCITY == -360.0 and is_equal_approx(Player.COYOTE_TIME, 6.0 / 60.0) and is_equal_approx(Player.JUMP_BUFFER, 6.0 / 60.0))
+	p.velocity.y = 0.0
+	p.coyote = Player.COYOTE_TIME - 5.0 / 60.0   # 5 frames after leaving the ledge: still jumps
+	p.jump_buffer = Player.JUMP_BUFFER
+	p._try_jump()
+	var coy5 := p.velocity.y
+	p.velocity.y = 0.0
+	p.coyote = Player.COYOTE_TIME - 7.0 / 60.0   # 7 frames: too late
+	p.jump_buffer = Player.JUMP_BUFFER
+	p._try_jump()
+	check("coyote window: frame 5 jumps, frame 7 does not", coy5 == Player.JUMP_VELOCITY and p.velocity.y == 0.0, "%.0f %.0f" % [coy5, p.velocity.y])
+	p.jump_buffer = 0.0
+	p.coyote = 0.0
 	await frames(80)
 	# jump buffer: press jump just before landing
 	p.global_position.y -= 6.0
@@ -258,6 +291,29 @@ func _run() -> void:
 	p.inject_hold("jump", false)
 	check("jump buffer: early press jumps on landing", buffered)
 	await frames(80)
+	var feet := World.to_cell(p.global_position + Vector2(0, p.SIZE.y * 0.5 + 2.0))
+	var ice_fix: Dictionary = {}   # a flat 6-tile strip with 2 tiles of headroom (restored after)
+	for dx in range(-1, 7):
+		for dy in range(0, 3):
+			var fc := feet + Vector2i(dx, -dy)
+			ice_fix[fc] = w.get_tile(fc)
+			if dy > 0:
+				w.set_tile(fc, WorldGen.AIR)
+	var slide := {}
+	for ft: int in [WorldGen.ICE, WorldGen.STONE]:
+		for dx in range(-1, 7):
+			w.set_tile(feet + Vector2i(dx, 0), ft)
+		p.global_position.x = World.cell_center(feet).x
+		p.velocity = Vector2(0.0, 0.0)
+		await frames(2)
+		var ff := p.floor_friction()
+		p.velocity.x = 150.0
+		await frames(15)
+		slide[ft] = [ff, p.velocity.x]
+	for fc: Vector2i in ice_fix:
+		w.set_tile(fc, int(ice_fix[fc]))
+	check("ice: friction 0.15 under the feet; slides on (stone stops in 15 frames, ice keeps > 60 px/s)", float(slide[WorldGen.ICE][0]) == 0.15 and float(slide[WorldGen.STONE][0]) == 1.0 and float(slide[WorldGen.ICE][1]) > 60.0 and absf(float(slide[WorldGen.STONE][1])) < 1.0, str(slide))
+	await frames(20)
 
 	# --- mining / drops / placing ---
 	p.use_mouse_aim = false
@@ -680,7 +736,7 @@ func _run() -> void:
 	check("raid waves per tier, extras clamped to the cap", comp_s == ["cinderhide", "cinderhide", "pitchurn"] and comp_r.size() == 6, "%s / %s" % [comp_s, comp_r])
 	var lt := RaidDirector.loot_chest({"wood": 50, "stone": 3, "ash_coin": 10, "ward_key": 9, "card_red_hour": 20})
 	check("anti-grief loot: 20% per stack (floor), skip <=4, never uniques; 70% scatters back", lt.taken == {"ash_coin": 2, "wood": 10} and lt.scatter == {"ash_coin": 2, "wood": 7}, str(lt))
-	check("wall-break cap 25%, max 6", RaidDirector.wall_break_cap(14) == 3 and RaidDirector.wall_break_cap(40) == 6)
+	check("wall-break cap 25%, min 2, max 6 (8x5 house: 14 wall tiles -> 3)", RaidDirector.wall_break_cap(14) == 3 and RaidDirector.wall_break_cap(40) == 6 and RaidDirector.wall_break_cap(5) == 2 and RaidDirector.wall_break_cap(100) == 6)
 	check("stone door: Standard dents only, Hard breaks at 0.75x", bool(RaidDirector.stone_rule("standard", "stone_door").floor) and float(RaidDirector.stone_rule("hard", "stone_door").mult) == 0.75)
 	var rd: RaidDirector = main.raids
 	check("raid director + plank door + chest on the starter house", rd != null and rd.door.kind == "plank_door" and rd.door.blocks() and rd.chest != null)
@@ -688,6 +744,14 @@ func _run() -> void:
 	var fl := int(rd.house.floor)
 	p.global_position = World.cell_center(Vector2i(hx - 4, fl - 2))
 	p.velocity = Vector2.ZERO
+	await frames(3)
+	var hroof := fl - int(rd.house.h)
+	var hx1w := hx + int(rd.house.w) - 1
+	var hpcs: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).pieces
+	var fa: Array = main.world.cell_art(Vector2i(hx + 1, fl))
+	var fb: Array = main.world.cell_art(Vector2i(hx + 2, fl))
+	check("8x5 house: roof corners use frame_nw / frame_ne (open interior diagonal)", main.world.cell_art(Vector2i(hx, hroof)) == [TilesetBuilder.SRC_PLANK, hpcs.frame_nw] and main.world.cell_art(Vector2i(hx1w, hroof)) == [TilesetBuilder.SRC_PLANK, hpcs.frame_ne], "%s %s" % [main.world.cell_art(Vector2i(hx, hroof)), main.world.cell_art(Vector2i(hx1w, hroof))])
+	check("8x5 house: floor row = floor_l, floor_a/b alternating, floor_r (solid)", main.world.cell_art(Vector2i(hx, fl)) == [TilesetBuilder.SRC_PLANK, hpcs.floor_l] and main.world.cell_art(Vector2i(hx1w, fl)) == [TilesetBuilder.SRC_PLANK, hpcs.floor_r] and fa[1] in [hpcs.floor_a, hpcs.floor_b] and fb[1] in [hpcs.floor_a, hpcs.floor_b] and fa[1] != fb[1] and main.world.is_solid_cell(Vector2i(hx + 1, fl)), "%s %s" % [fa, fb])
 	main.world.update_streaming(p.global_position, true)
 	await frames(30)
 	var pack_before: Dictionary = p.inventory.duplicate()
@@ -714,7 +778,7 @@ func _run() -> void:
 	check("T-10: warning state, banner, horn + banner + approach", rd.state == "warning" and rd.banner_t > 0.0 and Sfx.history.has("raid_warning_horn") and Sfx.history.has("raid_warning_banner") and Sfx.history.has("raid_approach"), "%s %s" % [rd.state, Sfx.history])
 	var r0x := rd.spawn_x
 	var off_d := r0x - rd.lot_x1() if rd.raid_side == "east" else rd.lot_x0() - r0x
-	check("raiders spawn off the lot, 6-10 tiles out (192-320 px, tier wave)", rd.raiders.size() == 3 and off_d >= 6 and off_d <= 10, "%s d=%d" % [rd.raid_side, off_d])
+	check("raiders spawn off the lot, 12-16 tiles out (384-512 px, past the view edge; tier wave)", rd.raiders.size() == 3 and off_d >= 12 and off_d <= 16 and RaidDirector.SPAWN_MIN == 12 and RaidDirector.SPAWN_MAX == 16, "%s d=%d" % [rd.raid_side, off_d])
 	rd.next_raid_in_s = 0.02
 	await frames(5)
 	check("T-0: raid active, 90 s wave", rd.state == "active" and rd.wave_t > 89.0)
@@ -727,7 +791,14 @@ func _run() -> void:
 	Sfx.history.clear()
 	await frames(20)
 	check("spike trap triggers and damages a raider", Sfx.history.has("defence_spike_trap_trigger") and r0.hp < r0hp, "hp %.0f -> %.0f %s" % [r0hp, r0.hp, Sfx.history])
-	await frames(150)
+	var wt_pc: RaidPiece = rd.defences[1]   # raiders start 12-16 tiles out now: walk one up to the totem
+	var wt_r: Enemy = rd.raiders[1]
+	wt_r.global_position = Vector2(wt_pc.rect().get_center().x + World.TILE, (fl) * World.TILE - wt_r.SIZE.y * 0.5 - 1)
+	wt_r.velocity = Vector2.ZERO
+	for i in 150:
+		await frames(1)
+		if Sfx.history.has("defence_ward_totem_trigger"):
+			break
 	check("ward totem pulses (trigger sfx, slows)", Sfx.history.has("defence_ward_totem_trigger"), str(Sfx.history))
 	# door: damaged at 60%, broken at 0 (fire x1.25 on plank)
 	rd.door.take_damage(25.0)
@@ -997,12 +1068,12 @@ func _run() -> void:
 	Settings.reduce_motion = rm_save
 	rd.state = "idle"
 	rd.planned = false
-	# --- path-checked raid spawning (Chaz): nearest reachable tile 6-10 off the lot, flip, or skip
+	# --- path-checked raid spawning (Chaz): nearest reachable tile 12-16 off the lot, flip, or skip
 	var lx0 := rd.lot_x0()
 	var lx1 := rd.lot_x1()
 	var hx0 := int(rd.house.x0)
 	var hx1 := hx0 + int(rd.house.w) - 1
-	for x in range(lx0 - 12, lx1 + 13):   # flat fixture outside the house
+	for x in range(lx0 - 20, lx1 + 21):   # flat fixture outside the house
 		if x >= hx0 - 1 and x <= hx1 + 1:
 			continue
 		main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
@@ -1016,14 +1087,14 @@ func _run() -> void:
 	rd.force_side = "east"
 	rd.planned = false
 	var ps := rd.plan_raid()
-	check("normal case: side kept, spawn = nearest reachable tile (6 off the lot; a 1-tile step is walkable)", ps == "east" and rd.planned_x == lx1 + 6 and rd.reachable_spawn("west") == lx0 - 6, "%s x=%d lx1=%d" % [ps, rd.planned_x, lx1])
+	check("normal case: side kept, spawn = nearest reachable tile (12 off the lot; a 1-tile step is walkable)", ps == "east" and rd.planned_x == lx1 + 12 and rd.reachable_spawn("west") == lx0 - 12, "%s x=%d lx1=%d" % [ps, rd.planned_x, lx1])
 	rd.state = "omen"
 	rd.next_raid_in_s = 10.0
 	var rc0 := rd.raid_count
 	rd.begin_warning()
 	var on_tile := rd.raiders.size() > 0
 	for re2: Enemy in rd.raiders:
-		if World.to_cell(re2.global_position).x != lx1 + 6:
+		if World.to_cell(re2.global_position).x != lx1 + 12:
 			on_tile = false
 	check("raiders spawn on that tile, raid count +1", on_tile and rd.raid_count == rc0 + 1 and rd.raid_side == "east")
 	for re3: Enemy in rd.raiders:
@@ -1045,7 +1116,19 @@ func _run() -> void:
 	main.world.set_tile(roof_c + Vector2i(0, -1), WorldGen.STONE)
 	var ok_head := rd.reachable_spawn("east")
 	main.world.set_tile(roof_c + Vector2i(0, -1), WorldGen.AIR)
-	check("raid pathing: headroom 2 tiles (1-tile gap blocks, 2-tile gap passes)", low_head == -1 and ok_head == lx1 + 6, "%d %d" % [low_head, ok_head])
+	check("raid pathing: headroom 2 tiles (1-tile gap blocks, 2-tile gap passes)", low_head == -1 and ok_head == lx1 + 12, "%d %d" % [low_head, ok_head])
+	# drop: 15 tiles (480 px) down is walkable, 16 is a cliff (Chaz)
+	var dpx := lx1 + 14
+	for dy in range(1, 17):
+		main.world.set_tile(Vector2i(dpx, fl - dy), WorldGen.STONE if dy <= 15 else WorldGen.AIR)
+	for dy in range(16, 20):
+		main.world.set_tile(Vector2i(dpx, fl - dy), WorldGen.AIR)
+	var drop15 := rd.walk_path_ok(dpx, -1)
+	main.world.set_tile(Vector2i(dpx, fl - 16), WorldGen.STONE)
+	var drop16 := rd.walk_path_ok(dpx, -1)
+	for dy in range(1, 17):
+		main.world.set_tile(Vector2i(dpx, fl - dy), WorldGen.AIR)
+	check("raid pathing: a 15-tile drop is walkable, 16 is not (MAX_DROP 15)", RaidDirector.MAX_DROP == 15 and drop15 and not drop16, "%s %s" % [drop15, drop16])
 	# cliff east (2+ tiles, natural, off the lot): flips west before the arrow shows
 	var cliff_e: Array = []
 	for dy in range(1, 4):
@@ -1277,7 +1360,7 @@ func _run() -> void:
 				made_at = fr
 				made_cells = rd.breach_cells.duplicate()
 				break
-		check("%s: never cut natural tiles (a column with a natural course is not a breach)" % side_case[0], not nat_sealed)
+		check("%s: a mixed wall (player + natural course) seals the path too (Chaz)" % side_case[0], nat_sealed)
 		check("%s: player wall 2+ tall seals the path; 1 tall is hopped; hole only after 8 s, on its 2 floor tiles" % side_case[0], not low_sealed and sealed4 == hole3 and made_at >= 470 and made_at <= 500 and made_cells == hole3, "low=%s sealed=%s made_at=%d cells=%s" % [low_sealed, sealed4, made_at, made_cells])
 		if rd.breach:
 			rd.breach.take_damage(9999.0)
@@ -1302,6 +1385,47 @@ func _run() -> void:
 		main.world.set_tile(c4, WorldGen.AIR)
 		main.world.built.erase(c4)
 		rd.path_blocked_s = 0.0
+	# mixed wall (Chaz): after 8 s only the player tile is holed; the natural course keeps it shut, so after 20 s
+	# the raiders give up and walk off quietly — a repelled raid (no horn, no banner)
+	rd.raid_side = "east"
+	rd.state = "active"
+	rd.wave_t = 999.0
+	var mx := rd.door.cell.x + 3
+	var m_lo := Vector2i(mx, fl - 1)
+	var m_hi := Vector2i(mx, fl - 2)
+	main.world.set_tile(m_lo, WorldGen.PLANK)
+	main.world.built[m_lo] = true
+	main.world.set_tile(m_hi, WorldGen.STONE)   # natural
+	main.world.built.erase(m_hi)
+	var mr: Enemy = mk_raider.call(rd.door.cell.x + 5, "cinderhide")
+	mr.facing = -1
+	mr.global_position.x = (mx + 0.5 + 0.9) * World.TILE
+	await frames(3)
+	var m_seal := rd.sealing_cells(mr)
+	rd.path_blocked_s = 7.9
+	var m_breach: Array = []
+	for i in 60:
+		await frames(1)
+		if rd.breach != null:
+			m_breach = rd.breach_cells.duplicate()
+			break
+	check("mixed wall: sealed; after 8 s only the player-placed tile is holed", m_seal == [m_lo, m_hi] and m_breach == [m_lo], "seal=%s breach=%s" % [m_seal, m_breach])
+	if rd.breach:
+		rd.breach.take_damage(9999.0)
+		await frames(2)
+	check("mixed wall: player tile cut (hole art), natural course never cut, give-up clock running", main.world.get_tile(m_lo) == WorldGen.AIR and main.world.holes.has(m_lo) and main.world.get_tile(m_hi) == WorldGen.STONE and rd.give_up_col == [m_lo, m_hi] and rd.state == "active", "%s %s" % [rd.give_up_col, rd.state])
+	Sfx.history.clear()
+	rd.give_up_t = RaidDirector.GIVE_UP_S - 0.3
+	await frames(30)
+	check("mixed wall still shut at 20 s: raiders give up quietly, counted as repelled (no horn/banner, reward kept)", RaidDirector.GIVE_UP_S == 20.0 and rd.state == "ending" and rd.last_result == "repelled" and not Sfx.history.has("raid_end") and rd.quiet_text == RaidDirector.GIVE_UP_TEXT and rd.give_up_col.is_empty(), "%s %s %s" % [rd.state, rd.last_result, Sfx.history])
+	for c: Vector2i in [m_lo, m_hi]:
+		main.world.set_tile(c, WorldGen.AIR)
+		main.world.built.erase(c)
+	for re4: Enemy in rd.raiders:
+		if is_instance_valid(re4):
+			re4.queue_free()
+	rd.raiders.clear()
+	rd.path_blocked_s = 0.0
 	p.add_item("dirt", 1)
 	p.selected_item = "dirt"
 	var bcell := Vector2i(rd.door.cell.x + 6, fl - 1)

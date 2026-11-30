@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 7,
+ "rows": 8,
  "note": "id order = list order. Multi-cell pieces use size_in_atlas and are placed on their bottom-left (floor) cell. peering = Godot terrain bits that are \"same terrain\" (set 0, mode Match Corners and Sides).",
  "hole_lookup": {
   "top": {
@@ -845,6 +845,180 @@
    "note": "raid hole bottom cell; walled neighbours mask 14 (N1 E2 S4 W8)",
    "hole_role": "bottom",
    "hole_mask": 14
+  },
+  {
+   "id": 42,
+   "name": "backwall/a",
+   "atlas_coords": [
+    4,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "interior stone back wall, no collision"
+  },
+  {
+   "id": 43,
+   "name": "backwall/b",
+   "atlas_coords": [
+    5,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "back wall variant"
+  },
+  {
+   "id": 44,
+   "name": "backwall/wainscot",
+   "atlas_coords": [
+    6,
+    3
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "note": "back wall bottom row (on the floor): plinth course + rail"
+  },
+  {
+   "id": 45,
+   "name": "stone_wall/frame_nw",
+   "atlas_coords": [
+    0,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_nw but the inner diagonal is open (back wall there)",
+   "terrain": "stone_wall",
+   "peering": [
+    "right_side",
+    "bottom_side"
+   ]
+  },
+  {
+   "id": 46,
+   "name": "stone_wall/frame_ne",
+   "atlas_coords": [
+    1,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_ne but the inner diagonal is open (back wall there)",
+   "terrain": "stone_wall",
+   "peering": [
+    "left_side",
+    "bottom_side"
+   ]
+  },
+  {
+   "id": 47,
+   "name": "stone_wall/frame_sw",
+   "atlas_coords": [
+    2,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_sw but the inner diagonal is open (back wall there)",
+   "terrain": "stone_wall",
+   "peering": [
+    "right_side",
+    "top_side"
+   ]
+  },
+  {
+   "id": 48,
+   "name": "stone_wall/frame_se",
+   "atlas_coords": [
+    3,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_se but the inner diagonal is open (back wall there)",
+   "terrain": "stone_wall",
+   "peering": [
+    "left_side",
+    "top_side"
+   ]
+  },
+  {
+   "id": 49,
+   "name": "stone_wall/floor_a",
+   "atlas_coords": [
+    4,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "house floor row (walkable top at y 0)"
+  },
+  {
+   "id": 50,
+   "name": "stone_wall/floor_b",
+   "atlas_coords": [
+    5,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "floor variant"
+  },
+  {
+   "id": 51,
+   "name": "stone_wall/floor_l",
+   "atlas_coords": [
+    6,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "west end of the floor row"
+  },
+  {
+   "id": 52,
+   "name": "stone_wall/floor_r",
+   "atlas_coords": [
+    7,
+    7
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "east end (under the door column)"
   }
  ]
 }

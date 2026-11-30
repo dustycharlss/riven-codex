@@ -70,7 +70,7 @@ func raids_enabled() -> bool:
 
 ## Deterministic sub-seed per generator subsystem so changing one knob never reshuffles another stream.
 func stream_seed(subsystem: String) -> int:
-	return ("%d|%s|%d" % [seed_value, subsystem, WorldGen.GEN_VERSION]).hash() & 0x7fffffff
+	return ("%d|%s|%d" % [seed_value, subsystem, WorldGen.STREAM_VERSION]).hash() & 0x7fffffff
 
 func to_dict() -> Dictionary:
 	var d := {}

@@ -3,7 +3,8 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 5   # 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles
+const GEN_VERSION := 6   # 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
 const K := 2
@@ -22,8 +23,8 @@ var settings: WorldSettings
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
 const NAVE_CLEAR := 12
-const HOUSE_W := 5   # 160 x 96 px (16 px build: 7x5 = 112 x 80); interior 3 tiles: chest + 2-tile bed
-const HOUSE_H := 3   # walls 2 tiles (door height, 64 px) + plank roof
+const HOUSE_W := 8   # 256 x 160 px outside (Chaz, Squid's house8x5 mock); interior 6x4: bed, chest, bench
+const HOUSE_H := 5   # 4 wall rows (2-tile door + lintel + 1) + plank roof
 const MIN_TUNNEL := 2   # cave air runs are at least 2 tiles (64 px) tall: the ~52 px hero fits
 
 func idx(x: int, y: int) -> int:
@@ -140,7 +141,7 @@ func _fill_columns() -> void:
 				t = ASH_GRASS if b == Biome.ASHWOOD else CUTSTONE
 			elif d < dirt_depth:
 				if b == Biome.ASHWOOD:
-					t = ASH_SOIL if d < 1 else DIRT
+					t = ASH_SOIL if d < 2 else DIRT   # the first soil row under the ash grass (was d < 1: never true)
 				else:
 					t = CUTSTONE if d < 1 else DIRT
 			tiles[y * width + x] = t
@@ -341,13 +342,13 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
 		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
 
-## Starter house: 5x3 plank room (160x96 px at 32 px tiles), 2-tile door facing east toward spawn under a plank
-## lintel, chest + bed inside, crafting bench in the west yard. West wall: the 2 floor-level tiles are the
+## Starter house: 8x5 plank room (256x160 px, Squid's house8x5 layout), 2-tile door facing east toward spawn under
+## a lintel, bed + chest + crafting bench inside on Squid's floor row. West wall: the 2 floor-level tiles are the
 ## breachable column for raids from the west (Chaz option B); east raiders break the door.
 func _place_house() -> void:
 	var s := spawn_cell.y + 1
 	var x0 := spawn_cell.x - 3 - HOUSE_W   # just west of the spawn valley
-	for k in range(-4, HOUSE_W + 1):   # house + a 3-tile west yard for the crafting bench
+	for k in range(-1, HOUSE_W + 1):
 		var xx := x0 + k
 		for y in range(s - HOUSE_H - 2, s):
 			set_t(xx, y, AIR)
@@ -364,8 +365,8 @@ func _place_house() -> void:
 		set_t(x0 + k, s - HOUSE_H, PLANK)   # plank roof (the plank above the 2-tile door)
 	set_t(x0 + HOUSE_W - 1, s - 1, AIR)      # door, east: 2 tiles (64 px)
 	set_t(x0 + HOUSE_W - 1, s - 2, AIR)
-	structures.append({"type": "house", "cell": Vector2i(x0 + 2, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
-		"bed": Vector2i(x0 + 2, s - 1), "chest": Vector2i(x0 + 1, s - 1), "bench": Vector2i(x0 - 3, s - 1), "center_x": x0 + 2, "x0": x0, "w": HOUSE_W, "h": HOUSE_H, "floor": s,
+	structures.append({"type": "house", "cell": Vector2i(x0 + 3, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
+		"bed": Vector2i(x0 + 1, s - 1), "chest": Vector2i(x0 + 3, s - 1), "bench": Vector2i(x0 + 4, s - 1), "center_x": x0 + 4, "x0": x0, "w": HOUSE_W, "h": HOUSE_H, "floor": s,
 		"breach_col": [Vector2i(x0, s - 1), Vector2i(x0, s - 2)], "lintels": [Vector2i(x0 + HOUSE_W - 1, s - 3)]})   # Chaz: breachable 2-tile (64 px) floor-level west column
 
 func _burnt_tree(rng: RandomNumberGenerator, x: int, s: int) -> void:

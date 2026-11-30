@@ -48,10 +48,13 @@ func setup_with(st: WorldSettings) -> void:
 	gen.generate_with(st)
 	house_cells = {}
 	house_back = {}
+	house_floor = {}
 	for stc: Dictionary in gen.structures:
 		for lc: Vector2i in stc.get("lintels", []):
 			lintels[lc] = true
 		if stc.type == "house":
+			for k in int(stc.w):   # Squid's built floor row (floor_l / floor_a,b / floor_r), painted by hand
+				house_floor[Vector2i(int(stc.x0) + k, int(stc.floor))] = "floor_l" if k == 0 else ("floor_r" if k == int(stc.w) - 1 else ("floor_a" if k % 2 == 1 else "floor_b"))
 			for dy in range(1, int(stc.h) + 1):
 				for k in int(stc.w):
 					var hc := Vector2i(int(stc.x0) + k, int(stc.floor) - dy)
@@ -113,6 +116,7 @@ var shop_state: Dictionary = {}    # Peddler stock per trader camp + restock boo
 var arena_tiles: Dictionary = {}   # cell -> original id
 var holes: Dictionary = {}         # raid wall holes: cell -> {"mat": "plank"|"stone", "role": "top"|"bottom"} (AIR, drawn as Squid's hole cells)
 var lintels: Dictionary = {}       # wall cells drawn as a lintel (above a door or a 2-tall hole)
+var house_floor: Dictionary = {}   # starter-house floor row cell -> Squid piece name (counts as wall for masks)
 var house_back: Dictionary = {}    # starter-house interior cell -> floor row (back wall art on the bg layer)
 var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)
 
@@ -269,6 +273,15 @@ func _load_chunk(k: Vector2i) -> void:
 	chunks[k] = {"fg": fg, "bg": bg}
 
 func _coord(c: Vector2i, id: int) -> Vector2i:
+	if id == WorldGen.TRUNK:
+		var side := gen.get_t(c.x - 1, c.y) == WorldGen.LEAVES or gen.get_t(c.x + 1, c.y) == WorldGen.LEAVES
+		var up := false
+		for dx in [-1, 0, 1]:
+			if gen.get_t(c.x + dx, c.y - 1) == WorldGen.LEAVES:
+				up = true
+		return TilesetBuilder.trunk_coord(c, gen.get_t(c.x, c.y + 1) == WorldGen.TRUNK, gen.get_t(c.x, c.y - 1) == WorldGen.TRUNK, side, up)
+	if id == WorldGen.LEAVES:
+		return TilesetBuilder.coord_for(id, c, gen.get_t(c.x, c.y - 1) != WorldGen.LEAVES)
 	return TilesetBuilder.coord_for(id, c, not GameData.is_solid(gen.get_t(c.x, c.y - 1)))
 
 ## Wall material source for a cell: plank tiles always use the plank wall set; cutstone only when the player
@@ -287,15 +300,15 @@ func wall_mask(c: Vector2i, sid: int) -> int:
 	var dirs := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 	for i in 4:
 		var ns := wall_src(c + dirs[i])
-		if ns != 0 and (sid == 0 or ns == sid):
+		if (ns != 0 and (sid == 0 or ns == sid)) or (house_floor.has(c + dirs[i]) and GameData.is_solid(gen.get_t(c.x + dirs[i].x, c.y + dirs[i].y))):
 			m |= 1 << i
 	return m
 
 ## Open a 2-tall raid hole: `cells` = [floor cell, cell above]. Tiles become AIR (passable); the art keeps the
 ## ragged edges. The wall cell above the hole draws as a lintel.
-func open_hole(cells: Array, mat: String) -> void:
+func open_hole(cells: Array, mat: String, roles: Array = []) -> void:
 	for i in cells.size():
-		holes[cells[i]] = {"mat": mat, "role": "bottom" if i == 0 else "top"}
+		holes[cells[i]] = {"mat": mat, "role": String(roles[i]) if i < roles.size() else ("bottom" if i == 0 else "top")}
 	for c: Vector2i in cells:
 		set_tile(c, WorldGen.AIR)
 	var above: Vector2i = (cells[cells.size() - 1] as Vector2i) + Vector2i(0, -1)
@@ -312,6 +325,11 @@ func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 		else:
 			layer.erase_cell(c)
 		return
+	if house_floor.has(c) and GameData.is_solid(id):
+		var fp: Vector2i = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).pieces.get(String(house_floor[c]), Vector2i(-1, -1))
+		if fp.x >= 0:
+			layer.set_cell(c, TilesetBuilder.SRC_PLANK, fp)
+			return
 	var ws := wall_src(c)
 	if ws != 0:
 		var info := TilesetBuilder.wall_info(ws)
@@ -319,9 +337,17 @@ func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 		if lintels.has(c) and lc.x >= 0:
 			layer.set_cell(c, ws, lc)
 		else:
-			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, wall_mask(c, ws), c))
+			var m := wall_mask(c, ws)
+			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, m, c, not _diag_wall(c, m, ws)))
 		return
 	layer.set_cell(c, 0, _coord(c, id))
+
+## For corner masks (6 / 12 / 3 / 9) whether the inner diagonal is wall too (else Squid's frame_* corner).
+func _diag_wall(c: Vector2i, m: int, sid: int) -> bool:
+	var d: Dictionary = {6: Vector2i(1, 1), 12: Vector2i(-1, 1), 3: Vector2i(1, -1), 9: Vector2i(-1, -1)}
+	if not d.has(m):
+		return true
+	return wall_src(c + (d[m] as Vector2i)) == sid
 
 ## Repaint every loaded cell (after a save restores holes / lintels / built cells).
 func repaint_loaded() -> void:

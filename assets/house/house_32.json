@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 8,
+ "rows": 9,
  "note": "id order = list order; multi-cell pieces use size_in_atlas (cells) and are placed on their bottom-left (floor) cell",
  "hole_lookup": {
   "top": {
@@ -953,6 +953,138 @@
    ],
    "collision": "none",
    "note": "raid hole bottom cell; walled neighbours mask 14 (N1 E2 S4 W8)"
+  },
+  {
+   "id": 54,
+   "name": "wall/frame_nw",
+   "atlas_coords": [
+    0,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_nw but the inner diagonal is open (back wall there)",
+   "terrain": "plank_wall",
+   "peering": [
+    "right_side",
+    "bottom_side"
+   ]
+  },
+  {
+   "id": 55,
+   "name": "wall/frame_ne",
+   "atlas_coords": [
+    1,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_ne but the inner diagonal is open (back wall there)",
+   "terrain": "plank_wall",
+   "peering": [
+    "left_side",
+    "bottom_side"
+   ]
+  },
+  {
+   "id": 56,
+   "name": "wall/frame_sw",
+   "atlas_coords": [
+    2,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_sw but the inner diagonal is open (back wall there)",
+   "terrain": "plank_wall",
+   "peering": [
+    "right_side",
+    "top_side"
+   ]
+  },
+  {
+   "id": 57,
+   "name": "wall/frame_se",
+   "atlas_coords": [
+    3,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "room-frame corner: like outer_se but the inner diagonal is open (back wall there)",
+   "terrain": "plank_wall",
+   "peering": [
+    "left_side",
+    "top_side"
+   ]
+  },
+  {
+   "id": 58,
+   "name": "wall/floor_a",
+   "atlas_coords": [
+    4,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "house floor row (walkable top at y 0)"
+  },
+  {
+   "id": 59,
+   "name": "wall/floor_b",
+   "atlas_coords": [
+    5,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "floor variant"
+  },
+  {
+   "id": 60,
+   "name": "wall/floor_l",
+   "atlas_coords": [
+    6,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "west end of the floor row (under the west wall)"
+  },
+  {
+   "id": 61,
+   "name": "wall/floor_r",
+   "atlas_coords": [
+    7,
+    8
+   ],
+   "size_in_atlas": [
+    1,
+    1
+   ],
+   "collision": "full",
+   "note": "east end (under the door column)"
   }
  ]
 }

@@ -29,6 +29,10 @@ var raiders: Array = []
 var channel: Dictionary = {}        # raider instance id -> seconds on the chest
 var channel_hp: Dictionary = {}     # raider instance id -> hp when the channel started (a hit interrupts)
 var walls_broken := 0
+var give_up_col: Array = []   # mixed wall (player + natural tiles) whose player tiles were cut; still shut?
+var give_up_t := 0.0
+var repelled_quiet := false
+const GIVE_UP_TEXT := "The raiders gave up and left."
 var holes_made := 0      # holes opened this raid (house + player walls), max 6
 var door: RaidPiece
 var chest: RaidPiece
@@ -170,11 +174,12 @@ func upcoming_side() -> String:
 	return side_for(world.gen.settings.seed_value, raid_count + 1)
 
 # ---------------------------------------------------------------- spawn planning (Chaz: path-checked sides)
-const SPAWN_MIN := 6      # 32 px tiles: 192-320 px off the lot, the same pixels as the 16 px 12-20
-const SPAWN_MAX := 10
+const SPAWN_MIN := 12     # Chaz: 384-512 px off the lot, just past the edge of the 640 px view
+const SPAWN_MAX := 16
+const GIVE_UP_S := 20.0   # a mixed wall still shut this long after its player tiles were holed: raiders leave
 const STEP_UP := 1        # raiders hop 1-tile steps (a 2-tile wall stops them) — Chaz
 const HEADROOM := 2       # 64 px of air over every floor tile (Keywarden is 36 px) — Chaz
-const MAX_DROP := 15      # tiles (480 px, the 16 px build's 30 tiles); see report: Chaz wrote "30 px"
+const MAX_DROP := 15      # tiles (480 px) — Chaz: drop stays 15 tiles
 const DOOR_H := 2         # door / breach column / hole height in tiles (64 px)
 
 ## Floor row (first solid from the top) of column x, or -1.
@@ -502,6 +507,8 @@ func _spawn_raiders() -> void:
 	channel.clear()
 	walls_broken = 0
 	holes_made = 0
+	give_up_col = []
+	give_up_t = 0.0
 	var side := side_sign()   # east raiders meet the door, west raiders the breachable west column
 	var comp := composition(world.gen.settings.tier, difficulty)
 	var sx := planned_x if planned_x >= 0 else reachable_spawn(raid_side)
@@ -538,11 +545,14 @@ func end_raid(won: bool) -> void:
 	for d: RaidPiece in defences:
 		d.raid_active = false
 		d.spike_t = -1.0
-	last_result = "held" if won else "looted"
+	last_result = ("repelled" if repelled_quiet else "held") if won else "looted"
 	var tier := world.gen.settings.tier
 	if won:
-		Sfx.play("raid_end")
-		banner("THE HOUSE HOLDS", 3.0)
+		if repelled_quiet:
+			quiet_message(GIVE_UP_TEXT)   # no horn, no banner: they just leave (still a repelled raid)
+		else:
+			Sfx.play("raid_end")
+			banner("THE HOUSE HOLDS", 3.0)
 		var r: Array = rules.get("win_reward_ash_coin", [4, 8])
 		var n := int(round(randi_range(int(r[0]), int(r[1])) * tier_loot_mult(tier)))
 		world.spawn_drop("ash_coin", door.rect().get_center() + Vector2(10, 0), n)
@@ -563,6 +573,7 @@ func end_raid(won: bool) -> void:
 	if trader:
 		var sx := lot_x1() + 2
 		trader.call("raid_over", trader_home, Vector2.INF if won else Vector2(sx * World.TILE, 0))
+	repelled_quiet = false
 	raid_ended.emit(won)
 
 ## Loss: only the house-core chest, capped; stolen goods drop as a scatter pile 4 tiles east of the lot,
@@ -661,8 +672,8 @@ func sealing_cells(e: Enemy) -> Array:
 	for c: Vector2i in col:
 		if world.built.has(c):
 			built = true
-	if not built or not on_lot(col[0]) or not cuttable(col):
-		return []
+	if not built or not on_lot(col[0]):
+		return []   # mixed walls (player + natural) seal too; only their player tiles get cut (Chaz)
 	for c: Vector2i in col:
 		if c in breach_cells:
 			return []
@@ -677,6 +688,10 @@ func cuttable(cells: Array) -> bool:
 		if not world.built.has(c) and not (c in hw):
 			return false
 	return true
+
+## The cuttable (player-placed or house) cells of `col`, floor-level first.
+func cuttable_part(col: Array) -> Array:
+	return col.filter(func(c: Vector2i) -> bool: return cuttable([c]))
 
 func _make_breach(cells: Array) -> bool:
 	if breach != null or cells.is_empty() or not cuttable(cells):
@@ -718,6 +733,18 @@ func _make_breach(cells: Array) -> bool:
 ## built across the raid path (3+ tiles tall, on the lot), the shared path_blocked_s runs; at 8 s that wall's 3
 ## floor-level tiles become a wall piece. East raiders never cut the house: they break the door (it keeps its own HP).
 func _tick_breach(delta: float) -> void:
+	if not give_up_col.is_empty():
+		var shut := false
+		for c: Vector2i in give_up_col:
+			if world.is_solid_cell(c):
+				shut = true
+		if not shut:
+			give_up_col = []   # the player (or anything) opened the rest: back to normal
+		else:
+			give_up_t += delta
+			if give_up_t >= GIVE_UP_S:
+				give_up()
+				return
 	if breach != null:
 		return
 	var sealed_by: Enemy = null
@@ -743,15 +770,32 @@ func _tick_breach(delta: float) -> void:
 	unsealed_t = 0.0
 	path_blocked_s += delta
 	if path_blocked_s >= float(breach_cfg().get("path_blocked_s", 8.0)):
-		if _make_breach(cells):
+		var part := cuttable_part(cells)
+		if part.size() == cells.size():
+			if _make_breach(cells):
+				path_blocked_s = 0.0
+		elif give_up_col != cells:   # mixed wall: hole only the player's tiles, then the 20 s give-up clock runs
+			give_up_col = cells
+			give_up_t = 0.0
 			path_blocked_s = 0.0
+			if not part.is_empty():
+				_make_breach(part)
+
+## Raiders can't get in (a mixed wall stayed shut): they walk off quietly; the raid counts as repelled.
+func give_up() -> void:
+	give_up_col = []
+	repelled_quiet = true
+	end_raid(true)
 
 ## Back-compat entry (tests / shots): the side's breach — west column on a west raid; else nothing (east = door).
 func try_start_breach() -> bool:
 	return start_west_breach() if raid_side == "west" else false
 
 func _on_breach_broken(pc: RaidPiece) -> void:
-	world.open_hole(breach_cells, "stone" if pc.kind == "stone_wall" else "plank")   # Squid's 2-tall hole cells
+	var roles: Array = []
+	if breach_cells.size() == 1 and not give_up_col.is_empty():   # a partial (mixed-wall) hole keeps its row's role
+		roles = ["bottom" if give_up_col.find(breach_cells[0]) == 0 else "top"]
+	world.open_hole(breach_cells, "stone" if pc.kind == "stone_wall" else "plank", roles)   # Squid's hole cells
 	holes_made += 1
 	walls_broken += int(pc.get_meta("capped", 0))   # only house wall tiles count toward the 25% cap
 	Sfx.play("raid_wall_break_stone" if pc.kind == "stone_wall" else "raid_wall_break_plank")

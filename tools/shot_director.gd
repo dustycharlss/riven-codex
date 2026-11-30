@@ -229,7 +229,7 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
 						e.queue_free()
-				for x in range(dx3 + 1, dx3 + 17):
+				for x in range(dx3 + 1, dx3 + 26):   # flat east yard out past the raid spawn (lot + 12-16)
 					main.world.set_tile(Vector2i(x, fl3), WorldGen.STONE)
 					for dy in range(1, 8):
 						main.world.set_tile(Vector2i(x, fl3 - dy), WorldGen.AIR)
@@ -267,7 +267,7 @@ func _physics_process(_d: float) -> void:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
 						e.queue_free()
-				for x in range(x0w - 17, x0w):   # flat west yard out to the raid spawn (lot - 6-10)
+				for x in range(x0w - 26, x0w):   # flat west yard out to the raid spawn (lot - 12-16)
 					main.world.set_tile(Vector2i(x, flw), WorldGen.STONE)
 					for dy in range(1, 8):
 						main.world.set_tile(Vector2i(x, flw - dy), WorldGen.AIR)
@@ -327,6 +327,41 @@ func _physics_process(_d: float) -> void:
 				p.facing = 1
 				p.try_cast(0)
 			if frame == 50:
+				_save()
+		"forest":   # Squid's 32 px batch: trunks (base / mid / crown / snag), leaves, ash soil under the grass, ice
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var g: WorldGen = main.world.gen
+				var sx: int = g.spawn_cell.x
+				var best := -1
+				var best_n := 0
+				var hs: Dictionary = g.find_structure("house")
+				for cx in range(maxi(sx - 160, 20), mini(sx + 160, g.width - 20)):   # the densest ashwood stretch nearby
+					if not hs.is_empty() and absi(cx - int(hs.x0)) < 16:
+						continue
+					var n := 0
+					for x in range(cx - 9, cx + 10):
+						for y in range(g.surface[x] - 6, g.surface[x]):
+							if g.get_t(x, y) == WorldGen.TRUNK:
+								n += 1
+								break
+					if n > best_n:
+						best_n = n
+						best = cx
+				if best < 0:
+					best = sx
+				var fy: int = g.surface[best]
+				for x in range(best + 3, best + 7):   # a little frozen pond on the surface
+					if g.get_t(x, g.surface[x] - 1) == WorldGen.AIR:
+						main.world.set_tile(Vector2i(x, g.surface[x]), WorldGen.ICE)
+				p.global_position = World.cell_center(Vector2i(best, fy - 2))
+				p.facing = 1
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 70:
 				_save()
 		"ice":
 			if frame == 10:

@@ -359,8 +359,14 @@ func _set_pronouns(p: Dictionary) -> void:
 	_show_tab("Identity")
 	_validate()
 
+const RANDOM_NAMES := ["Ash", "Wren", "Corvin", "Tamsin", "Ember", "Rook", "Sable", "Idris", "Mara", "Fen", "Kestrel", "Juno"]
+
 func randomize_all(full := false) -> void:
 	_push_undo()
+	if name_edit and name_edit.text.strip_edges().length() < 2:   # phones: a name without the keyboard
+		name_edit.text = String(RANDOM_NAMES[randi() % RANDOM_NAMES.size()])
+		character.char_name = name_edit.text
+		_validate()
 	if not locks.get("origin", false):
 		var keys: Array = GameData.origins.keys()
 		character.set_origin(keys[randi() % keys.size()], true)

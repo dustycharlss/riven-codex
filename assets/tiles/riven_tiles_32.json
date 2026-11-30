@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 10,
+ "rows": 20,
  "tiles": [
   {
    "id": 0,
@@ -9,7 +9,18 @@
     0,
     0
    ],
-   "name": "forest/fill_a"
+   "name": "forest/fill_a",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 1,
@@ -17,7 +28,18 @@
     1,
     0
    ],
-   "name": "forest/fill_b"
+   "name": "forest/fill_b",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 2,
@@ -25,7 +47,15 @@
     2,
     0
    ],
-   "name": "forest/edge_n"
+   "name": "forest/edge_n",
+   "terrain": 0,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 3,
@@ -33,7 +63,15 @@
     3,
     0
    ],
-   "name": "forest/edge_s"
+   "name": "forest/edge_s",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ]
   },
   {
    "id": 4,
@@ -41,7 +79,15 @@
     4,
     0
    ],
-   "name": "forest/edge_w"
+   "name": "forest/edge_w",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 5,
@@ -49,7 +95,15 @@
     5,
     0
    ],
-   "name": "forest/edge_e"
+   "name": "forest/edge_e",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "top_left_corner",
+    "bottom_left_corner"
+   ]
   },
   {
    "id": 6,
@@ -57,7 +111,13 @@
     6,
     0
    ],
-   "name": "forest/outer_nw"
+   "name": "forest/outer_nw",
+   "terrain": 0,
+   "peering": [
+    "bottom_side",
+    "right_side",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 7,
@@ -65,7 +125,13 @@
     7,
     0
    ],
-   "name": "forest/outer_ne"
+   "name": "forest/outer_ne",
+   "terrain": 0,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "bottom_left_corner"
+   ]
   },
   {
    "id": 8,
@@ -73,7 +139,13 @@
     0,
     1
    ],
-   "name": "forest/outer_sw"
+   "name": "forest/outer_sw",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "right_side",
+    "top_right_corner"
+   ]
   },
   {
    "id": 9,
@@ -81,7 +153,13 @@
     1,
     1
    ],
-   "name": "forest/outer_se"
+   "name": "forest/outer_se",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "left_side",
+    "top_left_corner"
+   ]
   },
   {
    "id": 10,
@@ -89,7 +167,17 @@
     2,
     1
    ],
-   "name": "forest/inner_nw"
+   "name": "forest/inner_nw",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 11,
@@ -97,7 +185,17 @@
     3,
     1
    ],
-   "name": "forest/inner_ne"
+   "name": "forest/inner_ne",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 12,
@@ -105,7 +203,17 @@
     4,
     1
    ],
-   "name": "forest/inner_sw"
+   "name": "forest/inner_sw",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 13,
@@ -113,7 +221,17 @@
     5,
     1
    ],
-   "name": "forest/inner_se"
+   "name": "forest/inner_se",
+   "terrain": 0,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner"
+   ]
   },
   {
    "id": 14,
@@ -201,7 +319,18 @@
     0,
     3
    ],
-   "name": "cave/fill_a"
+   "name": "cave/fill_a",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 25,
@@ -209,7 +338,18 @@
     1,
     3
    ],
-   "name": "cave/fill_b"
+   "name": "cave/fill_b",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 26,
@@ -217,7 +357,15 @@
     2,
     3
    ],
-   "name": "cave/edge_n"
+   "name": "cave/edge_n",
+   "terrain": 1,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 27,
@@ -225,7 +373,15 @@
     3,
     3
    ],
-   "name": "cave/edge_s"
+   "name": "cave/edge_s",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ]
   },
   {
    "id": 28,
@@ -233,7 +389,15 @@
     4,
     3
    ],
-   "name": "cave/edge_w"
+   "name": "cave/edge_w",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 29,
@@ -241,7 +405,15 @@
     5,
     3
    ],
-   "name": "cave/edge_e"
+   "name": "cave/edge_e",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "top_left_corner",
+    "bottom_left_corner"
+   ]
   },
   {
    "id": 30,
@@ -249,7 +421,13 @@
     6,
     3
    ],
-   "name": "cave/outer_nw"
+   "name": "cave/outer_nw",
+   "terrain": 1,
+   "peering": [
+    "bottom_side",
+    "right_side",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 31,
@@ -257,7 +435,13 @@
     7,
     3
    ],
-   "name": "cave/outer_ne"
+   "name": "cave/outer_ne",
+   "terrain": 1,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "bottom_left_corner"
+   ]
   },
   {
    "id": 32,
@@ -265,7 +449,13 @@
     0,
     4
    ],
-   "name": "cave/outer_sw"
+   "name": "cave/outer_sw",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "right_side",
+    "top_right_corner"
+   ]
   },
   {
    "id": 33,
@@ -273,7 +463,13 @@
     1,
     4
    ],
-   "name": "cave/outer_se"
+   "name": "cave/outer_se",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "left_side",
+    "top_left_corner"
+   ]
   },
   {
    "id": 34,
@@ -281,7 +477,17 @@
     2,
     4
    ],
-   "name": "cave/inner_nw"
+   "name": "cave/inner_nw",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 35,
@@ -289,7 +495,17 @@
     3,
     4
    ],
-   "name": "cave/inner_ne"
+   "name": "cave/inner_ne",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 36,
@@ -297,7 +513,17 @@
     4,
     4
    ],
-   "name": "cave/inner_sw"
+   "name": "cave/inner_sw",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_right_corner"
+   ]
   },
   {
    "id": 37,
@@ -305,7 +531,17 @@
     5,
     4
    ],
-   "name": "cave/inner_se"
+   "name": "cave/inner_se",
+   "terrain": 1,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner"
+   ]
   },
   {
    "id": 38,
@@ -642,6 +878,1229 @@
     9
    ],
    "name": "prop/cave/rubble"
+  },
+  {
+   "id": 80,
+   "atlas_coords": [
+    0,
+    10
+   ],
+   "name": "trunk/base",
+   "collision": "none",
+   "note": "lowest trunk cell (root flare on the ground)"
+  },
+  {
+   "id": 81,
+   "atlas_coords": [
+    1,
+    10
+   ],
+   "name": "trunk/mid_a",
+   "collision": "none",
+   "note": "middle (dim ember seam)"
+  },
+  {
+   "id": 82,
+   "atlas_coords": [
+    2,
+    10
+   ],
+   "name": "trunk/mid_b",
+   "collision": "none",
+   "note": "middle (knot)"
+  },
+  {
+   "id": 83,
+   "atlas_coords": [
+    3,
+    10
+   ],
+   "name": "trunk/top",
+   "collision": "none",
+   "note": "top cell under the canopy (branch forks)"
+  },
+  {
+   "id": 84,
+   "atlas_coords": [
+    4,
+    10
+   ],
+   "name": "trunk/snag",
+   "collision": "none",
+   "note": "top cell with no canopy above (broken branches)"
+  },
+  {
+   "id": 85,
+   "atlas_coords": [
+    5,
+    10
+   ],
+   "name": "trunk/crown",
+   "collision": "none",
+   "note": "top cell inside the canopy: branch forks under leaf clumps (fills the gap between leaves cells)"
+  },
+  {
+   "id": 88,
+   "atlas_coords": [
+    0,
+    11
+   ],
+   "name": "ash_soil/fill_a",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 89,
+   "atlas_coords": [
+    1,
+    11
+   ],
+   "name": "ash_soil/fill_b",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 90,
+   "atlas_coords": [
+    2,
+    11
+   ],
+   "name": "ash_soil/edge_n",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 91,
+   "atlas_coords": [
+    3,
+    11
+   ],
+   "name": "ash_soil/edge_s",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 92,
+   "atlas_coords": [
+    4,
+    11
+   ],
+   "name": "ash_soil/edge_w",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 93,
+   "atlas_coords": [
+    5,
+    11
+   ],
+   "name": "ash_soil/edge_e",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "top_left_corner",
+    "bottom_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 94,
+   "atlas_coords": [
+    6,
+    11
+   ],
+   "name": "ash_soil/outer_nw",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "bottom_side",
+    "right_side",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 95,
+   "atlas_coords": [
+    7,
+    11
+   ],
+   "name": "ash_soil/outer_ne",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "bottom_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 96,
+   "atlas_coords": [
+    0,
+    12
+   ],
+   "name": "ash_soil/outer_sw",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "right_side",
+    "top_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 97,
+   "atlas_coords": [
+    1,
+    12
+   ],
+   "name": "ash_soil/outer_se",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "left_side",
+    "top_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 98,
+   "atlas_coords": [
+    2,
+    12
+   ],
+   "name": "ash_soil/inner_nw",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 99,
+   "atlas_coords": [
+    3,
+    12
+   ],
+   "name": "ash_soil/inner_ne",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 100,
+   "atlas_coords": [
+    4,
+    12
+   ],
+   "name": "ash_soil/inner_sw",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 101,
+   "atlas_coords": [
+    5,
+    12
+   ],
+   "name": "ash_soil/inner_se",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 102,
+   "atlas_coords": [
+    6,
+    12
+   ],
+   "name": "ash_soil/col_top",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "bottom_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 103,
+   "atlas_coords": [
+    7,
+    12
+   ],
+   "name": "ash_soil/col_mid",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side",
+    "bottom_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 104,
+   "atlas_coords": [
+    0,
+    13
+   ],
+   "name": "ash_soil/col_bot",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "top_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 105,
+   "atlas_coords": [
+    1,
+    13
+   ],
+   "name": "ash_soil/row_l",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "right_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 106,
+   "atlas_coords": [
+    2,
+    13
+   ],
+   "name": "ash_soil/row_mid",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "left_side",
+    "right_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 107,
+   "atlas_coords": [
+    3,
+    13
+   ],
+   "name": "ash_soil/row_r",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [
+    "left_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 108,
+   "atlas_coords": [
+    4,
+    13
+   ],
+   "name": "ash_soil/single",
+   "collision": "full",
+   "terrain": 2,
+   "peering": [],
+   "note": "thin piece"
+  },
+  {
+   "id": 112,
+   "atlas_coords": [
+    0,
+    14
+   ],
+   "name": "leaves/fill_a",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 113,
+   "atlas_coords": [
+    1,
+    14
+   ],
+   "name": "leaves/fill_b",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 114,
+   "atlas_coords": [
+    2,
+    14
+   ],
+   "name": "leaves/edge_n",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 115,
+   "atlas_coords": [
+    3,
+    14
+   ],
+   "name": "leaves/edge_s",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 116,
+   "atlas_coords": [
+    4,
+    14
+   ],
+   "name": "leaves/edge_w",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 117,
+   "atlas_coords": [
+    5,
+    14
+   ],
+   "name": "leaves/edge_e",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "top_left_corner",
+    "bottom_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 118,
+   "atlas_coords": [
+    6,
+    14
+   ],
+   "name": "leaves/outer_nw",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "bottom_side",
+    "right_side",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 119,
+   "atlas_coords": [
+    7,
+    14
+   ],
+   "name": "leaves/outer_ne",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "bottom_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 120,
+   "atlas_coords": [
+    0,
+    15
+   ],
+   "name": "leaves/outer_sw",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "right_side",
+    "top_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 121,
+   "atlas_coords": [
+    1,
+    15
+   ],
+   "name": "leaves/outer_se",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "left_side",
+    "top_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 122,
+   "atlas_coords": [
+    2,
+    15
+   ],
+   "name": "leaves/inner_nw",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 123,
+   "atlas_coords": [
+    3,
+    15
+   ],
+   "name": "leaves/inner_ne",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 124,
+   "atlas_coords": [
+    4,
+    15
+   ],
+   "name": "leaves/inner_sw",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_right_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 125,
+   "atlas_coords": [
+    5,
+    15
+   ],
+   "name": "leaves/inner_se",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner"
+   ],
+   "note": ""
+  },
+  {
+   "id": 126,
+   "atlas_coords": [
+    6,
+    15
+   ],
+   "name": "leaves/col_top",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "bottom_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 127,
+   "atlas_coords": [
+    7,
+    15
+   ],
+   "name": "leaves/col_mid",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side",
+    "bottom_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 128,
+   "atlas_coords": [
+    0,
+    16
+   ],
+   "name": "leaves/col_bot",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 129,
+   "atlas_coords": [
+    1,
+    16
+   ],
+   "name": "leaves/row_l",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "right_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 130,
+   "atlas_coords": [
+    2,
+    16
+   ],
+   "name": "leaves/row_mid",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "left_side",
+    "right_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 131,
+   "atlas_coords": [
+    3,
+    16
+   ],
+   "name": "leaves/row_r",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "left_side"
+   ],
+   "note": "thin piece"
+  },
+  {
+   "id": 132,
+   "atlas_coords": [
+    4,
+    16
+   ],
+   "name": "leaves/single",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [],
+   "note": "thin piece"
+  },
+  {
+   "id": 136,
+   "atlas_coords": [
+    0,
+    17
+   ],
+   "name": "ice/fill_a",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 137,
+   "atlas_coords": [
+    1,
+    17
+   ],
+   "name": "ice/fill_b",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 138,
+   "atlas_coords": [
+    2,
+    17
+   ],
+   "name": "ice/edge_n",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 139,
+   "atlas_coords": [
+    3,
+    17
+   ],
+   "name": "ice/edge_s",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 140,
+   "atlas_coords": [
+    4,
+    17
+   ],
+   "name": "ice/edge_w",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 141,
+   "atlas_coords": [
+    5,
+    17
+   ],
+   "name": "ice/edge_e",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "top_left_corner",
+    "bottom_left_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 142,
+   "atlas_coords": [
+    6,
+    17
+   ],
+   "name": "ice/outer_nw",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "bottom_side",
+    "right_side",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 143,
+   "atlas_coords": [
+    7,
+    17
+   ],
+   "name": "ice/outer_ne",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "bottom_side",
+    "left_side",
+    "bottom_left_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 144,
+   "atlas_coords": [
+    0,
+    18
+   ],
+   "name": "ice/outer_sw",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "right_side",
+    "top_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 145,
+   "atlas_coords": [
+    1,
+    18
+   ],
+   "name": "ice/outer_se",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "left_side",
+    "top_left_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 146,
+   "atlas_coords": [
+    2,
+    18
+   ],
+   "name": "ice/inner_nw",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_right_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 147,
+   "atlas_coords": [
+    3,
+    18
+   ],
+   "name": "ice/inner_ne",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "bottom_left_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 148,
+   "atlas_coords": [
+    4,
+    18
+   ],
+   "name": "ice/inner_sw",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_right_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 149,
+   "atlas_coords": [
+    5,
+    18
+   ],
+   "name": "ice/inner_se",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side",
+    "left_side",
+    "right_side",
+    "top_left_corner",
+    "top_right_corner",
+    "bottom_left_corner"
+   ],
+   "note": "",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 150,
+   "atlas_coords": [
+    6,
+    18
+   ],
+   "name": "ice/col_top",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "bottom_side"
+   ],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 151,
+   "atlas_coords": [
+    7,
+    18
+   ],
+   "name": "ice/col_mid",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side",
+    "bottom_side"
+   ],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 152,
+   "atlas_coords": [
+    0,
+    19
+   ],
+   "name": "ice/col_bot",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "top_side"
+   ],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 153,
+   "atlas_coords": [
+    1,
+    19
+   ],
+   "name": "ice/row_l",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "right_side"
+   ],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 154,
+   "atlas_coords": [
+    2,
+    19
+   ],
+   "name": "ice/row_mid",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "left_side",
+    "right_side"
+   ],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 155,
+   "atlas_coords": [
+    3,
+    19
+   ],
+   "name": "ice/row_r",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [
+    "left_side"
+   ],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
+  },
+  {
+   "id": 156,
+   "atlas_coords": [
+    4,
+    19
+   ],
+   "name": "ice/single",
+   "collision": "full",
+   "terrain": 4,
+   "peering": [],
+   "note": "thin piece",
+   "custom": {
+    "friction": 0.15,
+    "note": "metadata only: low-friction hint for Fern"
+   }
   }
- ]
+ ],
+ "terrain_set_0": {
+  "mode": "MATCH_CORNERS_AND_SIDES (0)",
+  "terrains": {
+   "forest": 0,
+   "cave": 1,
+   "ash_soil": 2,
+   "leaves": 3,
+   "ice": 4
+  }
+ },
+ "note": "rows 0-9 unchanged since the first drop; rows 10-19 added 2026-11-30 (trunk, ash_soil, leaves, ice). collision: missing = full square (or slope); \"none\" = passable."
 }
