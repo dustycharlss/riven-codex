@@ -349,6 +349,22 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   glyph steppers, quantity, message and Confirm. No focus ring on open; the first ui_up/down/left/right focuses the
   first row, and refresh keeps focus on the same row.
 
+## Step 6: plate, twigs, touch, spell variety, enemy AI
+- **HUD plate** (`hud.gd plate_texture`): every painted pixel a uniform 82 % alpha (steady, no blur, same size). Coverage gate
+  `tools/check_hud_cover.sh` (hide-HUD frame diff, limit 22,141 px overview) - currently over (translucency cannot drop the
+  diff below the >6 threshold); not wired into check.sh.
+- **Twigs** (`World.twig_art`, tiles 288-295 `twig/`): art-only decor on AIR / TRUNK cells round v7 crowns (branch_l/r, tuft_top,
+  sprig_hang); no collision, saves and raid paths untouched; Squid's `_peer` patch applied.
+- **Touch** (`scripts/ui/touch_controls.gd`): floating stick (left 40 %, dead zone 18 %, base clamped at/above its rest row) or
+  d-pad; right arc JUMP 64 / ATTACK / CAST / USE 52 + placeholder DODGE / PARRY / HVY; menu row 40 px; Squid's atlas at native
+  size, 0.55 opacity, nearest; tap-to-select cards, tap tiles to mine / place, optional auto-aim. Settings > Comfort > Touch layout.
+- **Status** (`scripts/systems/status_set.gd`): haste / ward / empower / regen, slow / weaken / vulnerable / root / burn / poison;
+  re-apply refreshes to the longer timer and stacks to the cap. Steady icon rows on the HUD and above foes.
+- **Spell shapes** (`Spells` kinds `shape` / `buff`): range bands melee 32 / short 72 / long 160 / projectile 220; areas single,
+  cone, line, self_circle, target_circle; steady area preview while a card is selected (`Player._draw_aoe_preview`).
+- **Enemy AI** (`Enemy._chase`, data `enemies.json` "ai"): pattern melee / ranged / rusher, a range band and a rest pause; sub-state
+  `ai` idle / approach / hold / strafe / retreat / rest inside S.CHASE, WINDUP / RECOVERY for the attack.
+
 ## Tiles
 Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision polygon on TileSet physics layer 1
 (`TilesetBuilder.LEAF_TOP_LAYER` = 8). Only the player's mask has it; down + jump drops through (0.25 s). Ice friction

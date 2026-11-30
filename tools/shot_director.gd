@@ -654,10 +654,73 @@ func _physics_process(_d: float) -> void:
 				p.inject_hold("mine", true)
 			if frame == 140:
 				_save()
-		"touch":
+		"spells":   # step 6: --card=<id> in hand slot 1, touch-selected -> its steady area preview; foes + hero carry statuses
 			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
 				Settings.show_touch_controls = true
 				main.touch.visible = true
+			if frame == 20:
+				var sx: int = main.world.gen.spawn_cell.x
+				var a: Enemy = main.spawn_enemy_at(sx + 3, "keywarden")
+				var b: Enemy = main.spawn_enemy_at(sx + 5, "pitchurn")
+				for e in [a, b]:
+					e.set_meta("shot", true)
+					e.process_mode = Node.PROCESS_MODE_DISABLED
+				a.apply_status("burn", 4.0, 2)
+				a.apply_status("slow", 3.0)
+				a.apply_status("vulnerable", 4.0, 2)
+				b.apply_status("poison", 6.0, 2)
+				b.apply_status("weaken", 5.0)
+				b.apply_status("root", 1.5)
+				p.status.apply("haste", 6.0)
+				p.status.apply("ward", 8.0, 1, 20.0)
+				p.status.apply("empower", 6.0, 2)
+				p.status.apply("regen", 8.0)
+			if frame == 30:
+				p.facing = 1
+				var card := "star_fall"
+				for a in OS.get_cmdline_user_args():
+					if a.begins_with("--card="):
+						card = a.substr(7)
+				p.deck.hand[0] = card
+				main.touch.select_card(0)
+			if frame == 44:
+				_save()
+		"ai":   # step 6: range bands - Keywarden planted at its reach (left), Pitchurn holding 48-80 px (right)
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+			if frame == 20:
+				var sx: int = main.world.gen.spawn_cell.x
+				var a: Enemy = main.spawn_enemy_at(sx - 1, "keywarden")
+				var b: Enemy = main.spawn_enemy_at(sx + 1, "pitchurn")
+				for e in [a, b]:
+					e.set_meta("shot", true)
+					e.rest_t = 0.6
+			if frame == 58:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					print("AI shot: %s ai=%s dx=%.0f" % [e.kind, e.ai, e.global_position.x - p.global_position.x])
+				_save()
+		"touch":   # step 6: --left = left-handed, --dpad = d-pad; a thumb on the stick and card 2 picked
+			if frame == 2:
+				Settings.show_touch_controls = true
+				Settings.touch_left_handed = "--left" in OS.get_cmdline_user_args()
+				Settings.touch_dpad = "--dpad" in OS.get_cmdline_user_args()
+				main.touch.visible = true
+			if frame == 40:
+				main.touch.select_card(1)
+				if not Settings.touch_dpad:
+					var sx := 530.0 if Settings.touch_left_handed else 110.0
+					var e := InputEventScreenTouch.new()
+					e.index = 0
+					e.position = Vector2(sx, 280)
+					e.pressed = true
+					get_viewport().push_input(e, true)
+					var dr := InputEventScreenDrag.new()
+					dr.index = 0
+					dr.position = Vector2(sx + 22, 284)
+					get_viewport().push_input(dr, true)
 			if frame == 60:
 				_save()
 		_:

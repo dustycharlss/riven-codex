@@ -4,7 +4,7 @@
 class_name Shop
 extends RefCounted
 
-const PAGES := ["cinder_snap", "gale_lift", "glass_bind"]
+const PAGES := ["cinder_snap", "gale_lift", "glass_bind", "ember_fan", "quicken", "frost_lance", "hex_needle", "star_fall", "war_hymn"]   # step 6: variety pages early
 
 static func cfg() -> Dictionary:
 	return GameData.slice.get("shop", {})

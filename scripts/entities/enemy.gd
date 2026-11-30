@@ -53,6 +53,38 @@ var fleeing := 0.0               # > 0: walking off the lot after the raid ended
 var slow_t := 0.0                # ward totem pulse: move + windup speed x slow_mult
 var slow_mult := 1.0
 const ProjectileScript := preload("res://scripts/entities/enemy_projectile.gd")
+## Step 6 debuffs (slow / weaken / vulnerable / poison; root and burn map onto root_t / ignite_stacks).
+var status := StatusSet.new()
+
+func apply_status(id: String, dur: float, stacks := 1) -> void:
+	match id:
+		"root":
+			root_t = maxf(root_t, dur)
+		"burn":
+			ignite_stacks = mini(ignite_stacks + stacks, 5)
+			ignite_t = maxf(ignite_t, dur)
+		_:
+			status.apply(id, dur, stacks)
+
+## Move / windup speed factor: the ward totem pulse and the Slow debuff (the stronger one wins, they don't stack).
+func slow_factor() -> float:
+	var f := slow_mult if slow_t > 0.0 else 1.0
+	if status.has("slow"):
+		f = minf(f, StatusSet.SLOW_MULT)
+	return f
+
+## Outgoing damage: the raid tier multiplier and Weaken.
+func out_mult() -> float:
+	return damage_mult * (StatusSet.WEAKEN_MULT if status.has("weaken") else 1.0)
+
+## Everything on this enemy for the icon row (steady): status set + root + burn.
+func status_view() -> Dictionary:
+	var v := status.to_dict()
+	if root_t > 0.0:
+		v["root"] = {"t": root_t, "dur": maxf(root_t, 1.0), "stacks": 1}
+	if ignite_stacks > 0:
+		v["burn"] = {"t": ignite_t, "dur": 4.0, "stacks": ignite_stacks}
+	return v
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -96,11 +128,15 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	slow_t = maxf(slow_t - delta, 0.0)
-	state_t += delta * (slow_mult if slow_t > 0.0 and state in [S.CHASE, S.WINDUP, S.HOLD] else 1.0)
+	state_t += delta * (slow_factor() if state in [S.CHASE, S.WINDUP, S.HOLD] else 1.0)
 	flash = maxf(flash - delta, 0.0)
 	modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 	root_t = maxf(root_t - delta, 0.0)
 	_tick_ignite(delta)
+	if not status.fx.is_empty() and state != S.DEAD:
+		hp -= status.tick(delta)
+		if hp <= 0.0:
+			_die()
 	anim_t += delta
 	if flying and state != S.DEAD and state != S.LAUNCHED and not (state in [S.WINDUP, S.HOLD, S.ACTIVE] and bool(attack.get("land", false))) and not (state == S.ACTIVE and String(attack.get("pose", "")) == "dive"):
 		_hover(delta)
@@ -134,6 +170,8 @@ func _physics_process(delta: float) -> void:
 		S.RECOVERY:
 			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 			if state_t >= float(attack.get("recovery", 0.4)):
+				rest_t = float(ai_def().get("rest", 0.5))   # the short pause after each attack
+				ai = "rest"
 				_set_state(S.CHASE)
 		S.FLINCH:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -174,27 +212,120 @@ func _hover(delta: float) -> void:
 		want -= SIZE.y   # lifts one body-height before the dive
 	velocity.y = move_toward(velocity.y, clampf((want - global_position.y) * 3.0, -90.0, 90.0), 400.0 * delta)
 
+## Step 6 AI (data/enemies.json "ai"): each archetype has a preferred range band and a pattern.
+##   melee  : approach -> hold at its reach (stops walking in) -> windup -> recover -> rest (backs off a step, holds)
+##   ranged : approach to the band, hold / strafe inside it, retreat when the player closes past its near edge
+##            (cornered against a wall: the close-range attack instead) -> windup -> recover -> rest
+##   rusher : keeps closing as its pattern (the Cinderhide stalker), still rests briefly after each attack
+## `ai` is the sub-state inside S.CHASE: idle / approach / hold / strafe / retreat / rest. WINDUP / RECOVERY are the
+## attack-with-windup and recover states. After RECOVERY a `rest_t` pause (no new attack) stops them sticking.
+var ai := "idle"
+var rest_t := 0.0
+var _strafe_dir := 1
+
+func ai_def() -> Dictionary:
+	return def.get("ai", {"pattern": "melee", "band": [0, float(def.get("attack_range", 26))], "rest": 0.5})
+
+func pattern() -> String:
+	return String(ai_def().get("pattern", "melee"))
+
+func _halt(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 700.0 * delta)
+
 func _chase(p: Player, delta: float) -> void:
 	if raider and raid and raid.has_method("drive_raider") and raid.drive_raider(self, p, delta):
 		return
+	rest_t = maxf(rest_t - delta, 0.0)
 	if p == null or p.state == Player.S.DEAD:
-		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+		ai = "idle"
+		_halt(delta)
 		return
 	var dx := p.global_position.x - global_position.x
 	var dist := absf(dx)
 	if dist > float(def.get("aggro_range", 220)) or absf(p.global_position.y - global_position.y) > 120.0 + hover:
-		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+		ai = "idle"
+		_halt(delta)
 		return
-	facing = 1 if dx > 0.0 else -1
-	if dist <= float(def.get("attack_range", 26)) + 4.0 and state_t > 0.35:
-		start_attack(_pick_attack())
-		return
-	walk(facing, delta)
+	var toward := 1 if dx > 0.0 else -1
+	var reach := float(def.get("attack_range", 26))
+	var band: Array = ai_def().get("band", [0, reach])
+	var ready := rest_t <= 0.0 and state_t > 0.35
+	match pattern():
+		"rusher":
+			ai = "approach"
+			facing = toward
+			if dist <= reach + 4.0 and ready:
+				start_attack(_pick_attack())
+				return
+			walk(toward, delta)
+		"ranged":
+			var near := float(band[0])
+			var far := float(band[1])
+			if dist < near:
+				if is_on_wall() and ready:   # cornered: the close answer (kiln stomp)
+					facing = toward
+					start_attack(_close_attack())
+					return
+				ai = "retreat"
+				walk(-toward, delta, 0.8)
+				facing = toward   # backs off facing the player
+			elif dist > far:
+				ai = "approach"
+				walk(toward, delta)
+			else:
+				facing = toward
+				if ready:
+					start_attack(_ranged_attack())
+					return
+				ai = "strafe" if rest_t > 0.0 else "hold"
+				if rest_t > 0.0 and is_on_floor():   # a slow sidestep inside the band while it rests
+					var nx := global_position.x + _strafe_dir * 8.0
+					if absf(p.global_position.x - nx) < near + 4.0 or absf(p.global_position.x - nx) > far - 4.0:
+						_strafe_dir = -_strafe_dir
+					walk(_strafe_dir, delta, 0.35)
+					facing = toward
+				else:
+					_halt(delta)
+		_:   # melee
+			facing = toward
+			if dist <= reach + 4.0:
+				if ready:
+					start_attack(_pick_attack())
+					return
+				if rest_t > 0.0 and dist < reach - 2.0:
+					ai = "rest"
+					walk(-toward, delta, 0.5)   # a step back while it rests
+					facing = toward
+				else:
+					ai = "hold"
+					_halt(delta)
+			elif rest_t > 0.0:
+				ai = "rest"
+				_halt(delta)
+			else:
+				ai = "approach"
+				walk(toward, delta)
+
+func _ranged_attack() -> String:
+	if force_attack != "":
+		return _pick_attack()
+	for k: String in (def.get("attacks", {}) as Dictionary).keys():
+		if (def.attacks[k] as Dictionary).has("projectile"):
+			return k
+	return _pick_attack()
+
+func _close_attack() -> String:
+	if force_attack != "":
+		return _pick_attack()
+	for k: String in (def.get("attacks", {}) as Dictionary).keys():
+		if not (def.attacks[k] as Dictionary).has("projectile"):
+			return k
+	return _pick_attack()
 
 ## Walk one step toward `dir` (hops terrain steps); slowed by a ward totem pulse.
 func walk(dir: int, delta: float, speed_scale := 1.0) -> void:
 	facing = dir
-	var sp := float(def.get("speed", 55)) * speed_scale * (slow_mult if slow_t > 0.0 else 1.0)
+	var sp := float(def.get("speed", 55)) * speed_scale * slow_factor()
 	velocity.x = move_toward(velocity.x, dir * sp, 500.0 * delta)
 	if not flying and is_on_floor() and is_on_wall() and not (raid_target and raid_target.has_method("blocks") and raid_target.blocks()):
 		velocity.y = -280.0   # hop up terrain steps (not over a door or barricade it is meant to break)
@@ -277,12 +408,12 @@ func _resolve_attack(p: Player) -> void:
 			ar = ar.grow_individual(0, 64, 0, 0)   # breach target sits above the doorway: vertical leniency
 		if ar.intersects(raid_target.rect()):
 			set_meta("piece_hit", true)
-			raid_target.take_damage(float(attack.damage) * damage_mult, kind in ["pitchurn", "cinderhide"])
+			raid_target.take_damage(float(attack.damage) * out_mult(), kind in ["pitchurn", "cinderhide"])
 	if raider and not has_meta("trader_hit"):   # a raider's swing can clip a defending trader (never a target)
 		for tr: Node in get_tree().get_nodes_in_group("traders"):
 			if tr.has_method("take_raider_hit") and attack_rect().intersects(tr.hit_rect()):
 				set_meta("trader_hit", true)
-				tr.take_raider_hit(float(attack.damage) * damage_mult)
+				tr.take_raider_hit(float(attack.damage) * out_mult())
 	if attack_resolved or p == null:
 		return
 	var r := attack_rect()
@@ -295,7 +426,7 @@ func _resolve_attack(p: Player) -> void:
 			hit = true
 	if hit:
 		attack_resolved = true
-		last_outcome = p.receive_attack({"damage": float(attack.damage) * damage_mult, "low": low, "parryable": bool(attack.get("parryable", true))}, self)
+		last_outcome = p.receive_attack({"damage": float(attack.damage) * out_mult(), "low": low, "parryable": bool(attack.get("parryable", true))}, self)
 
 ## pitch_glob: slow moving hurtbox from the mouth (4 px/frame). Not parryable: the dodge lesson.
 func _fire_projectile() -> void:
@@ -306,7 +437,7 @@ func _fire_projectile() -> void:
 	b.speed = float(pd.get("speed", 240.0))
 	b.radius = float(pd.get("radius", 4.0))
 	b.life = float(pd.get("life", 0.6))
-	b.atk = {"damage": float(attack.damage) * damage_mult, "low": false, "parryable": bool(attack.get("parryable", false))}
+	b.atk = {"damage": float(attack.damage) * out_mult(), "low": false, "parryable": bool(attack.get("parryable", false))}
 	b.glow = Color(def.get("glow", "#ff9a3c"))
 	b.world = world
 	b.position = global_position + Vector2(facing * (SIZE.x * 0.5 + 2), -SIZE.y * 0.25)
@@ -324,7 +455,10 @@ func on_parried() -> void:
 func take_hit(dmg: float, knock: Vector2, opts: Dictionary = {}) -> void:
 	if state == S.DEAD:
 		return
+	dmg *= 1.0 + StatusSet.VULN_PER * status.stacks("vulnerable")
 	hp -= dmg
+	for st: Array in opts.get("status", []):
+		apply_status(String(st[0]), float(st[1]), int(st[2]) if st.size() > 2 else 1)
 	Sfx.play("enemy_hit")
 	flash = TINT_TIME
 	hitstop = 0.05
@@ -376,6 +510,7 @@ func _die() -> void:
 	Sfx.play("enemy_%s_death" % kind)
 	remove_from_group("enemies")
 	collision_layer = 0
+	_drop_page()
 	if world:
 		for item in def.get("drops", {}).keys():
 			var r: Array = def.drops[item]
@@ -427,9 +562,9 @@ func _draw_status() -> void:
 		draw_rect(Rect2(-12, fy - 2, 24, 2), Color(0.8, 0.92, 1.0, 0.9))
 		for i in 4:
 			draw_rect(Rect2(-11 + i * 6, fy - 5, 2, 5), Color(0.8, 0.92, 1.0, 0.9))
-	if ignite_stacks > 0:
-		for i in ignite_stacks:
-			draw_rect(Rect2(-8 + i * 4, -SIZE.y * 0.5 - 6, 2, 3), Color(1, 0.55, 0.2))
+	var sv := status_view()
+	if not sv.is_empty():   # steady icons + timer bars above the HP bar (no flash, no pulse)
+		StatusSet.draw_row(self, sv, Vector2(-sv.size() * 6.0, -SIZE.y * 0.5 - 24), ThemeDB.fallback_font, 12.0)
 	if hp < max_hp:
 		var by := -SIZE.y * 0.5 - 10
 		draw_rect(Rect2(-10, by, 20, 2), Color(0, 0, 0, 0.6))
@@ -643,3 +778,20 @@ func _draw_moth(lead: Color, glass: Color) -> float:   # Glasschoir Moth: staine
 	draw_rect(Rect2(-2, -5, 4, 10), lead)             # thorax
 	draw_rect(Rect2(f * 2 - 1, -6, 2, 2), glass)      # eye
 	return -8.0
+
+## Step 6 loot: a foe (not a raider, not the boss) may drop a page of a variety card the hero doesn't know yet, so
+## ranges / areas / buffs / debuffs show up early. 12 % (data/enemies.json "page_chance" overrides).
+func _drop_page() -> void:
+	if raider or is_in_group("boss"):
+		return
+	var m := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
+	if m == null or m.get("player") == null or (m.player as Player).character == null:
+		return
+	if rng.randf() >= float(def.get("page_chance", 0.12)):
+		return
+	var pool: Array = (GameData.loot_pages as Array).filter(func(id: String) -> bool: return not Unlocks.knows(m, id))
+	if pool.is_empty():
+		return
+	var id: String = pool[rng.randi() % pool.size()]
+	if Unlocks.grant_card(m, id) != "":
+		m.spawn_float("Page: %s" % String(GameData.cards[id].get("name", id)), Color("#f2c46e"), global_position + Vector2(0, -26))

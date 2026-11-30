@@ -4,6 +4,7 @@ extends Node
 var cards: Dictionary = {}
 var card_rules: Dictionary = {}
 var starter_deck: Array = []
+var loot_pages: Array = []   # step 6: variety pages foes can drop
 var spawn_tables: Dictionary = {}
 var enemies: Dictionary = {}
 var blocks: Array = []          # index = tile id
@@ -21,6 +22,7 @@ func reload() -> void:
 	cards = c.get("cards", {})
 	card_rules = c.get("rules", {})
 	starter_deck = c.get("starter_deck", [])
+	loot_pages = c.get("loot_pages", [])
 	var ed := _load_json("res://data/enemies.json")
 	enemies = ed.get("enemies", {})
 	spawn_tables = ed.get("spawn_tables", {})

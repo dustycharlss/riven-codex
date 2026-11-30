@@ -466,7 +466,8 @@ func _load_chunk(k: Vector2i) -> void:
 	for y in range(y0, mini(y0 + CHUNK, gen.height)):
 		for x in range(x0, mini(x0 + CHUNK, gen.width)):
 			var id := gen.tiles[y * gen.width + x]
-			if id != WorldGen.AIR or holes.has(Vector2i(x, y)) or gen.pool.has(Vector2i(x, y)) or gen.frost_props.has(Vector2i(x, y)):
+			if id != WorldGen.AIR or holes.has(Vector2i(x, y)) or gen.pool.has(Vector2i(x, y)) or gen.frost_props.has(Vector2i(x, y)) \
+					or twig_art(Vector2i(x, y), id).x >= 0:
 				_paint_cell(fg, Vector2i(x, y), id)
 			if house_back.has(Vector2i(x, y)) or back_walls.has(Vector2i(x, y)):
 				_paint_bw(bw, Vector2i(x, y))
@@ -546,6 +547,8 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			layer.set_cell(c, sid, TilesetBuilder.hole_piece(sid, String(h.role), wall_mask(c, 0)))
 		else:
 			var fa := frost_art(c, id)
+			if fa.x < 0:
+				fa = twig_art(c, id)
 			if fa.x >= 0:
 				layer.set_cell(c, TilesetBuilder.SRC_FROST, fa)
 			else:
@@ -572,6 +575,8 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, m, c, not _diag_wall(c, m, ws)))
 		return
 	var ta := terrain_art(c, id)
+	if ta.x < 0:
+		ta = twig_art(c, id)
 	if ta.x >= 0:
 		layer.set_cell(c, TilesetBuilder.SRC_FROST, ta)
 		return
@@ -611,9 +616,40 @@ func terrain_art(c: Vector2i, id: int) -> Vector2i:
 
 func _peer(n: Vector2i, id: int) -> bool:
 	var t := gen.get_t(n.x, n.y)
-	if id == WorldGen.LEAVES:
-		return t == WorldGen.LEAVES or t == WorldGen.TRUNK
+	if id == WorldGen.LEAVES:   # a twig piece beside the leaf counts as joined: its leafy collar is the crown's edge there
+		return t == WorldGen.LEAVES or t == WorldGen.TRUNK or (t == WorldGen.AIR and twig_art(n, t).x >= 0)
 	return GameData.is_solid(t)
+
+## Squid's canopy twig pieces (riven_tiles_32 row 36, "twig/*", collision none), v7 crowns only, art only: the
+## world tiles never change, so saves and raid paths are untouched.
+##  - tuft_top(_b): the v7 twig cell (a TRUNK standing on a leaf with no trunk under it) instead of the forked stub.
+##  - sprig_hang(_b): an AIR cell under a crown's open bottom (air below it too, so never on the ground), 1 in 2.
+##  - branch_l(_b) / branch_r(_b): an AIR cell beside a crown's open side, open on the far side (never inside a
+##    1-tile sky gap) and no leaves above / below, 1 in 3. Picked by position hash, steady.
+const SALT_TWIG := 211
+func twig_art(c: Vector2i, id: int) -> Vector2i:
+	if gen == null or gen.settings == null or gen.settings.gen_version < WorldGen.CANOPY_VERSION:
+		return Vector2i(-1, -1)
+	if id == WorldGen.TRUNK:
+		if gen.get_t(c.x, c.y + 1) == WorldGen.LEAVES and gen.get_t(c.x, c.y - 1) != WorldGen.TRUNK:
+			return TilesetBuilder.frost_coord(["twig/tuft_top", "twig/tuft_top_b"][RenderFX.pick(c, 2, SALT_TWIG)])
+		return Vector2i(-1, -1)
+	if id != WorldGen.AIR or holes.has(c):
+		return Vector2i(-1, -1)
+	var up := gen.get_t(c.x, c.y - 1)
+	var dn := gen.get_t(c.x, c.y + 1)
+	var l := gen.get_t(c.x - 1, c.y)
+	var r := gen.get_t(c.x + 1, c.y)
+	if up == WorldGen.LEAVES and dn == WorldGen.AIR and l != WorldGen.LEAVES and r != WorldGen.LEAVES:
+		if RenderFX.pick(c, 2, SALT_TWIG) == 0:
+			return TilesetBuilder.frost_coord(["twig/sprig_hang", "twig/sprig_hang_b"][RenderFX.pick(c, 2, SALT_TWIG + 1)])
+		return Vector2i(-1, -1)
+	if up == WorldGen.LEAVES or dn == WorldGen.LEAVES or (l == WorldGen.LEAVES) == (r == WorldGen.LEAVES):
+		return Vector2i(-1, -1)
+	if (l == WorldGen.AIR or r == WorldGen.AIR) and RenderFX.pick(c, 3, SALT_TWIG + 2) == 0:
+		var v := RenderFX.pick(c, 2, SALT_TWIG + 3)
+		return TilesetBuilder.frost_coord(("twig/branch_l" if r == WorldGen.LEAVES else "twig/branch_r") + ("_b" if v == 1 else ""))
+	return Vector2i(-1, -1)
 
 func frost_column(x: int) -> bool:
 	return x >= 0 and x < gen.width and not gen.frost.is_empty() and gen.frost[x] != 0 and not gen.ice_clear(x)

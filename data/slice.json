@@ -304,7 +304,13 @@
    "cinder_snap": 28,
    "gale_lift": 36,
    "glass_bind": 48,
-   "stone_door_kit": 30
+   "stone_door_kit": 30,
+   "ember_fan": 30,
+   "quicken": 30,
+   "frost_lance": 40,
+   "hex_needle": 34,
+   "star_fall": 52,
+   "war_hymn": 48
   },
   "sell_rate": 0.4,
   "sell_round": "down",
@@ -317,6 +323,12 @@
    "cinder_snap",
    "gale_lift",
    "glass_bind",
+   "ember_fan",
+   "quicken",
+   "frost_lance",
+   "hex_needle",
+   "star_fall",
+   "war_hymn",
    "stone_door_kit",
    "cards",
    "uniques"
@@ -346,6 +358,16 @@
     3
    ],
    "cinder_snap": [
+    0,
+    1,
+    "p50"
+   ],
+   "ember_fan": [
+    0,
+    1,
+    "p50"
+   ],
+   "quicken": [
     0,
     1,
     "p50"
@@ -380,6 +402,16 @@
    "stone_door_kit": [
     1,
     1
+   ],
+   "frost_lance": [
+    0,
+    1,
+    "p50"
+   ],
+   "hex_needle": [
+    0,
+    1,
+    "p50"
    ]
   },
   "stock_riven": {
@@ -411,6 +443,16 @@
    "stone_door_kit": [
     1,
     1
+   ],
+   "star_fall": [
+    0,
+    1,
+    "p50"
+   ],
+   "war_hymn": [
+    0,
+    1,
+    "p50"
    ]
   },
   "panel_px": [

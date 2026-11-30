@@ -12,6 +12,13 @@ var _msg: Label
 var _panel: Panel
 var controls: Dictionary = {}   # name -> Control (tests / shots)
 const SIZE := Vector2(300, 300)
+## Pause > Help (step 6): the keyboard lines the HUD shows top left (hidden while touch controls are up) + touch.
+const HELP_LINES := [
+	"Keyboard: WASD move · Space jump · J / K light / heavy · L dodge · Shift parry",
+	"1-5 spells (press again on the cue) · LMB / F mine · RMB / R place · Q block · E use · C craft · I room · B book · Esc menu",
+	"Touch: left thumb = stick (down = crouch, Down + Jump drops through leaves) · right thumb = JUMP, ATK, CAST, USE, HVY, DODGE, PARRY",
+	"Tap a card to pick it, CAST plays it · tap a tile in reach to mine or place · top right: LOOK, CRAFT, PACK, MENU",
+]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -64,7 +71,9 @@ func close_menu() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") or (visible and event.is_action_pressed("ui_cancel")):
 		if visible:
-			if page != "main":
+			if page == "touch":
+				show_page("comfort")
+			elif page != "main":
 				show_page("main")
 			else:
 				close_menu()
@@ -136,6 +145,7 @@ func show_page(p: String) -> void:
 			_btn("travel", "Travel", func(): show_page("travel"))
 			_btn("craft", "Craft (C): torches, wood back walls", open_craft)
 			_btn("room", "Check room for a trader", check_room)
+			_btn("help", "Help: controls", func(): show_page("help"))
 			_btn("save", "Save (F5)", func():
 				main.save_all()
 				_set_msg("Saved."))
@@ -149,8 +159,35 @@ func show_page(p: String) -> void:
 			_toggle("weather_visuals", "Weather visuals", "weather_visuals")
 			_toggle("light_flicker", "Flame flicker", "light_flicker")
 			_toggle("touch", "Touch controls", "show_touch_controls")
+			_btn("touch_page", "Touch layout (size, opacity, hand)", func(): show_page("touch"))
 			_low_gfx_toggle()
 			_btn("back", "Back", func(): show_page("main"))
+		"help":
+			_title("Controls")
+			for line: String in HELP_LINES:
+				var l := UiKit.label(line, 9, Color(0.85, 0.85, 0.88))
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD
+				l.custom_minimum_size = Vector2(SIZE.x - 40, 0)
+				_box.add_child(l)
+			_btn("back", "Back", func(): show_page("main"))
+		"touch":
+			_title("Touch controls")
+			_toggle("touch", "Show touch controls", "show_touch_controls")
+			var big := CheckButton.new()
+			big.text = "Large buttons (115 %)"
+			big.custom_minimum_size = Vector2(SIZE.x - 40, 40)
+			big.button_pressed = Settings.touch_scale > 1.07
+			big.toggled.connect(func(on: bool): set_comfort("touch_scale", 1.15 if on else 1.0))
+			_box.add_child(big)
+			controls["touch_large"] = big
+			var op := _slider("touch_opacity", "Opacity", "touch_opacity")
+			op.min_value = 0.3
+			op.max_value = 0.8
+			op.value = Settings.touch_opacity
+			_toggle("touch_left", "Left-handed (stick right, buttons left)", "touch_left_handed")
+			_toggle("touch_dpad", "Small d-pad instead of the stick", "touch_dpad")
+			_toggle("touch_aim", "Auto-aim USE at the nearest tile ahead", "touch_auto_aim")
+			_btn("back", "Back", func(): show_page("comfort"))
 		"travel":
 			_title("Travel")
 			_btn("new_seed", "A new world (random seed)", func(): _travel_done(main.travel_new(randi() % 1000000)))

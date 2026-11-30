@@ -9,7 +9,7 @@ static func resolve(p: Player, id: String, cue: bool) -> void:
 	# origin spell_damage lean scales every damage number on the card
 	for k in ["damage", "cue_damage", "detonate_per_stack"]:
 		if c.has(k):
-			c[k] = float(c[k]) * p.spell_mult
+			c[k] = float(c[k]) * p.spell_mult * p.empower_mult()
 	match String(c.get("kind", "")):
 		"bolt": _bolt(p, c, cue)
 		"lunge_burst": _lunge_burst(p, c, cue)
@@ -21,6 +21,8 @@ static func resolve(p: Player, id: String, cue: bool) -> void:
 		"armored_heavy": _armored_heavy(p, c, cue)
 		"siphon_hit": _siphon_hit(p, c, cue)
 		"tempo_slam": _tempo_slam(p, c, cue)
+		"shape": _shape(p, c, cue)
+		"buff": _buff(p, c, cue)
 		_: push_warning("Unknown card kind for %s" % id)
 
 static func _enemies(p: Player) -> Array:
@@ -165,3 +167,99 @@ static func _siphon_hit(p: Player, c: Dictionary, cue: bool) -> void:
 	if hit:
 		p.hp = minf(p.max_hp, p.hp + float(c.heal) + (float(c.cue_heal) if cue else 0.0))
 		p.hp_changed.emit(p.hp, p.max_hp)
+
+# --- step 6: range x area-of-effect cards (data/cards.json "kind": "shape") ------------------------------------
+## Range bands (px from the caster's centre): how far a card reaches / where a target circle may land.
+const RANGE := {"melee": 32.0, "short": 72.0, "long": 160.0, "projectile": 220.0}
+
+## The card's area as a description the preview, the resolver and the tests share:
+## {"aoe": single|cone|line|self_circle|target_circle, "origin": Vector2, "dir": facing, "reach": px, "radius": px,
+##  "half_angle": rad, "width": px, "center": Vector2 (circles)}
+static func area(p: Player, c: Dictionary) -> Dictionary:
+	var reach := float(RANGE.get(String(c.get("range", "melee")), 32.0))
+	var o := p.global_position
+	var a := {"aoe": String(c.get("aoe", "single")), "origin": o, "dir": float(p.facing), "reach": reach,
+		"radius": float(c.get("radius", 0.0)), "half_angle": deg_to_rad(float(c.get("cone_deg", 60.0)) * 0.5),
+		"width": float(c.get("width", 12.0)), "center": o}
+	match a.aoe:
+		"self_circle":
+			a.center = o
+			a.reach = a.radius
+		"target_circle":   # the nearest foe within reach on the facing side, else a point at 2/3 reach ahead
+			var best: Node2D = null
+			var bd := reach
+			for e in _enemies(p):
+				var d: Vector2 = e.global_position - o
+				if d.x * p.facing >= -4.0 and d.length() <= bd:
+					bd = d.length()
+					best = e
+			a.center = best.global_position if best else o + Vector2(p.facing * reach * 0.66, 0)
+	return a
+
+## True if the area covers this hurtbox (hurtbox centre + half-size slack for circles / cones).
+static func in_area(a: Dictionary, hb: Rect2) -> bool:
+	var o: Vector2 = a.origin
+	var hc := hb.get_center()
+	var slack := minf(hb.size.x, hb.size.y) * 0.5
+	match String(a.aoe):
+		"self_circle", "target_circle":
+			var cc: Vector2 = a.center
+			var near := Vector2(clampf(cc.x, hb.position.x, hb.end.x), clampf(cc.y, hb.position.y, hb.end.y))
+			return near.distance_to(cc) <= float(a.radius)
+		"cone":
+			var d := hc - o
+			if d.length() > float(a.reach) + slack or d.x * float(a.dir) <= 0.0:
+				return false
+			return absf(atan2(d.y, absf(d.x))) <= float(a.half_angle) + atan2(slack, maxf(d.length(), 1.0))
+		"line":
+			var x0 := o.x if a.dir > 0 else o.x - float(a.reach)
+			return Rect2(Vector2(x0, o.y - float(a.width) * 0.5), Vector2(float(a.reach), float(a.width))).intersects(hb)
+		_:   # single: the nearest foe on the facing side within reach
+			var x1 := o.x if a.dir > 0 else o.x - float(a.reach)
+			return Rect2(Vector2(x1, o.y - 16.0), Vector2(float(a.reach), 32.0)).intersects(hb)
+
+## Foes the card would hit right now (single: only the nearest one).
+static func targets(p: Player, c: Dictionary) -> Array:
+	var a := area(p, c)
+	var out: Array = []
+	for e in _enemies(p):
+		if in_area(a, e.hurtbox()):
+			out.append(e)
+	if String(a.aoe) == "single" and out.size() > 1:
+		out.sort_custom(func(x, y): return absf(x.global_position.x - p.global_position.x) < absf(y.global_position.x - p.global_position.x))
+		out = [out[0]]
+	return out
+
+static func _statuses(c: Dictionary, cue: bool) -> Array:
+	var out: Array = []
+	var k := float(c.get("cue_dur_mult", 1.0)) if cue else 1.0
+	for st: Array in c.get("status", []):
+		out.append([String(st[0]), float(st[1]) * k, int(st[2]) if st.size() > 2 else 1])
+	return out
+
+static func _shape(p: Player, c: Dictionary, cue: bool) -> void:
+	var dmg := float(c.get("damage", 0.0)) + (float(c.get("cue_damage", 0.0)) if cue else 0.0)
+	var opts := {"poise": float(c.get("poise", 6.0)), "status": _statuses(c, cue)}
+	if String(c.get("range", "")) == "projectile":   # flies (the bolt), the hit carries the statuses
+		var b: Node2D = BoltScript.new()
+		b.world = p.world
+		b.dir = float(p.facing)
+		b.damage = dmg
+		b.set("extra_opts", opts)
+		b.ignite = 0
+		b.life = RANGE.projectile / b.speed
+		b.tint = Color(String(c.get("color", "#ffb347")))
+		b.global_position = p.global_position + Vector2(p.facing * 10, -4)
+		p.get_parent().add_child(b)
+		return
+	var hit := 0
+	for e in targets(p, c):
+		e.take_hit(dmg, Vector2(p.facing * float(c.get("knock", 60.0)), 0.0), opts)
+		hit += 1
+	p.set_meta("last_shape_hits", hit)
+
+## Buff cards: the player's own timed effect (cue: longer).
+static func _buff(p: Player, c: Dictionary, cue: bool) -> void:
+	var k := float(c.get("cue_dur_mult", 1.0)) if cue else 1.0
+	p.status.apply(String(c.buff), float(c.duration) * k, int(c.get("stacks", 1)), float(c.get("mag", 0.0)))
+	p.feedback.emit(String(c.get("name", "")).to_upper(), Color(String(c.get("color", "#ffe08a"))), p.global_position + Vector2(0, -28))

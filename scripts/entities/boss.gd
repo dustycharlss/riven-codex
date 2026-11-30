@@ -263,7 +263,7 @@ func _resolve_attack(p: Player) -> void:
 			hit = true
 	if hit:
 		attack_resolved = true
-		last_outcome = p.receive_attack({"damage": float(attack.damage) * damage_mult, "low": low, "parryable": bool(attack.get("parryable", true))}, self)
+		last_outcome = p.receive_attack({"damage": float(attack.damage) * out_mult(), "low": low, "parryable": bool(attack.get("parryable", true))}, self)
 		if last_outcome == "hit" and int(attack.get("ignite", 0)) > 0:
 			p.apply_ignite(int(attack.ignite))
 
@@ -443,7 +443,7 @@ func _fire_shards(i: int) -> void:
 		b.speed = 200.0
 		b.radius = 4.0
 		b.life = 2.0
-		b.atk = {"damage": float(attack.damage) * damage_mult, "low": false, "parryable": false}
+		b.atk = {"damage": float(attack.damage) * out_mult(), "low": false, "parryable": false}
 		b.glow = Color("#e8d6ff")
 		b.world = arena.world   # the other (intact) column is real cover
 		b.position = Vector2(col_px + dir * (float(sp.column_w) * World.TILE * 0.5 + 4 + k * 18), float(arena.floor_y) * World.TILE - 1.5 * World.TILE - k * 4)

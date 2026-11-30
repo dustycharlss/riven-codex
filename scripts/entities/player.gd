@@ -147,6 +147,13 @@ func inject_hold(action: String, on: bool) -> void:
 	else:
 		_inject_hold.erase(action)
 
+## Step 6: timed buffs from cards (haste / ward / empower / regen), shown as steady icons on the HUD.
+var status := StatusSet.new()
+
+## Spell damage multiplier from Empower stacks.
+func empower_mult() -> float:
+	return 1.0 + StatusSet.EMPOWER_PER * status.stacks("empower")
+
 var input_locked := false   # a shop / bench panel is open: keys and pads go to the panel (tests still inject)
 
 func _pressed(a: String) -> bool:
@@ -190,6 +197,11 @@ func _physics_process(delta: float) -> void:
 			ignite_stacks = 0
 	iframes = maxf(iframes - delta, 0.0)
 	mercy = maxf(mercy - delta, 0.0)
+	if not status.fx.is_empty():
+		status.tick(delta)
+		if status.has("regen") and state != S.DEAD and hp < max_hp:
+			hp = minf(max_hp, hp + StatusSet.REGEN_PER * status.stacks("regen") * delta)
+			hp_changed.emit(hp, max_hp)
 	var dir := _axis()
 	var on_floor := is_on_floor()
 
@@ -321,7 +333,7 @@ func _set_state(s: S) -> void:
 func _move(dir: float, delta: float, control: float) -> void:
 	if dir != 0.0 and control > 0.0 and state in [S.FREE, S.CAST]:
 		facing = 1 if dir > 0.0 else -1
-	var target := dir * run_speed * control
+	var target := dir * run_speed * control * (StatusSet.HASTE_MULT if status.has("haste") else 1.0)
 	var accel := ACCEL_GROUND if is_on_floor() else ACCEL_AIR
 	if dir == 0.0 or control == 0.0:
 		accel = FRICTION if is_on_floor() else ACCEL_AIR * 0.5
@@ -490,6 +502,12 @@ func _reward(text: String, charge: float, col: Color) -> void:
 	feedback.emit(text, col, global_position + Vector2(0, -26))
 
 func take_damage(amount: float, knock: Vector2) -> void:
+	var soaked := status.absorb(amount)   # Ward (step 6) soaks first; a fully soaked hit still knocks a little
+	if soaked <= 0.0:
+		feedback.emit("WARD", Color("#c9d8f0"), global_position + Vector2(0, -20))
+		mercy = mercy_time * 0.5
+		return
+	amount = soaked
 	Sfx.play("player_hurt")
 	hp = maxf(hp - amount, 0.0)
 	stats.hits_taken += 1
@@ -516,6 +534,7 @@ func apply_ignite(n: int) -> void:
 func _respawn() -> void:
 	hp = max_hp
 	ignite_stacks = 0
+	status = StatusSet.new()
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	_set_state(S.FREE)
@@ -571,7 +590,10 @@ func _handle_building(delta: float) -> void:
 	if _pressed("cycle_block"):
 		cycle_item()
 	var target := mine_target()
-	var mining := _held("mine")
+	var mining := _held("mine") or (touch_mining and target == touch_cell)
+	if touch_cell.x >= 0 and (target != touch_cell or world.get_tile(touch_cell) == WorldGen.AIR):
+		touch_cell = Vector2i(-1, -1)   # broke, out of reach or the aim moved on: the tap job ends
+		touch_mining = false
 	if target != mine_cell:
 		mine_cell = target
 		mine_t = 0.0
@@ -626,10 +648,66 @@ func _mouse_cell() -> Vector2i:
 		return Vector2i(-1, -1)
 	return c
 
+## Touch (step 6): a tapped tile in reach is mined until it breaks (no hold needed); the tile cursor snaps to it.
+var touch_cell := Vector2i(-1, -1)
+var touch_mining := false
+
+func in_reach(c: Vector2i) -> bool:
+	return c.x >= 0 and (World.cell_center(c) - global_position).length() <= MINE_REACH * World.TILE
+
+## A finger tapped world cell `c`: a solid tile in reach starts a mine job, an empty one places the selected item.
+## Returns "mine" / "place" / "" (out of reach or nothing to do).
+func touch_tap(c: Vector2i) -> String:
+	if world == null or input_locked or not in_reach(c):
+		return ""
+	use_mouse_aim = false
+	if world.get_tile(c) != WorldGen.AIR:
+		if float(GameData.block(world.get_tile(c)).get("hardness", 0.5)) < 0.0:
+			return ""
+		touch_cell = c
+		touch_mining = true
+		world.set_highlight(c, true, 0.0)
+		return "mine"
+	touch_cell = Vector2i(-1, -1)
+	touch_mining = false
+	world.set_highlight(c, true, 0.0)
+	return "place" if try_place(c) else ""
+
+## USE with nothing to use: mine the aimed tile (auto-aim: the nearest tile ahead), as a tap job.
+func touch_mine_aimed() -> String:
+	var c := auto_aim_cell() if Settings.touch_auto_aim else mine_target()
+	return touch_tap(c) if c.x >= 0 else ""
+
+## Optional touch auto-aim: the nearest minable tile in reach on the facing side (ties: the higher one).
+func auto_aim_cell() -> Vector2i:
+	if world == null:
+		return Vector2i(-1, -1)
+	var me := World.to_cell(global_position)
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	var r := int(ceil(MINE_REACH))
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var c := me + Vector2i(dx, dy)
+			if dx * facing < 0 or (dx == 0 and dy == 0) or not in_reach(c):
+				continue
+			var t := world.get_tile(c)
+			if t == WorldGen.AIR or float(GameData.block(t).get("hardness", 0.5)) < 0.0:
+				continue
+			var d := (World.cell_center(c) - global_position).length() + (0.1 if dy > 0 else 0.0)
+			if d < best_d:
+				best_d = d
+				best = c
+	return best
+
 ## Cell to mine: mouse cell (PC) or the first non-air cell next to the player in the aim direction.
 func mine_target() -> Vector2i:
+	if touch_cell.x >= 0 and touch_mining and in_reach(touch_cell):
+		return touch_cell
 	if use_mouse_aim:
 		return _mouse_cell()
+	if Settings.touch_auto_aim and Settings.show_touch_controls:
+		return auto_aim_cell()
 	var d := _aim_dir()
 	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
 	var chest := World.to_cell(global_position + Vector2(0, -SIZE.y * 0.25))
@@ -764,11 +842,61 @@ func _update_doll() -> void:
 			else:
 				doll.play("idle")
 
+## Step 6: the card whose area to preview: the touch-selected chip while touch controls show, else the card being
+## cast (keyboard). "" = none.
+func preview_card() -> String:
+	if state == S.DEAD or deck == null:
+		return ""
+	if state == S.CAST and cast_id != "":
+		return cast_id
+	var m := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
+	var tc: Variant = m.get("touch") if m else null
+	if tc != null and (tc as CanvasLayer).visible:
+		var i := int((tc as Object).get("card_sel"))
+		if i >= 0 and i < deck.hand.size():
+			return String(deck.hand[i])
+	return ""
+
+## Steady area-of-effect outline (no fill pulse, no blink): circle / cone / line / single reach, or a ring round the
+## hero for a buff. Colour = the card's own (all <= 246), 55 % alpha, 1 px.
+func _draw_aoe_preview() -> void:
+	var id := preview_card()
+	var c: Dictionary = GameData.cards.get(id, {})
+	if c.is_empty() or not String(c.get("kind", "")) in ["shape", "buff"]:
+		return
+	var col := Color(String(c.get("color", "#f1e4c4")), 0.55)
+	if String(c.kind) == "buff":
+		draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 32, col, 1.0)
+		return
+	var a := Spells.area(self, c)
+	var o: Vector2 = (a.origin as Vector2) - global_position
+	match String(a.aoe):
+		"self_circle", "target_circle":
+			draw_arc((a.center as Vector2) - global_position, float(a.radius), 0.0, TAU, 40, col, 1.0)
+			draw_circle((a.center as Vector2) - global_position, float(a.radius), Color(col, 0.08))
+		"cone":
+			var dx := float(a.dir)
+			var h := float(a.half_angle)
+			var r := float(a.reach)
+			var p1 := o + Vector2(cos(h) * dx, -sin(h)) * r
+			var p2 := o + Vector2(cos(h) * dx, sin(h)) * r
+			draw_line(o, p1, col, 1.0)
+			draw_line(o, p2, col, 1.0)
+			var a0 := -h if dx > 0 else PI - h
+			draw_arc(o, r, a0, a0 + 2.0 * h, 16, col, 1.0)
+		"line":
+			var x0 := o.x if a.dir > 0 else o.x - float(a.reach)
+			draw_rect(Rect2(Vector2(x0, o.y - float(a.width) * 0.5), Vector2(float(a.reach), float(a.width))), col, false, 1.0)
+		_:
+			var x1 := o.x if a.dir > 0 else o.x - float(a.reach)
+			draw_rect(Rect2(Vector2(x1, o.y - 16.0), Vector2(float(a.reach), 32.0)), col, false, 1.0)
+
 func _draw() -> void:
 	var f := float(facing)
 	if state == S.DEAD:
 		draw_rect(Rect2(-8, 8, 16, 5), Color(0.3, 0.3, 0.35, 0.8))
 		return
+	_draw_aoe_preview()
 	if state == S.DODGE:   # afterimages: shape cue, low alpha
 		for i in 3:
 			draw_rect(Rect2(Vector2(-5 - f * (6 + i * 6), -13), Vector2(10, 26)), Color(0.6, 0.8, 1.0, 0.14 - i * 0.04))

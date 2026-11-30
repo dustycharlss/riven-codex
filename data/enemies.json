@@ -10,6 +10,7 @@
       "speed": 55,
       "aggro_range": 220,
       "attack_range": 26,
+      "ai": {"pattern": "rusher", "band": [0, 26], "rest": 0.45, "note": "stalker: its pattern is to keep pressing in"},
       "color": "#5a3a33",
       "glow": "#ff7a2f",
       "attacks": {
@@ -74,6 +75,7 @@
       "speed": 40,
       "aggro_range": 260,
       "attack_range": 72,
+      "ai": {"pattern": "ranged", "band": [48, 80], "rest": 0.7, "note": "keeps 48-80 px (glob reach 72), backs off when you close in, stomps only when cornered"},
       "color": "#4a3a32",
       "glow": "#ff9a3c",
       "attacks": {
@@ -142,6 +144,7 @@
       "speed": 32,
       "aggro_range": 200,
       "attack_range": 30,
+      "ai": {"pattern": "melee", "band": [0, 30], "rest": 0.8, "note": "walks to its reach, plants, swings"},
       "color": "#8a8173",
       "glow": "#c8b56a",
       "attacks": {
@@ -220,6 +223,7 @@
       "speed": 80,
       "aggro_range": 240,
       "attack_range": 40,
+      "ai": {"pattern": "melee", "band": [0, 40], "rest": 0.6, "note": "hovers to its reach, dives, drifts back"},
       "color": "#3a3044",
       "glow": "#e8d6ff",
       "attacks": {

@@ -66,3 +66,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - Cave background: the darkened cobble in natural caves; Squid's stone_32 bricks only for the player's stone back wall.
 - Frozen pools: at most 2 rows deep.
 - Light pools: the softer setting (cap 2.0, x0.9 of Squid's mock).
+
+## Step 6 (2026-11-30)
+- [x] HUD plate 82 % uniform, contrast worst 6.7:1; [ ] coverage back to 22,141 px (overview 23,907 - over, see check_hud_cover.sh)
+- [x] Squid's twig pieces (288-295) round the crowns, peer patch applied
+- [x] Touch controls with Squid's art (DODGE / PARRY / HVY art still placeholder), left-handed, d-pad, size / opacity
+- [x] 11 new cards (ranges, areas, buffs, debuffs), status icons, area preview, starter decks + loot rebalanced
+- [x] Enemy range bands + state machine (melee plant, Pitchurn keeps / retreats, Cinderhide rushes, rest after attacks)

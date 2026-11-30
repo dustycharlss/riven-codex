@@ -17,8 +17,14 @@ var bloom: float = 0.0                # 0..1 glow slider (comfort menu); default
 var light_flicker: bool = false       # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
 var haze: bool = true                 # soft distance haze on the far parallax (ruins / hills) only; the world never hazes
 var gfx_quality: String = "auto"      # auto | full | low. auto = full on desktop, mobile tier on phones (low if over budget)
+# touch controls (Chaz step 6): steady, ~55 % opacity, size 100 / 115 %, left-handed mirror, small d-pad, auto-aim
+var touch_opacity: float = 0.55
+var touch_scale: float = 1.0
+var touch_left_handed: bool = false
+var touch_dpad: bool = false
+var touch_auto_aim: bool = false
 var cfg_path := "user://settings.cfg"
-const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker", "haze", "gfx_quality"]
+const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
@@ -54,6 +60,8 @@ func load_cfg() -> void:
 				set(k, v)
 	bloom = clampf(bloom, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)
+	touch_opacity = clampf(touch_opacity, 0.3, 0.8)
+	touch_scale = 1.15 if touch_scale > 1.07 else 1.0
 	if not gfx_quality in ["auto", "full", "low"]:
 		gfx_quality = "auto"
 

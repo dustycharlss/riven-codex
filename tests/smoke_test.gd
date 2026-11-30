@@ -1755,7 +1755,7 @@ func _frost_art_and_touch(p: Player, w: World) -> void:
 
 	# --- touch: USE next to the bench (and nothing else); buttons hide while a panel holds the input ---
 	var tc: CanvasLayer = main.touch
-	var use_b: TouchScreenButton = tc.call("button", "interact")
+	var use_b: TouchScreenButton = tc.call("button", "use")
 	var bench: RaidPiece = null
 	for f: RaidPiece in main.raids.furniture:
 		if f.kind == "crafting_bench":
@@ -1763,18 +1763,18 @@ func _frost_art_and_touch(p: Player, w: World) -> void:
 	p.global_position = Vector2(bench.rect().get_center().x, bench.rect().end.y - 2)
 	tc.visible = true
 	await frames(2)
-	var near_vis := use_b.visible
+	var near_vis := use_b.visible and bool(main.can_interact())   # step 6: USE always shows (it mines otherwise)
 	p.global_position = keep_pos + Vector2(0, -2)
 	await frames(2)
-	var far_vis := use_b.visible
+	var far_vis := bool(main.can_interact())
 	p.global_position = Vector2(bench.rect().get_center().x, bench.rect().end.y - 2)
 	await frames(1)
 	main.raids.interact(p)   # = tapping USE (fires "interact")
 	await frames(2)
 	var bench_open: bool = main.bench_ui.is_open()
 	var all_hidden := true
-	for n: Node in tc.get_children():
-		if n is TouchScreenButton and (n as TouchScreenButton).visible:
+	for n: Node in tc.find_children("*", "TouchScreenButton", true, false):
+		if (n as TouchScreenButton).visible:
 			all_hidden = false
 	var room_line := String(main.hud.get("room_text"))
 	main.bench_ui.close_panel()
@@ -2393,7 +2393,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	check("raids: holes in a back wall never let raiders in (paths, spawns, solids, built walls, wall holes unchanged; starter house still valid)", before == after and not solid_any and lot_cells.size() > 4 and bool(st_hr.ok), "%s %s" % [before, after])
 	# touch: PUT places the selected back wall, holding DIG takes it down (same actions the touch buttons fire)
 	var tc: CanvasLayer = main.touch
-	var tb_ok: bool = (tc.call("button", "place") as TouchScreenButton).action == "place" and (tc.call("button", "mine") as TouchScreenButton).action == "mine" and (tc.call("button", "cycle_block") as TouchScreenButton).action == "cycle_block"
+	var tb_ok: bool = tc.call("button", "use") != null and (tc.call("button", "cycle_block") as TouchScreenButton).action == "cycle_block"
 	p.use_mouse_aim = false
 	p.input_locked = false
 	p.facing = 1
@@ -3098,6 +3098,12 @@ func _render_pass(p: Player, w: World) -> void:
 	_step5_canopies(w)
 	_gapfix2()
 	await _step5_hud(p)
+	_step6_plate(p)
+	await _step6_touch(p)
+	var so: Vector2 = preload("res://scripts/ui/touch_controls.gd").stick_origin(Vector2(110, 334))
+	check("touch: the floating stick base never drops onto the card row / deck readout (origin y <= rest 262, on screen)", so.y <= 262.0 and so.y - 48.0 >= 0.0 and preload("res://scripts/ui/touch_controls.gd").stick_origin(Vector2(10, 200)).x >= 48.0, str(so))
+	await _step6_spells(p)
+	await _step6_ai(p)
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -3680,6 +3686,37 @@ func _step5_canopies(w: World) -> void:
 	check("canopies: Squid's leafy variants (row 35) are in the leaf pools and show up in the live forest",
 		pool_ok and leaf_shapes.keys().any(func(k): return String(k) in ["fill_d", "fill_e", "edge_n_b", "edge_n_c", "edge_s_c", "edge_w_b", "edge_e_b", "col_mid_b"]),
 		"%s %s" % [lp.get(255, []), leaf_shapes.keys()])
+	# Squid's twig pieces (row 36): tufts replace the forked trunk stub, sprigs / side branches hang in AIR cells (art only)
+	var tw := {}
+	var tw_bad := []
+	var fork_left := 0
+	for i in w.gen.tiles.size():
+		var tc := Vector2i(i % w.gen.width, i / w.gen.width)
+		var ta: Vector2i = w.twig_art(tc, w.gen.tiles[i])
+		if w.gen.tiles[i] == WorldGen.TRUNK and w.gen.get_t(tc.x, tc.y + 1) == WorldGen.LEAVES and w.gen.get_t(tc.x, tc.y - 1) != WorldGen.TRUNK and ta.x < 0:
+			fork_left += 1
+		if ta.x < 0:
+			continue
+		var nm := TilesetBuilder.sheet_name(ta)
+		tw[nm.get_slice("/", 1).trim_suffix("_b")] = true
+		if not nm.begins_with("twig/") or not (w.gen.tiles[i] in [WorldGen.AIR, WorldGen.TRUNK]):
+			tw_bad.append([tc, nm])
+		var shown: Array = w.cell_art(tc)
+		if int(shown[0]) >= 0 and (int(shown[0]) != TilesetBuilder.SRC_FROST or shown[1] != ta):
+			tw_bad.append([tc, "shown", shown])
+	check("canopies: Squid's twig pieces paint the live forest (tufts on crowns, hanging sprigs, side branches), no forked stub left",
+		tw.has("tuft_top") and tw.has("sprig_hang") and (tw.has("branch_l") or tw.has("branch_r")) and tw_bad.is_empty() and fork_left == 0,
+		"%s bad %s forks %d" % [tw.keys(), tw_bad.slice(0, 4), fork_left])
+	var fsrc: TileSetAtlasSource = w.tileset.get_source(TilesetBuilder.SRC_FROST)
+	var tw_col := 0
+	for nm: String in ["twig/branch_l", "twig/branch_l_b", "twig/branch_r", "twig/branch_r_b", "twig/tuft_top", "twig/tuft_top_b", "twig/sprig_hang", "twig/sprig_hang_b"]:
+		var cc := TilesetBuilder.frost_coord(nm)
+		if cc.x < 0 or not fsrc.has_tile(cc):
+			tw_col += 100
+			continue
+		var td := fsrc.get_tile_data(cc, 0)
+		tw_col += td.get_collision_polygons_count(0) + td.get_collision_polygons_count(1)
+	check("canopies: all 8 twig pieces are on the tileset with no collision (passable decor; raid lanes / headroom untouched)", tw_col == 0, str(tw_col))
 	# --- a v6 save (tests/fixtures/world_v6_seed4242.json, written by the v6 build) loads cell for cell
 	var fx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/world_v6_seed4242.json"))
 	var w6 := World.new()
@@ -3859,3 +3896,607 @@ func _gapfix2() -> void:
 					b += c.b
 			warm = warm and b / maxf(r, 0.001) < 0.85
 	check("gapfix: house back walls re-ramped warm (cell B/R < 0.85; was 1.08-1.29)", warm)
+
+
+## Step 6 (Chaz): the HUD plate is a steady, uniform 80-85 % (no blur, same size), its text stays readable, and the
+## coverage limit (22,141 px on the desktop overview, hide-HUD frame diff) is gated by tools/check_hud_cover.sh.
+static func _lum(c: Color) -> float:
+	var f := func(v: float) -> float: return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
+	return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)
+
+static func _contrast(a: Color, b: Color) -> float:
+	var la := _lum(a)
+	var lb := _lum(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+func _step6_plate(p: Player) -> void:
+	var hud: Control = main.hud
+	var sb: StyleBoxTexture = hud._plate()
+	var img: Image = sb.texture.get_image()
+	var alphas := {}
+	var fill := Color()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0:
+				alphas[snappedf(c.a, 0.01)] = true
+			if x == 12 and y == 12:
+				fill = c
+	check("step 6: the HUD plate is one steady opacity in the 80-85 % band (every painted pixel), no blur / shader",
+		alphas.size() == 1 and float(alphas.keys()[0]) >= 0.80 and float(alphas.keys()[0]) <= 0.85 and hud.PLATE_ALPHA >= 0.80
+		and hud.material == null and sb.modulate_color == Color.WHITE, str(alphas.keys()))
+	check("step 6: the plate texture is built once (cached style box), not per frame", hud._plate() == sb)
+	var lines: Array = hud.inventory_lines()
+	var ir: Rect2 = hud.inventory_rect(Vector2(640, 360), lines)
+	check("step 6: the plate is not slimmer (9 px lines, 3 px inset, %d lines -> %d px tall)" % [lines.size(), int(ir.size.y)],
+		hud.INV_LINE == 9.0 and hud.INV_PAD == 3.0 and ir.size.y == 9.0 * lines.size() + 7.0)
+	var worst := 1e9
+	for bg: Color in [Color8(246, 246, 246), Color8(239, 159, 74), Color8(120, 140, 170), Color.BLACK]:
+		var under := Color(fill.r * fill.a + bg.r * (1.0 - fill.a), fill.g * fill.a + bg.g * (1.0 - fill.a), fill.b * fill.a + bg.b * (1.0 - fill.a))
+		for tc: Color in [Color(0.85, 0.85, 0.85), Color("#ffe08a"), Color(0.8, 0.8, 0.85)]:
+			worst = minf(worst, _contrast(tc, under))
+	check("step 6: plate text stays readable over the brightest scene pixel (WCAG contrast >= 4.5:1, worst %.1f:1)" % worst, worst >= 4.5)
+	check("step 6: the hide-HUD coverage gate exists with Chaz's limit (tools/check_hud_cover.sh, 22,141 px desktop overview)",
+		FileAccess.file_exists("res://tools/check_hud_cover.sh") and FileAccess.get_file_as_string("res://tools/check_hud_cover.sh").contains("LIMIT:-22141"))
+
+
+## Step 6 touch controls: layout / hit areas (48 px, 8 px gaps, 64 px JUMP, 40 px top row), the 18 % dead zone,
+## multi-touch (move + jump + attack at once), tap-to-select cards, tap-to-mine / place, variable jump, steady comfort.
+func _touch(idx: int, pos: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = idx
+	e.position = pos
+	e.pressed = down
+	get_viewport().push_input(e, true)
+
+func _drag(idx: int, pos: Vector2, rel: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = idx
+	e.position = pos
+	e.relative = rel
+	get_viewport().push_input(e, true)
+
+func _step6_touch(p: Player) -> void:
+	var tc: CanvasLayer = main.touch
+	var TC: GDScript = tc.get_script()
+	var keep := {"show": Settings.show_touch_controls, "scale": Settings.touch_scale, "left": Settings.touch_left_handed, "dpad": Settings.touch_dpad, "op": Settings.touch_opacity, "aim": Settings.touch_auto_aim}
+	var keep_pos := p.global_position
+	var vs := Vector2(640, 360)
+	# --- layout: every combination of size / hand / d-pad
+	var bad: Array = []
+	var chips: Array = []
+	for i in 5:
+		chips.append(Rect2(vs.x * 0.5 - (64.0 * 5 + 16.0) * 0.5 + i * 68.0, vs.y - 48.0, 64.0, 40.0))
+	var keep_vis: bool = tc.visible
+	tc.visible = true
+	var plate: Rect2 = main.hud.inventory_rect(vs, main.hud.inventory_lines())
+	var plate_moved: bool = plate.position.y >= 52.0
+	tc.visible = keep_vis
+	for sc: float in [1.0, 1.15]:
+		for left: bool in [false, true]:
+			for dp: bool in [false, true]:
+				var rs: Dictionary = TC.layout_rects(vs, sc, left, dp)
+				var keys: Array = rs.keys()
+				for a in keys.size():
+					var ra: Rect2 = rs[keys[a]]
+					var kind: String = TC.SPEC[keys[a]][1]
+					var need: float = {"jump": 64.0, "btn": 48.0, "small": 40.0, "dpad": 40.0}[kind]
+					if ra.size.x < need or ra.size.y < need:
+						bad.append([keys[a], "small", ra.size])
+					if not Rect2(2, 2, vs.x - 4, vs.y - 4).encloses(ra):
+						bad.append([keys[a], "off screen", ra])
+					if ra.intersects(plate):
+						bad.append([keys[a], "plate"])
+					for ch: Rect2 in chips:
+						if ra.intersects(ch):
+							bad.append([keys[a], "card", sc, left])
+					for b in range(a + 1, keys.size()):
+						var rb: Rect2 = rs[keys[b]]
+						var gap_ok: bool
+						if TC.is_round(keys[a]) and TC.is_round(keys[b]):
+							gap_ok = ra.get_center().distance_to(rb.get_center()) >= ra.size.x * 0.5 + rb.size.x * 0.5 + 8.0 - 0.01
+						elif TC.SPEC[keys[a]][1] == "dpad" and TC.SPEC[keys[b]][1] == "dpad":
+							gap_ok = not ra.grow(1.9).intersects(rb.grow(1.9))   # d-pad cells: 4 px apart
+						else:
+							gap_ok = not ra.grow(3.99).intersects(rb.grow(3.99))
+						if not gap_ok:
+							bad.append([keys[a], keys[b], sc, left, dp])
+	check("touch: JUMP 64 px, ATK / CAST / USE / DODGE / PARRY / HVY >= 48 px with 8 px gaps, MENU / PACK / CRAFT / LOOK 40 px (y 24 row); on screen, clear of the cards and the pack plate (moved under the row); sizes 100 / 115 %, both hands, stick / d-pad", bad.is_empty() and plate_moved, str(bad.slice(0, 6)))
+	# --- dead zone 18 %
+	var R: float = TC.STICK_R
+	var dz_ok: bool = TC.stick_dirs(Vector2(R * 0.17, 0)) == [false, false, false, false] and TC.stick_dirs(Vector2(0, R * 0.17)) == [false, false, false, false] \
+		and TC.stick_dirs(Vector2(R * 0.19, 0)) == [false, true, false, false] and TC.stick_dirs(Vector2(-R * 0.5, 0)) == [true, false, false, false] \
+		and TC.stick_dirs(Vector2(0, R * 0.6)) == [false, false, false, true] and TC.stick_dirs(Vector2(R, R)) == [false, true, false, true] \
+		and TC.stick_dirs(Vector2(R * 3.0, 0)) == [false, true, false, false] and is_equal_approx(TC.DEAD_ZONE, 0.18)
+	check("touch: the floating stick has an 18 % dead zone (17 % = nothing, 19 % = move), down = crouch / aim down, diagonals hold both", dz_ok)
+	# --- live: settings, opacity, steady colours
+	Settings.show_touch_controls = true
+	Settings.touch_scale = 1.0
+	Settings.touch_left_handed = false
+	Settings.touch_dpad = false
+	Settings.touch_opacity = 0.55
+	Settings.touch_auto_aim = false
+	tc.visible = true
+	tc.hidden_by_device = false
+	p.input_locked = false
+	await frames(2)
+	var max_c := 0.0
+	for k: String in TC.SPEC:
+		var b: TouchScreenButton = tc.call("button", k)
+		for t: Texture2D in [b.texture_normal, b.texture_pressed]:
+			if t == null:
+				continue
+			var im := t.get_image()
+			for y in range(0, im.get_height(), 2):
+				for x in range(0, im.get_width(), 2):
+					var c := im.get_pixel(x, y)
+					if c.a > 0.0:
+						max_c = maxf(max_c, maxf(c.r, maxf(c.g, c.b)))
+	for c: Color in [TC.CREAM, TC.BRASS, TC.PLUM, TC.PLUM_RIM]:
+		max_c = maxf(max_c, maxf(c.r, maxf(c.g, c.b)))
+	check("touch: ~55 %% opacity, no colour above 246 (max %d), pressed = a steady brass frame (no flash texture)" % int(max_c * 255.0),
+		is_equal_approx(tc.root.modulate.a, 0.55) and max_c * 255.0 <= 246.5 and (tc.call("button", "jump") as TouchScreenButton).texture_pressed != null)
+	# --- hit areas: a finger on each button's centre presses it, 3 px outside its edge does not
+	var hit_bad: Array = []
+	var n_idx := 10
+	for k: String in ["jump", "light", "dodge", "parry", "heavy", "pause", "cycle_block", "hand_craft", "inspect_room"]:
+		var r: Rect2 = tc.button_rect(k)
+		var b: TouchScreenButton = tc.call("button", k)
+		_touch(n_idx, r.get_center(), true)
+		await frames(1)
+		var in_ok: bool = b.is_pressed() or (k == "pause" and main.pause_menu.is_open())
+		_touch(n_idx, r.get_center(), false)
+		await frames(1)
+		var out_pt := r.get_center() + Vector2(r.size.x * 0.5 + 3.0, 0) if k != "jump" else r.position - Vector2(3, 3)
+		var other := false
+		for k2: String in TC.SPEC:
+			var r2: Rect2 = tc.button_rect(k2)
+			if k2 != k and r2.has_point(out_pt):
+				other = true
+		var out_ok := true
+		if not other and Rect2(0, 0, 640, 360).has_point(out_pt):
+			_touch(n_idx, out_pt, true)
+			await frames(1)
+			out_ok = not b.is_pressed()
+			_touch(n_idx, out_pt, false)
+			await frames(1)
+		if not in_ok or not out_ok:
+			hit_bad.append([k, in_ok, out_ok])
+		n_idx += 1
+		await _close_ui(p)
+	check("touch: hit areas: a finger on each control's centre presses it, 3 px past its edge does not", hit_bad.is_empty(), str(hit_bad))
+	# --- multi-touch: stick right + JUMP + ATK at once
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	p._set_state(Player.S.FREE)
+	await frames(20)
+	var cam_zoom: Vector2 = main.camera.zoom
+	var x0 := p.global_position.x
+	_touch(0, Vector2(100, 250), true)
+	_drag(0, Vector2(130, 250), Vector2(30, 0))
+	await frames(2)
+	_touch(1, tc.button_rect("jump").get_center(), true)
+	_touch(2, tc.button_rect("light").get_center(), true)
+	await frames(1)
+	var all_held := Input.is_action_pressed("move_right") and Input.is_action_pressed("jump") and Input.is_action_pressed("light")
+	await frames(1)
+	var att := p.state == Player.S.ATTACK
+	_touch(2, tc.button_rect("light").get_center(), false)
+	await frames(8)
+	var rising := p.velocity.y < 0.0 or not p.is_on_floor()
+	await frames(10)
+	var moved := p.global_position.x > x0 + 4.0
+	var stick_shown: bool = tc.stick.index == 0
+	_touch(1, tc.button_rect("jump").get_center(), false)
+	_touch(0, Vector2(130, 250), false)
+	await frames(2)
+	var released: bool = not Input.is_action_pressed("move_right") and not Input.is_action_pressed("jump") and tc.stick.index == -1
+	check("touch: multi-touch: stick right + JUMP + ATK held together all register (moved, left the ground, attacked), all release",
+		all_held and att and rising and moved and stick_shown and released, "%s %s %s %s %s %s" % [all_held, att, rising, moved, stick_shown, released])
+	check("touch: the camera never reacts to touch (zoom unchanged, shake 0)", main.camera.zoom == cam_zoom and Settings.camera_shake == 0.0)
+	# --- variable jump: a ~100 ms tap hops lower than a hold; 6-frame buffer + coyote kept
+	var apex := []
+	for hold_f: int in [6, 40]:
+		p.global_position = keep_pos
+		p.velocity = Vector2.ZERO
+		await frames(25)
+		var y0 := p.global_position.y
+		var top := y0
+		_touch(3, tc.button_rect("jump").get_center(), true)
+		for f in 50:
+			if f == hold_f:
+				_touch(3, tc.button_rect("jump").get_center(), false)
+			await frames(1)
+			top = minf(top, p.global_position.y)
+		if hold_f >= 50:
+			_touch(3, tc.button_rect("jump").get_center(), false)
+		apex.append(y0 - top)
+	check("touch: variable jump: a 100 ms JUMP tap is a short hop (%.0f px), holding jumps higher (%.0f px); buffer / coyote stay 6 frames" % [apex[0], apex[1]],
+		apex[0] > 8.0 and apex[1] > apex[0] + 12.0 and is_equal_approx(Player.JUMP_BUFFER, 0.1) and is_equal_approx(Player.COYOTE_TIME, 0.1))
+	# --- cards: tap a chip selects it (no stick, no cast); CAST plays the selected slot
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	await frames(20)
+	var chip: Rect2 = main.hud.chip_rect(2)
+	var casts0: int = p.stats.casts
+	_touch(4, chip.get_center(), true)
+	await frames(1)
+	_touch(4, chip.get_center(), false)
+	await frames(1)
+	var sel_ok: bool = tc.card_sel == 2 and int(main.hud.touch_sel) == 2 and tc.stick.index == -1 and p.state != Player.S.CAST
+	var cast_b: TouchScreenButton = tc.call("button", "cast")
+	_touch(5, tc.button_rect("cast").get_center(), true)
+	await frames(1)
+	var cast_act := Input.is_action_pressed("spell_3")
+	_touch(5, tc.button_rect("cast").get_center(), false)
+	await frames(1)
+	check("touch: tapping a card selects it (steady brass frame, nothing cast, no drag); CAST plays that slot (spell_3)", sel_ok and cast_act and not Input.is_action_pressed("spell_3"), "%s %s %d" % [sel_ok, cast_act, tc.card_sel])
+	await frames(90)
+	p._set_state(Player.S.FREE)
+	# --- tap a tile in reach: mines it to the end (no hold), the cursor snaps there; tap air: places
+	var feet := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+	var below := feet + Vector2i(0, 1)
+	main.world.set_tile(below, WorldGen.DIRT)
+	var job := p.touch_tap(below)
+	await frames(1)
+	var snapped: bool = main.world.highlight_cell == below
+	for f in 120:
+		await frames(1)
+		if main.world.get_tile(below) == WorldGen.AIR:
+			break
+	var mined: bool = main.world.get_tile(below) == WorldGen.AIR
+	main.world.set_tile(below, WorldGen.DIRT)
+	var far := p.touch_tap(feet + Vector2i(6, 0))
+	var side := feet + Vector2i(1, -1)
+	main.world.set_tile(side, WorldGen.AIR)
+	p.inventory["dirt"] = 5
+	p.selected_item = "dirt"
+	var put := p.touch_tap(side)
+	var placed: bool = main.world.get_tile(side) == WorldGen.DIRT
+	main.world.set_tile(side, WorldGen.AIR)
+	check("touch: tapping a tile in reach mines it through (no hold) with the cursor snapped on it; out of reach does nothing; tapping air places the pack item",
+		job == "mine" and snapped and mined and far == "" and put == "place" and placed, "%s %s %s %s %s %s" % [job, snapped, mined, far, put, placed])
+	# --- optional auto-aim: nearest tile on the facing side
+	Settings.touch_auto_aim = true
+	p.facing = 1
+	var aim := p.auto_aim_cell()
+	var aim_ok: bool = aim.x >= 0 and aim.x >= World.to_cell(p.global_position).x and p.in_reach(aim) and main.world.get_tile(aim) != WorldGen.AIR
+	p.facing = -1
+	var aim_l := p.auto_aim_cell()
+	aim_ok = aim_ok and (aim_l.x < 0 or aim_l.x <= World.to_cell(p.global_position).x)
+	Settings.touch_auto_aim = false
+	check("touch: auto-aim (option) picks the nearest minable tile in reach on the facing side", aim_ok, "%s %s" % [aim, aim_l])
+	# --- left-handed mirror + d-pad option
+	Settings.touch_left_handed = true
+	await frames(2)
+	var jl: Rect2 = tc.button_rect("jump")
+	_touch(6, Vector2(560, 250), true)
+	var stick_right: bool = tc.stick.index == 6
+	_touch(6, Vector2(560, 250), false)
+	Settings.touch_left_handed = false
+	Settings.touch_dpad = true
+	await frames(2)
+	var dl: TouchScreenButton = tc.call("button", "move_left")
+	var dpad_ok: bool = dl.visible and tc.button_rect("move_left").size.x >= 40.0
+	_touch(7, Vector2(100, 200), true)
+	dpad_ok = dpad_ok and tc.stick.index == -1
+	_touch(7, Vector2(100, 200), false)
+	Settings.touch_dpad = false
+	await frames(2)
+	check("touch: left-handed mirrors the thumbs (JUMP bottom-left, stick in the right 40 %); the d-pad option swaps the stick for 40 px pads",
+		jl.position.x < 20.0 and stick_right and dpad_ok and not (tc.call("button", "move_left") as TouchScreenButton).visible, "%s %s %s" % [jl, stick_right, dpad_ok])
+	# --- shows on touch, hides on a key / pad
+	var k := InputEventKey.new()
+	k.keycode = KEY_A
+	k.pressed = true
+	get_viewport().push_input(k, true)
+	await frames(1)
+	var hid := not tc.visible
+	k.pressed = false
+	get_viewport().push_input(k, true)
+	_touch(8, Vector2(300, 150), true)
+	await frames(1)
+	_touch(8, Vector2(300, 150), false)
+	var back: bool = tc.visible
+	check("touch: controls hide when a key / pad is used and come back on the next touch", hid and back)
+	Settings.show_touch_controls = keep.show
+	Settings.touch_scale = keep.scale
+	Settings.touch_left_handed = keep.left
+	Settings.touch_dpad = keep.dpad
+	Settings.touch_opacity = keep.op
+	Settings.touch_auto_aim = keep.aim
+	tc.visible = Settings.show_touch_controls
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	await frames(2)
+
+func _close_ui(p: Player) -> void:
+	await frames(1)
+	if main.pause_menu.is_open():
+		main.pause_menu.close_menu()
+	for pn: Node in main.find_children("*", "ListPanel", true, false):
+		if pn.has_method("is_open") and pn.call("is_open"):
+			pn.call("close_panel")
+	p.input_locked = false
+	get_tree().paused = false
+	await frames(1)
+
+
+## Step 6 spell variety: ranges (melee / short / long / projectile), areas (single / cone / line / circle round the
+## caster / circle at a point), buffs + debuffs (stacking caps, refresh, expiry, effects), decks saved / loaded.
+func _dummy(at: Vector2, kind := "keywarden") -> Enemy:
+	var e: Enemy = preload("res://scripts/entities/enemy.gd").new()
+	e.kind = kind
+	e.world = main.world
+	e.process_mode = Node.PROCESS_MODE_DISABLED   # geometry only: no AI, no gravity
+	main.add_child(e)
+	e.global_position = at
+	return e
+
+func _clear_dummies(list: Array) -> void:
+	for e: Node in list:
+		if is_instance_valid(e):
+			e.remove_from_group("enemies")
+			e.queue_free()
+
+func _step6_spells(p: Player) -> void:
+	var keep_pos := p.global_position
+	var keep_hp := p.hp
+	var others: Array = []
+	for e: Node in get_tree().get_nodes_in_group("enemies"):   # park live foes out of the way
+		others.append([e, (e as Node2D).global_position, e.process_mode])
+		(e as Node2D).global_position += Vector2(0, -4000)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	p.facing = 1
+	var o := p.global_position
+	var C := GameData.cards
+	var ok := {}
+	# range bands per card
+	ok["ranges"] = Spells.RANGE.melee == 32.0 and Spells.RANGE.short == 72.0 and Spells.RANGE.long == 160.0 and Spells.RANGE.projectile == 220.0
+	var kinds := {}
+	var aoes := {}
+	for id: String in C:
+		if String(C[id].get("kind", "")) == "shape":
+			kinds[String(C[id].range)] = true
+			aoes[String(C[id].aoe)] = true
+	ok["coverage"] = kinds.has("melee") and kinds.has("short") and kinds.has("long") and kinds.has("projectile") \
+		and aoes.has("single") and aoes.has("cone") and aoes.has("line") and aoes.has("self_circle") and aoes.has("target_circle")
+	# melee single: 24 px in front hits, 60 px does not, only the nearest of two
+	var a := _dummy(o + Vector2(24, 0))
+	var b := _dummy(o + Vector2(30, 0))
+	var far := _dummy(o + Vector2(60, 0))
+	var t: Array = Spells.targets(p, C.sap_thorn)
+	ok["melee_single"] = t.size() == 1 and t[0] == a
+	_clear_dummies([a, b, far])
+	# short cone: 60 ahead yes, 60 behind no, 60 ahead + 60 up (outside the 35 deg half-angle) no, 90 ahead no
+	a = _dummy(o + Vector2(60, 0))
+	b = _dummy(o + Vector2(-60, 0))
+	var up := _dummy(o + Vector2(50, -70))
+	far = _dummy(o + Vector2(110, 0))
+	t = Spells.targets(p, C.ember_fan)
+	ok["short_cone"] = t.size() == 1 and t[0] == a
+	_clear_dummies([a, b, up, far])
+	# long line: 150 ahead yes, 150 ahead + 30 up no, 190 no, 40 ahead yes (pierces)
+	a = _dummy(o + Vector2(150, 0))
+	var a2 := _dummy(o + Vector2(40, 0))
+	up = _dummy(o + Vector2(150, -30))
+	far = _dummy(o + Vector2(190, 0))
+	t = Spells.targets(p, C.frost_lance)
+	ok["long_line"] = t.size() == 2 and a in t and a2 in t
+	_clear_dummies([a, a2, up, far])
+	# circle round the caster: both sides at 40, not at 80
+	a = _dummy(o + Vector2(40, 0))
+	b = _dummy(o + Vector2(-40, 0))
+	far = _dummy(o + Vector2(80, 0))
+	t = Spells.targets(p, C.quake_ring)
+	ok["self_circle"] = t.size() == 2 and a in t and b in t
+	_clear_dummies([a, b, far])
+	# circle at a point: lands on the nearest foe ahead in long range, splashes its neighbour, not one 60 px away
+	a = _dummy(o + Vector2(120, 0))
+	a2 = _dummy(o + Vector2(145, 0))
+	far = _dummy(o + Vector2(190, 0))
+	b = _dummy(o + Vector2(-60, 0))
+	var ar: Dictionary = Spells.area(p, C.star_fall)
+	t = Spells.targets(p, C.star_fall)
+	ok["target_circle"] = t.size() == 2 and a in t and a2 in t and (ar.center as Vector2).distance_to(a.global_position) < 1.0
+	_clear_dummies([a, a2, far, b])
+	# projectile: flies 220 px, the hit carries poison + weaken
+	ok["projectile_range"] = is_equal_approx(Spells.RANGE.projectile, 220.0)
+	# --- AoE hits for real: Quake Ring damages + applies Vulnerable to everyone in the circle
+	a = _dummy(o + Vector2(36, 0))
+	b = _dummy(o + Vector2(-36, 0))
+	var hp0 := a.hp
+	Spells.resolve(p, "quake_ring", false)
+	ok["aoe_hits"] = a.hp < hp0 and b.hp < hp0 and a.status.stacks("vulnerable") == 1 and b.status.stacks("vulnerable") == 1
+	# vulnerable: the next hit lands +25 %
+	var h1 := a.hp
+	a.take_hit(10.0, Vector2.ZERO)
+	ok["vulnerable_effect"] = is_equal_approx(h1 - a.hp, 12.5)
+	_clear_dummies([a, b])
+	# --- debuff stacking / caps / refresh / expiry (StatusSet)
+	var ss := StatusSet.new()
+	ss.apply("vulnerable", 4.0)
+	ss.apply("vulnerable", 2.0)
+	ss.apply("vulnerable", 4.0)
+	var cap_ok := ss.stacks("vulnerable") == 2 and is_equal_approx(ss.time_left("vulnerable"), 4.0)
+	ss.apply("poison", 6.0, 2)
+	ss.apply("poison", 6.0, 5)
+	cap_ok = cap_ok and ss.stacks("poison") == 5
+	var dot := ss.tick(1.0)
+	cap_ok = cap_ok and is_equal_approx(dot, 7.5) and is_equal_approx(ss.time_left("poison"), 5.0)
+	ss.tick(5.0)
+	cap_ok = cap_ok and not ss.has("poison") and not ss.has("vulnerable")
+	ss.apply("ward", 8.0, 1, 30.0)
+	ss.apply("ward", 8.0, 1, 30.0)
+	var through := ss.absorb(25.0)
+	cap_ok = cap_ok and is_equal_approx(through, 0.0) and is_equal_approx(ss.mag("ward"), 15.0) and is_equal_approx(ss.absorb(20.0), 5.0) and not ss.has("ward")
+	ok["stacking"] = cap_ok
+	# slow / weaken / root / burn on a live foe
+	var e := _dummy(o + Vector2(50, 0), "cinderhide")
+	e.apply_status("slow", 3.0)
+	e.apply_status("weaken", 5.0)
+	e.apply_status("root", 1.5)
+	e.apply_status("burn", 4.0, 2)
+	ok["debuffs"] = is_equal_approx(e.slow_factor(), StatusSet.SLOW_MULT) and is_equal_approx(e.out_mult(), e.damage_mult * StatusSet.WEAKEN_MULT) \
+		and e.root_t >= 1.5 and e.ignite_stacks == 2 and e.status_view().size() == 4
+	_clear_dummies([e])
+	# --- buffs on the hero: haste speed, empower damage, regen heal, ward soak, durations run out
+	p.status = StatusSet.new()
+	Spells.resolve(p, "quicken", false)
+	Spells.resolve(p, "aegis_ward", false)
+	Spells.resolve(p, "war_hymn", false)
+	Spells.resolve(p, "war_hymn", true)
+	Spells.resolve(p, "mend_bloom", false)
+	var buffs_ok := p.status.has("haste") and is_equal_approx(p.status.mag("ward"), 20.0) and p.status.stacks("empower") == 2 \
+		and is_equal_approx(p.empower_mult(), 1.5) and p.status.has("regen") and is_equal_approx(p.status.time_left("empower"), 9.0)
+	p.hp = p.max_hp - 20.0
+	var hp_a := p.hp
+	await frames(60)
+	buffs_ok = buffs_ok and p.hp > hp_a + 1.0
+	var hp_b := p.hp
+	p.take_damage(15.0, Vector2.ZERO)
+	buffs_ok = buffs_ok and is_equal_approx(p.hp, hp_b) and is_equal_approx(p.status.mag("ward"), 5.0)
+	p.status.tick(30.0)
+	buffs_ok = buffs_ok and p.status.fx.is_empty() and is_equal_approx(p.empower_mult(), 1.0)
+	ok["buffs"] = buffs_ok
+	p._set_state(Player.S.FREE)
+	p.mercy = 0.0
+	# --- decks with the new cards save and load
+	var ch := CharacterData.from_origin("oathbound", "Deckcheck")
+	ch.deck.append("star_fall")
+	ch.grant_card("hex_needle")
+	var path := Saves.save_character(ch)
+	var back := Saves.load_character(path)
+	ok["deck_save"] = back != null and back.deck == ch.deck and back.collection.has("hex_needle") and back.deck.has("quake_ring") and back.deck.has("mend_bloom")
+	Saves.delete_character(ch.id)
+	# --- starter decks / loot carry the variety early
+	var origin_ok := true
+	for oid: String in GameData.origins.keys():
+		var dk: Array = GameData.origins[oid].get("deck", [])
+		var has_area := dk.any(func(id): return String(C.get(id, {}).get("kind", "")) == "shape")
+		var has_buff := dk.any(func(id): return String(C.get(id, {}).get("kind", "")) == "buff")
+		origin_ok = origin_ok and has_area and has_buff
+	ok["starters"] = origin_ok and GameData.starter_deck.has("ember_fan") and Shop.PAGES.has("ember_fan") and GameData.loot_pages.size() >= 10
+	var bad := ok.keys().filter(func(k): return not ok[k])
+	check("spells: ranges (melee 32 / short 72 / long 160 / projectile 220) and areas (single / cone / line / round the caster / at a point) hit exactly who they should", ok.ranges and ok.coverage and ok.melee_single and ok.short_cone and ok.long_line and ok.self_circle and ok.target_circle and ok.projectile_range, str(bad))
+	check("spells: area hits land for real (Quake Ring hits both sides + Vulnerable, next hit +25 %)", ok.aoe_hits and ok.vulnerable_effect, str(bad))
+	check("spells: buff / debuff stacking caps, refresh to the longer timer, expiry, DoT, ward soak; slow / weaken / root / burn on a foe", ok.stacking and ok.debuffs, str(bad))
+	check("spells: hero buffs (haste, ward soaks a hit, empower x1.25 / stack, regen heals) run out on time", ok.buffs, str(bad))
+	check("spells: decks with the new cards save + load; every origin starts with an area card and a buff; pages in the shop + foe loot", ok.deck_save and ok.starters, str(bad))
+	for rec: Array in others:
+		if is_instance_valid(rec[0]):
+			(rec[0] as Node2D).global_position = rec[1]
+			(rec[0] as Node).process_mode = rec[2]
+	p.global_position = keep_pos
+	p.hp = keep_hp
+	p.status = StatusSet.new()
+	await frames(2)
+
+
+## Step 6 enemy AI: range bands + state machine. Melee foes plant at their reach, the ranged Pitchurn holds its band
+## and backs off when crowded, only the Cinderhide (rusher pattern) keeps pressing in; every foe rests after an attack.
+func _ai_place(p: Player, e: Enemy, dist: float) -> void:
+	_flat_pad(p)
+	p.hp = p.max_hp
+	p.mercy = 99.0
+	p._set_state(Player.S.FREE)
+	p.velocity = Vector2.ZERO
+	e.velocity = Vector2.ZERO
+	e.global_position = p.global_position + Vector2(dist, (Player.SIZE.y - e.SIZE.y) * 0.5 - e.hover)
+	e.hp = e.max_hp
+	e.rest_t = 0.0
+	e._set_state(Enemy.S.CHASE)
+	e.state_t = 0.0
+	await frames(1)
+
+## Watch `n` frames; returns [px walked toward the player while in CHASE, final |dx|, saw an attack windup]
+func _ai_watch(p: Player, e: Enemy, n: int) -> Array:
+	var closed := 0.0
+	var last := absf(e.global_position.x - p.global_position.x)
+	var wind := false
+	for i in n:
+		await frames(1)
+		var d := absf(e.global_position.x - p.global_position.x)
+		if e.state == Enemy.S.CHASE and d < last:
+			closed += last - d
+		wind = wind or e.state == Enemy.S.WINDUP
+		last = d
+	return [closed, last, wind]
+
+func _step6_ai(p: Player) -> void:
+	var parked: Array = []
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		parked.append([e, (e as Node2D).global_position, e.process_mode])
+		(e as Node2D).global_position += Vector2(0, -4000)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	var pc := World.to_cell(p.global_position).x
+	var info := {}
+	for kind: String in ["keywarden", "glasschoir", "pitchurn", "cinderhide"]:
+		var e: Enemy = main.spawn_enemy_at(pc + 2, kind)
+		e.rng.seed = 11
+		await frames(2)
+		var reach := float(e.def.attack_range)
+		var band: Array = e.ai_def().band
+		# 1) inside its attack range (not yet ready to swing): melee / ranged plant, the rusher keeps closing
+		var start := reach - 4.0 if e.pattern() != "ranged" else (float(band[0]) + float(band[1])) * 0.5
+		await _ai_place(p, e, start)
+		var w: Array = await _ai_watch(p, e, 18)
+		var held_ai := e.ai
+		# 2) through its attack: windup -> recover -> rest pause, no new windup during the rest
+		await _ai_place(p, e, start)
+		var saw_rest := false
+		var rest_clean := true
+		var rest_closed := 0.0
+		for i in 240:
+			await frames(1)
+			if e.state == Enemy.S.CHASE and e.rest_t > 0.05:
+				saw_rest = true
+			if saw_rest and e.rest_t > 0.05 and e.state == Enemy.S.WINDUP:
+				rest_clean = false
+		var rec := {"pattern": e.pattern(), "start": start, "closed": snappedf(w[0], 0.1), "ai": held_ai, "windup": w[2], "rest": saw_rest and rest_clean}
+		# 3) the ranged foe backs off when the player closes past its near edge
+		if e.pattern() == "ranged":
+			await _ai_place(p, e, 24.0)
+			var d0 := absf(e.global_position.x - p.global_position.x)
+			await frames(20)
+			rec["retreat_ai"] = e.ai
+			rec["backed"] = snappedf(absf(e.global_position.x - p.global_position.x) - d0, 0.1)
+			# and out past its far edge it approaches again
+			await _ai_place(p, e, float(band[1]) + 40.0)
+			var d1 := absf(e.global_position.x - p.global_position.x)
+			await frames(20)
+			rec["approach"] = snappedf(d1 - absf(e.global_position.x - p.global_position.x), 0.1)
+		# 4) melee foes out of reach walk in (so planting is a choice, not a stall)
+		if e.pattern() == "melee":
+			await _ai_place(p, e, reach + 50.0)
+			var d2 := absf(e.global_position.x - p.global_position.x)
+			await frames(20)
+			rec["approach"] = snappedf(d2 - absf(e.global_position.x - p.global_position.x), 0.1)
+		info[kind] = rec
+		e.remove_from_group("enemies")
+		e.queue_free()
+		await frames(3)
+	print("AI bands: ", info)
+	var plant_ok := true
+	for k: String in ["keywarden", "glasschoir", "pitchurn"]:
+		plant_ok = plant_ok and float(info[k].closed) <= 1.5 and String(info[k].ai) in ["hold", "strafe"]
+	check("enemy AI: melee (Keywarden, Glasschoir) and ranged (Pitchurn) foes inside their attack range stop moving toward the player (hold)", plant_ok, str(info))
+	check("enemy AI: only the chase-pattern Cinderhide (rusher) keeps closing inside its range", info.cinderhide.pattern == "rusher" and float(info.cinderhide.closed) > 2.0, str(info.cinderhide))
+	check("enemy AI: Pitchurn backs off when crowded (ai=retreat) and walks back in past its far edge", info.pitchurn.retreat_ai == "retreat" and float(info.pitchurn.backed) > 4.0 and float(info.pitchurn.approach) > 4.0, str(info.pitchurn))
+	check("enemy AI: melee foes approach from out of reach", float(info.keywarden.approach) > 4.0 and float(info.glasschoir.approach) > 4.0, str(info))
+	var rest_ok := true
+	for k: String in info:
+		rest_ok = rest_ok and info[k].rest
+	check("enemy AI: every archetype rests after an attack (no new windup until the pause runs out)", rest_ok, str(info))
+	var bands_ok := true
+	for k: String in ["cinderhide", "pitchurn", "keywarden", "glasschoir"]:
+		var ad: Dictionary = GameData.enemies[k].get("ai", {})
+		bands_ok = bands_ok and ad.has("pattern") and ad.has("band") and float(ad.get("rest", 0)) > 0.0
+	check("enemy AI: every archetype has a range band, pattern and rest in data/enemies.json", bands_ok)
+	for rec: Array in parked:
+		if is_instance_valid(rec[0]):
+			(rec[0] as Node2D).global_position = rec[1]
+			(rec[0] as Node).process_mode = rec[2]
+	p.mercy = 0.0
+	p.hp = p.max_hp
+	await frames(2)

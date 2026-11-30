@@ -1,0 +1,730 @@
+{
+ "atlas": "touch_atlas.png",
+ "atlas_size": [
+  512,
+  290
+ ],
+ "filter": "nearest",
+ "draw_opacity": 0.55,
+ "note": "region=[x,y,w,h]; pivot in px from piece top-left; nine_slice=[l,t,r,b] (circles: centre-only stretch, keep native size); pressed = steady brass frame, no glow/anim",
+ "pieces": [
+  {
+   "id": "btn_jump_normal",
+   "piece": "btn_jump",
+   "state": "normal",
+   "file": "single/btn_jump_normal.png",
+   "size": [
+    64,
+    64
+   ],
+   "pivot": [
+    32,
+    32
+   ],
+   "nine_slice": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "role": "action",
+   "region": [
+    196,
+    98,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "btn_jump_pressed",
+   "piece": "btn_jump",
+   "state": "pressed",
+   "file": "single/btn_jump_pressed.png",
+   "size": [
+    64,
+    64
+   ],
+   "pivot": [
+    32,
+    32
+   ],
+   "nine_slice": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "role": "action",
+   "region": [
+    262,
+    98,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "btn_attack_normal",
+   "piece": "btn_attack",
+   "state": "normal",
+   "file": "single/btn_attack_normal.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    328,
+    98,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_attack_pressed",
+   "piece": "btn_attack",
+   "state": "pressed",
+   "file": "single/btn_attack_pressed.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    382,
+    98,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_cast_normal",
+   "piece": "btn_cast",
+   "state": "normal",
+   "file": "single/btn_cast_normal.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    436,
+    98,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_cast_pressed",
+   "piece": "btn_cast",
+   "state": "pressed",
+   "file": "single/btn_cast_pressed.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    0,
+    196,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_use_normal",
+   "piece": "btn_use",
+   "state": "normal",
+   "file": "single/btn_use_normal.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    54,
+    196,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_use_pressed",
+   "piece": "btn_use",
+   "state": "pressed",
+   "file": "single/btn_use_pressed.png",
+   "size": [
+    52,
+    52
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "nine_slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "role": "action",
+   "region": [
+    108,
+    196,
+    52,
+    52
+   ]
+  },
+  {
+   "id": "btn_pause_normal",
+   "piece": "btn_pause",
+   "state": "normal",
+   "file": "single/btn_pause_normal.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    162,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_pause_pressed",
+   "piece": "btn_pause",
+   "state": "pressed",
+   "file": "single/btn_pause_pressed.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    204,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_inventory_normal",
+   "piece": "btn_inventory",
+   "state": "normal",
+   "file": "single/btn_inventory_normal.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    246,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_inventory_pressed",
+   "piece": "btn_inventory",
+   "state": "pressed",
+   "file": "single/btn_inventory_pressed.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    288,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_craft_normal",
+   "piece": "btn_craft",
+   "state": "normal",
+   "file": "single/btn_craft_normal.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    330,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_craft_pressed",
+   "piece": "btn_craft",
+   "state": "pressed",
+   "file": "single/btn_craft_pressed.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    372,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_inspect_normal",
+   "piece": "btn_inspect",
+   "state": "normal",
+   "file": "single/btn_inspect_normal.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    414,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "btn_inspect_pressed",
+   "piece": "btn_inspect",
+   "state": "pressed",
+   "file": "single/btn_inspect_pressed.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "menu",
+   "region": [
+    456,
+    196,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "stick_base_normal",
+   "piece": "stick_base",
+   "state": "normal",
+   "file": "single/stick_base_normal.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    46,
+    46,
+    46,
+    46
+   ],
+   "role": "stick",
+   "region": [
+    0,
+    0,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "stick_base_pressed",
+   "piece": "stick_base",
+   "state": "pressed",
+   "file": "single/stick_base_pressed.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    46,
+    46,
+    46,
+    46
+   ],
+   "role": "stick",
+   "region": [
+    98,
+    0,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "stick_knob_normal",
+   "piece": "stick_knob",
+   "state": "normal",
+   "file": "single/stick_knob_normal.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "stick",
+   "region": [
+    0,
+    250,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "stick_knob_pressed",
+   "piece": "stick_knob",
+   "state": "pressed",
+   "file": "single/stick_knob_pressed.png",
+   "size": [
+    40,
+    40
+   ],
+   "pivot": [
+    20,
+    20
+   ],
+   "nine_slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "role": "stick",
+   "region": [
+    42,
+    250,
+    40,
+    40
+   ]
+  },
+  {
+   "id": "dpad_normal",
+   "piece": "dpad",
+   "state": "normal",
+   "file": "single/dpad_normal.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "role": "dpad",
+   "region": [
+    196,
+    0,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "dpad_pressed_up",
+   "piece": "dpad",
+   "state": "pressed_up",
+   "file": "single/dpad_pressed_up.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "role": "dpad",
+   "region": [
+    294,
+    0,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "dpad_pressed_down",
+   "piece": "dpad",
+   "state": "pressed_down",
+   "file": "single/dpad_pressed_down.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "role": "dpad",
+   "region": [
+    392,
+    0,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "dpad_pressed_left",
+   "piece": "dpad",
+   "state": "pressed_left",
+   "file": "single/dpad_pressed_left.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "role": "dpad",
+   "region": [
+    0,
+    98,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "dpad_pressed_right",
+   "piece": "dpad",
+   "state": "pressed_right",
+   "file": "single/dpad_pressed_right.png",
+   "size": [
+    96,
+    96
+   ],
+   "pivot": [
+    48,
+    48
+   ],
+   "nine_slice": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "role": "dpad",
+   "region": [
+    98,
+    98,
+    96,
+    96
+   ]
+  }
+ ],
+ "layout_640x360": {
+  "stick_base": [
+   84,
+   276
+  ],
+  "dpad": [
+   84,
+   276
+  ],
+  "btn_jump": [
+   584,
+   300
+  ],
+  "btn_attack": [
+   512,
+   316
+  ],
+  "btn_cast": [
+   530,
+   246
+  ],
+  "btn_use": [
+   598,
+   226
+  ],
+  "btn_inspect": [
+   472,
+   24
+  ],
+  "btn_craft": [
+   520,
+   24
+  ],
+  "btn_inventory": [
+   568,
+   24
+  ],
+  "btn_pause": [
+   616,
+   24
+  ],
+  "stick_knob_max_radius": 34
+ }
+}

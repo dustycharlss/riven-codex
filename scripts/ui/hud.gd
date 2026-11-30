@@ -112,7 +112,18 @@ func inventory_rect(vs: Vector2, lines: Array) -> Rect2:
 	for l: String in lines:
 		w = maxf(w, _str_w(l))
 	w = ceilf(w + INV_PAD * 2.0 + 2.0)
-	return Rect2(vs.x - w - 6.0, INV_TOP, w, INV_LINE * lines.size() + INV_PAD * 2.0 + 1.0)
+	return Rect2(vs.x - w - 6.0, plate_top(), w, INV_LINE * lines.size() + INV_PAD * 2.0 + 1.0)
+
+## Touch (step 6): Squid's menu row sits top right at y 4-44, so the pack plate drops under it (y 52) while the
+## touch controls show; the keyboard help lines hide then (they live in Pause > Help).
+const INV_TOP_TOUCH := 52.0
+func touch_on() -> bool:
+	var m := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
+	var t: Variant = m.get("touch") if m else null
+	return t != null and (t as CanvasLayer).visible
+
+func plate_top() -> float:
+	return INV_TOP_TOUCH if touch_on() else INV_TOP
 
 ## Every rect the HUD draws on (640x360 px): text lines at their glyph box (+1 px outline each side), bars, plates,
 ## chips. `legacy` = the pre-step-5 floating inventory list (x = width - 92, 10 px lines, outlined) for the test.
@@ -150,10 +161,37 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 		out.append(ir)
 		if extra_line() != "":
 			out.append(line.call(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), extra_line(), true))
-	if hint and not Settings.show_touch_controls:
+	if hint and not touch_on():
 		out.append(line.call(Vector2(8, 58), HINT_1, true))
 		out.append(line.call(Vector2(8, 68), HINT_2, true))
 	return out
+
+## Touch (step 6): the hand slot CAST plays (tap a chip), drawn as a steady brass frame; -1 = none.
+var touch_sel := 0
+func chip_rect(i: int, vs := Vector2(640, 360)) -> Rect2:
+	var n: int = player.deck.hand.size() if player else 0
+	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
+	return Rect2(x0 + i * 68.0, vs.y - 48.0, 64.0, 40.0)
+
+## Hand slot under a screen point (640x360), or -1.
+func chip_at(pos: Vector2) -> int:
+	if player == null:
+		return -1
+	for i in player.deck.hand.size():
+		if chip_rect(i).has_point(pos):
+			return i
+	return -1
+
+## Pack item under a screen point on the plate (tap a line to pick it), or "".
+func plate_item_at(pos: Vector2) -> String:
+	if player == null:
+		return ""
+	var lines := inventory_lines()
+	var ir := inventory_rect(Vector2(640, 360), lines)
+	if not ir.has_point(pos):
+		return ""
+	var j := clampi(int((pos.y - ir.position.y - INV_PAD) / INV_LINE), 0, INV_ITEMS.size() - 1)
+	return INV_ITEMS[j]
 
 const HINT_1 := "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry"
 const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · C craft · I room · B book · Esc menu"
@@ -187,11 +225,29 @@ func chip_texture(id: String) -> Texture2D:
 static func frame_path(id: String) -> String:
 	return "res://assets/cards/frames/frame_%s.png" % String(GameData.cards.get(id, {}).get("element", "arcane"))
 
+## Chaz (step 6): the plate is a steady, uniform 82 % (80-85 band), no blur, same size (40 px targets first).
+## Squid's hud_plate_9s_24 ships a 100 % border round a 78 % fill; every painted pixel is set to PLATE_ALPHA once
+## (built on first use, then cached: no per-frame cost).
+const PLATE_ALPHA := 0.82
 var _plate_sb: StyleBoxTexture
+static func plate_texture(src: Texture2D) -> Texture2D:
+	if src == null:
+		return null
+	var img := src.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0:
+				img.set_pixel(x, y, Color(c.r, c.g, c.b, PLATE_ALPHA))
+	return ImageTexture.create_from_image(img)
+
 func _plate() -> StyleBoxTexture:
 	if _plate_sb == null:
 		_plate_sb = StyleBoxTexture.new()
-		_plate_sb.texture = _ui("hud_plate_9s_24")
+		_plate_sb.texture = plate_texture(_ui("hud_plate_9s_24"))
 		for m in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 			_plate_sb.set_texture_margin(m, 6)
 	return _plate_sb
@@ -210,6 +266,9 @@ func _draw() -> void:
 	var hpw := int(round(100.0 * player.hp / player.max_hp))
 	if hpw > 0: draw_texture_rect_region(_ui("hud_hp_fill_100x4"), Rect2(10, 10, hpw, 4), Rect2(0, 0, hpw, 4))
 	_text(Vector2(116, 15), "%d" % int(player.hp))
+	# step 6: the hero's buffs, steady icons with a shortening timer bar, right of CHARGE
+	if not player.status.fx.is_empty():
+		StatusSet.draw_row(self, player.status.fx, Vector2(124, 20), _font, 12.0)
 	# Charge pips (diamonds; filled = usable)
 	var d := player.deck
 	for i in int(d.charge_max):
@@ -271,6 +330,8 @@ func _draw() -> void:
 				var cue_x := player.cue_time() / player.cast_time()
 				draw_rect(Rect2(r.position.x + 24, r.end.y - 6, (cw - 28) * t, 3), Color("#f1e4c4"))   # cast progress: cream (§10)
 				draw_rect(Rect2(r.position.x + 24 + (cw - 28) * cue_x - 1, r.end.y - 8, 3, 7), Color("#f2d27e"))
+	if Settings.show_touch_controls and touch_sel >= 0 and touch_sel < n:
+		draw_rect(chip_rect(touch_sel, vs).grow(1.0), Color("#c9a66b"), false, 2.0)   # CAST plays this one: steady brass
 	draw_style_box(_plate(), Rect2(x0 - 58, y0 + 3, 50, 28))   # Squid's HUD plate behind deck / disc
 	_plain(Vector2(x0 - 54, y0 + 14), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
 	_plain(Vector2(x0 - 54, y0 + 26), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
@@ -289,6 +350,6 @@ func _draw() -> void:
 		_text(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), xl, 8, Color("#ffe08a"))
 	if saved_t > 0.0:
 		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
-	if hint and not Settings.show_touch_controls:
+	if hint and not touch_on():
 		_text(Vector2(8, 58), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8))
 		_text(Vector2(8, 68), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8))

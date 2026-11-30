@@ -1,5 +1,5 @@
 {
-  "_doc": "Spell cards. cost = Charge pips. cue_* = bonus when the same spell key is pressed on the cue beat. Missed cue still casts at base value. Deckbuilding is free: any owned cards, deck 1-100 cards, no copy limit (user decision 2026-11-29). Hand of 5.",
+  "_doc": "Spell cards. cost = Charge pips. cue_* = bonus when the same spell key is pressed on the cue beat. Missed cue still casts at base value. Deckbuilding is free: any owned cards, deck 1-100 cards, no copy limit (user decision 2026-11-29). Hand of 5. Step 6: kind 'shape' = range (melee 32 / short 72 / long 160 / projectile 220 px) x aoe (single / cone / line / self_circle / target_circle) + status [[id, seconds, stacks]]; kind 'buff' = a timed player buff (StatusSet).",
   "cards": {
     "cinder_snap": {
       "name": "Cinder Snap",
@@ -153,19 +153,235 @@
       "desc": "A staff-fall slam. Heavy poise damage.",
       "cue": "Refund 1 Charge",
       "unlock": "embercantor"
+    },
+    "ember_fan": {
+      "name": "Ember Fan",
+      "tag": "Ignite",
+      "element": "fire",
+      "cost": 1,
+      "kind": "shape",
+      "range": "short",
+      "aoe": "cone",
+      "cone_deg": 70,
+      "damage": 7,
+      "status": [
+        [
+          "burn",
+          4.0,
+          1
+        ]
+      ],
+      "cue_damage": 3,
+      "cue_dur_mult": 1.5,
+      "color": "#e8823c",
+      "cue": "+3 damage, longer Burn"
+    },
+    "frost_lance": {
+      "name": "Frost Lance",
+      "tag": "Bind",
+      "element": "frost",
+      "cost": 2,
+      "kind": "shape",
+      "range": "long",
+      "aoe": "line",
+      "width": 12,
+      "damage": 9,
+      "status": [
+        [
+          "slow",
+          3.0,
+          1
+        ]
+      ],
+      "cue_damage": 3,
+      "cue_dur_mult": 1.5,
+      "color": "#8fc4f0",
+      "cue": "Longer Slow"
+    },
+    "quake_ring": {
+      "name": "Quake Ring",
+      "tag": "Oath",
+      "element": "arcane",
+      "cost": 2,
+      "kind": "shape",
+      "range": "melee",
+      "aoe": "self_circle",
+      "radius": 52,
+      "damage": 10,
+      "poise": 14,
+      "status": [
+        [
+          "vulnerable",
+          4.0,
+          1
+        ]
+      ],
+      "cue_damage": 4,
+      "cue_dur_mult": 1.5,
+      "color": "#d8b878",
+      "cue": "+4 damage, longer Vulnerable"
+    },
+    "star_fall": {
+      "name": "Star Fall",
+      "tag": "Ignite",
+      "element": "fire",
+      "cost": 3,
+      "kind": "shape",
+      "range": "long",
+      "aoe": "target_circle",
+      "radius": 40,
+      "damage": 14,
+      "status": [
+        [
+          "burn",
+          4.0,
+          2
+        ]
+      ],
+      "cue_damage": 6,
+      "cue_dur_mult": 1.0,
+      "color": "#f2a65a",
+      "cue": "+6 damage"
+    },
+    "hex_needle": {
+      "name": "Hex Needle",
+      "tag": "Siphon",
+      "element": "shadow",
+      "cost": 1,
+      "kind": "shape",
+      "range": "projectile",
+      "aoe": "single",
+      "damage": 4,
+      "status": [
+        [
+          "poison",
+          6.0,
+          2
+        ],
+        [
+          "weaken",
+          5.0,
+          1
+        ]
+      ],
+      "cue_damage": 2,
+      "cue_dur_mult": 1.5,
+      "color": "#9ad25a",
+      "cue": "Longer Poison / Weaken"
+    },
+    "bramble_snare": {
+      "name": "Bramble Snare",
+      "tag": "Bind",
+      "element": "gale",
+      "cost": 1,
+      "kind": "shape",
+      "range": "short",
+      "aoe": "target_circle",
+      "radius": 30,
+      "damage": 3,
+      "status": [
+        [
+          "root",
+          1.5,
+          1
+        ]
+      ],
+      "cue_damage": 0,
+      "cue_dur_mult": 1.5,
+      "color": "#8fb86a",
+      "cue": "Longer Root"
+    },
+    "sap_thorn": {
+      "name": "Sap Thorn",
+      "tag": "Oath",
+      "element": "shadow",
+      "cost": 1,
+      "kind": "shape",
+      "range": "melee",
+      "aoe": "single",
+      "damage": 8,
+      "poise": 10,
+      "status": [
+        [
+          "vulnerable",
+          5.0,
+          2
+        ]
+      ],
+      "cue_damage": 4,
+      "cue_dur_mult": 1.0,
+      "color": "#f08a7a",
+      "cue": "+4 damage"
+    },
+    "quicken": {
+      "name": "Quicken",
+      "tag": "Step",
+      "element": "gale",
+      "cost": 1,
+      "kind": "buff",
+      "range": "self",
+      "aoe": "self",
+      "buff": "haste",
+      "duration": 6.0,
+      "cue_dur_mult": 1.5,
+      "color": "#9fe0b8",
+      "cue": "Longer Haste"
+    },
+    "aegis_ward": {
+      "name": "Aegis Ward",
+      "tag": "Oath",
+      "element": "arcane",
+      "cost": 2,
+      "kind": "buff",
+      "range": "self",
+      "aoe": "self",
+      "buff": "ward",
+      "duration": 8.0,
+      "mag": 20,
+      "cue_dur_mult": 1.5,
+      "color": "#c9d8f0",
+      "cue": "Longer Ward"
+    },
+    "war_hymn": {
+      "name": "War Hymn",
+      "tag": "Choir",
+      "element": "arcane",
+      "cost": 2,
+      "kind": "buff",
+      "range": "self",
+      "aoe": "self",
+      "buff": "empower",
+      "duration": 6.0,
+      "cue_dur_mult": 1.5,
+      "color": "#f2c46e",
+      "cue": "Longer Empower"
+    },
+    "mend_bloom": {
+      "name": "Mend Bloom",
+      "tag": "Siphon",
+      "element": "gale",
+      "cost": 2,
+      "kind": "buff",
+      "range": "self",
+      "aoe": "self",
+      "buff": "regen",
+      "duration": 8.0,
+      "cue_dur_mult": 1.5,
+      "color": "#8fd98a",
+      "cue": "Longer Regen"
     }
   },
   "starter_deck": [
     "cinder_snap",
-    "cinder_snap",
-    "flare_thrust",
-    "red_hour",
-    "rime_wall",
+    "ember_fan",
+    "frost_lance",
+    "quake_ring",
+    "hex_needle",
+    "aegis_ward",
+    "quicken",
     "rime_wall",
     "gale_lift",
-    "gale_lift",
-    "slip_cut",
-    "rift_step"
+    "slip_cut"
   ],
   "rules": {
     "hand_size": 5,
@@ -178,5 +394,18 @@
     "cast_time": 0.45,
     "cue_time": 0.28,
     "cue_window": 0.07
-  }
+  },
+  "loot_pages": [
+    "ember_fan",
+    "frost_lance",
+    "quake_ring",
+    "star_fall",
+    "hex_needle",
+    "bramble_snare",
+    "sap_thorn",
+    "quicken",
+    "aegis_ward",
+    "war_hymn",
+    "mend_bloom"
+  ]
 }

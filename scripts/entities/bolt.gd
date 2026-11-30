@@ -9,6 +9,7 @@ var ignite := 1
 var root := 0.0
 var tint := Color("#ffb347")
 var life := 1.2
+var extra_opts: Dictionary = {}   # step 6 projectile cards: poise + statuses carried by the hit
 var _light: PointLight2D
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _physics_process(delta: float) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e.is_dead() and r.intersects(e.hurtbox()):
 			var opts := {"poise": 6.0}
+			opts.merge(extra_opts, true)
 			if ignite > 0:
 				opts["ignite"] = ignite
 			if root > 0.0:

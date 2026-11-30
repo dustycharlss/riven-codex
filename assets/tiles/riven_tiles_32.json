@@ -1,7 +1,7 @@
 {
  "tile_size": 32,
  "columns": 8,
- "rows": 36,
+ "rows": 37,
  "tiles": [
   {
    "id": 0,
@@ -937,7 +937,7 @@
    ],
    "name": "trunk/crown",
    "collision": "none",
-   "note": "top cell inside the canopy: branch forks under leaf clumps (fills the gap between leaves cells)"
+   "note": "top cell inside the canopy: the trunk rising into a leafy mass with hanging sprigs (fills the gap between leaves cells; leafy redraw 2026-11-30)"
   },
   {
    "id": 88,
@@ -3947,6 +3947,126 @@
     "bottom_side"
    ],
    "note": "refine variant of leaves/col_mid (same terrain + peering: Godot terrain paint picks between them)"
+  },
+  {
+   "id": 288,
+   "atlas_coords": [
+    0,
+    36
+   ],
+   "name": "twig/branch_l",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "right_side"
+   ],
+   "probability": 0.0,
+   "note": "side branch facing left: grows out of the crown cell on its right; canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 289,
+   "atlas_coords": [
+    1,
+    36
+   ],
+   "name": "twig/branch_l_b",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "right_side"
+   ],
+   "probability": 0.0,
+   "note": "side branch facing left: grows out of the crown cell on its right (2nd variant); canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 290,
+   "atlas_coords": [
+    2,
+    36
+   ],
+   "name": "twig/branch_r",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "left_side"
+   ],
+   "probability": 0.0,
+   "note": "side branch facing right: grows out of the crown cell on its left; canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 291,
+   "atlas_coords": [
+    3,
+    36
+   ],
+   "name": "twig/branch_r_b",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "left_side"
+   ],
+   "probability": 0.0,
+   "note": "side branch facing right: grows out of the crown cell on its left (2nd variant); canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 292,
+   "atlas_coords": [
+    4,
+    36
+   ],
+   "name": "twig/tuft_top",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "bottom_side"
+   ],
+   "probability": 0.0,
+   "note": "top tuft: stands on the crown cell below it (replaces the forked trunk/top twig stub); canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 293,
+   "atlas_coords": [
+    5,
+    36
+   ],
+   "name": "twig/tuft_top_b",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "bottom_side"
+   ],
+   "probability": 0.0,
+   "note": "top tuft: stands on the crown cell below it (replaces the forked trunk/top twig stub) (2nd variant); canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 294,
+   "atlas_coords": [
+    6,
+    36
+   ],
+   "name": "twig/sprig_hang",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side"
+   ],
+   "probability": 0.0,
+   "note": "hanging sprigs: hang under the crown cell above it; canopy twig piece, not auto-tiled"
+  },
+  {
+   "id": 295,
+   "atlas_coords": [
+    7,
+    36
+   ],
+   "name": "twig/sprig_hang_b",
+   "collision": "none",
+   "terrain": 3,
+   "peering": [
+    "top_side"
+   ],
+   "probability": 0.0,
+   "note": "hanging sprigs: hang under the crown cell above it (2nd variant); canopy twig piece, not auto-tiled"
   }
  ],
  "terrain_set_0": {
@@ -4046,5 +4166,23 @@
   ],
   "backup": "_pre_refine_backup/leafy/tiles/",
   "note": "leaves repainted as leaf clusters (broken silhouettes, sky gaps, lit top-left rims, tiers, sprigs, twig hints); ids / coords unchanged; trunk/crown leaf mass repainted, trunk kept"
+ },
+ "twig": {
+  "date": "2026-11-30",
+  "new_rows": [
+   36
+  ],
+  "cells": [
+   "twig/branch_l",
+   "twig/branch_l_b",
+   "twig/branch_r",
+   "twig/branch_r_b",
+   "twig/tuft_top",
+   "twig/tuft_top_b",
+   "twig/sprig_hang",
+   "twig/sprig_hang_b"
+  ],
+  "backup": "_pre_refine_backup/twig/tiles/",
+  "note": "canopy side branches / top tufts / hanging sprigs; collision none; side-only peering = the side joined to the crown; probability 0 (never chosen by Godot terrain painting)"
  }
 }

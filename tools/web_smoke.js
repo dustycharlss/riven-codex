@@ -90,7 +90,9 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   await shot('menu');
   await tapButton('Resume');
   await waitFor('pause menu closed', s => !s.menu_open);
-  await tapTouch('spellbook');
+  await tapTouch('pause');                                // step 6: the spellbook lives in the pause menu on touch
+  await waitFor('pause menu open', s => s.menu_open);
+  await tapButton('Spellbook (B)');
   await waitFor('spellbook open', s => s.book_open);
   await shot('spellbook');
   // beta: hiding the tab (phone app switch / tab close) autosaves, and the save survives a page reload
