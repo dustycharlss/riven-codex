@@ -236,6 +236,7 @@ func _after_world_ready(ms: int) -> void:
 		raids = RaidDirector.new()
 		add_child(raids)
 		raids.setup(self, world, home, player.character.difficulty if player.character else "standard")
+	refresh_room_markers()
 
 ## Dawn restock for every trader camp (SLICE_GAPS §7).
 func _on_day_began(_a = null) -> void:
@@ -246,6 +247,41 @@ func _on_day_began(_a = null) -> void:
 			Shop.restock(world, t.camp_key, t.tier, world.gen.settings.seed_value, player.character if player else null)
 	housing_dawn()
 
+## Inspect the room the player stands in (I, the bench, pause "Check room"): a valid room is queued for the next
+## dawn; the HUD shows the steady check line ("Valid room" / "Missing: door / light / ...") while they stay inside.
+func inspect_room() -> String:
+	var c := World.to_cell(player.global_position + Vector2(0, -8))
+	Housing.query(world, c)
+	var t := Housing.inspect_text(world, c)
+	if hud and hud.has_method("room_check"):
+		hud.room_check(t, c)
+	return t
+
+## Something E would act on is in reach: a house piece (bench, door, chest, bed) or a trader's stall (touch USE button).
+func can_interact() -> bool:
+	if player == null:
+		return false
+	if raids and raids._piece_near(player) != null:
+		return true
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and (t as TraderNPC).interact_box().grow(TraderNPC.TALK_RANGE).has_point(player.global_position):
+			return true
+	return false
+
+## One RoomMarker per trader home (who lives where). Rebuilt after a world loads and after every dawn pass.
+func refresh_room_markers() -> void:
+	for m: Node in get_tree().get_nodes_in_group("room_markers"):
+		m.remove_from_group("room_markers")
+		m.queue_free()
+	if world == null:
+		return
+	for k: String in world.trader_homes:
+		var hc: Array = world.trader_homes[k]
+		var rm := RoomMarker.new()
+		rm.camp_key = k
+		rm.position = RoomMarker.spot(world, Vector2i(int(hc[0]), int(hc[1])))
+		add_child(rm)
+
 ## Dawn housing pass (Housing.dawn): broken rooms send their trader back to camp; one camp trader moves in.
 func housing_dawn() -> String:
 	if raids != null and raids.state != "idle":
@@ -255,6 +291,7 @@ func housing_dawn() -> String:
 		if t is TraderNPC and not t.is_queued_for_deletion():
 			ts.append(t)
 	var m := Housing.dawn(world, ts)
+	refresh_room_markers()
 	if m != "" and hud and hud.has_method("quiet"):
 		hud.quiet(m)
 	elif m != "":
@@ -317,6 +354,8 @@ func _physics_process(delta: float) -> void:
 		var why_b := spellbook.open_book()
 		if why_b != "":
 			spawn_float(why_b, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
+	if Input.is_action_just_pressed("inspect_room") and not player.input_locked:
+		inspect_room()
 	if Input.is_action_just_pressed("toggle_weather"):
 		Settings.weather_visuals = not Settings.weather_visuals
 		spawn_float("Weather visuals %s" % ("on" if Settings.weather_visuals else "off"), Color.WHITE, player.global_position + Vector2(0, -30))

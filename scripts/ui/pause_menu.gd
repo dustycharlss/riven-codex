@@ -176,5 +176,4 @@ func open_spellbook() -> void:
 		main.spawn_float(why, Color("#ffd8a8"), main.player.global_position + Vector2(0, -30))
 
 func check_room() -> void:
-	var c := World.to_cell(main.player.global_position)
-	_set_msg(Housing.query(main.world, c))
+	_set_msg(main.inspect_room())

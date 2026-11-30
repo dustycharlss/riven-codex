@@ -57,6 +57,7 @@ var ui: CanvasLayer
 var hud: Control
 var fx: Node2D
 var enabled := true
+var room_pieces: Array = []         # doors / lights placed off the lot for trader rooms (Housing); raids ignore them
 var furniture: Array = []           # bed, crafting_bench, extra chests, window, wall_lantern, banner, potted_fern
 var breach: RaidPiece = null        # wall tile(s) being breached (SLICE_GAPS §1)
 var breach_cells: Array = []
@@ -294,7 +295,11 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 		var c: Array = pd.get("cell", [0, 0])
 		var cell := Vector2i(int(c[0]), int(c[1]))
 		var pc: RaidPiece
-		if k == dk and (cell == door.cell or bool(pd.get("house_door", false))):
+		if bool(pd.get("room", false)):
+			pc = _add_piece(k, cell)
+			pc.room = true
+			room_pieces.append(pc)
+		elif k == dk and (cell == door.cell or bool(pd.get("house_door", false))):
 			pc = door
 		elif k == "chest" and (bool(pd.get("core", false)) or cell == chest.cell):
 			pc = chest
@@ -355,7 +360,7 @@ func _apply_stone_rules(pc: RaidPiece) -> void:
 		pc.floor_hp = 0.0
 
 func all_pieces() -> Array:
-	return [door, chest] + defences + furniture
+	return [door, chest] + defences + furniture + room_pieces
 
 func to_dict() -> Dictionary:
 	var pieces: Array = []
@@ -967,6 +972,31 @@ static func _take(inv: Dictionary, k: String, n: int) -> void:
 	if int(inv[k]) <= 0:
 		inv.erase(k)
 
+## A trader-room door or light anywhere off the lot (Chaz: Terraria-style housing). Doors need a 1x2 gap with a floor
+## under the foot and a wall above the top; lights need an empty air cell. "" on success (the kit is taken by the caller).
+func place_room_piece(kind: String, cell: Vector2i) -> String:
+	if state == "active":
+		return "Not during a raid"
+	var sz := RaidPiece.size_for(kind)
+	for dy in sz.y:
+		var c := cell + Vector2i(0, -dy)
+		if world.is_solid_at(World.cell_center(c)):
+			return "Blocked"
+		for pc: RaidPiece in all_pieces():
+			if not pc.removed and pc.rect().grow(-1).has_point(World.cell_center(c)):
+				return "Occupied"
+	if kind.ends_with("_door"):
+		if not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
+			return "Needs a floor"
+		if not world.is_solid_at(World.cell_center(cell + Vector2i(0, -sz.y))):
+			return "Doors go in a 2-tall gap in a wall"
+	var pc2 := _add_piece(kind, cell)
+	pc2.room = true
+	if pc2.is_door():
+		_apply_stone_rules(pc2)
+	room_pieces.append(pc2)
+	return ""
+
 ## Place a kit from the pack at `cell` (G). Walls / windows look for a house wall cell near `cell`.
 func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if int(inv.get(kind, 0)) <= 0:
@@ -979,6 +1009,14 @@ func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if state == "active":
 		return "Not during a raid"
 	match kind:
+		"plank_door", "stone_door" when not (on_lot(cell) and absi(cell.x - door.cell.x) <= 1):
+			var why_r := place_room_piece(kind, cell)
+			if why_r != "":
+				return why_r
+		"wall_lantern", "torch", "candle" when not on_lot(cell):
+			var why_l := place_room_piece(kind, cell)
+			if why_l != "":
+				return why_l
 		"plank_door", "stone_door":
 			if not door.removed and door.hp > 0.0:
 				return "Pack the old door first (hold E)"
@@ -1112,7 +1150,7 @@ func _tick_hold(delta: float) -> void:
 
 ## "" on success (refund paid into `inv`), else why not.
 func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
-	if pc == null or pc.removed or not on_lot(pc.cell):
+	if pc == null or pc.removed or (not on_lot(pc.cell) and not pc.room):
 		return "Nothing to pack"
 	var pu: Dictionary = GameData.slice.get("pack_up", {})
 	if state == "active":
@@ -1142,6 +1180,7 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 	else:
 		defences.erase(pc)
 		furniture.erase(pc)
+		room_pieces.erase(pc)
 		pc.queue_free()
 	if Sfx.play("pack_up_stone" if is_stone_piece(pc.kind) else "pack_up") < 0:
 		Sfx.play("ui_click")
@@ -1181,6 +1220,8 @@ func interact(p: Player) -> String:
 			return "raid"
 		if main.bench_ui:
 			main.bench_ui.open_bench()
+		if main.has_method("inspect_room"):
+			main.inspect_room()   # the bench also inspects the room it stands in (Chaz)
 		return "bench"
 	if pc.kind == "bed":
 		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)

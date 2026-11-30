@@ -175,6 +175,7 @@ func _run() -> void:
 			if ga.get_t(xx, ga.surface[xx] + 1) == WorldGen.CUTSTONE:
 				cut_ok += 1
 	check("world_gen: 2-row cutstone crust in the Cutstone biome (d < 2 fix, was dead d < 1)", cut_cols > 0 and cut_ok > cut_cols * 0.8, "%d/%d" % [cut_ok, cut_cols])
+	_ice_rules()
 	var tsl := TilesetBuilder.build()
 	var lsrc := tsl.get_source(0) as TileSetAtlasSource
 	var ltop := lsrc.get_tile_data(Vector2i(WorldGen.LEAVES, 2), 0)
@@ -1606,6 +1607,228 @@ func _run() -> void:
 		f.store_string("\n".join(log_lines) + "\nSMOKE RESULT: %d passed, %d failed\n" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)
 
+## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
+## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
+func _ice_rules() -> void:
+	check("ice: world version stays 6, seed (stream) version 5", WorldGen.GEN_VERSION == 6 and WorldGen.STREAM_VERSION == 5)
+	var same := true
+	var only_ice := true
+	var clear_ok := true
+	var reach_only := true
+	var pools_ok := true
+	var pools := 0
+	var surf := 0
+	var ponds := [0, 0, 0]
+	var ponds_high := true
+	for tier: int in [0, 1, 2]:
+		for sd: int in [4242, 7, 939946]:
+			var st := WorldSettings.make(sd, "Small" if sd == 7 else "Medium", "Classic", tier)
+			var g := WorldGen.new()
+			g.generate_with(st)
+			var g0 := WorldGen.new()
+			g0.ice_pass = false
+			g0.generate_with(st)
+			if tier == 0:
+				var gx := WorldGen.new()
+				gx.generate_with(st)
+				same = same and gx.checksum() == g.checksum()
+			for y in g.height:
+				for x in g.width:
+					var a := g.get_t(x, y)
+					var b := g0.get_t(x, y)
+					if a != b and a != WorldGen.ICE and not String(g.pool.get(Vector2i(x, y), "")).begins_with("water"):
+						only_ice = false
+					if a == WorldGen.ICE and a != b and g.ice_clear(x):
+						clear_ok = false
+			for c: Vector2i in g.frost_props:
+				if g.ice_clear(c.x) or g.frost[c.x] == 0:
+					clear_ok = false
+			for c: Vector2i in g.pool:
+				var role := String(g.pool[c])
+				if role == "top" and g.frost[c.x] == 1 and c.y > g.surface[c.x] + 2:   # cave pools: 2 air rows above
+					if GameData.is_solid(g.get_t(c.x, c.y - 1)) or GameData.is_solid(g.get_t(c.x, c.y - 2)):
+						pools_ok = false
+			pools += int(g.ice_report.pools)
+			surf += int(g.ice_report.surface)
+			ponds[tier] += (g.ice_report.ponds as Array).size()
+			var srt := Array(g0.surface)
+			srt.sort()
+			var hy: int = srt[int(srt.size() * 0.3)]
+			for pd: Array in g.ice_report.ponds:
+				if int(pd[2]) > hy or int(pd[1]) - int(pd[0]) + 1 > 4:
+					ponds_high = false
+			for x in g.width:   # surface patches only inside the frost reach
+				if g.get_t(x, g0.surface[x]) == WorldGen.ICE and g0.get_t(x, g0.surface[x]) != WorldGen.ICE and g.frost[x] == 0 and not g.pool.has(Vector2i(x, g0.surface[x])):
+					reach_only = false
+	check("ice: a post-pass (same seed + settings => same ice; every other tile identical to the ice-free world)", same and only_ice)
+	check("ice: surface patches and frozen cave pools in the frost reach only (cave pools keep 2 air rows above)", surf > 0 and pools > 0 and reach_only and pools_ok, "surface %d, pools %d" % [surf, pools])
+	check("ice: a few small frozen ponds on high ground in Wild / Riven, none in Settled", ponds[0] == 0 and ponds[1] >= 3 and ponds[2] > ponds[1] and ponds_high, str(ponds))
+	check("ice: never on the spawn valley, the house lot, the nave or a trader camp (props too)", clear_ok)
+	var small_b := WorldSettings.make(4242, "Medium")
+	small_b.biome_size = 0.6
+	var big_b := WorldSettings.make(4242, "Medium")
+	big_b.biome_size = 1.8
+	var gs := WorldGen.new()
+	gs.generate_with(small_b)
+	var gb := WorldGen.new()
+	gb.generate_with(big_b)
+	var ws := 0
+	var wb := 0
+	for x in gs.width:
+		ws += gs.frost[x]
+		wb += gb.frost[x]
+	check("ice: the frost reach scales with the Biome size setting", wb > ws * 2 and ws > 0, "%d vs %d columns" % [ws, wb])
+	var lot := 0
+	var gh := WorldGen.new()
+	gh.generate_with(WorldSettings.make(4242, "Medium"))
+	var hs: Dictionary = gh.find_structure("house")
+	for x in range(int(hs.x0) - 4, int(hs.x0) + int(hs.w) + 4):
+		if gh.ice_clear(x):
+			lot += 1
+	check("ice: the house lot + spawn are in the ice-free zone", lot == int(hs.w) + 8 and gh.ice_clear(gh.spawn_cell.x))
+
+## Squid's frost decor in the live world + touch (USE button, list drag-scroll, hold - / +).
+func _frost_art_and_touch(p: Player, w: World) -> void:
+	var ts := w.tileset
+	var fsrc := ts.get_source(TilesetBuilder.SRC_FROST) as TileSetAtlasSource
+	var surf_td := fsrc.get_tile_data(TilesetBuilder.frost_coord("pond/surface_l"), 0)
+	var sp := surf_td.get_collision_polygon_points(0, 0)
+	var water_td := fsrc.get_tile_data(TilesetBuilder.frost_coord("pond/water_surface"), 0)
+	var prop_td := fsrc.get_tile_data(TilesetBuilder.frost_coord("prop/frost/icicles_small"), 0)
+	var snow_td := fsrc.get_tile_data(TilesetBuilder.frost_coord("snow_grass/edge_n"), 0)
+	check("frost tiles (riven_tiles_32 rows 20-28): pond surface collides from y 6, water + props passable, snow full square", TilesetBuilder.frost_coord("snow_grass/edge_n") == Vector2i(2, 20) and TilesetBuilder.frost_coord("snow_dirt/edge_n") == Vector2i(2, 23) and sp.size() == 4 and is_equal_approx(sp[0].y, -10.0) and water_td.get_collision_polygons_count(0) == 0 and prop_td.get_collision_polygons_count(0) == 0 and snow_td.get_collision_polygons_count(0) == 1 and float(TilesetBuilder.frost_info()["pond/surface_mid_a"].friction) == 0.15)
+	var g := w.gen
+	var keep_pos := p.global_position
+	var snow_c := Vector2i(-1, -1)
+	var fade_ok := true
+	for x in g.width:
+		var c := Vector2i(x, g.surface[x])
+		if w.snow_top(c) and g.get_t(x, c.y) == WorldGen.ASH_GRASS:
+			if snow_c.x < 0 and w.snow_top(c + Vector2i(1, 0)) and w.snow_top(c + Vector2i(-1, 0)):
+				snow_c = c
+			if w._plain_grass_top(c + Vector2i(1, 0)) and w.frost_art(c, WorldGen.ASH_GRASS) != TilesetBuilder.frost_coord("snow_grass/fade_e"):
+				fade_ok = false
+			if w._plain_grass_top(c + Vector2i(-1, 0)) and not w._plain_grass_top(c + Vector2i(1, 0)) and w.frost_art(c, WorldGen.ASH_GRASS) != TilesetBuilder.frost_coord("snow_grass/fade_w"):
+				fade_ok = false
+	w.update_streaming(World.cell_center(snow_c), true)
+	var sa := w.cell_art(snow_c)
+	check("frost art: grass tops in the frost reach wear snow (snow_grass edge_n), ending in fade_e / fade_w at plain grass", snow_c.x >= 0 and sa[0] == TilesetBuilder.SRC_FROST and sa[1] == Vector2i(2, 20) and fade_ok, str(sa))
+	var pl := Vector2i(-1, -1)
+	for c: Vector2i in g.pool:
+		if String(g.pool[c]) == "top" and g.pool_join.has(c + Vector2i(-1, 0)) and g.get_t(c.x - 1, c.y) == WorldGen.STONE:
+			pl = c
+			break
+	var pool_ok := pl.x >= 0
+	if pool_ok:
+		w.update_streaming(World.cell_center(pl), true)
+		var pr := pl
+		while String(g.pool.get(pr + Vector2i(1, 0), "")) == "top":
+			pr += Vector2i(1, 0)
+		pool_ok = w.cell_art(pl)[1] == TilesetBuilder.frost_coord("pond/surface_l") and w.cell_art(pl + Vector2i(-1, 0))[1] == TilesetBuilder.frost_coord("pond/join_wall_l") and w.cell_art(pl)[0] == TilesetBuilder.SRC_FROST
+		if pr != pl:
+			pool_ok = pool_ok and w.cell_art(pr)[1] == TilesetBuilder.frost_coord("pond/surface_r")
+		w.break_tile(pl, false)   # mine the pool's west end: the next cell becomes the new end
+		var nxt := pl + Vector2i(1, 0)
+		var nxt_ok: bool = String(g.pool.get(nxt, "")) != "top" or w.cell_art(nxt)[1] == TilesetBuilder.frost_coord("pond/surface_l") or nxt == pr
+		w.set_tile(pl, WorldGen.ICE)
+		pool_ok = pool_ok and nxt_ok
+	check("frost art: a frozen cave pool draws surface_l .. surface_r with Squid's glazed join walls; mining an end re-ends it", pool_ok, str(pl))
+	var prop_c := Vector2i(-1, -1)
+	for c: Vector2i in g.frost_props:
+		if String(g.frost_props[c]).begins_with("icicles") and GameData.is_solid(g.get_t(c.x, c.y - 1)):
+			prop_c = c
+			break
+	var prop_ok := prop_c.x >= 0
+	if prop_ok:
+		w.update_streaming(World.cell_center(prop_c), true)
+		prop_ok = w.cell_art(prop_c)[0] == TilesetBuilder.SRC_FROST and not w.is_solid_cell(prop_c)
+		var ceil_t := w.get_tile(prop_c + Vector2i(0, -1))
+		w.set_tile(prop_c + Vector2i(0, -1), WorldGen.AIR)   # dig the ceiling out: the icicles go with it
+		prop_ok = prop_ok and w.cell_art(prop_c)[0] == -1
+		w.set_tile(prop_c + Vector2i(0, -1), ceil_t)
+	check("frost art: icicles hang under a solid ceiling (passable, static) and vanish when it is dug out", prop_ok, str(prop_c))
+	check("frost: the HUD names the frost reach", snow_c.x >= 0 and w.biome_name_at(World.cell_center(snow_c)).ends_with("Frost reach"))
+	p.global_position = keep_pos
+	w.update_streaming(p.global_position, true)
+	await frames(2)
+
+	# --- touch: USE next to the bench (and nothing else); buttons hide while a panel holds the input ---
+	var tc: CanvasLayer = main.touch
+	var use_b: TouchScreenButton = tc.call("button", "interact")
+	var bench: RaidPiece = null
+	for f: RaidPiece in main.raids.furniture:
+		if f.kind == "crafting_bench":
+			bench = f
+	p.global_position = Vector2(bench.rect().get_center().x, bench.rect().end.y - 2)
+	tc.visible = true
+	await frames(2)
+	var near_vis := use_b.visible
+	p.global_position = keep_pos + Vector2(0, -2)
+	await frames(2)
+	var far_vis := use_b.visible
+	p.global_position = Vector2(bench.rect().get_center().x, bench.rect().end.y - 2)
+	await frames(1)
+	main.raids.interact(p)   # = tapping USE (fires "interact")
+	await frames(2)
+	var bench_open: bool = main.bench_ui.is_open()
+	var all_hidden := true
+	for n: Node in tc.get_children():
+		if n is TouchScreenButton and (n as TouchScreenButton).visible:
+			all_hidden = false
+	var room_line := String(main.hud.get("room_text"))
+	main.bench_ui.close_panel()
+	await frames(2)
+	check("touch: USE shows only in reach of a bench / door / chest / bed / trader; tapping it opens the bench + its room check; buttons hide while it's open", near_vis and not far_vis and bench_open and all_hidden and room_line != "", "%s %s %s %s '%s'" % [near_vis, far_vis, bench_open, all_hidden, room_line])
+	tc.visible = Settings.show_touch_controls
+	p.global_position = keep_pos
+
+	# --- spellbook list: drag to scroll (touch), the drag's release doesn't pick a row; hold + repeats ---
+	var sb: SpellbookPanel = main.spellbook
+	var chx: CharacterData = p.character
+	for k: String in GameData.cards.keys():
+		chx.collection[k] = maxi(int(chx.collection.get(k, 0)), 3)
+	sb.open_book()
+	sb.select_tab("cards")
+	await frames(2)
+	var max_s: int = sb.scroll_max()
+	var r := sb._scroll.get_global_rect()
+	var at := r.get_center()
+	var t1 := InputEventScreenTouch.new()
+	t1.index = 0
+	t1.position = at
+	t1.pressed = true
+	sb._input(t1)
+	var d1 := InputEventScreenDrag.new()
+	d1.index = 0
+	d1.position = at + Vector2(0, -60)
+	sb._input(d1)
+	var scrolled: int = sb.scroll_pos()
+	var moved: bool = sb.drag_moved
+	var sel_before: String = sb.sel
+	sb._row_pressed(String(sb.rows()[1].id))   # the release lands on a row
+	var t2 := InputEventScreenTouch.new()
+	t2.index = 0
+	t2.position = d1.position
+	t2.pressed = false
+	sb._input(t2)
+	var t3 := t1.duplicate() as InputEventScreenTouch   # a plain tap still selects
+	sb._input(t3)
+	var t4 := t2.duplicate() as InputEventScreenTouch
+	t4.position = at
+	sb._input(t4)
+	var tap_id := String(sb.rows()[0].id)
+	sb._row_pressed(tap_id)
+	check("spellbook list: dragging scrolls it (touch), the drag's release doesn't pick a row, a tap still does", max_s > 0 and scrolled > 0 and moved and sb.sel == tap_id and sel_before == "" , "max %d scrolled %d moved %s sel %s" % [max_s, scrolled, moved, sb.sel])
+	var q0: int = sb.qty
+	sb._hold(1)
+	await frames(40)   # 0.67 s held
+	sb._hold(0)
+	sb._tap_step(1)   # the release
+	var q1: int = sb.qty
+	await frames(10)
+	check("panels: press and hold + repeats (after 0.4 s, every 0.08 s); the release adds nothing extra", q1 > q0 + 1 and sb.qty == q1, "%d -> %d" % [q0, q1])
+	sb.close_panel()
+
 ## Put the player on the nave floor 40 px left of the boss, both idle.
 func _boss_duel(p: Player, bs: Boss, fpx: float) -> void:
 	p.hp = p.max_hp
@@ -1754,55 +1977,131 @@ func _late_features(p: Player, w: World) -> void:
 	pm.close_menu()
 	check("closing the menu unpauses; bloom back off", not get_tree().paused and not pm.is_open() and not p.input_locked and not main.env.environment.glow_enabled)
 
-	# --- trader housing: a player-built room off the lot, the Peddler moves in at dawn ---
+	# --- trader housing (Chaz, Terraria-style): enclosed, 12-150 air, 3-wide floor + 2 headroom, a door and a light ---
+	var rd: RaidDirector = main.raids
+	for k: String in w.trader_homes.keys():
+		w.trader_homes.erase(k)
+	w.housing_pending.clear()
 	var cx := w.gen.spawn_cell.x + 24
 	var top := w.surface_y(cx) - 14
 	var room: Array = []
-	var walls: Array = []
 	for x in range(cx - 1, cx + 6):
 		for y in range(top, top + 5):
 			var c := Vector2i(x, y)
 			room.append([c, w.get_tile(c)])
 			var edge := x == cx - 1 or x == cx + 5 or y == top or y == top + 4
 			w.set_tile(c, WorldGen.PLANK if edge else WorldGen.AIR)
-			if edge:
-				w.built[c] = true
-				walls.append(c)
 	var inside := Vector2i(cx + 2, top + 3)
-	var ok_r := Housing.check(w, inside)
-	check("housing: a 5x3 player-built plank room is valid (enclosed, 15 tiles, 3-wide floor, 2 tiles headroom)", bool(ok_r.ok) and Vector2i(ok_r.stand).y == top + 3, str(ok_r.reason))
+	var bare_r := Housing.check(w, inside)
+	check("housing: an enclosed 5x3 room (15 air, 3-wide floor, 2 headroom) without door or light says 'Missing: door / light'", not bool(bare_r.ok) and String(bare_r.reason) == "Missing: door / light" and Vector2i(bare_r.stand).y == top + 3, str(bare_r.reason))
+	check("housing: the half-player-walls rule is gone (these walls are not marked built)", not w.built.has(Vector2i(cx - 1, top + 2)) and not String(bare_r.reason).contains("walls"))
+	var nofloor_why := rd.place_room_piece("plank_door", Vector2i(cx + 8, top - 3))
+	w.set_tile(Vector2i(cx + 5, top + 3), WorldGen.AIR)   # a 2-tall doorway in the east wall
 	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.AIR)
-	var open_r := Housing.check(w, inside)
-	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.PLANK)
-	for c: Vector2i in walls:
-		w.built.erase(c)
-	var nat_r := Housing.check(w, inside)
-	for c: Vector2i in walls:
-		w.built[c] = true
-	var hb_c: Vector2i = w.house_back.keys()[0]
-	var own_r := Housing.check(w, hb_c)
-	check("housing: not enclosed / natural walls / the starter house are refused", not bool(open_r.ok) and not bool(nat_r.ok) and String(nat_r.reason).contains("walls") and not bool(own_r.ok), "%s | %s | %s" % [open_r.reason, nat_r.reason, own_r.reason])
-	var qmsg := Housing.query(w, inside)
+	var gap_r := Housing.check(w, inside)
+	var door_why := rd.place_room_piece("plank_door", Vector2i(cx + 5, top + 3))
+	var door_r := Housing.check(w, inside)
+	check("housing: a door goes in anywhere (off the lot) in a 2-tall gap with a floor and a wall above; it closes the room", nofloor_why != "" and not rd.on_lot(Vector2i(cx + 5, top + 3)) and not bool(gap_r.ok) and String(gap_r.reason).contains("walls") and door_why == "" and String(door_r.reason) == "Missing: light", "%s | %s | %s" % [nofloor_why, gap_r.reason, door_r.reason])
+	var lamp_why := rd.place_room_piece("wall_lantern", Vector2i(cx + 2, top + 1))
+	var ok_r := Housing.check(w, inside)
+	check("housing: a lantern inside makes it a valid room (light = lantern, torch or candle)", lamp_why == "" and bool(ok_r.ok) and String(ok_r.reason) == "Valid room" and Housing.LIGHT_KINDS == ["wall_lantern", "torch", "candle"], "%s %s" % [lamp_why, ok_r.reason])
+	var sm: Array = []   # too small: a 3x2 pocket
+	for x in range(cx + 10, cx + 15):
+		for y in range(top, top + 4):
+			var c2 := Vector2i(x, y)
+			sm.append([c2, w.get_tile(c2)])
+			w.set_tile(c2, WorldGen.PLANK if (x == cx + 10 or x == cx + 14 or y == top or y == top + 3) else WorldGen.AIR)
+	var small_r := Housing.check(w, Vector2i(cx + 12, top + 2))
+	for e: Array in sm:
+		w.set_tile(e[0], int(e[1]))
+	var low: Array = []   # 1 tile tall, 14 long: enough air, no headroom
+	for x in range(cx + 10, cx + 26):
+		for y in range(top, top + 3):
+			var c3 := Vector2i(x, y)
+			low.append([c3, w.get_tile(c3)])
+			w.set_tile(c3, WorldGen.PLANK if (x == cx + 10 or x == cx + 25 or y != top + 1) else WorldGen.AIR)
+	var low_r := Housing.check(w, Vector2i(cx + 12, top + 1))
+	for e: Array in low:
+		w.set_tile(e[0], int(e[1]))
+	var open_air_r := Housing.check(w, Vector2i(cx + 2, top - 3))
+	check("housing: too small / no headroom / not enclosed each name what's missing", String(small_r.reason).begins_with("Missing: space") and String(low_r.reason).begins_with("Missing: floor") and String(open_air_r.reason).begins_with("Missing: walls"), "%s | %s | %s" % [small_r.reason, low_r.reason, open_air_r.reason])
+	var sc := Housing.starter_cell(w)
+	var st_r := Housing.check(w, sc)
+	check("housing: the starter house counts as a valid room as built", bool(st_r.ok) and bool(st_r.starter), str(st_r.reason))
+	# inspect: one steady line while the player is in the room; leaving hides it
+	var keep_pos := p.global_position
+	p.global_position = Housing.stand_px(Vector2i(ok_r.stand))
+	p.velocity = Vector2.ZERO
+	var itxt: String = main.inspect_room()
+	var hud: Control = main.hud
+	var steady := true
+	for i in 40:
+		await frames(1)
+		p.global_position = Housing.stand_px(Vector2i(ok_r.stand))
+		if String(hud.get("room_text")) != itxt:
+			steady = false
+	check("inspect (I / bench / Check room): steady 'Valid room' line stays unchanged while inside (no flashing)", itxt == "Valid room · a trader moves in at dawn" and steady, itxt)
+	var lamp: RaidPiece = rd.room_pieces[rd.room_pieces.size() - 1]
+	lamp.removed = true
+	await frames(40)
+	p.global_position = Housing.stand_px(Vector2i(ok_r.stand))
+	await frames(2)
+	var live_txt := String(hud.get("room_text"))
+	lamp.removed = false
+	p.global_position = keep_pos
+	await frames(3)
+	check("inspect: the line updates as the room changes ('Missing: light') and hides once you leave", live_txt == "Missing: light" and String(hud.get("room_text")) == "", live_txt)
 	var tr0: TraderNPC = null
+	var tr1: TraderNPC = null
 	for t: Node in get_tree().get_nodes_in_group("traders"):
 		if t is TraderNPC and not w.trader_homes.has(t.camp_key):
-			tr0 = t
-			break
+			if tr0 == null:
+				tr0 = t
+			elif tr1 == null:
+				tr1 = t
 	var dmsg: String = main.housing_dawn()
-	check("housing: Check room queues it; at dawn a camp Peddler moves in (stands on the room floor)", qmsg.begins_with("Valid room") and tr0 != null and dmsg.contains("moved") and w.trader_homes.has(tr0.camp_key) and tr0.position.distance_to(Housing.stand_px(Vector2i(ok_r.stand))) < 1.0, "%s / %s" % [qmsg, dmsg])
+	check("housing: at dawn a camp trader appears in the queued room (stands on its floor)", tr0 != null and w.trader_homes.has(tr0.camp_key) and tr0.position.distance_to(Housing.stand_px(Vector2i(ok_r.stand))) < 1.0, dmsg)
+	var in_starter: bool = tr1 != null and w.trader_homes.has(tr1.camp_key) and Housing.check(w, Vector2i(int(w.trader_homes[tr1.camp_key][0]), int(w.trader_homes[tr1.camp_key][1]))).starter
+	check("housing: the starter house takes the next homeless trader at dawn (the Peddler can move in on day 1)", tr1 == null or in_starter, dmsg)
+	var markers := get_tree().get_nodes_in_group("room_markers")
+	var mk_ok := markers.size() == w.trader_homes.size() and markers.size() >= 1
+	for m: Node in markers:
+		var rm := m as RoomMarker
+		var hc: Array = w.trader_homes.get(rm.camp_key, [-1, -1])
+		if absf(rm.position.x - (int(hc[0]) + 0.5) * World.TILE) > 1.0 or rm.position.y > (int(hc[1]) + 1) * World.TILE:
+			mk_ok = false
+	check("housing: a steady plaque marks each trader's room (one per home, under the room's ceiling)", mk_ok, "%d markers / %d homes" % [markers.size(), w.trader_homes.size()])
 	var tsave: Array = Saves.world_to_dict(w).traders
 	var saved_home := false
 	for td: Dictionary in tsave:
 		if String(td.get("camp_key", "")) == tr0.camp_key and (td.home as Array).size() == 2:
 			saved_home = true
-	check("housing: the move-in is saved with the world (traders[].home)", saved_home)
-	check("housing: Check room on an occupied room says so", Housing.query(w, inside).contains("already lives"))
-	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.AIR)
+	var rsave: Array = rd.to_dict().pieces
+	var room_saved := 0
+	for pd: Dictionary in rsave:
+		if bool(pd.get("room", false)):
+			room_saved += 1
+	check("housing: the move-in and the room's door + lantern save with the world", saved_home and room_saved == 2, "%s %d" % [saved_home, room_saved])
+	check("housing: inspecting an occupied room says so", Housing.inspect_text(w, inside).contains("lives here") and Housing.query(w, inside).contains("already lives"))
+	var rdoor: RaidPiece = rd.room_pieces[0]
+	rdoor.hp = 0.0   # raiders / the player broke the door
+	check("housing: a broken door means 'Missing: door' (and walls: the gap is open)", String(Housing.check(w, inside).reason).contains("door"), String(Housing.check(w, inside).reason))
 	main.housing_dawn()
-	check("housing: a broken room sends him back to camp at the next dawn", not w.trader_homes.has(tr0.camp_key) and tr0.position.distance_to(tr0.camp_pos) < 1.0)
+	check("housing: a room that's no longer valid sends him back to camp at the next dawn; his plaque goes", not w.trader_homes.has(tr0.camp_key) and tr0.position.distance_to(tr0.camp_pos) < 1.0 and get_tree().get_nodes_in_group("room_markers").size() == w.trader_homes.size())
+	for pc: RaidPiece in rd.room_pieces.duplicate():
+		rd.room_pieces.erase(pc)
+		pc.queue_free()
 	for e: Array in room:
 		w.set_tile(e[0], int(e[1]))
 		w.built.erase(e[0])
+	for k: String in w.trader_homes.keys():
+		for t: Node in get_tree().get_nodes_in_group("traders"):
+			if t is TraderNPC and (t as TraderNPC).camp_key == k:
+				(t as TraderNPC).move_home((t as TraderNPC).camp_pos)
+		w.trader_homes.erase(k)
+	main.refresh_room_markers()
+
+	await _frost_art_and_touch(p, w)
 
 	# --- world travel, end to end ---
 	var wa_id: String = w.gen.settings.world_id

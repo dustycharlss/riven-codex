@@ -362,13 +362,19 @@ func _physics_process(_d: float) -> void:
 						if x == rx - 1 or x == rx + 5 or y == sy - 4:
 							main.world.set_tile(Vector2i(x, y), WorldGen.PLANK)
 							main.world.built[Vector2i(x, y)] = true
-				print("[shot] room: ", Housing.query(main.world, Vector2i(rx + 2, sy - 1)), " / ", main.housing_dawn())
-				p.global_position = World.cell_center(Vector2i(rx - 3, sy - 2))
-				p.facing = 1
+				main.world.set_tile(Vector2i(rx + 5, sy - 1), WorldGen.AIR)   # a doorway, then Chaz's door + light
+				main.world.set_tile(Vector2i(rx + 5, sy - 2), WorldGen.AIR)
+				var dw: String = main.raids.place_room_piece("plank_door", Vector2i(rx + 5, sy - 1))
+				var lw: String = main.raids.place_room_piece("wall_lantern", Vector2i(rx + 4, sy - 3))
+				print("[shot] room: door '%s' light '%s' / " % [dw, lw], Housing.query(main.world, Vector2i(rx + 2, sy - 1)), " / ", main.housing_dawn())
+				p.global_position = World.cell_center(Vector2i(rx + 3, sy - 1)) + Vector2(0, 14)
+				p.facing = -1
 				main.world.update_streaming(p.global_position, true)
 				main.camera.snap_to_target()
 				main.clock.clock_s = 300.0
 				main.clock.set_physics_process(false)
+			if frame == 30:
+				print("[shot] inspect: ", main.inspect_room())
 			if frame == 60:
 				_save()
 		"forest":   # Squid's 32 px batch: trunks (base / mid / crown / snag), leaves, ash soil under the grass, ice
@@ -421,6 +427,50 @@ func _physics_process(_d: float) -> void:
 				p.inject_hold("jump", false)
 				p.inject_hold("move_right", false)
 			if frame == 260:
+				_save()
+		"frost_cave", "frost_surface":   # Squid's frost decor: a frozen cave pool (joins, sheet end, icicles) / snow tops
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var g2: WorldGen = main.world.gen
+				var target := Vector2i(-1, -1)
+				if shot == "frost_cave":
+					var best_score := -1
+					for c: Vector2i in g2.pool:   # the pool with the most decor around it (sheet end + icicles)
+						if String(g2.pool[c]) != "top" and not String(g2.pool[c]).begins_with("sheet"):
+							continue
+						var score := 0
+						for dx in range(-6, 7):
+							for dy in range(-5, 2):
+								var cc := c + Vector2i(dx, dy)
+								score += (2 if g2.frost_props.has(cc) else 0) + (3 if String(g2.pool.get(cc, "")).begins_with("sheet") else 0) + (1 if g2.pool.has(cc) else 0) + (2 if String(g2.pool.get(cc, "")) == "body" else 0)
+						if score > best_score:
+							best_score = score
+							target = c
+					if target.x >= 0:
+						p.global_position = World.cell_center(Vector2i(target.x, target.y - 1)) + Vector2(0, -6)
+						main.light_tint.color = Color(0.42, 0.42, 0.5)
+				else:
+					var bestx := -1
+					var bn := 0
+					for x in range(10, g2.width - 10):
+						var n := 0
+						for dx in range(-9, 10):
+							if main.world.snow_top(Vector2i(x + dx, g2.surface[x + dx])):
+								n += 1
+						if n > bn:
+							bn = n
+							bestx = x
+					if bestx >= 0:
+						p.global_position = World.cell_center(Vector2i(bestx, g2.surface[bestx] - 2))
+				p.spawn_point = p.global_position
+				p.facing = 1
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+				print("[shot] frost target ", target, " player ", World.to_cell(p.global_position))
+			if frame == 70:
 				_save()
 		"cave":
 			if frame == 2:

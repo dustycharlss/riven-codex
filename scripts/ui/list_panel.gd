@@ -91,6 +91,7 @@ func _ready() -> void:
 	var close := _button("X", Vector2(PANEL.x - 44, 4), Vector2(40, 40))
 	close.pressed.connect(close_panel)
 	var sc := ScrollContainer.new()
+	_scroll = sc
 	sc.position = Vector2(8, 62)
 	sc.size = Vector2(PANEL.x - 16, 44 * 3 + 6)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -101,10 +102,14 @@ func _ready() -> void:
 	sc.add_child(_list)
 	var y := PANEL.y - 46
 	var minus := _button("-", Vector2(8, y), Vector2(40, 40))
-	minus.pressed.connect(func(): _step(-1))
+	minus.pressed.connect(func(): _tap_step(-1))
+	minus.button_down.connect(func(): _hold(-1))
+	minus.button_up.connect(func(): _hold(0))
 	_qty_lbl = _label(Vector2(52, y + 12), 11, Color.WHITE)
 	var plus := _button("+", Vector2(80, y), Vector2(40, 40))
-	plus.pressed.connect(func(): _step(1))
+	plus.pressed.connect(func(): _tap_step(1))
+	plus.button_down.connect(func(): _hold(1))
+	plus.button_up.connect(func(): _hold(0))
 	_confirm = _button("Confirm", Vector2(128, y), Vector2(96, 40))
 	_confirm.pressed.connect(confirm)
 	_msg_lbl = _label(Vector2(232, y + 4), 9, Color(0.95, 0.85, 0.7))
@@ -269,7 +274,7 @@ func refresh() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(icon)
 		var id := String(r.id)
-		b.pressed.connect(func(): select(id))
+		b.pressed.connect(func(): _row_pressed(id))
 		_list.add_child(b)
 		_rows.append(b)
 	var r2 := row(sel)
@@ -277,11 +282,81 @@ func refresh() -> void:
 	_qty_lbl.text = "%d" % qty
 	_msg_lbl.text = msg
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
 	if not visible:
+		_hold_dir = 0
 		return
+	if _hold_dir != 0:   # press and hold - / +: repeats after 0.4 s, every 0.08 s (steady, no acceleration)
+		_hold_t += d
+		while _hold_t >= HOLD_DELAY:
+			_hold_t -= HOLD_REPEAT
+			_held_repeats += 1
+			_step(_hold_dir)
 	if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_cancel"):
 		close_panel()
+
+# --- touch: drag the list to scroll; hold - / + to repeat ---
+const DRAG_START_PX := 6.0
+const HOLD_DELAY := 0.4
+const HOLD_REPEAT := 0.08
+var _scroll: ScrollContainer
+var _drag_idx := -1
+var _drag_y0 := 0.0
+var _drag_from := 0
+var drag_moved := false   # this touch scrolled the list: its release must not pick a row
+var _hold_dir := 0
+var _hold_t := 0.0
+
+var _held_repeats := 0
+
+func _hold(dir: int) -> void:
+	_hold_dir = dir
+	_hold_t = 0.0
+	if dir != 0:
+		_held_repeats = 0
+
+## A tap steps once; the release after a held repeat doesn't add one more.
+func _tap_step(dir: int) -> void:
+	if _held_repeats == 0:
+		_step(dir)
+	_held_repeats = 0
+
+func _row_pressed(id: String) -> void:
+	if drag_moved:
+		refresh()   # undo the toggle the drag's release gave the row
+		return
+	select(id)
+
+func _input(event: InputEvent) -> void:
+	if not visible or _scroll == null:
+		return
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed and _drag_idx < 0 and _scroll.get_global_rect().has_point(st.position):
+			_drag_idx = st.index
+			_drag_y0 = st.position.y
+			_drag_from = _scroll.scroll_vertical
+			drag_moved = false
+		elif not st.pressed and st.index == _drag_idx:
+			_drag_idx = -1
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		if sd.index == _drag_idx:
+			var dy := sd.position.y - _drag_y0
+			if absf(dy) >= DRAG_START_PX:
+				drag_moved = true
+			if drag_moved:
+				_scroll.scroll_vertical = _drag_from - int(dy)
+				get_viewport().set_input_as_handled()
+
+func scroll_pos() -> int:
+	return _scroll.scroll_vertical if _scroll else 0
+
+func scroll_max() -> int:
+	if _scroll == null:
+		return 0
+	var vb := _scroll.get_v_scroll_bar()
+	return int(maxf(vb.max_value - vb.page, 0.0))
 
 func _gui_input(event: InputEvent) -> void:
 	# tap / click outside the panel closes it

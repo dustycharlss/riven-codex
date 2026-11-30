@@ -77,7 +77,56 @@ static func build() -> TileSet:
 			ws.create_tile(c)
 		for c: Vector2i in (info.back as Dictionary).values():
 			ws.create_tile(c)
+	_add_frost_source(ts, square)
 	return ts
+
+## Squid's frost decor (riven_tiles_32 rows 20-28, README "Frost decor"): source 3 is the terrain sheet itself, one tile
+## per named cell. Collision from the json: missing / "full" = square, "poly" = its polygon, "none" = passable
+## (water, icicles, shrub, rime rock). All static: no animation, no sparkle.
+const SRC_FROST := 3
+const FROST_ROW0 := 20
+static var _frost: Dictionary = {}
+
+## name ("snow_grass/edge_n", "pond/surface_l", "prop/frost/shrub", ...) -> {coord: Vector2i, collision, poly}
+static func frost_info() -> Dictionary:
+	if not _frost.is_empty():
+		return _frost
+	var path := TERRAIN.get_basename() + ".json"
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if typeof(v) == TYPE_DICTIONARY:
+		for t: Dictionary in (v as Dictionary).get("tiles", []):
+			var ac: Array = t.get("atlas_coords", [0, 0])
+			if int(ac[1]) >= FROST_ROW0:
+				_frost[String(t.get("name", ""))] = {"coord": Vector2i(int(ac[0]), int(ac[1])), "collision": String(t.get("collision", "full")), "poly": t.get("poly", []), "friction": float((t.get("custom", {}) as Dictionary).get("friction", 1.0))}
+	return _frost
+
+static func frost_coord(name: String) -> Vector2i:
+	return (frost_info().get(name, {}) as Dictionary).get("coord", Vector2i(-1, -1))
+
+static func _add_frost_source(ts: TileSet, square: PackedVector2Array) -> void:
+	var t: Texture2D = load(TERRAIN) if ResourceLoader.exists(TERRAIN) else null
+	var fs := TileSetAtlasSource.new()
+	fs.texture = t if t else ImageTexture.create_from_image(Image.create(T * 8, T * 29, false, Image.FORMAT_RGBA8))
+	fs.texture_region_size = Vector2i(T, T)
+	ts.add_source(fs, SRC_FROST)
+	for nm: String in frost_info():
+		var fi: Dictionary = _frost[nm]
+		var c: Vector2i = fi.coord
+		if fs.has_tile(c):
+			continue
+		fs.create_tile(c)
+		var col := String(fi.collision)
+		if col == "none":
+			continue
+		var td := fs.get_tile_data(c, 0)
+		td.add_collision_polygon(0)
+		if col == "poly":
+			var pts := PackedVector2Array()
+			for pp: Array in fi.poly:
+				pts.append(Vector2(float(pp[0]), float(pp[1])))
+			td.set_collision_polygon_points(0, 0, pts)
+		else:
+			td.set_collision_polygon_points(0, 0, square)
 
 const LEAVES_ID := 6
 const LEAF_TOP_LAYER := 8   # physics bit for one-way leaf tops (1 world, 2 player, 4 enemies)

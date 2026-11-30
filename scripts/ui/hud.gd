@@ -13,7 +13,39 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
 
-func _process(_d: float) -> void:
+var room_text := ""          # the steady room inspect line (Housing.inspect_text); "" = hidden
+var room_cells := {}         # cells of the inspected room (shown while the player stays inside)
+var room_anchor := Vector2i(-1, -1)
+var _room_t := 0.0
+
+## Show the inspect check for the room at `cell`. It stays on, steady (no blink, no fade), while the player is in
+## that room, and re-checks every 0.5 s so it updates as walls / doors / lights go in. Leaving the room hides it.
+func room_check(text: String, cell: Vector2i) -> void:
+	room_text = text
+	room_anchor = cell
+	room_cells.clear()
+	if world:
+		for c: Vector2i in Housing.check(world, cell).cells:
+			room_cells[c] = true
+	_room_t = 0.5
+
+func _process(d: float) -> void:
+	if room_text != "" and player and world:
+		var pc := World.to_cell(player.global_position + Vector2(0, -8))
+		var inside := room_cells.has(pc) if not room_cells.is_empty() else pc.distance_to(room_anchor) <= 3.0
+		if not inside:
+			room_text = ""
+		else:
+			_room_t -= d
+			if _room_t <= 0.0:
+				_room_t = 0.5
+				if not room_cells.is_empty() and room_cells.has(pc):
+					room_anchor = pc
+				var r := Housing.check(world, room_anchor)
+				room_text = Housing.inspect_text(world, room_anchor)
+				room_cells.clear()
+				for c: Vector2i in r.cells:
+					room_cells[c] = true
 	queue_redraw()
 
 func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
@@ -52,6 +84,14 @@ func _draw() -> void:
 			draw_rect(Rect2(c.x - 1, c.y + 3 - part * 6, 2, part * 6), Color("#ffcf5a"))
 		draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color(0, 0, 0, 0.7), 1.0)
 	_text(Vector2(76, 29), "CHARGE")
+	# room inspect check: one steady line, top centre
+	if room_text != "":
+		var ok := room_text.begins_with("Valid")
+		var tw := _font.get_string_size(room_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+		var box := Rect2(vs.x * 0.5 - tw * 0.5 - 10, 8, tw + 20, 18)
+		draw_rect(box, Color(0.08, 0.07, 0.09, 0.85))
+		draw_rect(box, Color("#9fe0a0") if ok else Color("#e8b27a"), false, 1.0)
+		_text(Vector2(box.position.x + 10, 21), room_text, 9, Color("#c9f5c4") if ok else Color("#ffd8a8"))
 	# biome / seed
 	if world:
 		_text(Vector2(8, 46), "%s  ·  seed %s" % [world.biome_name_at(player.global_position), seed_text], 8, Color(0.85, 0.85, 0.9))
@@ -110,4 +150,4 @@ func _draw() -> void:
 		_text(Vector2(ix, 14 + j * 10), ("> " if sel else "  ") + "%s %d" % [it, int(player.inventory.get(it, 0))], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
 	if hint and not Settings.show_touch_controls:
 		_text(Vector2(8, 58), "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry", 8, Color(0.8, 0.8, 0.85, 0.8))
-		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · F2 new world · F5 save", 8, Color(0.8, 0.8, 0.85, 0.8))
+		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · I room · B book · Esc menu", 8, Color(0.8, 0.8, 0.85, 0.8))

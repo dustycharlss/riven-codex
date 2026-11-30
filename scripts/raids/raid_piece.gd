@@ -11,6 +11,7 @@ var kind := "plank_door"            # plank_door | stone_door | barricade | ward
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
 const FURNITURE := ["bed", "crafting_bench", "window", "wall_lantern", "banner", "potted_fern", "chest"]
 var removed := false                 # packed door / chest slot: invisible, passable, keeps its place for a new kit
+var room := false                    # a trader-room door / light placed off the lot (saved with "room": true)
 var core := false                    # the house-core chest raiders loot
 var def: Dictionary = {}
 var cell := Vector2i.ZERO            # bottom (foot) cell
@@ -246,6 +247,8 @@ func to_dict() -> Dictionary:
 		d["removed"] = true
 	if core:
 		d["core"] = true
+	if room:
+		d["room"] = true
 	if is_door():
 		d["open"] = is_open
 	if kind == "chest":

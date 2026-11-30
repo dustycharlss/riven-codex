@@ -20,6 +20,12 @@ var surface := PackedInt32Array()   # first solid row per column (at generation 
 var biome := PackedByteArray()      # per column
 var spawn_cell := Vector2i.ZERO
 var settings: WorldSettings
+var frost := PackedByteArray()      # per column: 1 = frost reach (Chaz: ice post-pass; no separate biome band)
+var ice_report := {}
+var ice_pass := true
+var pool := {}                      # Vector2i -> "top" | "body" | "sheet_e" | "sheet_w" | "water_top" | "water_body"
+var pool_join := {}                 # cave wall cell beside a pool row -> "l" | "l_low" | "r" | "r_low"
+var frost_props := {}               # air cell -> "icicles_small" | "icicles_large" | "shrub" | "rime_rock" (decor, passable)                # tests: false = the same world without the ice post-pass                # what the ice post-pass placed (tests / shots)
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
 const NAVE_CLEAR := 12
@@ -71,6 +77,8 @@ func generate_with(st: WorldSettings) -> void:
 	_make_spawn()
 	_place_house()                      # mandatory starter house, west of the spawn valley
 	_min_tunnel_height()                # again after structure fills (never touches floors / surface crust)
+	if ice_pass:
+		_place_ice(_rng("ice"))           # post-pass, own stream: adds ice only, never reshuffles the terrain above
 
 func _rng(stream: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -416,6 +424,186 @@ func _make_spawn() -> void:
 		set_t(x, s, ASH_GRASS if biome[x] == Biome.ASHWOOD else CUTSTONE)
 		surface[x] = s
 	spawn_cell = Vector2i(cx, s - 1)
+
+## ---------------------------------------------------------------- ice (Chaz, 2026-11-30)
+## A post-pass on its own "ice" stream, after every other stage, so the terrain, caves, ore, trees and structures of a
+## seed stay exactly as they were (GEN_VERSION 6 / STREAM_VERSION 5 unchanged). It only swaps existing tiles to ICE:
+##  - frost reach: one band of columns (two on Large) whose width scales with Biome size, like the other bands;
+##    inside it, surface ice patches (top tile, sometimes the soil row too) and frozen cave pools (the bottom row of a
+##    walled cave basin; 2+ tiles of air stay above, so tunnels keep the 64 px clearance).
+##  - Wild / Riven worlds: a few small frozen ponds on flat high ground (top two rows of a 3-5 wide flat, grass rim).
+##  - Never on the spawn valley, the house lot, the nave or a trader camp (ice_clear()).
+const ICE_POND_COUNT := [0, 2, 3]   # Settled / Wild / Riven
+
+func ice_clear(x: int) -> bool:
+	var cx := int(width / 2.0)
+	var hx0 := cx - 3 - HOUSE_W
+	if x >= hx0 - 4 - 4 and x <= cx + 3 + 6:   # house lot (4-tile yard) + spawn valley, with a 4-6 tile margin
+		return true
+	if _near(x, "nave", nave_half_w() + 3):
+		return true
+	for st: Dictionary in structures:
+		if st.type == "trader_camp" and absi(x - int(st.center_x)) <= 6:
+			return true
+	return false
+
+func _place_ice(rng: RandomNumberGenerator) -> void:
+	frost.resize(width)
+	frost.fill(0)
+	ice_report = {"reaches": [], "surface": 0, "pools": 0, "ponds": []}
+	pool.clear()
+	pool_join.clear()
+	frost_props.clear()
+	var reaches := 2 if width >= 700 else 1
+	for i in reaches:
+		var bw := maxi(int(rng.randi_range(40, 70) * settings.biome_size * (width / 500.0 if width < 500 else 1.0)), 20)
+		var best_a := -1
+		var best_n := -1
+		for tries in 30:   # of 30 seeded spots, the one with the most Ashwood ground (snow sits on grass / dirt)
+			var a := rng.randi_range(4, maxi(width - bw - 4, 5))
+			var ok := true
+			var ash := 0
+			for x in range(a, mini(a + bw, width)):
+				if frost[x] == 1 or (ice_clear(x) and x > a + 4 and x < a + bw - 4):   # a reach may graze, never cross, the lot
+					ok = false
+					break
+				if biome[x] == Biome.ASHWOOD:
+					ash += 1
+			if ok and ash > best_n:
+				best_n = ash
+				best_a = a
+		if best_a >= 0:
+			for x in range(best_a, mini(best_a + bw, width)):
+				frost[x] = 1
+			(ice_report.reaches as Array).append([best_a, mini(best_a + bw, width) - 1])
+	var patch := _noise(_sseed("ice_patch"), 0.11, 2)
+	for x in width:
+		if frost[x] == 0 or ice_clear(x):
+			continue
+		var top := surface[x]
+		var t := get_t(x, top)
+		if t in [ASH_GRASS, CUTSTONE, DIRT] and get_t(x, top - 1) in [AIR, TRUNK, LEAVES]:
+			var v := patch.get_noise_1d(x * K)
+			if v > 0.22:   # ~1 in 4 frost columns: an ice patch; the rest get snow tops (World.frost_art)
+				set_t(x, top, ICE)
+				ice_report.surface = int(ice_report.surface) + 1
+				if v > 0.42 and get_t(x, top + 1) in [ASH_SOIL, DIRT, CUTSTONE]:
+					set_t(x, top + 1, ICE)
+	# frozen cave pools (Squid's pond set): a walled cave basin (solid both ends, solid floor, 2+ air rows left above)
+	# freezes 1 or 2 rows deep. Some depth-2 pools are only partly frozen: the sheet ends over open water at one side.
+	for y in range(5, height - 3):
+		var x := 1
+		while x < width - 1:
+			if frost[x] == 0 or get_t(x, y) != AIR or not GameData.is_solid(get_t(x - 1, y)) or y - surface[x] < 4:
+				x += 1
+				continue
+			var b := x
+			while b < width - 1 and get_t(b, y) == AIR:
+				b += 1
+			var run := b - x
+			var ok := run >= 2 and run <= 8 and GameData.is_solid(get_t(b, y))
+			for xx in range(x, b):
+				if not ok:
+					break
+				if frost[xx] == 0 or ice_clear(xx) or not GameData.is_solid(get_t(xx, y + 1)) or get_t(xx, y - 1) != AIR or get_t(xx, y - 2) != AIR or y - surface[xx] < 4:
+					ok = false
+			if ok and rng.randf() < 0.8:
+				# 2 rows deep: the basin's air row is the surface, the stone floor row under it freezes into the body
+				# (needs stone under that and stone at both ends); else a 1-row sheet.
+				var deep := GameData.is_solid(get_t(x - 1, y + 1)) and GameData.is_solid(get_t(b, y + 1))
+				for xx in range(x, b):
+					if not (get_t(xx, y + 1) in [STONE, DIRT, ASH_SOIL] and GameData.is_solid(get_t(xx, y + 2))):
+						deep = false
+				var top_y := y
+				var bot_y := y + 1 if deep else y
+				var water := 0   # open-water columns at one end (partly frozen)
+				var water_east := rng.randf() < 0.5
+				if deep and run >= 4 and rng.randf() < 0.35:
+					water = 1 + int(run >= 6)
+				var ex := (b - water - 1 if water_east else x + water) if water > 0 else -99   # sheet end column
+				for xx in range(x, b):
+					var k := xx - x
+					var wet := water > 0 and (k >= run - water if water_east else k < water)
+					for yy in range(top_y, bot_y + 1):
+						var c := Vector2i(xx, yy)
+						var role := "top" if yy == top_y else "body"
+						if xx == ex and yy == top_y:   # the frozen sheet breaks off over the water
+							set_t(xx, yy, ICE)
+							pool[c] = "sheet_e" if water_east else "sheet_w"
+						elif wet or xx == ex:
+							set_t(xx, yy, AIR)   # open water (passable); only the floor row under the water is opened
+							pool[c] = "water_" + role
+						else:
+							set_t(xx, yy, ICE)
+							pool[c] = role
+				for yy in range(top_y, bot_y + 1):   # Squid's glazed cave-wall joins, pool rows only
+					var low := "" if yy == top_y else "_low"
+					pool_join[Vector2i(x - 1, yy)] = "l" + low
+					pool_join[Vector2i(b, yy)] = "r" + low
+				ice_report.pools = int(ice_report.pools) + 1
+			x = b + 1
+	# high-altitude frozen ponds (Wild / Riven)
+	var want: int = ICE_POND_COUNT[clampi(int(settings.tier), 0, 2)]
+	if want > 0:
+		var sorted := Array(surface)
+		sorted.sort()
+		var high_y: int = sorted[int(sorted.size() * 0.3)]   # the highest 30 % of the map's ground
+		var cands: Array = []   # [x0, x1, top_y]: a 4-wide high stretch, ground within 1 tile; the dip fills with ice
+		var x2 := 3
+		while x2 < width - 8:
+			var y0 := surface[x2]
+			var y1 := surface[x2]
+			for k in 4:
+				y0 = mini(y0, surface[x2 + k])
+				y1 = maxi(y1, surface[x2 + k])
+			var clear := y1 - y0 <= 1 and y0 <= high_y
+			for k in 4:
+				var xx := x2 + k
+				if not clear:
+					break
+				if ice_clear(xx) or get_t(xx, y0 - 1) != AIR or get_t(xx, y0 - 2) != AIR or not get_t(xx, surface[xx]) in [ASH_GRASS, CUTSTONE, DIRT] or (get_t(xx, y0) != AIR and get_t(xx, y0) == ICE):
+					clear = false
+			if clear:
+				cands.append([x2, x2 + 3, y0])
+				x2 += 8
+			else:
+				x2 += 1
+		for i in want:
+			if cands.is_empty():
+				break
+			var c: Array = cands.pop_at(rng.randi_range(0, cands.size() - 1))
+			var ty := int(c[2])
+			for xx in range(int(c[0]), int(c[1]) + 1):
+				set_t(xx, ty, ICE)   # Squid's pond surface (6 px below the cell top) over one body row
+				pool[Vector2i(xx, ty)] = "top"
+				if GameData.is_solid(get_t(xx, ty + 1)) or get_t(xx, ty + 1) == AIR:
+					set_t(xx, ty + 1, ICE)
+					pool[Vector2i(xx, ty + 1)] = "body"
+				surface[xx] = ty
+			(ice_report.ponds as Array).append(c)
+	_place_frost_props(_rng("frost_props"))
+
+## Frost decor props (static, passable): icicles on the air cell under a solid ceiling, shrubs / rime rocks on the air
+## cell above ground, in frost reach columns only (never on the spawn / lot / nave / camps). Own stream: no tiles change.
+func _place_frost_props(rng: RandomNumberGenerator) -> void:
+	for x in range(1, width - 1):
+		if frost[x] == 0 or ice_clear(x):
+			continue
+		for y in range(maxi(surface[x] - 8, 1), height - 3):
+			if get_t(x, y) != AIR or pool.has(Vector2i(x, y)):
+				continue
+			var above := get_t(x, y - 1)
+			var below := get_t(x, y + 1)
+			var c := Vector2i(x, y)
+			if y > surface[x] + 1 and above in [STONE, DIRT, ASH_SOIL, CUTSTONE] and get_t(x, y + 1) == AIR:
+				var r := rng.randf()
+				if r < 0.22:
+					frost_props[c] = "icicles_large" if r < 0.08 else "icicles_small"
+			elif below in [ASH_GRASS, DIRT, STONE, ICE, ASH_SOIL] and not pool.has(Vector2i(x, y + 1)) and above != TRUNK:
+				var r2 := rng.randf()
+				var surf := y == surface[x] - 1
+				if r2 < (0.10 if surf else 0.05):
+					frost_props[c] = "shrub" if surf and r2 < 0.065 else "rime_rock"
 
 func checksum() -> String:
 	var ctx := HashingContext.new()

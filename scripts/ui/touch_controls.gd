@@ -68,6 +68,7 @@ func _build() -> void:
 	_add("cycle_block", "BLK", Color("#808080"), 22)
 	_add("pause", "MENU", Color("#c9a66b"), 28)
 	_add("spellbook", "BOOK", Color("#a98bff"), 28)
+	_add("interact", "USE", Color("#ffd8a8"), 34)   # shown only next to a bench / door / chest / bed / the Peddler
 
 func _layout() -> void:
 	var vs := get_viewport().get_visible_rect().size
@@ -91,6 +92,28 @@ func _layout() -> void:
 		"cycle_block": Vector2(vs.x - 30, vs.y - 222),
 		"pause": Vector2(vs.x - 36, 62),   # under the pack list
 		"spellbook": Vector2(vs.x - 70, 62),
+		"interact": Vector2(vs.x - 92, vs.y - 176),
 	}
 	for b in _buttons:
 		b.node.position = pos[b.action]
+
+## USE appears only when E would do something here; every button hides while a panel / menu holds the input
+## (the panels have their own 40 px targets, and a hidden button can't leak a press into the game).
+func _process(_d: float) -> void:
+	if not visible:
+		return
+	var m := get_tree().get_first_node_in_group("main")
+	var pl: Player = m.get("player") if m else null
+	var locked := pl != null and pl.input_locked
+	for b in _buttons:
+		var n: TouchScreenButton = b.node
+		if b.action == "interact":
+			n.visible = not locked and m != null and m.has_method("can_interact") and bool(m.can_interact())
+		else:
+			n.visible = not locked
+
+func button(action: String) -> TouchScreenButton:
+	for b in _buttons:
+		if b.action == action:
+			return b.node
+	return null

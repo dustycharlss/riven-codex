@@ -107,7 +107,9 @@ func surface_y(x_cell: int) -> int:
 	return gen.height
 
 func biome_name_at(p: Vector2) -> String:
-	return WorldGen.BIOME_NAMES[gen.biome_at(to_cell(p).x)]
+	var x := clampi(to_cell(p).x, 0, gen.width - 1)
+	var bn: String = WorldGen.BIOME_NAMES[gen.biome_at(x)]
+	return bn + " · Frost reach" if not gen.frost.is_empty() and gen.frost[x] == 1 else bn
 
 # --- edits -----------------------------------------------------------------
 ## Arena gates / shutter columns: world-owned temporary tiles that are never written to the save diff.
@@ -315,7 +317,7 @@ func _load_chunk(k: Vector2i) -> void:
 	for y in range(y0, mini(y0 + CHUNK, gen.height)):
 		for x in range(x0, mini(x0 + CHUNK, gen.width)):
 			var id := gen.tiles[y * gen.width + x]
-			if id != WorldGen.AIR or holes.has(Vector2i(x, y)):
+			if id != WorldGen.AIR or holes.has(Vector2i(x, y)) or gen.pool.has(Vector2i(x, y)) or gen.frost_props.has(Vector2i(x, y)):
 				_paint_cell(fg, Vector2i(x, y), id)
 			if house_back.has(Vector2i(x, y)):
 				_paint_back(bg, Vector2i(x, y))
@@ -377,8 +379,17 @@ func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			var sid := TilesetBuilder.SRC_STONE if String(h.mat) == "stone" else TilesetBuilder.SRC_PLANK
 			layer.set_cell(c, sid, TilesetBuilder.hole_piece(sid, String(h.role), wall_mask(c, 0)))
 		else:
-			layer.erase_cell(c)
+			var fa := frost_art(c, id)
+			if fa.x >= 0:
+				layer.set_cell(c, TilesetBuilder.SRC_FROST, fa)
+			else:
+				layer.erase_cell(c)
 		return
+	if not built.has(c) and not house_floor.has(c) and not house_cells.has(c):
+		var fb := frost_art(c, id)
+		if fb.x >= 0:
+			layer.set_cell(c, TilesetBuilder.SRC_FROST, fb)
+			return
 	if house_floor.has(c) and GameData.is_solid(id):
 		var fp: Vector2i = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).pieces.get(String(house_floor[c]), Vector2i(-1, -1))
 		if fp.x >= 0:
@@ -395,6 +406,82 @@ func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, m, c, not _diag_wall(c, m, ws)))
 		return
 	layer.set_cell(c, 0, _coord(c, id))
+
+## Squid's frost decor for a natural cell (TilesetBuilder.SRC_FROST coord, or (-1, -1) = normal art). Worked out from
+## the generator's pool / join / prop maps and the live tiles, so a mined pool cell or a dug-out prop support repaints
+## its neighbours correctly (set_tile repaints the 4 neighbours).
+##  - snow: a natural grass / dirt / ash-soil top in a frost-reach column (surface row) -> snow_grass edge_n, or
+##    snow_dirt edge_n when the whole stretch is bare dirt; the stretch ends in fade_e / fade_w where the plain grass
+##    top continues on the same row.
+##  - frozen pool: surface_l / mid_a|b / surface_r on the top row, body_l / a|b / r below, sheet_end over open water,
+##    water_surface / body (passable), glazed cave-wall joins beside pool rows.
+##  - props: icicles under a solid ceiling, shrub / rime rock on solid ground.
+func frost_art(c: Vector2i, id: int) -> Vector2i:
+	if gen.frost.is_empty():
+		return Vector2i(-1, -1)
+	if id == WorldGen.AIR:
+		var pr := String(gen.pool.get(c, ""))
+		if pr == "water_top":
+			return TilesetBuilder.frost_coord("pond/water_surface")
+		if pr == "water_body":
+			return TilesetBuilder.frost_coord("pond/water_body")
+		var pk := String(gen.frost_props.get(c, ""))
+		if pk != "":
+			var hang := pk.begins_with("icicles")
+			var sup := gen.get_t(c.x, c.y - 1) if hang else gen.get_t(c.x, c.y + 1)
+			if GameData.is_solid(sup):
+				return TilesetBuilder.frost_coord("prop/frost/" + pk)
+		return Vector2i(-1, -1)
+	if id == WorldGen.ICE and gen.pool.has(c):
+		var role := String(gen.pool[c])
+		if role == "sheet_e" or role == "sheet_w":
+			return TilesetBuilder.frost_coord("pond/sheet_end_" + role.substr(6))
+		var w_in := _pool_ice(c + Vector2i(-1, 0), role)
+		var e_in := _pool_ice(c + Vector2i(1, 0), role)
+		var alt := "a" if ((c.x * 7 + c.y * 13) & 1) == 0 else "b"
+		if role == "top":
+			return TilesetBuilder.frost_coord("pond/surface_l" if not w_in and e_in else ("pond/surface_r" if w_in and not e_in else "pond/surface_mid_" + alt))
+		return TilesetBuilder.frost_coord("pond/body_l" if not w_in and e_in else ("pond/body_r" if w_in and not e_in else "pond/body_" + alt))
+	if gen.pool_join.has(c) and id == WorldGen.STONE:
+		return TilesetBuilder.frost_coord("pond/join_wall_" + String(gen.pool_join[c]))
+	if id in [WorldGen.ASH_GRASS, WorldGen.DIRT, WorldGen.ASH_SOIL] and snow_top(c):
+		var bare := _snow_stretch_bare(c)
+		var sset := "snow_dirt/" if bare else "snow_grass/"
+		if _plain_grass_top(c + Vector2i(1, 0)):
+			return TilesetBuilder.frost_coord(sset + "fade_e")
+		if _plain_grass_top(c + Vector2i(-1, 0)):
+			return TilesetBuilder.frost_coord(sset + "fade_w")
+		return TilesetBuilder.frost_coord(sset + "edge_n")
+	return Vector2i(-1, -1)
+
+## A natural ground top in a frost-reach column at the surface (cell above open): gets snow.
+func snow_top(c: Vector2i) -> bool:
+	if c.x < 0 or c.x >= gen.width or gen.frost.is_empty() or gen.frost[c.x] == 0 or gen.ice_clear(c.x):
+		return false
+	var id := gen.get_t(c.x, c.y)
+	if not id in [WorldGen.ASH_GRASS, WorldGen.DIRT, WorldGen.ASH_SOIL] or built.has(c) or house_cells.has(c):
+		return false
+	return c.y <= gen.surface[c.x] + 1 and not GameData.is_solid(gen.get_t(c.x, c.y - 1))
+
+func _plain_grass_top(c: Vector2i) -> bool:
+	return gen.get_t(c.x, c.y) == WorldGen.ASH_GRASS and not GameData.is_solid(gen.get_t(c.x, c.y - 1)) and not snow_top(c)
+
+## One snow terrain per stretch (Squid): snow_dirt only when every snow top in this row-connected stretch is bare dirt.
+func _snow_stretch_bare(c: Vector2i) -> bool:
+	for dir: int in [-1, 1]:
+		var x := c.x
+		for i in 64:
+			var cc := Vector2i(x, c.y)
+			if not snow_top(cc):
+				break
+			if gen.get_t(cc.x, cc.y) == WorldGen.ASH_GRASS:
+				return false
+			x += dir
+	return true
+
+func _pool_ice(c: Vector2i, role: String) -> bool:
+	var r := String(gen.pool.get(c, ""))
+	return gen.get_t(c.x, c.y) == WorldGen.ICE and (r == role or (role == "top" and r.begins_with("sheet")))
 
 ## For corner masks (6 / 12 / 3 / 9) whether the inner diagonal is wall too (else Squid's frame_* corner).
 func _diag_wall(c: Vector2i, m: int, sid: int) -> bool:
