@@ -1,3 +1,16 @@
 .godot/
 exports/
 *.tmp
+# export builds / web publish staging
+*.x86_64
+*.apk
+*.aab
+*.wasm
+*.pck
+web-publish/
+# secrets
+.env
+*.env
+*.keystore
+*.jks
+export_credentials.cfg
