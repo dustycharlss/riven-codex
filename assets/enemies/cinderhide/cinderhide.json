@@ -54,8 +54,8 @@
    "strip": "720x56",
    "tell_frame": 3,
    "glyph_anchor": [
-    -6,
-    -60
+    -5,
+    -61
    ],
    "hold_outline": "maul_hold_outline.png"
   },
@@ -92,7 +92,7 @@
    "tell_frame": 3,
    "glyph_anchor": [
     3,
-    -34
+    -35
    ],
    "floor_line": "tail_sweep_floorline.png"
   },

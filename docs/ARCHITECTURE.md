@@ -284,6 +284,14 @@ Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, piv
 - Emissive (`_e` masks): a sparse unshaded `Emissive_x_y` TileMapLayer per chunk mirrors the fg cells whose `_e` mask
   has lit pixels (`TilesetBuilder.emissive_tileset`, CanvasTexture specular = mask, `world_grade_emissive.gdshader`),
   so ore glints read in the dark. Off on the low tier; a chunk loaded on low gets its layer when the tier returns.
+- Characters (refine step 3): every creature / boss / NPC / hero strip loads through `RenderFX.load_lit` (its `_n`).
+  Strips with an `_e` mask (embers, kiln, lantern, furnace / heart, spell cores) get an unshaded emissive pass:
+  `CreatureArt.draw_frame` draws the same frame again on a child canvas item of the entity (RenderingServer,
+  `RenderFX.emissive_material()`, specular = mask), cleared on the first draw of each frame; the hero's accent runes use
+  `PaperDoll.glow`, an unshaded palette twin of the accent layer (`palette_swap_emissive.gdshader`). Off on low.
+  Hero creator palettes (`data/creator_options.json`) carry Squid's refined `stops4`; the grey sources are unchanged.
+  `tools/check_highlights.sh` also renders `lineup` / `lineup_night` / `chars_cave`; the shot's `<shot>.em.png` (the
+  `_e` pixels as drawn, from `CreatureArt.em_log` + the hero glow) is the only place besides flames allowed over 246.
 - Refine step 2 variants: atlas rows 6-9 come from Squid's rows 29-32 (`TilesetBuilder.EXTRA`), picked by
   `FILL_ROWS` / `TOP_ROWS`; stone / wood / house back walls hash over fill_a-d. Dug-out surface back walls use the
   biome walls (frost 14, ice 16 under pools, ash 15 in Cutstone); deeper caves keep the cobble (Chaz).

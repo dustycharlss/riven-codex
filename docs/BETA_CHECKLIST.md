@@ -49,6 +49,9 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [ ] Tile gaps vs Squid's previews: no 1-wide column pieces for forest / cave; the builder uses fill / top cells
   only, so leaf edge / corner pieces (incl. edge_s_b), cliff side lips and snow_dirt fill_c are unused (canopy reads blocky).
 - [ ] Near parallax 0.3 vs Squid's 0.4: Chaz to decide.
+- [x] Squid's refine step 3 (characters): `_n` on every strip, `_e` emissive pass (creatures, boss, NPC, hero accent),
+  refined hero palettes, Glasschoir hurtbox re-checked (20x14 unchanged, 91 % covered, core inside), Keywarden <= 63 px.
+- [ ] Character emissive halos are the mask only (no extra bloom glow per character yet).
 - [ ] Perf on a real phone (box numbers are llvmpipe).
 
 ## Chaz's calls (2026-11-30, kept and locked by tests)

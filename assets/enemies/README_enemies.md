@@ -31,10 +31,10 @@ Each attack strip is split into segments `seg.windup`, `seg.active`, `seg.recove
 | Jump | drops flat, coils, kneels, lands with wings flat | `glyph_chevron_down.png` + floor line | mint (0.7, 1.0, 0.75); the floor line uses the creature material (ember / pitch / cobble dust / pale glass) |
 | Delayed | the tell pose is held | `<attack>_hold_outline.png` | white |
 
-**Motion comfort (please keep in code):**
+**Motion comfort (Chaz decided 2026-11-29):**
 - Nothing in these strips blinks. Idle glows breathe slowly, and lights are steady once on.
-- **Delayed pulse:** `enemy.gd` currently pulses the delay outline with `sin(state_t*30)`, about 4.8 Hz, which reads as strobing. Please use **≤1.5 Hz** (e.g. `0.75 + 0.25*sin(state_t*TAU*1.2)` on alpha), or keep it steady.
-- **Hit flash:** the live pure-white `flash` on hit is a full-sprite flash. Suggest a short warm tint (`modulate` toward (1.25, 1.1, 1.0) for ~6 f, eased) plus the `hurt` strip.
+- **Delayed pulse: DECIDED, 1.5 Hz or steady.** Replace `enemy.gd`'s `sin(state_t*30)` (about 4.8 Hz) with at most 1.5 Hz, e.g. alpha `0.75 + 0.25*sin(state_t*TAU*1.5)`, or a steady outline.
+- **Hit feedback: DECIDED, a warm tint replaces the white flash.** Drop the pure-white `flash`. Use `modulate` eased toward about (1.25, 1.1, 1.0) and back over about 6 f, plus the `hurt` strip.
 - No camera shake is needed for any of these attacks (stomp/slam weight is in the pose).
 
 ### Hitboxes
@@ -52,8 +52,8 @@ Low quadruped ash-beast, charcoal hide with ember seams. Mane physically flares 
 |---|---|---|---|---|---|
 | `idle` | 6 | 8 fps, loop | - | - | |
 | `move` | 8 | 12 fps, loop | - | - | |
-| `maul` | 9 | windup 0.55s (33f) + hold 0.4s (24f), active 0.12s (7f), recovery 0.7s (42f) | 0-3 / 4-5 / 6-8 | frame 3 | **PARRY**; glyph diamond @ (-6, -60); delayed: `maul_hold_outline.png` |
-| `tail_sweep` | 9 | windup 0.6s (36f), active 0.14s (8f), recovery 0.6s (36f) | 0-3 / 4-5 / 6-8 | frame 3 | **JUMP**; glyph chevron_down @ (3, -34); LOW, reach 34 px, `tail_sweep_floorline.png` |
+| `maul` | 9 | windup 0.55s (33f) + hold 0.4s (24f), active 0.12s (7f), recovery 0.7s (42f) | 0-3 / 4-5 / 6-8 | frame 3 | **PARRY**; glyph diamond @ (-5, -61); delayed: `maul_hold_outline.png` |
+| `tail_sweep` | 9 | windup 0.6s (36f), active 0.14s (8f), recovery 0.6s (36f) | 0-3 / 4-5 / 6-8 | frame 3 | **JUMP**; glyph chevron_down @ (3, -35); LOW, reach 34 px, `tail_sweep_floorline.png` |
 | `hurt` | 3 | 15 fps, once (hold last) | - | - | |
 | `stagger` | 4 | 8 fps, loop | - | - | |
 | `death` | 8 | 10 fps, once (hold last) | - | - | |
@@ -69,8 +69,8 @@ Walking kiln-urn on two stubby legs, glowing cracks. Lid hinges back and a glob 
 |---|---|---|---|---|---|
 | `idle` | 6 | 8 fps, loop | - | - | |
 | `move` | 8 | 10 fps, loop | - | - | |
-| `pitch_glob` | 9 | windup 0.7s (42f), active 0.2s (12f), recovery 0.8s (48f) | 0-3 / 4-5 / 6-8 | frame 3 | **DODGE**; glyph chevron_side @ (-3, -54) |
-| `kiln_stomp` | 8 | windup 0.5s (30f), active 0.16s (10f), recovery 0.55s (33f) | 0-2 / 3-4 / 5-7 | frame 2 | **JUMP**; glyph chevron_down @ (-2, -46); LOW, reach 36 px, `kiln_stomp_floorline.png` |
+| `pitch_glob` | 9 | windup 0.7s (42f), active 0.2s (12f), recovery 0.8s (48f) | 0-3 / 4-5 / 6-8 | frame 3 | **DODGE**; glyph chevron_side @ (-3, -55) |
+| `kiln_stomp` | 8 | windup 0.5s (30f), active 0.16s (10f), recovery 0.55s (33f) | 0-2 / 3-4 / 5-7 | frame 2 | **JUMP**; glyph chevron_down @ (-2, -48); LOW, reach 36 px, `kiln_stomp_floorline.png` |
 | `hurt` | 3 | 15 fps, once (hold last) | - | - | |
 | `stagger` | 4 | 8 fps, loop | - | - | |
 | `death` | 7 | 10 fps, once (hold last) | - | - | |
@@ -78,7 +78,7 @@ Walking kiln-urn on two stubby legs, glowing cracks. Lid hinges back and a glob 
 
 ## Keywarden Husk (`keywarden`)
 
-Headless ceremonial plate body, a lock-shaped gold core. Near arm ends in a stone key, far arm a cobble-worn gauntlet. Lockstep Slam: both arms rise overhead and the keyhole core flips into a diamond (parry). Pavement Cleave: key arm drawn back horizontal, delayed version holds (dodge). Cobble Rake: kneels, gauntlet rakes the cobbles (jump). Stagger: the core dims in steps (no flicker), plate slumps forward. Death: kneels, light goes out, crumbles to rubble.
+Headless ceremonial plate body, a lock-shaped gold core. Near arm ends in a stone key, far arm a cobble-worn gauntlet. Lockstep Slam: both arms rise overhead and the keyhole core flips into a diamond (parry). Pavement Cleave: key arm drawn back horizontal, delayed version holds (dodge). Cobble Rake: kneels, gauntlet rakes the cobbles (jump). Stagger: the core dims in steps (no flicker), plate slumps forward. Death: kneels, light goes out, crumbles to rubble. **Height cap (2026-11-30):** the torso is 3 px shorter, so idle, move and hurt are at most 63 px opaque (they clear the 64 px door with its lintel above). Frame size 96x112 and pivot (48, 108) are unchanged. Only the overhead windup of `lockstep_slam` (frames 1-3, up to 91 px) is taller, by design.
 
 - Frame **96x112**, pivot **(48, 108)**. Hurtbox (live/placeholder): 28x36.
 - Previews: `previews/keywarden_all_anims_4x.png`, tell sheet `previews/keywarden_tells_4x.png`, GIFs `previews/gif_keywarden_<anim>_4x.gif`.
@@ -87,9 +87,9 @@ Headless ceremonial plate body, a lock-shaped gold core. Near arm ends in a ston
 |---|---|---|---|---|---|
 | `idle` | 6 | 6 fps, loop | - | - | |
 | `move` | 8 | 8 fps, loop | - | - | |
-| `lockstep_slam` | 9 | windup 0.8s (48f), active 0.14s (8f), recovery 0.9s (54f) | 0-3 / 4-5 / 6-8 | frame 3 | **PARRY**; glyph diamond @ (1, -103) |
-| `pavement_cleave` | 8 | windup 0.5s (30f) + hold 0.35s (21f), active 0.12s (7f), recovery 0.7s (42f) | 0-2 / 3-4 / 5-7 | frame 2 | **DODGE**; glyph chevron_side @ (-3, -73); delayed: `pavement_cleave_hold_outline.png` |
-| `cobble_rake` | 8 | windup 0.6s (36f), active 0.16s (10f), recovery 0.65s (39f) | 0-2 / 3-4 / 5-7 | frame 2 | **JUMP**; glyph chevron_down @ (8, -64); LOW, reach 38 px, `cobble_rake_floorline.png` |
+| `lockstep_slam` | 9 | windup 0.8s (48f), active 0.14s (8f), recovery 0.9s (54f) | 0-3 / 4-5 / 6-8 | frame 3 | **PARRY**; glyph diamond @ (0, -99) |
+| `pavement_cleave` | 8 | windup 0.5s (30f) + hold 0.35s (21f), active 0.12s (7f), recovery 0.7s (42f) | 0-2 / 3-4 / 5-7 | frame 2 | **DODGE**; glyph chevron_side @ (-4, -69); delayed: `pavement_cleave_hold_outline.png` |
+| `cobble_rake` | 8 | windup 0.6s (36f), active 0.16s (10f), recovery 0.65s (39f) | 0-2 / 3-4 / 5-7 | frame 2 | **JUMP**; glyph chevron_down @ (7, -62); LOW, reach 38 px, `cobble_rake_floorline.png` |
 | `hurt` | 3 | 12 fps, once (hold last) | - | - | |
 | `stagger` | 4 | 6 fps, loop | - | - | |
 | `death` | 8 | 8 fps, once (hold last) | - | - | |
@@ -105,8 +105,8 @@ Moth of lead came and dark jewel glass. Wings stay dark until a tell, then ONE f
 |---|---|---|---|---|---|
 | `idle` | 6 | 8 fps, loop | - | - | |
 | `move` | 6 | 10 fps, loop | - | - | |
-| `glass_dive` | 8 | windup 0.45s (27f), active 0.16s (10f), recovery 0.5s (30f) | 0-2 / 3-4 / 5-7 | frame 2 | **DODGE**; glyph chevron_side @ (-2, -58) |
-| `shard_fan` | 8 | windup 0.55s (33f), active 0.18s (11f), recovery 0.55s (33f) | 0-2 / 3-4 / 5-7 | frame 2 | **JUMP**; glyph chevron_down @ (2, -32); LOW, reach 36 px, `shard_fan_floorline.png` |
+| `glass_dive` | 8 | windup 0.45s (27f), active 0.16s (10f), recovery 0.5s (30f) | 0-2 / 3-4 / 5-7 | frame 2 | **DODGE**; glyph chevron_side @ (-1, -60) |
+| `shard_fan` | 8 | windup 0.55s (33f), active 0.18s (11f), recovery 0.55s (33f) | 0-2 / 3-4 / 5-7 | frame 2 | **JUMP**; glyph chevron_down @ (2, -35); LOW, reach 36 px, `shard_fan_floorline.png` |
 | `hurt` | 3 | 12 fps, once (hold last) | - | - | |
 | `stagger` | 4 | 6 fps, loop | - | - | |
 | `death` | 7 | 8 fps, once (hold last) | - | - | |
@@ -118,3 +118,11 @@ Moth of lead came and dark jewel glass. Wings stay dark until a tell, then ONE f
 - `glyphs/glyph_diamond.png`, `glyph_chevron_side.png`, `glyph_chevron_down.png` (16x16), `glyph_cue_bar.png` (20x8, boss downbeat)
 - `previews/`: 4x sheets, tell-pose sheets, GIFs (attack GIFs are timed from the roster seconds, including the hold)
 - `tools/`: `creature.py` (part-mask renderer), one module per enemy, `glyphs.py`, `export.py`, `qa.py`, `make_readme.py`
+
+## Refine step 3 (characters)
+See `REFINE_STEP3.md` at the drop root for the full list. In short:
+- Each strip `<anim>.png` now has a matching normal map `<anim>_n.png` (same size, OpenGL green-up, flat = 128,128,255; transparent pixels are flat).
+- Emissive masks `<anim>_e.png` (8-bit L, 255 = emissive) ship for every strip that has embers, kiln or furnace glow, lanterns or a spell core. They are omitted when a strip has none. FX strips get `fx_*_e.png` only.
+- Outline: a 1 px outer outline in the frame padding (ink `#120c18` on bottom/right, `#2a1e30` on top/left), with a +1 rim on the lit top-left edge. Light comes from the top left.
+- No pixel over 246 in any channel, except ember, flame and spell-core pixels (those are exactly the `_e` pixels). Jump-tell floor lines get `*_floorline_e.png`.
+- Frame sizes, pivots, clip names, frame counts, fps and hitbox notes are unchanged.

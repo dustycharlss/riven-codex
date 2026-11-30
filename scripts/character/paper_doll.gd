@@ -5,6 +5,8 @@ class_name PaperDoll
 extends Node2D
 
 const SHADER := preload("res://shaders/palette_swap.gdshader")
+const GLOW_SHADER := preload("res://shaders/palette_swap_emissive.gdshader")
+const GLOW_LAYER := "accent"   # Squid's _e masks: the accent runes only
 
 var layers: Dictionary = {}       # layer -> AnimatedSprite2D
 var appearance: Dictionary = {}
@@ -14,6 +16,7 @@ var t := 0.0
 var hold_frame := -1               # >=0 holds a frame (jump uses vertical velocity)
 var finished := false
 var accent_light: PointLight2D
+var glow: AnimatedSprite2D         # unshaded twin of the accent layer, alpha = its _e mask (steady)
 var _root: Node2D
 
 func _init() -> void:
@@ -32,6 +35,17 @@ func _init() -> void:
 		sp.sprite_frames = SpriteFrames.new()
 		_root.add_child(sp)
 		layers[layer] = sp
+	glow = AnimatedSprite2D.new()
+	glow.name = "AccentGlow"
+	glow.centered = false
+	glow.offset = Vector2(-HeroLayers.PIVOT.x, -HeroLayers.PIVOT.y)
+	glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var gm := ShaderMaterial.new()
+	gm.shader = GLOW_SHADER
+	glow.material = gm
+	glow.sprite_frames = SpriteFrames.new()
+	glow.visible = false
+	_root.add_child(glow)
 	accent_light = PointLight2D.new()
 	accent_light.texture = FX.radial_texture(64)
 	accent_light.energy = 0.5
@@ -54,6 +68,9 @@ func apply(ap: Dictionary) -> void:
 		var m: ShaderMaterial = sp.material
 		for i in 4:
 			m.set_shader_parameter("c%d" % i, stops[i])
+			if layer == GLOW_LAYER:
+				(glow.material as ShaderMaterial).set_shader_parameter("c%d" % i, stops[i])
+	glow.sprite_frames = SpriteFrames.new()
 	var accent := String(ap.get("accent", "none"))
 	accent_light.enabled = accent != "none"
 	if accent_light.enabled:
@@ -76,6 +93,14 @@ func _ensure_clip(a: String) -> void:
 			sf.add_frame(a, tex)
 		if sp.animation != a:
 			sp.animation = a
+	var acc: AnimatedSprite2D = layers.get(GLOW_LAYER)
+	if acc != null and acc.visible and not glow.sprite_frames.has_animation(a):
+		var ef := HeroLayers.emissive_frames(GLOW_LAYER, String(acc.get_meta("variant")), a, body_type)
+		if not ef.is_empty():
+			glow.sprite_frames.add_animation(a)
+			glow.sprite_frames.set_animation_loop(a, bool(HeroLayers.anims().get(a, {}).get("loop", false)))
+			for tex in ef:
+				glow.sprite_frames.add_frame(a, tex)
 
 ## Same clip on every layer, same frame index (spec §8.2).
 func play(a: String, p_speed := 1.0, from_start := false) -> void:
@@ -122,3 +147,9 @@ func _apply_frame() -> void:
 			if sp.animation != anim:
 				sp.animation = anim
 			sp.frame = mini(fi, sp.sprite_frames.get_frame_count(anim) - 1)
+	var acc: AnimatedSprite2D = layers.get(GLOW_LAYER)
+	glow.visible = acc != null and acc.visible and glow.sprite_frames.has_animation(anim) and bool(RenderFX.features().emissive)
+	if glow.visible:
+		if glow.animation != anim:
+			glow.animation = anim
+		glow.frame = mini(fi, glow.sprite_frames.get_frame_count(anim) - 1)

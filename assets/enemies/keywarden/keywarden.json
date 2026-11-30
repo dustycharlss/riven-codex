@@ -53,8 +53,8 @@
    "tell_frame": 3,
    "glyph": "diamond",
    "glyph_anchor": [
-    1,
-    -100
+    0,
+    -99
    ]
   },
   "pavement_cleave": {
@@ -88,7 +88,7 @@
    "glyph": "chevron_side",
    "glyph_anchor": [
     -4,
-    -70
+    -69
    ],
    "hold_outline": "pavement_cleave_hold_outline.png"
   },
@@ -123,8 +123,8 @@
    "tell_frame": 2,
    "glyph": "chevron_down",
    "glyph_anchor": [
-    8,
-    -61
+    7,
+    -62
    ],
    "floor_line": "cobble_rake_floorline.png"
   },

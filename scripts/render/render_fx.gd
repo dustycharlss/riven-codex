@@ -114,6 +114,38 @@ static func lit(tex: Texture2D, path: String) -> Texture2D:
 		_lit_cache[key] = ct
 	return _lit_cache[key]
 
+## Emissive mask path for an art file: foo.png -> foo_e.png (8-bit L, 255 = emissive; Squid's embers, kilns, lanterns,
+## spell cores, hero accent runes).
+static func emissive_path(path: String) -> String:
+	return path.get_basename() + "_e.png" if path != "" else ""
+
+static var _em_cache: Dictionary = {}
+static var _em_mat: ShaderMaterial
+
+## A CanvasTexture of the art (diffuse) with its _e mask as the specular texture, for the unshaded emissive pass
+## (`emissive.gdshader`: alpha *= the mask), or null when there is no mask or the tier skips emissive.
+static func load_emissive(path: String) -> Texture2D:
+	if path == "" or not features().emissive:
+		return null
+	if not _em_cache.has(path):
+		var ep := emissive_path(path)
+		var ct: CanvasTexture = null
+		if ResourceLoader.exists(path) and ResourceLoader.exists(ep):
+			ct = CanvasTexture.new()
+			ct.diffuse_texture = load(path)
+			ct.specular_texture = load(ep)
+			ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ct.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+		_em_cache[path] = ct
+	return _em_cache[path]
+
+## The shared unshaded material for character emissive passes (steady: no time input).
+static func emissive_material() -> ShaderMaterial:
+	if _em_mat == null:
+		_em_mat = ShaderMaterial.new()
+		_em_mat.shader = load("res://shaders/emissive.gdshader")
+	return _em_mat
+
 ## Load an art file through lit() (sprite loaders use this).
 static func load_lit(path: String) -> Texture2D:
 	if path == "" or not ResourceLoader.exists(path):

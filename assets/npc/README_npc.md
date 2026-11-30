@@ -17,15 +17,34 @@ Rebuild: `cd tools && python3 export_npc.py && python3 ../../enemies/tools/qa.py
 | `talk` | 6 | 8 | yes | Dialogue open. The staff rests on his shoulder, the near hand gestures, the head nods and the beard moves softly. |
 | `shop_open` | 5 | 10 | no (hold last) | Shop opened: he sets the staff aside, swings the pack round a little and presents a tray (a card, an ember vial, a gem). Play once; **play it reversed to close the shop.** |
 | `shop_loop` | 4 | 5 | yes | Shop UI open: he holds the tray out with a small nod. Loop it until the shop closes, then play `shop_open` reversed. |
+| `defend` | 4 | 4 | yes | Raid `active` (replaces the "idle facing the nearest raider" stand-in): feet wide, weight back, staff held across the body in both hands. 1 px breathing only. |
+| `cast` | 6 | 12 | no (hold last) | One bolt (every 4.0 s): the staff swings level at the raider and a small `#cfe8ff` glint grows on the knob (max about 3 px radius, static halo). **Spawn the bolt on frame 3** at `bolt_spawn`. Returns to `defend`. |
+| `kneel_down` | 6 | 10 | no (hold last) | HP reaches 0: he kneels, leaning on the staff, head bowed, eyes dim. Play once, then `downed`. **`get_up` = `kneel_down` reversed at 3 fps (6 frames = 2.0 s, SLICE_GAPS §4).** |
+| `downed` | 4 | 2.4 | yes | Downed and invulnerable: a 0.5 px breath at 2.4 fps (0.4x of idle's 6 fps, per the spec). No bolts. |
+
+**Raid flow (SLICE_GAPS §4):** `warning` → `talk`; `active` → `defend` loop, `cast` once per 4.0 s bolt; HP 0 → `kneel_down` → `downed`; raid over → `kneel_down` reversed over 2.0 s (get-up) → walk home; home after a win → `shop_loop`. Hit feedback is the shared warm tint (no white flash).
+
+**Bolt:** `bolt_spawn` = frame-local **(71, 34)** on `cast` frame 3 (facing right; mirror x as `79 - x` when flipped). Optional `trader/fx_bolt.png` (16x6, one frame, pivot (15, 3) at the tip; rotate to the bolt direction) can replace or sit over the live 0.25 s line. No trail, no flash.
+
+**Hurtbox (suggestion, for raider splash only):** about 20x40 over the pivot standing, 24x30 when kneeling. Player hits never hit him (spec).
+
 
 **Suggested state flow:** `idle` → (player interacts) → `talk` → (Shop chosen) → `shop_open` → `shop_loop` → (close) → `shop_open` reversed → `idle`.
 
-**Interaction box (suggestion):** about 40x48 centred over the pivot. The NPC has no hurtbox; traders are not attackable.
+**Interaction box (suggestion):** about 40x48 centred over the pivot.
 
 **Calm:** the lantern glow is a steady colour with a static halo and nothing blinks. The only motion is a 1 px sway.
 
 ## Files
 
-- `trader/<anim>.png` strips and `trader/trader.json` (frame size, pivot, fps, loop, frames)
+- `trader/<anim>.png` strips, `trader/fx_bolt.png`, and `trader/trader.json` (frame size, pivot, fps, loop, frames, `bolt_spawn`)
 - `previews/trader_all_anims_4x.png`, `previews/gif_trader_<anim>_4x.gif`, `previews/trader_vs_hero_4x.png`
 - `tools/trader.py`, `tools/export_npc.py`, `tools/make_readme.py`
+
+## Refine step 3 (characters)
+See `REFINE_STEP3.md` at the drop root for the full list. In short:
+- Each strip `<anim>.png` now has a matching normal map `<anim>_n.png` (same size, OpenGL green-up, flat = 128,128,255; transparent pixels are flat).
+- Emissive masks `<anim>_e.png` (8-bit L, 255 = emissive) ship for every strip that has embers, kiln or furnace glow, lanterns or a spell core. They are omitted when a strip has none. FX strips get `fx_*_e.png` only.
+- Outline: a 1 px outer outline in the frame padding (ink `#120c18` on bottom/right, `#2a1e30` on top/left), with a +1 rim on the lit top-left edge. Light comes from the top left.
+- No pixel over 246 in any channel, except ember, flame and spell-core pixels (those are exactly the `_e` pixels). Jump-tell floor lines get `*_floorline_e.png`.
+- Frame sizes, pivots, clip names, frame counts, fps and hitbox notes are unchanged.

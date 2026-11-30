@@ -52,8 +52,8 @@
    "tell_frame": 2,
    "glyph": "chevron_side",
    "glyph_anchor": [
-    -2,
-    -58
+    -1,
+    -60
    ]
   },
   "shard_fan": {
@@ -88,7 +88,7 @@
    "glyph": "chevron_down",
    "glyph_anchor": [
     2,
-    -32
+    -35
    ],
    "floor_line": "shard_fan_floorline.png"
   },

@@ -116,5 +116,25 @@ Equivalent `.import` `[params]`: `compress/mode=0`, `mipmaps/generate=false`, `p
 4. `cast` opens the near palm to the front. A card or glyph VFX can be spawned at about (44, 30) on cast frames 2-4.
 5. `turn` passes through facing the camera at 108°. Use it only in the creator.
 6. Long hair, braids and buns are cut by a head proxy in `turn`, so the hanging part hides behind the head and body when facing the camera.
-7. The game is moving to the **32 px tiles**: the hero (~50 px) is about 1.6 tiles tall. No 16 px tileset is planned.
+7. The game is on **32 px tiles** (TILE = 32, Chaz 2026-11-30): the hero (~50 px) is about 1.6 tiles tall. No 16 px tileset is planned.
 8. A weapon / focus layer is **deferred**; when it comes it will be a new slot on the same rig and grid.
+
+## Refine step 3 (2026-11-30)
+- **Still 4-grey.** Every layer strip uses only R=G=B ∈ {0,85,170,255}, the same shader and the same c0..c3 swap. QA: 1,224 strips, 0 problems.
+- **Light from the top left.** On 'cyl' parts the right-most interior column is shaded. On 'mass' parts the right 28% is the shaded side. The top highlight is unchanged.
+- **Outer outline (c0) in the frame padding** on every layer except face / eyes / facial_hair / accent, which keep their inner rules.
+  - It is not drawn into occlusion cuts, or where a nearer body part covers the pixel, so the layers still swap freely.
+  - It still respects the 1 px clear border and the grounded foot-plant clear (y ≥ 56).
+- **Rim.** Silhouette pixels open to the true exterior on the top or left get +1 level (capped at c3).
+- **Effect.** The crown is 1 px higher on every body type (outline). Enclosed see-through pixels dropped 3-5x, e.g. standard adept_coat went from 158 to 27.
+- **Palettes.** 70 target swatches are retuned in `palettes_refined/creator_palettes.refined.json`, which has both `stops4` and `stops4_original`. `tools/build.py` applies it, so `assets/player/palettes/<group>/<id>.png` are already the refined ones.
+  - c0 → 35% toward ink `#120c18`.
+  - c1 → 12% toward plum `#4a3448` (cooler shadow).
+  - c2 is unchanged.
+  - c3 → 10% toward `#f2d2a8` and capped at 246. The accent group is exempt because it is the glow.
+  - The 7 `source/` grey maps are untouched.
+  - **Fern:** copy each `stops4` into `creator_options.proposed.json` (the codex JSON is read-only from here). Rebuild with `python3 tools/refine_palettes.py`.
+- **Normal maps.** Every layer strip has `<anim>_n.png` (1,224), built from the index greys, OpenGL, flat = 128,128,255. Note that a palette-swapped layer uses the same normal map.
+- **Emissive.** Accent strips (chest_rune / arm_rune / eye_glow) have `<anim>_e.png` (72). Draw them through the same accent palette for the glow.
+- Frame counts, clip names, pivot (32,56) and the 64×64 frames are unchanged.
+- Originals: `_pre_refine_backup/hero-modular/`.

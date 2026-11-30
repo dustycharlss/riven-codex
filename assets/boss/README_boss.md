@@ -8,7 +8,7 @@ Rebuild: `cd tools && python3 export_boss.py && python3 ../../enemies/tools/qa.p
 
 - Every strip uses **224x200** frames, one horizontal strip per animation, frames left to right, **facing right**, pivot **(112, 194)** = the floor point between the feet (`offset = -pivot`, `centered = false`).
 - Size at the 32 px tiles: standing about **158 px tall (about 4.9 tiles, matching the 5-tile brief)** and 115 px wide (177 px with shutters open in phase 3). Seated with the dais about 128 px. Kneeling about 122 px tall and 166 px wide. The tallest moment, staff raised plus crest, is 179 px, which fits a 360 px view with headroom.
-- Hurtbox: BOSS_01 placeholder 48x80 at 16 px tiles (3x5 tiles). At the 32 px tiles of this art: about 64x150 standing, 64x112 seated, 80x96 kneeling; feet on the floor.
+- Hurtbox: BOSS_01 placeholder 48x80 (written for the old 16 px grid, 3x5 tiles). The game is on TILE = 32 now; at 32 px: about 64x150 standing, 64x112 seated, 80x96 kneeling; feet on the floor.
 - Anchors: {"heart_standing": [2, -90], "heart_seated": [2, -59], "note": "pixels from the pivot (+x = facing). Cones (fx_furnace_cone / fx_exhale_cone) attach their apex here, offset +20 px forward so they start at the chest front."}
 - **Phase 1 strips include the stone dais** (20 px high). The boss sits on it. On the last frame of `transition_1to2`, spawn `prop_dais.png` at the same origin; it stays for the rest of the fight and after.
 
@@ -23,26 +23,26 @@ As for the enemies (`enemies/README.md`): segment frames are spread over the BOS
 | Anim | Frames | Playback (60 fps) | Segments W / A / R | Tell frame | Answer, glyph, notes |
 |---|---|---|---|---|---|
 | `p1_idle` | 6 | 6 fps, loop | - | - | |
-| `p1_staff_downbeat` | 9 | windup 40f, active 8f, recovery 42f | 0-3 / 4-5 / 6-8 | 3 | **PARRY**; diamond @ (-1, -188); gold bar at windup f20 |
-| `p1_cinder_aisle` | 8 | windup 36f, active 18f, recovery 36f | 0-2 / 3-4 / 5-7 | 2 | **JUMP**; chevron_down @ (5, -136); LOW, `p1_cinder_aisle_floorline.png` both ways; ember line both ways; fx_floor_wave travels the floor during active |
+| `p1_staff_downbeat` | 9 | windup 40f, active 8f, recovery 42f | 0-3 / 4-5 / 6-8 | 3 | **PARRY**; diamond @ (-1, -189); gold bar at windup f20 |
+| `p1_cinder_aisle` | 8 | windup 36f, active 18f, recovery 36f | 0-2 / 3-4 / 5-7 | 2 | **JUMP**; chevron_down @ (5, -137); LOW, `p1_cinder_aisle_floorline.png` both ways; ember line both ways; fx_floor_wave travels the floor during active |
 | `p1_choir_reach` | 8 | windup 30f + hold 20f, active 8f, recovery 42f | 0-2 / 3-4 / 5-7 | 2 | **DODGE**; chevron_side @ (7, -148); `p1_choir_reach_hold_outline.png`; delay 40% of uses: hold tell frame 20 f with the hold outline; early parry whiffs |
 | `p1_hurt` | 3 | 10 fps, once | - | - | |
 | `p1_stagger` | 4 | 4 fps, loop | - | - | |
 | `transition_1to2` | 8 | 5.33 fps; 90 f: play the 8 frames evenly over 1.5 s; super-armour, 0 damage. Swap in prop_dais at the boss origin on the last frame; spawn fx_column_rise at the 1/4 and 3/4 marks. | - | - | |
 | `p2_idle` | 6 | 6 fps, loop | - | - | |
 | `p2_walk` | 8 | 6 fps, loop | - | - | |
-| `p2_staff_downbeat` | 9 | windup 34f, active 8f, recovery 36f | 0-3 / 4-5 / 6-8 | 3 | **PARRY**; diamond @ (-3, -202); gold bar at windup f20 |
-| `p2_pane_shatter` | 8 | windup 42f, active 12f, recovery 48f | 0-2 / 3-4 / 5-7 | 2 | **DODGE**; chevron_side @ (28, -167); the tell is on the column: fx_shutter_column 1 (ring) during windup, 2 at the tell frame, 3 on active, then 4 for 8 s, 5-7 reform over 1 s. Side-chevron at the column pointing inward. fx_pane_shard x3 at mid height from that column only. |
-| `p2_kneel_sweep` | 8 | windup 48f, active 12f, recovery 54f | 0-2 / 3-4 / 5-7 | 2 | **JUMP**; chevron_down @ (16, -136); LOW, `p2_kneel_sweep_floorline.png` both ways; floor line across the nave |
+| `p2_staff_downbeat` | 9 | windup 34f, active 8f, recovery 36f | 0-3 / 4-5 / 6-8 | 3 | **PARRY**; diamond @ (-3, -203); gold bar at windup f20 |
+| `p2_pane_shatter` | 8 | windup 42f, active 12f, recovery 48f | 0-2 / 3-4 / 5-7 | 2 | **DODGE**; chevron_side @ (28, -169); the tell is on the column: fx_shutter_column 1 (ring) during windup, 2 at the tell frame, 3 on active, then 4 for 8 s, 5-7 reform over 1 s. Side-chevron at the column pointing inward. fx_pane_shard x3 at mid height from that column only. |
+| `p2_kneel_sweep` | 8 | windup 48f, active 12f, recovery 54f | 0-2 / 3-4 / 5-7 | 2 | **JUMP**; chevron_down @ (16, -138); LOW, `p2_kneel_sweep_floorline.png` both ways; floor line across the nave |
 | `p2_hurt` | 3 | 10 fps, once | - | - | |
 | `p2_stagger` | 4 | 4 fps, loop | - | - | |
 | `transition_2to3` | 8 | 5.33 fps; 90 f: furnace opens; at the end show fx_furnace_cone in front; then play p3_exposed_heart once. | - | - | |
 | `p3_idle` | 6 | 6 fps, loop | - | - | |
 | `p3_walk` | 8 | 5 fps, loop | - | - | |
 | `p3_exposed_heart` | 3 | 5 fps; (fps only for the preview GIF) frame 0->2 over 12 f, hold frame 2 for the 180 f window (steady, no flicker), 2->0 over 12 f | - | - | |
-| `p3_furnace_exhale` | 9 | windup 36f, active 12f, recovery 60f | 0-2 / 3-4 / 5-8 | 2 | **PARRY**; diamond @ (-4, -193); fx_exhale_cone from the furnace during active (mid height) |
-| `p3_collapsing_nave` | 8 | windup 40f, active 20f, recovery 42f | 0-2 / 3-4 / 5-7 | 2 | **JUMP**; chevron_down @ (-3, -202); LOW, `p3_collapsing_nave_floorline.png` both ways; ember lines from the centre to both gates; fx_floor_wave both ways |
-| `p3_staff_downbeat` | 9 | windup 34f, active 8f, recovery 36f | 0-3 / 4-5 / 6-8 | 3 | **PARRY**; diamond @ (-3, -202); gold bar at windup f20 |
+| `p3_furnace_exhale` | 9 | windup 36f, active 12f, recovery 60f | 0-2 / 3-4 / 5-8 | 2 | **PARRY**; diamond @ (-4, -195); fx_exhale_cone from the furnace during active (mid height) |
+| `p3_collapsing_nave` | 8 | windup 40f, active 20f, recovery 42f | 0-2 / 3-4 / 5-7 | 2 | **JUMP**; chevron_down @ (-3, -203); LOW, `p3_collapsing_nave_floorline.png` both ways; ember lines from the centre to both gates; fx_floor_wave both ways |
+| `p3_staff_downbeat` | 9 | windup 34f, active 8f, recovery 36f | 0-3 / 4-5 / 6-8 | 3 | **PARRY**; diamond @ (-3, -203); gold bar at windup f20 |
 | `p3_hurt` | 3 | 10 fps, once | - | - | |
 | `p3_stagger` | 4 | 4 fps, loop | - | - | |
 | `death` | 10 | 6 fps; once; hold the last frame (cold masonry + small still core = chest marker) | - | - | |
@@ -75,15 +75,25 @@ As for the enemies (`enemies/README.md`): segment frames are spread over the BOS
 - No frame in these strips flashes or strobes (QA checks frame-to-frame brightness). The heart breathes by about 1 px in idle; its brightness is steady.
 - The cones are low-alpha world sprites in front of the boss, never a screen overlay. They drift slowly at 4 fps.
 - No camera shake or zoom is needed anywhere (BOSS_01 §3). The weight is in the poses. Phase colour is the 1.5 s CanvasModulate shift on the game side.
-- Please replace the live `enemy.gd` white hit flash with a short warm tint for this boss too. BOSS_01 says "colour flash on the boss"; a pure-white full-sprite flash on a 158 px body is a lot.
+- **Decided (Chaz):** the delayed-hold outline pulses at 1.5 Hz or less, or stays steady. **A warm tint replaces the white hit flash** (eased `modulate` toward about (1.25, 1.1, 1.0) over about 6 f).
 
 ## Flags for Fern
 
-- **Arena vs 32 px tiles:** BOSS_01 sizes the arena in tiles: 32 wide by 12 high. At 32 px that is **1024x384 px**, which no longer fits the 640x360 view at zoom 1 (at 16 px it was 512x192). Either the camera follows inside the arena limits (the boss stays within its 20-tile centre band, which is 640 px), or the arena shrinks to about 18 by 10 tiles at 32 px. Your call. The art fits a 640x360 view either way.
-- The columns are drawn 2x6 tiles at 32 px (64x192). If the arena stays in 16 px tiles, scale them to 0.5x.
+- **Arena: DECIDED, about 20x11 tiles at 32 px (640x352) with a fixed camera.** Checked in `previews/arena_20x11_check_2x.png`: the boss is 5 of 11 tiles tall (158 px of 352). There is plenty of headroom; even the raised staff plus crest plus glyph (about 205 px) leaves about 4 tiles above. Phase 2: the columns at tiles 5 and 15 leave an 8-tile (256 px) lane for the 115 px boss, so **keep the boss walk band between the columns** (about tiles 7-13), with 4-5 tiles of player space outside each column. Phase 3: shutters open (177 px) plus the 4-tile cone leave about 4 tiles to each gate. **Not cramped.**
+- **Card hand vs floor (resolved):** `hud.gd` draws 5 chips (64x40) bottom-centre at y 312-352, x 152-488. With the floor at the bottom of a 352 px arena, the hand hides the boss feet, the dais and the centre floor lane, which is where every LOW tell lives (floor lines, ember waves, kneel). **DECIDED (Chaz): fixed camera with the floor surface at screen y = 304**, above the hand (y 312-352). The top 1.5 ceiling rows of the 11-tile arena sit off-screen, and every LOW tell stays visible. Mock: the last panel of the check image.
+- The columns are drawn 2x6 tiles at 32 px (64x192), at the 1/4 and 3/4 marks (tiles 5 and 15). The platforms are about 3 wide at tiles 4-6 and 13-15, top at +4.
 - `reach_px` for the floor lines is in art pixels (128 = 4 tiles, 256 = 8 tiles). Use the tile strip for exact gate-to-gate lengths.
 
 ## Previews
 
+- `previews/arena_20x11_check_1x.png` / `_2x.png`: the decided arena size with the boss in each phase, the hero for scale, columns, platforms and the live HUD hand.
 - `previews/embercantor_tells_4x.png`: every attack, showing the windup frames, the TELL frame with its glyph, hold outline and floor line, then the first active frame.
 - `previews/embercantor_all_anims_2x.png`: all strips (2x, because 4x is over 170 MP). `previews/gif_embercantor_<anim>_2x.gif`: attack GIFs are timed from the frame counts above.
+
+## Refine step 3 (characters)
+See `REFINE_STEP3.md` at the drop root for the full list. In short:
+- Each strip `<anim>.png` now has a matching normal map `<anim>_n.png` (same size, OpenGL green-up, flat = 128,128,255; transparent pixels are flat).
+- Emissive masks `<anim>_e.png` (8-bit L, 255 = emissive) ship for every strip that has embers, kiln or furnace glow, lanterns or a spell core. They are omitted when a strip has none. FX strips get `fx_*_e.png` only.
+- Outline: a 1 px outer outline in the frame padding (ink `#120c18` on bottom/right, `#2a1e30` on top/left), with a +1 rim on the lit top-left edge. Light comes from the top left.
+- No pixel over 246 in any channel, except ember, flame and spell-core pixels (those are exactly the `_e` pixels). Jump-tell floor lines get `*_floorline_e.png`.
+- Frame sizes, pivots, clip names, frame counts, fps and hitbox notes are unchanged.

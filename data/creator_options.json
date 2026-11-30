@@ -194,10 +194,10 @@
             "#F7F0E6"
           ],
           "stops4": [
-            "#6B5348",
-            "#A88874",
+            "#4C3A37",
+            "#9D7E6F",
             "#D8C0A8",
-            "#F7F0E6"
+            "#F6EDE0"
           ],
           "png": "res://assets/player/palettes/skin/ivory.png"
         },
@@ -216,10 +216,10 @@
             "#F2E0C4"
           ],
           "stops4": [
-            "#5A3F30",
-            "#9A7054",
+            "#412D28",
+            "#906953",
             "#CFA67C",
-            "#F2E0C4"
+            "#F2DFC1"
           ],
           "png": "res://assets/player/palettes/skin/sand.png"
         },
@@ -238,10 +238,10 @@
             "#ECD0B0"
           ],
           "stops4": [
-            "#4A3024",
-            "#8A5C40",
+            "#362320",
+            "#825741",
             "#C0906C",
-            "#ECD0B0"
+            "#EDD0AF"
           ],
           "png": "res://assets/player/palettes/skin/warm_beige.png"
         },
@@ -260,10 +260,10 @@
             "#E4C890"
           ],
           "stops4": [
-            "#3E2A18",
-            "#7C542C",
+            "#2F2018",
+            "#76502F",
             "#B88448",
-            "#E4C890"
+            "#E5C992"
           ],
           "png": "res://assets/player/palettes/skin/golden.png"
         },
@@ -282,10 +282,10 @@
             "#E0BE94"
           ],
           "stops4": [
-            "#3A2418",
-            "#784C34",
+            "#2C1C18",
+            "#724936",
             "#B07C50",
-            "#E0BE94"
+            "#E2C096"
           ],
           "png": "res://assets/player/palettes/skin/tan.png"
         },
@@ -304,10 +304,10 @@
             "#D4B47C"
           ],
           "stops4": [
-            "#2E1C12",
-            "#684028",
+            "#241614",
+            "#643F2C",
             "#A06C3C",
-            "#D4B47C"
+            "#D7B780"
           ],
           "png": "res://assets/player/palettes/skin/amber.png"
         },
@@ -326,10 +326,10 @@
             "#C8A474"
           ],
           "stops4": [
-            "#2A1810",
-            "#5E3A28",
+            "#221413",
+            "#5C392C",
             "#92683C",
-            "#C8A474"
+            "#CCA979"
           ],
           "png": "res://assets/player/palettes/skin/bronze.png"
         },
@@ -348,10 +348,10 @@
             "#B09078"
           ],
           "stops4": [
-            "#1C100C",
-            "#4A3024",
+            "#180F10",
+            "#4A3028",
             "#7A5440",
-            "#B09078"
+            "#B7977D"
           ],
           "png": "res://assets/player/palettes/skin/umber.png"
         },
@@ -370,10 +370,10 @@
             "#A08070"
           ],
           "stops4": [
-            "#140C0A",
-            "#38241C",
+            "#130C0F",
+            "#3A2621",
             "#624438",
-            "#A08070"
+            "#A88876"
           ],
           "png": "res://assets/player/palettes/skin/espresso.png"
         },
@@ -392,10 +392,10 @@
             "#9C6C6C"
           ],
           "stops4": [
-            "#100808",
-            "#301818",
+            "#11090E",
+            "#331B1E",
             "#5A3030",
-            "#9C6C6C"
+            "#A57672"
           ],
           "png": "res://assets/player/palettes/skin/deep_mahogany.png"
         },
@@ -414,10 +414,10 @@
             "#C4B89C"
           ],
           "stops4": [
-            "#2A2418",
-            "#584C38",
+            "#221C18",
+            "#56493A",
             "#887C5C",
-            "#C4B89C"
+            "#C9BB9D"
           ],
           "png": "res://assets/player/palettes/skin/cool_olive.png"
         },
@@ -436,10 +436,10 @@
             "#F0E8E8"
           ],
           "stops4": [
-            "#4A3034",
-            "#8A686C",
+            "#36232A",
+            "#826268",
             "#C0A4A4",
-            "#F0E8E8"
+            "#F0E6E2"
           ],
           "png": "res://assets/player/palettes/skin/cool_rose.png"
         }
@@ -463,10 +463,10 @@
             "#848098"
           ],
           "stops4": [
-            "#08060C",
-            "#1C1A28",
+            "#0C0810",
+            "#221D2C",
             "#3A384C",
-            "#848098"
+            "#8F889A"
           ],
           "png": "res://assets/player/palettes/hair/ink.png"
         },
@@ -485,10 +485,10 @@
             "#9C9898"
           ],
           "stops4": [
-            "#121010",
-            "#2C2A2A",
+            "#120F13",
+            "#302B2E",
             "#504C4C",
-            "#9C9898"
+            "#A59E9A"
           ],
           "png": "res://assets/player/palettes/hair/soot.png"
         },
@@ -507,10 +507,10 @@
             "#CCCACE"
           ],
           "stops4": [
-            "#2A2830",
-            "#504E58",
+            "#221E28",
+            "#4F4B56",
             "#7E7C88",
-            "#CCCACE"
+            "#D0CBCA"
           ],
           "png": "res://assets/player/palettes/hair/ash.png"
         },
@@ -529,10 +529,10 @@
             "#EEF0F4"
           ],
           "stops4": [
-            "#3A3C44",
-            "#70747C",
+            "#2C2B35",
+            "#6B6C76",
             "#A8ACB4",
-            "#EEF0F4"
+            "#EEEDEC"
           ],
           "png": "res://assets/player/palettes/hair/silver.png"
         },
@@ -551,10 +551,10 @@
             "#F6F4EE"
           ],
           "stops4": [
-            "#5A5040",
-            "#9A9078",
+            "#413832",
+            "#908572",
             "#D0C8B0",
-            "#F6F4EE"
+            "#F6F1E7"
           ],
           "png": "res://assets/player/palettes/hair/bone.png"
         },
@@ -573,10 +573,10 @@
             "#F4E4B0"
           ],
           "stops4": [
-            "#5A3C18",
-            "#9A7030",
+            "#412B18",
+            "#906933",
             "#D0A854",
-            "#F4E4B0"
+            "#F4E2AF"
           ],
           "png": "res://assets/player/palettes/hair/wheat.png"
         },
@@ -595,10 +595,10 @@
             "#ECB470"
           ],
           "stops4": [
-            "#3A1808",
-            "#7C3C18",
+            "#2C140E",
+            "#763B1E",
             "#BC6C28",
-            "#ECB470"
+            "#EDB776"
           ],
           "png": "res://assets/player/palettes/hair/copper.png"
         },
@@ -617,10 +617,10 @@
             "#E09858"
           ],
           "stops4": [
-            "#2C1008",
-            "#682814",
+            "#230F0E",
+            "#64291A",
             "#A44C20",
-            "#E09858"
+            "#E29E60"
           ],
           "png": "res://assets/player/palettes/hair/rust.png"
         },
@@ -639,10 +639,10 @@
             "#D8986C"
           ],
           "stops4": [
-            "#2A100C",
-            "#66281C",
+            "#220F10",
+            "#632921",
             "#A04C30",
-            "#D8986C"
+            "#DB9E72"
           ],
           "png": "res://assets/player/palettes/hair/auburn.png"
         },
@@ -661,10 +661,10 @@
             "#C07080"
           ],
           "stops4": [
-            "#1C0810",
-            "#4C1824",
+            "#180913",
+            "#4C1B28",
             "#7C3040",
-            "#C07080"
+            "#C57A84"
           ],
           "png": "res://assets/player/palettes/hair/wine.png"
         },
@@ -683,10 +683,10 @@
             "#68A87C"
           ],
           "stops4": [
-            "#08140C",
-            "#183824",
+            "#0C1110",
+            "#1E3828",
             "#286040",
-            "#68A87C"
+            "#76AC80"
           ],
           "png": "res://assets/player/palettes/hair/forest.png"
         },
@@ -705,10 +705,10 @@
             "#6C90C0"
           ],
           "stops4": [
-            "#080C1C",
-            "#182448",
+            "#0C0C1B",
+            "#1E2648",
             "#284078",
-            "#6C90C0"
+            "#7997BE"
           ],
           "png": "res://assets/player/palettes/hair/night_blue.png"
         },
@@ -727,10 +727,10 @@
             "#B078C0"
           ],
           "stops4": [
-            "#140818",
-            "#38183C",
+            "#130918",
+            "#3A1B3D",
             "#643070",
-            "#B078C0"
+            "#B781BE"
           ],
           "png": "res://assets/player/palettes/hair/violet.png"
         },
@@ -749,10 +749,10 @@
             "#F8F8FF"
           ],
           "stops4": [
-            "#4A5070",
-            "#8A90B0",
+            "#363851",
+            "#8285A4",
             "#C4CCE0",
-            "#F8F8FF"
+            "#F6F4F6"
           ],
           "png": "res://assets/player/palettes/hair/white_glow.png"
         }
@@ -776,10 +776,10 @@
             "#888898"
           ],
           "stops4": [
-            "#08060C",
-            "#1A1A28",
+            "#0C0810",
+            "#201D2C",
             "#3A3A4C",
-            "#888898"
+            "#938F9A"
           ],
           "png": "res://assets/player/palettes/iris/ink.png"
         },
@@ -798,10 +798,10 @@
             "#BC9058"
           ],
           "stops4": [
-            "#1C1008",
-            "#442818",
+            "#180F0E",
+            "#45291E",
             "#744C28",
-            "#BC9058"
+            "#C19760"
           ],
           "png": "res://assets/player/palettes/iris/umber.png"
         },
@@ -820,10 +820,10 @@
             "#B4A064"
           ],
           "stops4": [
-            "#1C1808",
-            "#483C14",
+            "#18140E",
+            "#483B1A",
             "#786428",
-            "#B4A064"
+            "#BAA56B"
           ],
           "png": "res://assets/player/palettes/iris/hazel.png"
         },
@@ -842,10 +842,10 @@
             "#64A484"
           ],
           "stops4": [
-            "#08140C",
-            "#143424",
+            "#0C1110",
+            "#1A3428",
             "#285C40",
-            "#64A484"
+            "#72A988"
           ],
           "png": "res://assets/player/palettes/iris/leaf.png"
         },
@@ -864,10 +864,10 @@
             "#64B4C0"
           ],
           "stops4": [
-            "#08141C",
-            "#143848",
+            "#0C111B",
+            "#1A3848",
             "#246478",
-            "#64B4C0"
+            "#72B7BE"
           ],
           "png": "res://assets/player/palettes/iris/sea.png"
         },
@@ -886,10 +886,10 @@
             "#88A8C8"
           ],
           "stops4": [
-            "#101828",
-            "#243450",
+            "#111422",
+            "#29344F",
             "#3C5C80",
-            "#88A8C8"
+            "#93ACC5"
           ],
           "png": "res://assets/player/palettes/iris/storm.png"
         },
@@ -908,10 +908,10 @@
             "#A878B8"
           ],
           "stops4": [
-            "#140818",
-            "#30183C",
+            "#130918",
+            "#331B3D",
             "#5C3070",
-            "#A878B8"
+            "#AF81B6"
           ],
           "png": "res://assets/player/palettes/iris/violet.png"
         },
@@ -930,10 +930,10 @@
             "#DCBC68"
           ],
           "stops4": [
-            "#2A1C08",
-            "#5C4418",
+            "#22160E",
+            "#5A421E",
             "#947428",
-            "#DCBC68"
+            "#DEBE6E"
           ],
           "png": "res://assets/player/palettes/iris/gold.png"
         }
@@ -957,10 +957,10 @@
             "#908CA8"
           ],
           "stops4": [
-            "#0C0A14",
-            "#242038",
+            "#0E0B15",
+            "#29223A",
             "#484064",
-            "#908CA8"
+            "#9A93A8"
           ],
           "png": "res://assets/player/palettes/cloth_top/ink.png"
         },
@@ -979,10 +979,10 @@
             "#9CB0B8"
           ],
           "stops4": [
-            "#10141C",
-            "#283444",
+            "#11111B",
+            "#2C3444",
             "#4C6070",
-            "#9CB0B8"
+            "#A5B3B6"
           ],
           "png": "res://assets/player/palettes/cloth_top/ash_blue.png"
         },
@@ -1001,10 +1001,10 @@
             "#E0D8C0"
           ],
           "stops4": [
-            "#2A2418",
-            "#5C5040",
+            "#221C18",
+            "#5A4D41",
             "#948870",
-            "#E0D8C0"
+            "#E2D7BE"
           ],
           "png": "res://assets/player/palettes/cloth_top/page.png"
         },
@@ -1023,10 +1023,10 @@
             "#D48438"
           ],
           "stops4": [
-            "#1C0C08",
-            "#4C2014",
+            "#180C0E",
+            "#4C221A",
             "#843C20",
-            "#D48438"
+            "#D78C43"
           ],
           "png": "res://assets/player/palettes/cloth_top/ember.png"
         },
@@ -1045,10 +1045,10 @@
             "#A0CCD0"
           ],
           "stops4": [
-            "#10202C",
-            "#244858",
+            "#111925",
+            "#294656",
             "#487888",
-            "#A0CCD0"
+            "#A8CDCC"
           ],
           "png": "res://assets/player/palettes/cloth_top/rime.png"
         },
@@ -1067,10 +1067,10 @@
             "#90B470"
           ],
           "stops4": [
-            "#10180C",
-            "#283C1C",
+            "#111410",
+            "#2C3B21",
             "#486C34",
-            "#90B470"
+            "#9AB776"
           ],
           "png": "res://assets/player/palettes/cloth_top/moss.png"
         },
@@ -1089,10 +1089,10 @@
             "#B47078"
           ],
           "stops4": [
-            "#14080C",
-            "#3C1824",
+            "#130910",
+            "#3E1B28",
             "#6C303C",
-            "#B47078"
+            "#BA7A7D"
           ],
           "png": "res://assets/player/palettes/cloth_top/wine.png"
         },
@@ -1111,10 +1111,10 @@
             "#90C850"
           ],
           "stops4": [
-            "#101808",
-            "#284418",
+            "#11140E",
+            "#2C421E",
             "#487828",
-            "#90C850"
+            "#9AC959"
           ],
           "png": "res://assets/player/palettes/cloth_top/volt.png"
         }
@@ -1138,10 +1138,10 @@
             "#908CA8"
           ],
           "stops4": [
-            "#0C0A14",
-            "#242038",
+            "#0E0B15",
+            "#29223A",
             "#484064",
-            "#908CA8"
+            "#9A93A8"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/ink.png"
         },
@@ -1160,10 +1160,10 @@
             "#A8A8B0"
           ],
           "stops4": [
-            "#14141C",
-            "#30303C",
+            "#13111B",
+            "#33303D",
             "#585864",
-            "#A8A8B0"
+            "#AFACAF"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/slate.png"
         },
@@ -1182,10 +1182,10 @@
             "#BCA078"
           ],
           "stops4": [
-            "#1C1410",
-            "#443428",
+            "#181113",
+            "#45342C",
             "#745C40",
-            "#BCA078"
+            "#C1A57D"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/trail.png"
         },
@@ -1204,10 +1204,10 @@
             "#A08C6C"
           ],
           "stops4": [
-            "#1C1410",
-            "#3C2C20",
+            "#181113",
+            "#3E2D25",
             "#644C38",
-            "#A08C6C"
+            "#A89372"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/ash.png"
         },
@@ -1226,10 +1226,10 @@
             "#E0E4E8"
           ],
           "stops4": [
-            "#2C3038",
-            "#585C64",
+            "#23232D",
+            "#565761",
             "#909498",
-            "#E0E4E8"
+            "#E2E2E2"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/pale.png"
         },
@@ -1248,10 +1248,10 @@
             "#90B470"
           ],
           "stops4": [
-            "#10180C",
-            "#283C1C",
+            "#111410",
+            "#2C3B21",
             "#486C34",
-            "#90B470"
+            "#9AB776"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/moss.png"
         },
@@ -1270,10 +1270,10 @@
             "#B47078"
           ],
           "stops4": [
-            "#14080C",
-            "#3C1824",
+            "#130910",
+            "#3E1B28",
             "#6C303C",
-            "#B47078"
+            "#BA7A7D"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/wine.png"
         },
@@ -1292,10 +1292,10 @@
             "#88A8C8"
           ],
           "stops4": [
-            "#101828",
-            "#243450",
+            "#111422",
+            "#29344F",
             "#3C5C80",
-            "#88A8C8"
+            "#93ACC5"
           ],
           "png": "res://assets/player/palettes/cloth_bottom/storm.png"
         }
@@ -1319,10 +1319,10 @@
             "#909098"
           ],
           "stops4": [
-            "#0A0A10",
-            "#202028",
+            "#0D0B13",
+            "#25222C",
             "#44444C",
-            "#909098"
+            "#9A979A"
           ],
           "png": "res://assets/player/palettes/boots/ink.png"
         },
@@ -1341,10 +1341,10 @@
             "#AC8C74"
           ],
           "stops4": [
-            "#140C08",
-            "#38241C",
+            "#130C0E",
+            "#3A2621",
             "#644838",
-            "#AC8C74"
+            "#B39379"
           ],
           "png": "res://assets/player/palettes/boots/umber.png"
         },
@@ -1363,10 +1363,10 @@
             "#C08444"
           ],
           "stops4": [
-            "#1C0C08",
-            "#482018",
+            "#180C0E",
+            "#48221E",
             "#784028",
-            "#C08444"
+            "#C58C4E"
           ],
           "png": "res://assets/player/palettes/boots/ember.png"
         },
@@ -1385,10 +1385,10 @@
             "#A0BCC4"
           ],
           "stops4": [
-            "#101820",
-            "#283C4C",
+            "#11141D",
+            "#2C3B4C",
             "#4C6C7C",
-            "#A0BCC4"
+            "#A8BEC1"
           ],
           "png": "res://assets/player/palettes/boots/frost.png"
         },
@@ -1407,10 +1407,10 @@
             "#C4B058"
           ],
           "stops4": [
-            "#1C1408",
-            "#4C3814",
+            "#18110E",
+            "#4C381A",
             "#7C6824",
-            "#C4B058"
+            "#C9B360"
           ],
           "png": "res://assets/player/palettes/boots/brass.png"
         },
@@ -1429,10 +1429,10 @@
             "#E4E0C8"
           ],
           "stops4": [
-            "#3A3428",
-            "#6E6650",
+            "#2C2622",
+            "#6A604F",
             "#A29A80",
-            "#E4E0C8"
+            "#E5DFC5"
           ],
           "png": "res://assets/player/palettes/boots/bone.png"
         }
@@ -1456,10 +1456,10 @@
             "#A0A8D0"
           ],
           "stops4": [
-            "#1A1828",
-            "#383454",
+            "#171422",
+            "#3A3453",
             "#3B4A7A",
-            "#A0A8D0"
+            "#A8ACCC"
           ],
           "png": "res://assets/player/palettes/cape/page.png"
         },
@@ -1478,10 +1478,10 @@
             "#D45C24"
           ],
           "stops4": [
-            "#180808",
-            "#441414",
+            "#16090E",
+            "#45181A",
             "#7A2818",
-            "#D45C24"
+            "#D76831"
           ],
           "png": "res://assets/player/palettes/cape/cinder.png"
         },
@@ -1500,10 +1500,10 @@
             "#88C4D0"
           ],
           "stops4": [
-            "#0C1824",
-            "#1C3C50",
+            "#0E1420",
+            "#223B4F",
             "#307080",
-            "#88C4D0"
+            "#93C5CC"
           ],
           "png": "res://assets/player/palettes/cape/glass.png"
         },
@@ -1522,10 +1522,10 @@
             "#70CCA0"
           ],
           "stops4": [
-            "#0C1C14",
-            "#1C4834",
+            "#0E1615",
+            "#224636",
             "#2C7C58",
-            "#70CCA0"
+            "#7DCDA1"
           ],
           "png": "res://assets/player/palettes/cape/gale.png"
         },
@@ -1544,10 +1544,10 @@
             "#8474B4"
           ],
           "stops4": [
-            "#0A0814",
-            "#20183C",
+            "#0D0915",
+            "#251B3D",
             "#3C306C",
-            "#8474B4"
+            "#8F7DB3"
           ],
           "png": "res://assets/player/palettes/cape/ink.png"
         },
@@ -1566,10 +1566,10 @@
             "#B47078"
           ],
           "stops4": [
-            "#14080C",
-            "#3C1824",
+            "#130910",
+            "#3E1B28",
             "#6C303C",
-            "#B47078"
+            "#BA7A7D"
           ],
           "png": "res://assets/player/palettes/cape/wine.png"
         }
@@ -1593,8 +1593,8 @@
             "#FFA85A"
           ],
           "stops4": [
-            "#3A1008",
-            "#7C280C",
+            "#2C0F0E",
+            "#762913",
             "#C04C14",
             "#FFA85A"
           ],
@@ -1615,8 +1615,8 @@
             "#C0ECFF"
           ],
           "stops4": [
-            "#103048",
-            "#206488",
+            "#112337",
+            "#255E80",
             "#409CC4",
             "#C0ECFF"
           ],
@@ -1637,8 +1637,8 @@
             "#A8FF80"
           ],
           "stops4": [
-            "#143008",
-            "#286C18",
+            "#13230E",
+            "#2C651E",
             "#44B02C",
             "#A8FF80"
           ],
@@ -1659,8 +1659,8 @@
             "#D0B8FF"
           ],
           "stops4": [
-            "#180828",
-            "#441868",
+            "#160922",
+            "#451B64",
             "#7A30A8",
             "#D0B8FF"
           ],
@@ -1681,8 +1681,8 @@
             "#FFF0B8"
           ],
           "stops4": [
-            "#3A2408",
-            "#7C5410",
+            "#2C1C0E",
+            "#765017",
             "#C09018",
             "#FFF0B8"
           ],
@@ -1703,8 +1703,8 @@
             "#FF7080"
           ],
           "stops4": [
-            "#280808",
-            "#641010",
+            "#20090E",
+            "#611417",
             "#AC1818",
             "#FF7080"
           ],
@@ -1725,8 +1725,8 @@
             "#F4F6FC"
           ],
           "stops4": [
-            "#202838",
-            "#485068",
+            "#1B1E2D",
+            "#484D64",
             "#8890A8",
             "#F4F6FC"
           ],
@@ -1747,8 +1747,8 @@
             "#68E088"
           ],
           "stops4": [
-            "#082010",
-            "#105420",
+            "#0C1913",
+            "#175025",
             "#188C30",
             "#68E088"
           ],

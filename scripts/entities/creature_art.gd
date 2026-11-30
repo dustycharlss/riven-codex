@@ -14,6 +14,11 @@ var meta: Dictionary = {}
 var frame_size := Vector2(64, 64)
 var pivot := Vector2(32, 60)
 var tex: Dictionary = {}          # anim/fx name -> Texture2D
+var em: Dictionary = {}           # anim/fx name -> emissive CanvasTexture (diffuse + _e mask) or null
+## Shots (--clean) read this: CanvasItem instance id -> [[_e path, src rect, local transform of the drawn rect], ...]
+## for the emissive pixels drawn in the last frame, so the 246 check can allow exactly the ember / core pixels.
+static var em_log: Dictionary = {}
+static var log_em := false
 
 static func for_kind(kind: String) -> CreatureArt:
 	if _cache.has(kind):
@@ -81,6 +86,12 @@ func texture(name: String) -> Texture2D:
 	tex[name] = t
 	return t
 
+## The emissive pass texture for a strip (Squid's <name>_e.png), or null.
+func emissive(name: String) -> Texture2D:
+	if not em.has(name):
+		em[name] = RenderFX.load_emissive(dir + (name if name.ends_with(".png") else name + ".png"))
+	return em[name]
+
 func anim(name: String) -> Dictionary:
 	return meta.get("anims", {}).get(name, {})
 
@@ -128,6 +139,46 @@ func draw_frame(ci: CanvasItem, name: String, i: int, at: Vector2, facing: int, 
 		ci.draw_set_transform(at, 0.0, Vector2(-1, 1))
 		ci.draw_texture_rect_region(t, Rect2(-pv, fs), src, mod)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_emissive(ci, name, src, at, pv, fs, facing, mod)
+
+## The unshaded emissive pass: a child canvas item of `ci` (drawn right after it, so on top) with the shared emissive
+## material, cleared on the first draw_frame of each frame. Steady: same frame, same pixels, no time input.
+func _draw_emissive(ci: CanvasItem, name: String, src: Rect2, at: Vector2, pv: Vector2, fs: Vector2, facing: int, mod: Color) -> void:
+	var et := emissive(name) if RenderFX.features().emissive else null
+	if et == null and not ci.has_meta("_em_rid"):
+		return
+	var rid := _em_item(ci)
+	var f := Engine.get_process_frames()
+	if int(ci.get_meta("_em_f", -1)) != f:
+		ci.set_meta("_em_f", f)
+		RenderingServer.canvas_item_clear(rid)
+		em_log.erase(ci.get_instance_id())
+	if et == null:
+		return
+	var xf := Transform2D(0.0, Vector2(float(signi(facing) if facing != 0 else 1), 1.0), 0.0, at)
+	RenderingServer.canvas_item_add_set_transform(rid, xf)
+	RenderingServer.canvas_item_add_texture_rect_region(rid, Rect2(-pv, fs), et.get_rid(), src, mod)
+	RenderingServer.canvas_item_add_set_transform(rid, Transform2D.IDENTITY)
+	if log_em:
+		var ent: Array = em_log.get(ci.get_instance_id(), [])
+		ent.append([RenderFX.emissive_path(dir + (name if name.ends_with(".png") else name + ".png")), src,
+			xf * Transform2D(0.0, -pv)])
+		em_log[ci.get_instance_id()] = ent
+
+static func _em_item(ci: CanvasItem) -> RID:
+	if ci.has_meta("_em_rid"):
+		return ci.get_meta("_em_rid")
+	var rid := RenderingServer.canvas_item_create()
+	RenderingServer.canvas_item_set_parent(rid, ci.get_canvas_item())
+	RenderingServer.canvas_item_set_material(rid, RenderFX.emissive_material().get_rid())
+	RenderingServer.canvas_item_set_default_texture_filter(rid, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST)
+	ci.set_meta("_em_rid", rid)
+	ci.tree_exiting.connect(func() -> void:
+		RenderingServer.free_rid(rid)
+		ci.remove_meta("_em_rid")
+		ci.remove_meta("_em_f")
+		em_log.erase(ci.get_instance_id()), CONNECT_ONE_SHOT)
+	return rid
 
 ## Anchor in local space from a pivot-relative art anchor (+x = facing, -y = up).
 static func anchor(at: Vector2, a: Array, facing: int) -> Vector2:
@@ -135,4 +186,5 @@ static func anchor(at: Vector2, a: Array, facing: int) -> Vector2:
 
 static func clear_cache() -> void:
 	_cache.clear()
+	em_log.clear()
 	_glyphs.clear()

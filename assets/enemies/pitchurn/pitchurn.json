@@ -58,7 +58,7 @@
    "glyph": "chevron_side",
    "glyph_anchor": [
     -3,
-    -54
+    -55
    ]
   },
   "kiln_stomp": {
@@ -93,7 +93,7 @@
    "glyph": "chevron_down",
    "glyph_anchor": [
     -2,
-    -46
+    -48
    ],
    "floor_line": "kiln_stomp_floorline.png"
   },

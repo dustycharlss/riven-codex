@@ -3091,6 +3091,7 @@ func _render_pass(p: Player, w: World) -> void:
 	Settings.haze = true
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
 	await _refine_step2(p, w)
+	await _refine_step3(p)
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -3273,3 +3274,109 @@ func _refine_step2(p: Player, w: World) -> void:
 	check("highlights: tools/check_highlights.sh record — no non-flame pixel above 246 in forest, frost_cave and torch_room (sun 0.8)", hj_ok, str(hj))
 	var amb_day: Color = main.light_want()
 	check("lit sun: the day ambient drops toward Squid's cool ambient while the 0.8 sun is up (lit faces read, shadow sides fall back)", RenderFX.sun_energy() < 0.5 or amb_day.r < 0.95 or main.sun_want() < 0.1, str(amb_day))
+
+## Squid's refine step 3 (characters): normal maps + emissive masks wired like the tiles, steady glow, Glasschoir /
+## Keywarden fits, refined hero palettes.
+func _count_files(dir: String, suffix: String) -> int:
+	var n := 0
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(suffix):
+			n += 1
+	return n
+
+func _refine_step3(p: Player) -> void:
+	# every strip has its _n; the _e counts match REFINE_STEP3.md
+	var want := {"res://assets/enemies/cinderhide/": 8, "res://assets/enemies/pitchurn/": 9, "res://assets/enemies/keywarden/": 9,
+		"res://assets/enemies/glasschoir/": 9, "res://assets/boss/embercantor/": 34, "res://assets/npc/trader/": 9}
+	var counts := {}
+	var n_ok := true
+	for d: String in want:
+		counts[d.trim_suffix("/").get_file()] = _count_files(d, "_e.png")
+		var kind := d.trim_suffix("/").get_file()
+		var a := CreatureArt.for_kind(kind)
+		for an: String in a.meta.get("anims", {}):
+			n_ok = n_ok and ResourceLoader.exists(RenderFX.normal_path(a.dir + an + ".png"))
+	var e_ok := true
+	for d: String in want:
+		e_ok = e_ok and _count_files(d, "_e.png") == int(want[d])
+	check("refine step 3: every character strip has its _n normal map; _e masks per sheet match Squid's counts (8/9/9/9/34/9)", n_ok and e_ok, str(counts))
+	# lit + emissive textures, the emissive pass under the entity, logged for the 246 check
+	var pa := CreatureArt.for_kind("pitchurn")
+	var lit_t := pa.texture("idle")
+	var et := pa.emissive("idle")
+	var e: Enemy = main.spawn_enemy_at(int(p.global_position.x / World.TILE) + 3, "pitchurn")
+	CreatureArt.log_em = true
+	e.queue_redraw()
+	for i in 3:
+		await get_tree().process_frame
+	var logged: Array = CreatureArt.em_log.get(e.get_instance_id(), [])
+	var em_shader: String = RenderFX.emissive_material().shader.code
+	check("refine step 3: creature strips draw lit (CanvasTexture + _n) with an unshaded emissive pass (specular = _e mask) on a child canvas item, steady",
+		lit_t is CanvasTexture and (lit_t as CanvasTexture).normal_texture != null and et is CanvasTexture and (et as CanvasTexture).specular_texture != null
+		and e.has_meta("_em_rid") and logged.size() >= 1 and String(logged[0][0]).ends_with("_e.png") and em_shader.contains("unshaded") and not em_shader.contains("TIME"),
+		"logged %d" % logged.size())
+	CreatureArt.log_em = false
+	CreatureArt.em_log.clear()
+	var low := RenderFX.features("low")
+	check("refine step 3: the low tier skips the character emissive pass", not bool(low.emissive))
+	e.queue_free()
+	# the hero's accent runes glow through an unshaded palette twin of the accent layer
+	var doll := p.doll as PaperDoll
+	var ap: Dictionary = doll.appearance.duplicate(true)
+	var old_ap := ap.duplicate(true)
+	ap["accent"] = "arm_rune"
+	doll.apply(ap)
+	doll.play("idle", 1.0, true)
+	doll._apply_frame()
+	var gs: String = (doll.glow.material as ShaderMaterial).shader.code
+	var acc_c3: Color = (doll.layers["accent"].material as ShaderMaterial).get_shader_parameter("c3")
+	var glow_c3: Color = (doll.glow.material as ShaderMaterial).get_shader_parameter("c3")
+	check("refine step 3: hero accent runes (_e) glow through an unshaded palette twin (same stops, same frame), steady",
+		doll.glow.visible and doll.glow.sprite_frames.has_animation("idle") and doll.glow.frame == doll.layers["accent"].frame
+		and gs.contains("unshaded") and gs.contains("SPECULAR_SHININESS") and not gs.contains("TIME") and acc_c3 == glow_c3)
+	doll.apply(old_ap)
+	# Glasschoir grew (~37x40 in the same frame): the 20x14 hurtbox still sits on the body, over the thorax core
+	var ga := CreatureArt.for_kind("glasschoir")
+	var gdef: Dictionary = GameData.enemies.glasschoir
+	var gsz := Vector2(float(gdef.size[0]), float(gdef.size[1]))
+	var hov := float(gdef.get("hover", 0.0))
+	var box := Rect2(Vector2(-gsz.x * 0.5, -(gsz.y * 0.5 + hov) - gsz.y * 0.5), gsz)   # relative to the art pivot while hovering
+	var gi := RenderFX.flat(ga.texture("idle")).get_image()
+	var ge: Image = (ga.emissive("idle") as CanvasTexture).specular_texture.get_image()
+	for im: Image in [gi, ge]:
+		if im.is_compressed():
+			im.decompress()
+	var inside := 0
+	var core := Vector2.ZERO
+	var core_n := 0
+	for y in 64:
+		for x in 64:
+			var rel := Vector2(x + 0.5, y + 0.5) - ga.pivot
+			if box.has_point(rel) and gi.get_pixel(x, y).a > 0.1:
+				inside += 1
+			if ge.get_pixel(x, y).r > 0.0:
+				core += rel
+				core_n += 1
+	core /= maxf(core_n, 1.0)
+	var cover := float(inside) / (gsz.x * gsz.y)
+	check("refine step 3: Glasschoir's hurtbox (20x14, unchanged) still matches the bigger body: >= 85 % covered by art, thorax core inside", cover >= 0.85 and box.has_point(core), "cover %.2f core %s box %s" % [cover, core, box])
+	var kw_h := CreatureArt.max_art_height("keywarden", ["idle", "move", "hurt", "pavement_cleave"])
+	check("refine step 3: Keywarden stands 63 px or less (idle / move / hurt / pavement_cleave), so the 64 px door still fits", kw_h > 40.0 and kw_h <= 63.0, "%.0f px" % kw_h)
+	# refined hero palettes: 70 target swatches retuned, the grey sources untouched, c3 capped at 246 outside accent
+	var opts := HeroLayers.opts()
+	var n_sw := 0
+	var cap_ok := true
+	for g: String in opts.palette_groups:
+		for sid: String in opts.palette_groups[g].swatches:
+			n_sw += 1
+			var st := HeroLayers.stops4(g, sid)
+			if g != "accent":
+				cap_ok = cap_ok and maxf(st[3].r, maxf(st[3].g, st[3].b)) <= 246.5 / 255.0
+	var src_ok := true
+	for k: String in opts.source_palettes:
+		var sp: Variant = opts.source_palettes[k]
+		if sp is Dictionary and (sp as Dictionary).has("stops4"):
+			src_ok = src_ok and sp.stops4 == ["#000000", "#555555", "#AAAAAA", "#FFFFFF"]
+	var ivory: Array = opts.palette_groups.skin.swatches.ivory.stops4
+	check("refine step 3: hero creator palettes use Squid's refined stops4 (70 swatches, c3 <= 246 outside accent), grey source palettes unchanged",
+		n_sw == 70 and cap_ok and src_ok and ivory == ["#4C3A37", "#9D7E6F", "#D8C0A8", "#F6EDE0"], "%d swatches %s" % [n_sw, ivory])

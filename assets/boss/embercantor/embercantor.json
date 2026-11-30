@@ -53,7 +53,7 @@
    "glyph": "diamond",
    "glyph_anchor": [
     -1,
-    -188
+    -189
    ]
   },
   "p1_cinder_aisle": {
@@ -90,7 +90,7 @@
    "glyph": "chevron_down",
    "glyph_anchor": [
     5,
-    -136
+    -137
    ],
    "floor_line": "p1_cinder_aisle_floorline.png"
   },
@@ -195,7 +195,7 @@
    "glyph": "diamond",
    "glyph_anchor": [
     -3,
-    -202
+    -203
    ]
   },
   "p2_pane_shatter": {
@@ -229,7 +229,7 @@
    "glyph": "chevron_side",
    "glyph_anchor": [
     28,
-    -167
+    -169
    ]
   },
   "p2_kneel_sweep": {
@@ -266,7 +266,7 @@
    "glyph": "chevron_down",
    "glyph_anchor": [
     16,
-    -136
+    -138
    ],
    "floor_line": "p2_kneel_sweep_floorline.png"
   },
@@ -337,7 +337,7 @@
    "glyph": "diamond",
    "glyph_anchor": [
     -4,
-    -193
+    -195
    ]
   },
   "p3_collapsing_nave": {
@@ -374,7 +374,7 @@
    "glyph": "chevron_down",
    "glyph_anchor": [
     -3,
-    -202
+    -203
    ],
    "floor_line": "p3_collapsing_nave_floorline.png"
   },
@@ -414,7 +414,7 @@
    "glyph": "diamond",
    "glyph_anchor": [
     -3,
-    -202
+    -203
    ]
   },
   "p3_hurt": {
@@ -564,7 +564,7 @@
   ],
   "note": "pixels from the pivot (+x = facing). Cones (fx_furnace_cone / fx_exhale_cone) attach their apex here, offset +20 px forward so they start at the chest front."
  },
- "hurtbox_note": "BOSS_01 placeholder 48x80 at 16 px tiles (3x5 tiles). At the 32 px tiles of this art: about 64x150 standing, 64x112 seated, 80x96 kneeling; feet on the floor.",
+ "hurtbox_note": "BOSS_01 placeholder 48x80 (written for the old 16 px grid, 3x5 tiles). The game is on TILE = 32 now; at 32 px: about 64x150 standing, 64x112 seated, 80x96 kneeling; feet on the floor.",
  "dais_height_px": 20,
  "phases": {
   "1": "p1_* (seated, dais in strip)",

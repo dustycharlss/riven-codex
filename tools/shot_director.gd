@@ -9,6 +9,8 @@ var frame := 0
 
 func _physics_process(_d: float) -> void:
 	frame += 1
+	if frame == 1 and _clean():
+		CreatureArt.log_em = true   # record the emissive pixels drawn, for <out>.em.png
 	var p: Player = main.player
 	match shot:
 		"overview":
@@ -558,6 +560,62 @@ func _physics_process(_d: float) -> void:
 				print("[shot] cutstone at ", bx, " biome cols ", bs)
 			if frame == 70:
 				_save()
+		"lineup", "lineup_night":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle
+			var gl: WorldGen = main.world.gen
+			var lx: int = gl.spawn_cell.x + 30
+			var ly: int = main.world.surface_y(lx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for t in get_tree().get_nodes_in_group("traders"):
+					t.queue_free()
+				var wl: World = main.world
+				for x in range(lx - 12, lx + 13):
+					wl.set_tile(Vector2i(x, ly), WorldGen.CUTSTONE)
+					for dy in range(1, 9):
+						wl.set_tile(Vector2i(x, ly - dy), WorldGen.AIR)
+						wl.remove_back_wall(Vector2i(x, ly - dy))
+				p.global_position = World.cell_center(Vector2i(lx, ly - 1)) + Vector2(0, 14)
+				p.facing = 1
+				var st: Node2D = load("res://tools/lineup_stage.gd").new()
+				st.position = Vector2(p.global_position.x, ly * World.TILE)
+				main.add_child(st)
+				wl.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 860.0 if shot == "lineup_night" else 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 70:
+				_save()
+		"chars_cave":   # refine step 3 in a scene: hero, Pitchurn, Cinderhide and Glasschoir in a dark cave pocket
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				_teleport_to_cave(p)
+				var wc: World = main.world
+				var c0 := World.to_cell(p.global_position)
+				for x in range(c0.x - 9, c0.x + 10):   # a flat pocket so everyone stands on the same floor
+					wc.set_tile(Vector2i(x, c0.y + 1), WorldGen.STONE)
+					for y in range(c0.y - 5, c0.y + 1):
+						wc.set_tile(Vector2i(x, y), WorldGen.AIR)
+				p.facing = 1
+				var fy := float((c0.y + 1) * World.TILE)
+				for k in [["pitchurn", -150.0], ["cinderhide", 70.0], ["glasschoir", 150.0]]:
+					var a := CreatureArt.for_kind(k[0])
+					var e: Enemy = main.spawn_enemy_at(c0.x, k[0])
+					var sz: Array = GameData.enemies.get(k[0], {}).get("size", [22, 16])
+					e.global_position = Vector2(p.global_position.x + float(k[1]), fy - float(sz[1]) * 0.5 - 1.0)
+					e.set_meta("shot", true)
+					e.set_physics_process(false)
+					e.facing = 1 if k[1] < 0.0 else -1
+					assert(a != null)
+				wc.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 60:
+				_save()
 		"cave":
 			if frame == 2:
 				_teleport_to_cave(p)
@@ -614,6 +672,45 @@ func _flame_rects() -> Array:
 			out.append([roundi(c.x) - 14, roundi(c.y) - 20, 28, 40, String(l.get_meta("kind", ""))])
 	return out
 
+## Screen mask (white = an emissive pixel drawn this frame: creature / boss / NPC _e pixels from CreatureArt.em_log,
+## the hero's accent glow frame), so the 246 check allows exactly the ember, flame and spell-core pixels.
+func _emissive_mask(size: Vector2i) -> Image:
+	var m := Image.create(size.x, size.y, false, Image.FORMAT_L8)
+	var stamps: Array = []   # [mask image, src rect, canvas transform of the rect origin]
+	for k in CreatureArt.em_log:
+		var ci := instance_from_id(k) as CanvasItem
+		if ci == null or not ci.is_visible_in_tree():
+			continue
+		for ent: Array in CreatureArt.em_log[k]:
+			var t: Texture2D = load(String(ent[0]))
+			stamps.append([t.get_image(), ent[1], ci.get_global_transform_with_canvas() * (ent[2] as Transform2D)])
+	var doll := (main.player.doll as PaperDoll) if main.player else null
+	if doll != null and doll.glow.is_visible_in_tree():
+		var at := doll.glow.sprite_frames.get_frame_texture(doll.glow.animation, doll.glow.frame) as AtlasTexture
+		if at != null:
+			stamps.append([(at.atlas as CanvasTexture).specular_texture.get_image(), at.region,
+				doll.glow.get_global_transform_with_canvas() * Transform2D(0.0, doll.glow.offset)])
+	for s: Array in stamps:
+		var img: Image = s[0]
+		if img.is_compressed():
+			img.decompress()
+		var src: Rect2 = s[1]
+		var xf: Transform2D = s[2]
+		for y in int(src.size.y):
+			for x in int(src.size.x):
+				var sx := int(src.position.x) + x
+				var sy := int(src.position.y) + y
+				if sx >= img.get_width() or sy >= img.get_height() or img.get_pixel(sx, sy).r < 0.02:
+					continue
+				var c := xf * Vector2(x + 0.5, y + 0.5)
+				for dy in range(-1, 2):   # 1 px slack for the snap
+					for dx in range(-1, 2):
+						var px := int(floor(c.x)) + dx
+						var py := int(floor(c.y)) + dy
+						if px >= 0 and py >= 0 and px < size.x and py < size.y:
+							m.set_pixel(px, py, Color.WHITE)
+	return m
+
 func _save() -> void:
 	main.settle_light()   # the scene's settled light (tint + sun), not mid-ease
 	if _clean():
@@ -626,6 +723,7 @@ func _save() -> void:
 		path = ProjectSettings.globalize_path("res://") + path
 	var err := img.save_png(path)
 	if _clean():
+		_emissive_mask(img.get_size()).save_png(path.get_basename() + ".em.png")
 		var jf := FileAccess.open(path.get_basename() + ".json", FileAccess.WRITE)
 		jf.store_string(JSON.stringify({"shot": shot, "flames": _flame_rects()}))
 		jf.close()

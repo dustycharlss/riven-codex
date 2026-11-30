@@ -102,6 +102,27 @@ static func frames(layer: String, variant: String, anim: String, body_type := "s
 	_frames_cache[key] = out
 	return out
 
+## Emissive pass frames for one layer variant + clip (Squid's <anim>_e.png next to the strip: the accent runes), each an
+## AtlasTexture over a CanvasTexture whose specular is the mask; [] when the strip has no mask or the tier skips it.
+static func emissive_frames(layer: String, variant: String, anim: String, body_type := "standard") -> Array:
+	var key := "em/%s/%s/%s/%s" % [layer, variant, anim, body_type]
+	if _frames_cache.has(key):
+		return _frames_cache[key]
+	var out: Array = []
+	var strip_path := "%s/%s/%s/%s/%s.png" % [ART_ROOT, layer, variant, body_type, anim]
+	if not ResourceLoader.exists(strip_path):
+		strip_path = "%s/%s/%s/%s.png" % [ART_ROOT, layer, variant, anim]
+	var et := RenderFX.load_emissive(strip_path)
+	if et != null:
+		var n := int(anims().get(anim, ANIMS.idle).get("frames", 6))
+		for i in n:
+			var at := AtlasTexture.new()
+			at.atlas = et
+			at.region = Rect2(i * FW, 0, FW, FH)
+			out.append(at)
+	_frames_cache[key] = out
+	return out
+
 # ---------------------------------------------------------------------------
 # Procedural placeholder painter (same grayscale-index format as the real art)
 # ---------------------------------------------------------------------------
