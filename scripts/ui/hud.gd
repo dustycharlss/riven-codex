@@ -150,4 +150,4 @@ func _draw() -> void:
 		_text(Vector2(ix, 14 + j * 10), ("> " if sel else "  ") + "%s %d" % [it, int(player.inventory.get(it, 0))], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
 	if hint and not Settings.show_touch_controls:
 		_text(Vector2(8, 58), "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry", 8, Color(0.8, 0.8, 0.85, 0.8))
-		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · I room · B book · Esc menu", 8, Color(0.8, 0.8, 0.85, 0.8))
+		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · E use · C craft · I room · B book · Esc menu", 8, Color(0.8, 0.8, 0.85, 0.8))

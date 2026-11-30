@@ -1,0 +1,47 @@
+## Steady 2D lights for torches, candles and lanterns (Squid's house/lights textures, house_32.json "light" keys).
+## Comfort rules: every light is a static PointLight2D. No flicker, no tween, no energy sync to flame frames;
+## nothing goes above CAP; Bloom off means no glow at all (WorldEnvironment), and Bloom on trims the energy a
+## little so the glow never pushes a light past the cap.
+class_name Lights
+extends RefCounted
+
+const CAP := 2.0              # brightest PointLight2D energy anywhere (caves and rooms)
+const SCALE := 0.9            # Squid tuned for CanvasModulate ~(0.45, 0.45, 0.55); our night / cave ambient is close
+const BLOOM_TRIM := 0.2       # energy x (1 - 0.2 x bloom)
+const GROUP := "steady_lights"
+## kind -> [texture, energy, texture_scale, offset from the painted cell centre]
+const DEFS := {
+	"torch_wall": ["res://assets/house/lights/light_torch_wall_256.png", 2.0, 1.0, Vector2(0, -8)],
+	"torch_ground": ["res://assets/house/lights/light_torch_ground_256.png", 2.2, 1.15, Vector2(0, -36)],
+	"candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)],
+	"wall_lantern": ["res://assets/house/lights/light_torch_wall_256.png", 1.5, 0.9, Vector2(0, -2)],
+}
+
+static func energy_for(kind: String) -> float:
+	var d: Array = DEFS.get(kind, [])
+	if d.is_empty():
+		return 0.0
+	return minf(float(d[1]) * SCALE * (1.0 - BLOOM_TRIM * clampf(Settings.bloom, 0.0, 1.0)), CAP)
+
+## A configured light for `kind`, positioned relative to the painted cell centre; null if the kind gives no light.
+static func make(kind: String) -> PointLight2D:
+	var d: Array = DEFS.get(kind, [])
+	if d.is_empty():
+		return null
+	var l := PointLight2D.new()
+	l.name = "SteadyLight"
+	l.texture = load(String(d[0])) if ResourceLoader.exists(String(d[0])) else FX.radial_texture(128)
+	l.texture_scale = float(d[2])
+	l.position = d[3]
+	l.color = Color.WHITE          # the warmth is in the texture
+	l.blend_mode = Light2D.BLEND_MODE_ADD
+	l.shadow_enabled = false
+	l.energy = energy_for(kind)
+	l.set_meta("kind", kind)
+	l.add_to_group(GROUP)
+	return l
+
+## Re-apply energies after the Bloom slider moves (a settings change, not an animation).
+static func refresh(tree: SceneTree) -> void:
+	for l: Node in tree.get_nodes_in_group(GROUP):
+		(l as PointLight2D).energy = energy_for(String(l.get_meta("kind", "")))

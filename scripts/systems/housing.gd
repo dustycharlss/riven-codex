@@ -3,6 +3,8 @@
 ##  - MIN_CELLS..MAX_CELLS tiles of air, a floor at least 3 wide with 2 tiles (64 px) of headroom,
 ##  - a door in its walls and a light source inside (LIGHT_KINDS: lantern, torch or candle). Doors and lights may be
 ##    placed anywhere (RaidDirector.place_kit off the lot), not only on the house lot.
+##  - full back-wall coverage: every air cell of the room has a back wall (World.has_back_wall: the player's own
+##    wood / stone back-wall layer, or the starter house's interior wall) — else "Missing: back wall".
 ##  - the starter house counts as a valid room (the Peddler can move in on day 1); later traders need rooms the player
 ##    builds. Not a room another trader already lives in.
 ## The inspect check (bench, I, pause "Check room") says "Valid room" or "Missing: door / light / ..." and stays
@@ -13,7 +15,7 @@ extends RefCounted
 
 const MIN_CELLS := 12
 const MAX_CELLS := 150
-const LIGHT_KINDS := ["wall_lantern", "torch", "candle"]   # only the lantern has art + a recipe today (torch / candle: Squid)
+const LIGHT_KINDS := ["wall_lantern", "torch_wall", "torch_ground", "candle"]   # Squid's art; all steady (Lights)
 
 ## Live door / light pieces in w's tree (house door included). Broken or packed doors are holes, not walls.
 static func _pieces(w: World) -> Array:
@@ -35,7 +37,7 @@ static func _piece_cells(pc: RaidPiece) -> Array:
 
 ## {ok, reason, missing: Array[String], cells, stand: Vector2i, starter: bool, door: bool, light: bool}
 static func check(w: World, start: Vector2i) -> Dictionary:
-	var out := {"ok": false, "reason": "", "missing": [], "cells": [], "stand": Vector2i(-1, -1), "starter": false, "door": false, "light": false}
+	var out := {"ok": false, "reason": "", "missing": [], "cells": [], "stand": Vector2i(-1, -1), "starter": false, "door": false, "light": false, "back_wall": false}
 	var door_cells := {}
 	var lights := {}
 	for pc: RaidPiece in _pieces(w):
@@ -101,8 +103,15 @@ static func check(w: World, start: Vector2i) -> Dictionary:
 			miss.append("door")
 		if not out.light:
 			miss.append("light")
-	elif not enclosed:
-		pass
+	if enclosed:
+		var full := true
+		for c: Vector2i in seen:
+			if not w.has_back_wall(c):
+				full = false
+				break
+		out.back_wall = full
+		if not full:
+			miss.append("back wall")
 	out.missing = miss
 	out.ok = miss.is_empty()
 	out.reason = "Valid room" if out.ok else "Missing: " + " / ".join(miss)

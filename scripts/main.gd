@@ -298,6 +298,12 @@ func housing_dawn() -> String:
 		spawn_float(m, Color("#ffd8a8"), player.global_position + Vector2(0, -40))
 	return m
 
+## Hand crafting (no bench): torches and wood back walls. "" or why not.
+func open_hand_craft() -> String:
+	if bench_ui == null or bench_ui.is_open():
+		return ""
+	return bench_ui.open_hand()
+
 ## Comfort settings that live outside their readers: bloom (WorldEnvironment glow) and the touch layer.
 func apply_comfort() -> void:
 	if env:
@@ -306,6 +312,10 @@ func apply_comfort() -> void:
 		env.environment.glow_bloom = lerpf(0.0, 0.15, Settings.bloom)
 	if touch:
 		touch.visible = Settings.show_touch_controls
+	if is_inside_tree():
+		Lights.refresh(get_tree())   # Bloom trims light energy a little; never animated
+		for pc in get_tree().get_nodes_in_group("raid_pieces"):
+			pc.queue_redraw()        # flame flicker toggle: back to the still _0 frame at once
 
 func save_all() -> void:
 	if player.character:
@@ -356,6 +366,10 @@ func _physics_process(delta: float) -> void:
 			spawn_float(why_b, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
 	if Input.is_action_just_pressed("inspect_room") and not player.input_locked:
 		inspect_room()
+	if Input.is_action_just_pressed("hand_craft") and not player.input_locked:
+		var why_c := open_hand_craft()
+		if why_c != "":
+			spawn_float(why_c, Color("#ffd8a8"), player.global_position + Vector2(0, -30))
 	if Input.is_action_just_pressed("toggle_weather"):
 		Settings.weather_visuals = not Settings.weather_visuals
 		spawn_float("Weather visuals %s" % ("on" if Settings.weather_visuals else "off"), Color.WHITE, player.global_position + Vector2(0, -30))
@@ -371,20 +385,60 @@ func _physics_process(delta: float) -> void:
 				spawn_timer /= float(WorldClock.cfg().get("night_roam_pack_mult", 1.2))
 			_maintain_enemies()
 
+## Cave dark (comfort-safe lighting pass): a cooler, slightly lifted floor in frost reaches (Squid's mock ambient is
+## about (0.45, 0.45, 0.55)), and a subtle static lift near sky openings. Both only lerp; never above the surface.
+const CAVE_DARK := Color(0.30, 0.28, 0.34)
+const CAVE_DARK_FROST := Color(0.42, 0.44, 0.55)
+const CAVE_OPEN_LIFT := 0.35      # at most 35 % of the depth darkening comes back right under an opening
+const OPEN_REACH := 6             # columns either side that count
+var cave_open := 0.0
+var _open_t := 0.0
+
+func cave_floor_color(cx: int) -> Color:
+	return CAVE_DARK_FROST if world.gen.biome_at(cx) == WorldGen.Biome.FROST else CAVE_DARK
+
+## 0..1: how close the nearest column with open sky straight above `c` is (1 = right under it).
+func sky_openness(c: Vector2i) -> float:
+	var best := 0.0
+	for dx in range(-OPEN_REACH, OPEN_REACH + 1):
+		var x := c.x + dx
+		if x < 0 or x >= world.gen.width:
+			continue
+		var w := 1.0 - absf(dx) / float(OPEN_REACH + 1)
+		if w <= best:
+			continue
+		var open := true
+		for y in range(c.y, -1, -1):
+			if world.is_solid_cell(Vector2i(x, y)):
+				open = false
+				break
+		if open:
+			best = w
+	return best
+
 ## Darker underground; the player's soft light carries the caves (HD-2D-lite placeholder).
 func _update_light(delta: float) -> void:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var bio := world.gen.biome_at(cx)
-	Sfx.set_ambience("ashwood_loop" if bio == WorldGen.Biome.ASHWOOD else ("cutstone_loop" if depth > 0.3 or (arena and arena.sealed) else "cutstone_surface_loop"))
+	Sfx.set_ambience("ashwood_loop" if bio != WorldGen.Biome.CUTSTONE else ("cutstone_loop" if depth > 0.3 or (arena and arena.sealed) else "cutstone_surface_loop"))
 	if arena and arena.tint_on:
 		return   # the boss phase tint owns CanvasModulate while the nave is sealed
-	# clock (+ Relentless weather) lights the surface; caves keep their own dark. min() so night never
-	# multiplies cave dark a second time (SLICE_GAPS §3.3). Lerp only.
+	_open_t -= delta
+	if _open_t <= 0.0:
+		_open_t = 0.25
+		cave_open = sky_openness(World.to_cell(player.global_position))
+	light_tint.color = light_tint.color.lerp(light_want(), 1.0 - exp(-2.0 * delta))
+
+## The CanvasModulate the light lerps toward at the player's spot. Clock (+ Relentless weather) lights the surface;
+## caves keep their own dark. min() so night never multiplies cave dark a second time (SLICE_GAPS §3.3), and the cave
+## lift can never go above the surface light (the brightness cap for ambient).
+func light_want() -> Color:
+	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
+	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var surf := WorldClock.surface_color(clock.clock_s) * weather.tint()
-	var cave := Color(0.92, 0.86, 0.84).lerp(Color(0.28, 0.26, 0.32), depth)
-	var want := Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
-	light_tint.color = light_tint.color.lerp(want, 1.0 - exp(-2.0 * delta))
+	var cave := Color(0.92, 0.86, 0.84).lerp(cave_floor_color(cx), depth * (1.0 - CAVE_OPEN_LIFT * cave_open))
+	return Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
 
 func _maintain_enemies() -> void:
 	var near := 0
@@ -421,7 +475,7 @@ func is_quiet(x: int) -> bool:
 ## Weighted pick from enemies.json spawn_tables for the biome.
 static func pick_kind(biome_idx: int, roll: float) -> String:
 	var tables: Dictionary = GameData.spawn_tables
-	var t: Dictionary = tables.get(WorldGen.BIOME_NAMES[biome_idx], {"cinderhide": 1.0})
+	var t: Dictionary = tables.get(WorldGen.BIOME_NAMES[biome_idx], tables.get("Ashwood", {"cinderhide": 1.0}))   # Frost: Ashwood's table
 	var total := 0.0
 	for k in t.keys():
 		total += float(t[k])

@@ -171,6 +171,7 @@ func _rename() -> void:
 # ------------------------------------------------------------- world select / create
 const SLIDERS := [
 	["Ore abundance", "ore_abundance", 0.0, 3.0, 0.1], ["Biome size", "biome_size", 0.5, 2.0, 0.05],
+	["  Ashwood", "biome_density_ashwood", 0, 3, 1], ["  Cutstone", "biome_density_cutstone", 0, 3, 1], ["  Frost", "biome_density_frost", 0, 3, 1],
 	["Cave density", "cave_density", 0.0, 2.0, 0.05], ["Structures", "structure_density", 0.0, 2.0, 0.05],
 	["Trader camps", "trader_count", 0, 6, 1], ["Enemy spawns", "enemy_spawn_rate", 0.0, 3.0, 0.1],
 	["House raids (0 = off)", "raid_frequency", 0.0, 3.0, 0.1],
@@ -242,14 +243,15 @@ func _show_worlds() -> void:
 		sl.value = settings.get(s[1])
 		sl.size = Vector2(80, 12)
 		var key: String = s[1]
-		var vl := UiKit.label(str(snappedf(sl.value, 0.01)), 8)
+		var dens := key.begins_with("biome_density")   # per-biome density: None / Low / Normal / High (default Normal)
+		var vl := UiKit.label(WorldGen.DENSITY_NAMES[int(sl.value)] if dens else str(snappedf(sl.value, 0.01)), 8)
 		sl.value_changed.connect(func(v):
-			settings.set(key, int(v) if key == "trader_count" else v)
-			vl.text = str(snappedf(v, 0.01)))
+			settings.set(key, int(v) if key == "trader_count" or dens else v)
+			vl.text = WorldGen.DENSITY_NAMES[int(v)] if dens else str(snappedf(v, 0.01)))
 		_place(sl, Vector2(x + 104, y + 2))
 		_place(vl, Vector2(x + 188, y))
 		sliders[key] = sl
-		y += 15.0
+		y += 14.0
 	preview_rect = TextureRect.new()
 	preview_rect.size = Vector2(176, 180)
 	preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -234,6 +234,43 @@
    "max_per_lot": 6
   },
   {
+   "id": "torch",
+   "tab": "house",
+   "craft": {
+    "wood": 1,
+    "ember_ore": 1
+   },
+   "yield": 3,
+   "hand": true,
+   "note": "hand-crafted, no bench; a floor torch or a wall torch, whichever fits where you place it"
+  },
+  {
+   "id": "candle",
+   "tab": "house",
+   "craft": {
+    "cutstone": 1,
+    "ember_ore": 1
+   },
+   "yield": 1
+  },
+  {
+   "id": "backwall_wood",
+   "tab": "house",
+   "craft": {
+    "wood": 1
+   },
+   "yield": 4,
+   "hand": true
+  },
+  {
+   "id": "backwall_stone",
+   "tab": "house",
+   "craft": {
+    "cutstone": 1
+   },
+   "yield": 4
+  },
+  {
    "id": "ember_page",
    "tab": "page",
    "craft": {

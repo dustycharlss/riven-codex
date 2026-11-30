@@ -163,8 +163,9 @@ keeps its collision for the rest of the frame and used to shove the newly placed
 
 ## Trader housing (`scripts/systems/housing.gd`, Chaz's Terraria-style rules)
 A room is valid when the air around the player's cell is enclosed (tiles and door pieces are walls), holds 12-150 tiles
-of air, has a 3-wide floor with 2 tiles of headroom, a door in its walls and a light inside (`LIGHT_KINDS`: lantern,
-torch, candle; only the lantern exists today). Doors and lanterns go anywhere: off the lot `RaidDirector.place_room_piece`
+of air, has a 3-wide floor with 2 tiles of headroom, a door in its walls, a light inside (`LIGHT_KINDS`: lantern, wall
+torch, ground torch, candle) and full back-wall coverage (every air cell has `World.has_back_wall`, else "Missing: back
+wall"; the starter house's interior wall covers it). Doors and lights go anywhere: off the lot `RaidDirector.place_room_piece`
 puts them in `room_pieces` (saved with `"room": true`, ignored by raids). The starter house is valid as built, and the
 first homeless camp trader moves in there at dawn. Inspect (I, the bench, pause "Check room") queues a valid room and shows
 one steady HUD line, "Valid room" or "Missing: door / light / ...", re-checked every 0.5 s while the player stays inside
@@ -172,9 +173,33 @@ one steady HUD line, "Valid room" or "Missing: door / light / ...", re-checked e
 camp. A `RoomMarker` plaque ("Peddler's room") hangs under each home's ceiling. Saved in the world file
 (`traders[].home`, `housing_pending`). Shop stock stays keyed to his camp.
 
+## Lights, torches, candles (`scripts/systems/lights.gd`)
+Torch: 1 wood + 1 ember_ore -> 3, hand-crafted (C / pause "Craft", `BenchPanel.open_hand`; recipes with `"hand": true`).
+One `torch` item: placed on a floor it becomes a 1x2 `torch_ground`, up on a back wall or beside a wall a `torch_wall`
+(`RaidDirector.torch_variant`; G places, hold up for head height). Candle: 1 cutstone + 1 ember_ore -> 1 at the bench,
+on a floor or a bed / bench / chest top. Pieces use Squid's house_32 cells (torch_wall (4,9), torch_ground (6,9) 1x2,
+candle (0,10)); the flame draws unshaded. Every light (and the lantern) is a static `PointLight2D` from `Lights.make`:
+Squid's textures / scale / offsets, Add, white, no shadows, energy x0.9 under `Lights.CAP` 2.0, trimmed 20 % at full
+Bloom; never animated. Comfort "Flame flicker" (`Settings.light_flicker`, default off) only swaps in the 1 px lean frame
+every 0.7 s. Caves: `main.light_want()` lerps CanvasModulate toward a cave dark that is cooler and lifted in the Frost
+biome (0.42, 0.44, 0.55), lifted up to 35 % under open sky (`sky_openness`), and never above the surface light.
+
+## Back walls (own layer, like Terraria)
+`World.back_walls` (cell -> wood | stone) draws on each chunk's `bw` TileMapLayer (z -4, between the cave backdrop and
+the terrain; no collision, not in the tile diff, saved as `back_walls`). Wood: house_32 `backwall/wood_a` / `wood_b`,
+`wood_wainscot` on the floor row; stone: stone_32 `backwall/a` / `b` / `wainscot`. The starter house interior paints on
+the same layer. Wood back wall: 1 wood -> 4 by hand; stone: 1 cutstone -> 4 at the bench. Q / BLK selects one, R / PUT
+places it (aimed cell, else behind you), holding F / DIG on a cell with no block takes it down (item back). Back walls
+never change solids, `built` or raid paths, so a holey back wall never lets raiders in. Deep cave backdrops draw their
+own cobble stone (Squid's frost mock) instead of the flat #26262d.
+
 ## Ice / frost (`WorldGen._place_ice`, post-pass on its own "ice" / "frost_props" streams)
 Runs after every other stage, so GEN_VERSION 6 / STREAM_VERSION 5 terrain is unchanged; it only turns tiles into ICE
-(plus open water cells of partly frozen pools). A frost reach (1 band, 2 on Large, width x Biome size, Ashwood preferred)
+(plus open water cells of partly frozen pools). Frost is a real biome (`Biome.FROST`, BIOME_NAMES "Frost"): the reach's
+columns are relabelled Frost after the pass (HUD "Frost reach", Ashwood's spawn table, calm ambience). Per-biome density
+(World Creation, None / Low / Normal / High, default Normal = the classic mix bit for bit, golden checksums in the tests):
+Ashwood / Cutstone scale their band widths after the same rng draws (None gives the band to the other biome); Frost
+scales the reach width (x0.6 / x1.5) and High adds a reach. A frost reach (1 band, 2 on Large, width x Biome size, Ashwood preferred)
 gets surface ice patches and frozen cave pools (1-2 rows, 2 air rows above, some partly frozen); Wild / Riven worlds add
 2 / 3 small ponds on the highest 30 % of the ground. `ice_clear(x)` keeps the spawn valley, house lot, nave and camps
 free. Art: TileSet source 3 (`TilesetBuilder.SRC_FROST`) is Squid's sheet rows 20-28; `World.frost_art` paints snow tops
@@ -203,4 +228,4 @@ Test and shot runs save into `user://scratch/run-<pid>/` (`Saves.root`) and dele
 `tools/publish_web.sh` exports, runs `tools/web_smoke.js` (headless Chromium, phone landscape, touch: title -> character
 -> world -> in game -> MENU -> BOOK; any console error or timeout fails) against the local build, deploys to gh-pages,
 waits for Pages to serve the new `version.txt`, then runs the same smoke against the live URL.
-`tools/test.sh` (headless, `--fixed-fps 60`, 313 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 336 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

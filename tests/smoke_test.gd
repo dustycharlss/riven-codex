@@ -1994,7 +1994,7 @@ func _late_features(p: Player, w: World) -> void:
 			w.set_tile(c, WorldGen.PLANK if edge else WorldGen.AIR)
 	var inside := Vector2i(cx + 2, top + 3)
 	var bare_r := Housing.check(w, inside)
-	check("housing: an enclosed 5x3 room (15 air, 3-wide floor, 2 headroom) without door or light says 'Missing: door / light'", not bool(bare_r.ok) and String(bare_r.reason) == "Missing: door / light" and Vector2i(bare_r.stand).y == top + 3, str(bare_r.reason))
+	check("housing: an enclosed 5x3 room (15 air, 3-wide floor, 2 headroom) without door, light or back wall says 'Missing: door / light / back wall'", not bool(bare_r.ok) and String(bare_r.reason) == "Missing: door / light / back wall" and Vector2i(bare_r.stand).y == top + 3, str(bare_r.reason))
 	check("housing: the half-player-walls rule is gone (these walls are not marked built)", not w.built.has(Vector2i(cx - 1, top + 2)) and not String(bare_r.reason).contains("walls"))
 	var nofloor_why := rd.place_room_piece("plank_door", Vector2i(cx + 8, top - 3))
 	w.set_tile(Vector2i(cx + 5, top + 3), WorldGen.AIR)   # a 2-tall doorway in the east wall
@@ -2002,10 +2002,22 @@ func _late_features(p: Player, w: World) -> void:
 	var gap_r := Housing.check(w, inside)
 	var door_why := rd.place_room_piece("plank_door", Vector2i(cx + 5, top + 3))
 	var door_r := Housing.check(w, inside)
-	check("housing: a door goes in anywhere (off the lot) in a 2-tall gap with a floor and a wall above; it closes the room", nofloor_why != "" and not rd.on_lot(Vector2i(cx + 5, top + 3)) and not bool(gap_r.ok) and String(gap_r.reason).contains("walls") and door_why == "" and String(door_r.reason) == "Missing: light", "%s | %s | %s" % [nofloor_why, gap_r.reason, door_r.reason])
+	check("housing: a door goes in anywhere (off the lot) in a 2-tall gap with a floor and a wall above; it closes the room", nofloor_why != "" and not rd.on_lot(Vector2i(cx + 5, top + 3)) and not bool(gap_r.ok) and String(gap_r.reason).contains("walls") and door_why == "" and String(door_r.reason) == "Missing: light / back wall", "%s | %s | %s" % [nofloor_why, gap_r.reason, door_r.reason])
 	var lamp_why := rd.place_room_piece("wall_lantern", Vector2i(cx + 2, top + 1))
+	var lamp_r := Housing.check(w, inside)
+	var bw_cells: Array = []
+	for x in range(cx, cx + 5):
+		for y in range(top + 1, top + 4):
+			bw_cells.append(Vector2i(x, y))
+	var bw_place_ok := true
+	for c: Vector2i in bw_cells:
+		if c != Vector2i(cx, top + 1) and w.place_back_wall(c, "wood" if c.x > cx + 1 else "stone") != "":
+			bw_place_ok = false
+	var gap1_r := Housing.check(w, inside)
+	check("housing: a valid room needs full back-wall coverage: one missing cell still says 'Missing: back wall'", String(lamp_r.reason) == "Missing: back wall" and bw_place_ok and String(gap1_r.reason) == "Missing: back wall" and not bool(gap1_r.back_wall), "%s | %s" % [lamp_r.reason, gap1_r.reason])
+	w.place_back_wall(Vector2i(cx, top + 1), "stone")
 	var ok_r := Housing.check(w, inside)
-	check("housing: a lantern inside makes it a valid room (light = lantern, torch or candle)", lamp_why == "" and bool(ok_r.ok) and String(ok_r.reason) == "Valid room" and Housing.LIGHT_KINDS == ["wall_lantern", "torch", "candle"], "%s %s" % [lamp_why, ok_r.reason])
+	check("housing: a lantern inside makes it a valid room (light = lantern, wall / ground torch or candle)", lamp_why == "" and bool(ok_r.ok) and String(ok_r.reason) == "Valid room" and bool(ok_r.back_wall) and Housing.LIGHT_KINDS == ["wall_lantern", "torch_wall", "torch_ground", "candle"], "%s %s" % [lamp_why, ok_r.reason])
 	var sm: Array = []   # too small: a 3x2 pocket
 	for x in range(cx + 10, cx + 15):
 		for y in range(top, top + 4):
@@ -2028,7 +2040,7 @@ func _late_features(p: Player, w: World) -> void:
 	check("housing: too small / no headroom / not enclosed each name what's missing", String(small_r.reason).begins_with("Missing: space") and String(low_r.reason).begins_with("Missing: floor") and String(open_air_r.reason).begins_with("Missing: walls"), "%s | %s | %s" % [small_r.reason, low_r.reason, open_air_r.reason])
 	var sc := Housing.starter_cell(w)
 	var st_r := Housing.check(w, sc)
-	check("housing: the starter house counts as a valid room as built", bool(st_r.ok) and bool(st_r.starter), str(st_r.reason))
+	check("housing: the starter house counts as a valid room as built (its interior back wall covers it)", bool(st_r.ok) and bool(st_r.starter) and bool(st_r.back_wall), str(st_r.reason))
 	# inspect: one steady line while the player is in the room; leaving hides it
 	var keep_pos := p.global_position
 	p.global_position = Housing.stand_px(Vector2i(ok_r.stand))
@@ -2092,6 +2104,8 @@ func _late_features(p: Player, w: World) -> void:
 	for pc: RaidPiece in rd.room_pieces.duplicate():
 		rd.room_pieces.erase(pc)
 		pc.queue_free()
+	for c: Vector2i in bw_cells:
+		w.remove_back_wall(c)
 	for e: Array in room:
 		w.set_tile(e[0], int(e[1]))
 		w.built.erase(e[0])
@@ -2103,6 +2117,7 @@ func _late_features(p: Player, w: World) -> void:
 	main.refresh_room_markers()
 
 	await _frost_art_and_touch(p, w)
+	await _lights_backwalls_biomes(p, w)
 
 	# --- world travel, end to end ---
 	var wa_id: String = w.gen.settings.world_id
@@ -2146,3 +2161,292 @@ func _late_features(p: Player, w: World) -> void:
 			has_b = true
 	pm2.close_menu()
 	check("pause menu Travel lists the other saved worlds (World 9101 shown, current one hidden)", has_b)
+
+## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
+## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
+func _lights_backwalls_biomes(p: Player, w: World) -> void:
+	var rd: RaidDirector = main.raids
+	var keep_pos := p.global_position
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	# --- frost biome + densities ---
+	var gold := {"4242|Medium|0": ["33163abf761b9d014f30b36087825988", "a16e6bfa5b5125d194bf77b4f2e6d1fa"],
+		"777|Large|1": ["7a21c651ad4821c78b049168ce04387a", "8173ab1d4d17e10add1ec924692e918e"],
+		"42|Medium|2": ["ad4114d171b56a4e7a308b985e44c3b9", "1ab5ac1c0386bb5e60103be4e2a6fcd0"]}
+	var gold_ok := true
+	var gold_msg := ""
+	var frost_tbl := true
+	for key: String in gold.keys():
+		var parts := key.split("|")
+		var st := WorldSettings.make(int(parts[0]), parts[1], "Classic", int(parts[2]))
+		var g := WorldGen.new()
+		g.generate_with(st)
+		var b := g.biome.duplicate()
+		for x in g.width:
+			if g.biome[x] == WorldGen.Biome.FROST:
+				b[x] = 9
+			if (g.frost[x] == 1) != (g.biome[x] == WorldGen.Biome.FROST):
+				frost_tbl = false
+		var ctx := HashingContext.new()
+		ctx.start(HashingContext.HASH_MD5)
+		ctx.update(b)
+		var bh := ctx.finish().hex_encode()
+		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
+			gold_ok = false
+			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 6, gold_msg)
+	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost"] and WorldGen.Biome.FROST == 2 and frost_tbl)
+	var counts := {}
+	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
+		var st2 := WorldSettings.make(4242, "Medium", "Classic", 1)
+		st2.biome_density_ashwood = int(spec[1])
+		st2.biome_density_cutstone = int(spec[2])
+		st2.biome_density_frost = int(spec[3])
+		var g2 := WorldGen.new()
+		g2.generate_with(st2)
+		var c3 := [0, 0, 0]
+		for x in g2.width:
+			c3[g2.biome[x]] += 1
+		counts[spec[0]] = c3
+		if spec[0] == "fr3":
+			var g3 := WorldGen.new()
+			g3.generate_with(st2)
+			counts["det"] = g3.checksum() == g2.checksum()
+	check("biome density: None removes a biome, Low / High shrink / grow it (Ashwood, Cutstone, Frost); still deterministic", counts.ash0[0] == 0 and counts.cut0[1] == 0 and counts.fr0[2] == 0 and counts.ash3[0] > counts.n[0] and counts.ash1[0] < counts.n[0] and counts.fr1[2] < counts.n[2] and counts.fr3[2] > counts.n[2] and bool(counts.det), str(counts))
+	var dset := WorldSettings.make(5)
+	var dd := dset.to_dict()
+	dd.erase("biome_density_frost")   # an older save: no density keys -> Normal
+	var back := WorldSettings.from_dict(dd)
+	var fe: GDScript = load("res://scripts/frontend/frontend.gd")
+	var sl: Array = fe.get_script_constant_map()["SLIDERS"]
+	var bi := -1
+	for i in sl.size():
+		if String(sl[i][1]) == "biome_size":
+			bi = i
+	var sl_ok := bi >= 0 and bi + 3 < sl.size()
+	if sl_ok:
+		for j in 3:
+			var e: Array = sl[bi + 1 + j]
+			sl_ok = sl_ok and String(e[1]) == ["biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"][j] and int(e[2]) == 0 and int(e[3]) == 3 and int(e[4]) == 1
+	check("World Creation: a None / Low / Normal / High slider per biome (Frost too) right after Biome size; default Normal, old saves load as Normal", sl_ok and dset.biome_density_ashwood == 2 and dset.biome_density_cutstone == 2 and dset.biome_density_frost == 2 and back.biome_density_frost == 2 and WorldGen.DENSITY_NAMES == ["None", "Low", "Normal", "High"] and dd.has("biome_density_ashwood"))
+	var fx := -1
+	for x in w.gen.width:
+		if w.gen.biome[x] == WorldGen.Biome.FROST:
+			fx = x
+			break
+	check("frost biome: HUD says Frost reach, spawns use Ashwood's table, ambience stays calm", fx >= 0 and w.biome_name_at(World.cell_center(Vector2i(fx, 10))) == "Frost reach" and Main.pick_kind(WorldGen.Biome.FROST, 0.1) in ["cinderhide", "pitchurn"])
+	# --- recipes ---
+	p.inventory = {"wood": 1, "ember_ore": 1}
+	var t_why := Bench.craft(main, "torch")
+	var t_ok := t_why == "" and int(p.inventory.get("torch", 0)) == 3 and not p.inventory.has("wood") and not p.inventory.has("ember_ore")
+	p.inventory = {"cutstone": 1, "ember_ore": 1}
+	var c_ok := Bench.craft(main, "candle") == "" and int(p.inventory.get("candle", 0)) == 1 and p.inventory.size() == 1
+	p.inventory = {"wood": 1, "cutstone": 1}
+	var bw_ok := Bench.craft(main, "backwall_wood") == "" and Bench.craft(main, "backwall_stone") == "" and int(p.inventory.get("backwall_wood", 0)) == 4 and int(p.inventory.get("backwall_stone", 0)) == 4
+	check("recipes: torch 1 wood + 1 ember -> 3, candle 1 cutstone + 1 ember -> 1, wood back wall 1 wood -> 4, stone back wall 1 cutstone -> 4; lantern unchanged", t_ok and c_ok and bw_ok and int(Bench.recipe("wall_lantern").craft.cutstone) == 3 and int(Bench.recipe("wall_lantern").craft.ember_ore) == 1 and Bench.recipe("wall_lantern").craft.size() == 2, t_why)
+	var hand_why: String = main.open_hand_craft()
+	await frames(1)
+	var hand_ids: Array = (main.bench_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
+	main.bench_ui.close_panel()
+	await frames(1)
+	check("hand crafting (C / pause Craft, no bench): torch + wood back wall only; candle + stone back wall need the bench", hand_why == "" and hand_ids == ["torch", "backwall_wood"] and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
+	# --- a test room off the lot: torches, candle, back walls ---
+	var rx := w.gen.spawn_cell.x + 40
+	var ry := w.surface_y(rx) - 12
+	var saved: Array = []
+	for x in range(rx - 1, rx + 9):
+		for y in range(ry, ry + 6):
+			var c := Vector2i(x, y)
+			saved.append([c, w.get_tile(c)])
+			w.set_tile(c, WorldGen.STONE if (x == rx - 1 or x == rx + 8 or y == ry or y == ry + 5) else WorldGen.AIR)
+	var flo := ry + 4   # the row standing on the floor
+	var mid_air := Vector2i(rx + 3, ry + 2)
+	var no_wall_why := rd.place_light("torch", mid_air)
+	w.place_back_wall(mid_air, "stone")
+	var wall_why := rd.place_light("torch", mid_air)
+	var ground_why := rd.place_light("torch", Vector2i(rx + 1, flo))
+	var candle_air_why := rd.place_light("candle", Vector2i(rx + 5, ry + 2))
+	var candle_why := rd.place_light("candle", Vector2i(rx + 6, flo))
+	var pcs := {}
+	for pc: RaidPiece in rd.room_pieces:
+		if pc.kind in ["torch_wall", "torch_ground", "candle"]:
+			pcs[pc.kind] = pc
+	check("torch: one item, two looks: on a floor a ground torch (1x2), on a back wall a wall torch; nowhere to hang it says why", no_wall_why != "" and wall_why == "" and ground_why == "" and pcs.has("torch_wall") and pcs.has("torch_ground") and (pcs.torch_ground as RaidPiece).size_tiles == Vector2i(1, 2) and (pcs.torch_wall as RaidPiece).cell == mid_air, "%s | %s | %s" % [no_wall_why, wall_why, ground_why])
+	var ch: RaidPiece = rd.chest
+	var on_chest := rd.candle_ok(ch.cell + Vector2i(0, -1)) if ch and not ch.removed else true
+	check("candle: on a floor or a furniture top (chest / bed / bench), not in mid-air", candle_air_why != "" and candle_why == "" and pcs.has("candle") and on_chest, candle_air_why)
+	var sq := {"torch_wall": ["res://assets/house/lights/light_torch_wall_256.png", 2.0, 1.0, Vector2(0, -8)], "torch_ground": ["res://assets/house/lights/light_torch_ground_256.png", 2.2, 1.15, Vector2(0, -36)], "candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)]}
+	var lt_ok := true
+	var lt_msg := ""
+	for k: String in sq.keys():
+		var pc: RaidPiece = pcs.get(k)
+		var l: PointLight2D = pc.get_node_or_null("SteadyLight") if pc else null
+		var mat := pc.material as CanvasItemMaterial if pc else null
+		if l == null or l.texture == null or l.texture.resource_path != String(sq[k][0]) or not is_equal_approx(l.texture_scale, float(sq[k][2])) \
+				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != Color.WHITE \
+				or l.energy > Lights.CAP or not is_equal_approx(l.energy, minf(float(sq[k][1]) * Lights.SCALE, Lights.CAP)) or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
+			lt_ok = false
+			lt_msg += k + " "
+	check("lights: Squid's textures, scale and offsets; Add, white, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
+	var e0: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
+	var steady := true
+	var frames_seen := {}
+	var off_frames := {}
+	for i in 60:
+		await frames(1)
+		for pc: RaidPiece in pcs.values():
+			off_frames[pc.flame_frame()] = true
+	Settings.light_flicker = true
+	main.apply_comfort()
+	for i in 100:
+		await frames(1)
+		var en: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
+		if en != e0:
+			steady = false
+		frames_seen[(pcs.candle as RaidPiece).flame_frame()] = true
+	Settings.light_flicker = false
+	main.apply_comfort()
+	check("lights stay steady: flicker toggle defaults off (still _0 frame); on, only the 1 px flame lean alternates (0.7 s), never the light", off_frames.keys() == [0] and steady and frames_seen.size() == 2 and "light_flicker" in Settings.SAVED, "%s %s %s" % [off_frames, steady, frames_seen])
+	var e_off := (pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy
+	Settings.bloom = 1.0
+	main.apply_comfort()
+	var e_bloom := (pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy
+	var glow_on: bool = main.env.environment.glow_enabled
+	Settings.bloom = 0.0
+	main.apply_comfort()
+	check("lights respect Bloom: off = no glow at all; on, energies trim a little so nothing passes the cap", e_bloom < e_off and e_off <= Lights.CAP and glow_on and not main.env.environment.glow_enabled and is_equal_approx((pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy, e_off), "%f %f" % [e_off, e_bloom])
+	# --- back walls: own layer, art, room rule, save ---
+	var floor_c := Vector2i(rx + 2, flo)
+	var up_c := Vector2i(rx + 2, flo - 1)
+	w.place_back_wall(floor_c, "wood")
+	w.place_back_wall(up_c, "wood")
+	var st_c := Vector2i(rx + 4, flo)
+	w.place_back_wall(st_c, "stone")
+	w.update_streaming(World.cell_center(floor_c), true)
+	var bk_p: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_PLANK).back
+	var bk_s: Dictionary = TilesetBuilder.wall_info(TilesetBuilder.SRC_STONE).back
+	var ckey := Vector2i(floori(float(floor_c.x) / World.CHUNK), floori(float(floor_c.y) / World.CHUNK))
+	var bwl: TileMapLayer = w.chunks[ckey].bw
+	var art_ok: bool = w.back_art(floor_c) == [TilesetBuilder.SRC_PLANK, bk_p.wood_wainscot] and w.back_art(up_c)[1] in [bk_p.wood_a, bk_p.wood_b] and w.back_art(st_c) == [TilesetBuilder.SRC_STONE, bk_s.wainscot]
+	var layer_ok: bool = bwl != w.chunks[ckey].fg and not bwl.collision_enabled and bwl.z_index > (w.chunks[ckey].bg as TileMapLayer).z_index and w.cell_art(floor_c)[0] == -1 and not w.is_solid_cell(floor_c) and not w.built.has(floor_c) and int(w.edits.get(floor_c, WorldGen.AIR)) == WorldGen.AIR
+	check("back walls: their own layer (not terrain, no collision, not in the tile diff); wood a/b + wainscot on the floor row, stone a/b + wainscot (Squid)", art_ok and layer_ok and bk_p.has("wood_a") and bk_p.wood_a == Vector2i(0, 9), "%s %s" % [art_ok, layer_ok])
+	var deep := Vector2i(-1, -1)
+	for y in range(w.gen.surface[rx] + 8, w.gen.height - 2):
+		if w.get_tile(Vector2i(rx, y)) == WorldGen.AIR:
+			deep = Vector2i(rx, y)
+			break
+	var deep_ok := true
+	if deep.x >= 0:
+		w.update_streaming(World.cell_center(deep), true)
+		var dk := Vector2i(floori(float(deep.x) / World.CHUNK), floori(float(deep.y) / World.CHUNK))
+		var dbg := w.chunks[dk].bg as TileMapLayer
+		deep_ok = dbg.get_cell_source_id(deep) == 0 and dbg.get_cell_atlas_coords(deep) == TilesetBuilder.coord_for(WorldGen.STONE, deep, false) and dbg.get_cell_atlas_coords(deep) != TilesetBuilder.coord_for(TilesetBuilder.BACKWALL_STONE, deep, false)
+	check("cave background: deep caves show their own cobble stone behind (Squid's frost mock) instead of the flat #26262d", deep_ok, str(deep))
+	var bsave: Array = Saves.world_to_dict(w).back_walls
+	var has_saved := false
+	for e: Array in bsave:
+		if Vector2i(int(e[0]), int(e[1])) == floor_c and String(e[2]) == "wood":
+			has_saved = true
+	check("back walls save with the world ([x, y, wood|stone])", has_saved)
+	# full coverage: a room needs every air cell backed (the torch-lit test room: door + lights)
+	w.set_tile(Vector2i(rx + 8, flo), WorldGen.AIR)
+	w.set_tile(Vector2i(rx + 8, flo - 1), WorldGen.AIR)
+	rd.place_room_piece("plank_door", Vector2i(rx + 8, flo))
+	var in_c := Vector2i(rx + 3, flo)
+	var miss_r := Housing.check(w, in_c)
+	for x in range(rx, rx + 8):
+		for y in range(ry + 1, ry + 5):
+			w.place_back_wall(Vector2i(x, y), "stone" if x < rx + 4 else "wood")
+	var full_r := Housing.check(w, in_c)
+	var hole := Vector2i(rx + 6, ry + 1)
+	w.remove_back_wall(hole)
+	var hole_r := Housing.check(w, in_c)
+	check("room rule: torches / candle light a room; without full back-wall coverage inspect says 'Missing: back wall'", String(miss_r.reason) == "Missing: back wall" and bool(full_r.ok) and String(hole_r.reason) == "Missing: back wall", "%s | %s | %s" % [miss_r.reason, full_r.reason, hole_r.reason])
+	w.place_back_wall(hole, "wood")
+	# raiders: back-wall holes are never a way in (nothing about paths, solids or built walls changes)
+	var lot_cells: Array = []
+	for x in range(rd.lot_x0(), rd.lot_x1() + 1):
+		for y in range(w.gen.surface[x] - 6, w.gen.surface[x] + 1):
+			var c := Vector2i(x, y)
+			if rd.on_lot(c) and not w.is_solid_cell(c) and not w.house_back.has(c):
+				lot_cells.append(c)
+	var before := [rd.walk_path_ok(rd.lot_x0() - 8, 1), rd.walk_path_ok(rd.lot_x1() + 8, -1), rd.reachable_spawn("west"), rd.reachable_spawn("east"), w.built.size(), w.holes.size(), w.edits.size()]
+	for c: Vector2i in lot_cells:
+		w.place_back_wall(c, "wood")
+	for i in range(0, lot_cells.size(), 2):
+		w.remove_back_wall(lot_cells[i])   # a back wall full of holes
+	var after := [rd.walk_path_ok(rd.lot_x0() - 8, 1), rd.walk_path_ok(rd.lot_x1() + 8, -1), rd.reachable_spawn("west"), rd.reachable_spawn("east"), w.built.size(), w.holes.size(), w.edits.size()]
+	var solid_any := false
+	for c: Vector2i in lot_cells:
+		if w.is_solid_cell(c):
+			solid_any = true
+	var st_hr := Housing.check(w, Housing.starter_cell(w))
+	for c: Vector2i in lot_cells:
+		w.remove_back_wall(c)
+	check("raids: holes in a back wall never let raiders in (paths, spawns, solids, built walls, wall holes unchanged; starter house still valid)", before == after and not solid_any and lot_cells.size() > 4 and bool(st_hr.ok), "%s %s" % [before, after])
+	# touch: PUT places the selected back wall, holding DIG takes it down (same actions the touch buttons fire)
+	var tc: CanvasLayer = main.touch
+	var tb_ok: bool = (tc.call("button", "place") as TouchScreenButton).action == "place" and (tc.call("button", "mine") as TouchScreenButton).action == "mine" and (tc.call("button", "cycle_block") as TouchScreenButton).action == "cycle_block"
+	p.use_mouse_aim = false
+	p.input_locked = false
+	p.facing = 1
+	p.global_position = World.cell_center(Vector2i(rx + 2, flo)) + Vector2(0, World.TILE * 0.5 - Player.SIZE.y * 0.5 - 1)
+	p.velocity = Vector2.ZERO
+	await frames(2)
+	var feet := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+	var tgt := feet + Vector2i(1, 0)
+	for c: Vector2i in [tgt, tgt + Vector2i(0, -1), feet, feet + Vector2i(0, -1)]:
+		w.remove_back_wall(c)
+	p.inventory = {"backwall_wood": 2}
+	p.selected_item = "dirt"
+	Input.action_press("cycle_block")
+	await frames(1)
+	Input.action_release("cycle_block")
+	var cyc := p.selected_item
+	p.selected_item = "backwall_wood"
+	Input.action_press("place")
+	await frames(2)
+	Input.action_release("place")
+	await frames(1)
+	var put_ok := String(w.back_walls.get(tgt, "")) == "wood" and int(p.inventory.get("backwall_wood", 0)) == 1
+	Input.action_press("mine")
+	await frames(45)
+	Input.action_release("mine")
+	await frames(1)
+	var dig_ok := not w.back_walls.has(tgt) and int(p.inventory.get("backwall_wood", 0)) == 2
+	check("touch: PUT places the selected back wall, holding DIG takes it down (item back); BLK cycles to back walls", tb_ok and put_ok and dig_ok and cyc in ["backwall_wood", "backwall_stone", "stone", "cutstone", "wood", "dirt"], "%s %s %s %s" % [tb_ok, put_ok, dig_ok, cyc])
+	# pack a torch: the item comes back
+	p.inventory = {}
+	var pk := rd.pack_up(pcs.torch_wall, p.inventory)
+	check("packing a torch / candle gives the item back (1 for 1)", pk == "" and int(p.inventory.get("torch", 0)) == 1)
+	# --- cave lighting: cooler lifted dark in frost, a static lift under sky openings, never above the surface ---
+	var sky_c := Vector2i(w.gen.spawn_cell.x, w.gen.surface[w.gen.spawn_cell.x] - 2)
+	var deep_open: float = main.sky_openness(Vector2i(rx + 3, w.gen.height - 4))
+	var fc: Color = main.CAVE_DARK_FROST
+	var nc: Color = main.CAVE_DARK
+	check("cave light: frost caves sit a cooler, lifted dark (toward Squid's (0.45, 0.45, 0.55)); open sky lifts it, buried rock doesn't", main.sky_openness(sky_c) == 1.0 and deep_open < 1.0 and fc.b > nc.b and fc.get_luminance() > nc.get_luminance() and fc.r <= 0.451 and fc.b <= 0.551 and main.CAVE_OPEN_LIFT <= 0.351, "%f %f" % [deep_open, main.sky_openness(sky_c)])
+	var lw_ok := true
+	var keep_clock: float = main.clock.clock_s
+	for t in [0.0, 300.0, 700.0, 860.0]:
+		main.clock.clock_s = t
+		var sc: Color = WorldClock.surface_color(t) * main.weather.tint()
+		var lw: Color = main.light_want()
+		if lw.r > sc.r + 0.001 or lw.g > sc.g + 0.001 or lw.b > sc.b + 0.001:
+			lw_ok = false
+	main.clock.clock_s = keep_clock
+	check("cave light never goes above the surface light (ambient brightness cap) at any hour", lw_ok)
+	# cleanup
+	for pc: RaidPiece in rd.room_pieces.duplicate():
+		rd.room_pieces.erase(pc)
+		pc.queue_free()
+	for x in range(rx - 1, rx + 9):
+		for y in range(ry, ry + 6):
+			w.remove_back_wall(Vector2i(x, y))
+	for e: Array in saved:
+		w.set_tile(e[0], int(e[1]))
+		w.edits.erase(e[0])
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	await frames(2)

@@ -38,6 +38,7 @@ func setup_with(st: WorldSettings) -> void:
 	built = {}
 	holes = {}
 	lintels = {}
+	back_walls = {}
 	for c in chunks.values():
 		_free_chunk(c)
 	chunks.clear()
@@ -108,8 +109,8 @@ func surface_y(x_cell: int) -> int:
 
 func biome_name_at(p: Vector2) -> String:
 	var x := clampi(to_cell(p).x, 0, gen.width - 1)
-	var bn: String = WorldGen.BIOME_NAMES[gen.biome_at(x)]
-	return bn + " · Frost reach" if not gen.frost.is_empty() and gen.frost[x] == 1 else bn
+	var b := gen.biome_at(x)
+	return "Frost reach" if b == WorldGen.Biome.FROST else String(WorldGen.BIOME_NAMES[b])
 
 # --- edits -----------------------------------------------------------------
 ## Arena gates / shutter columns: world-owned temporary tiles that are never written to the save diff.
@@ -125,6 +126,11 @@ var trader_homes: Dictionary = {}   # trader camp_key -> [x, y] stand cell of th
 var housing_pending: Array = []      # [[x, y]] valid rooms waiting for a trader (moves in at dawn)
 var _back_src := -1                 # cached house_back_src() (-1 = recount)
 var house_back: Dictionary = {}    # starter-house interior cell -> floor row (back wall art on the bg layer)
+## Back walls live on their own layer (like Terraria): never solid, never in the tile diff, never a raider path.
+## Player-placed: cell -> "wood" | "stone". The starter-house interior (house_back) counts as back wall too.
+var back_walls: Dictionary = {}
+const BACK_WALL_ITEMS := {"backwall_wood": "wood", "backwall_stone": "stone"}
+const BACK_MODULATE := Color(1, 1, 1)   # Squid painted back walls darker + lower contrast already (lights need to read on them)
 var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)
 
 func set_arena_tile(c: Vector2i, id: int) -> void:
@@ -172,6 +178,66 @@ func house_back_src() -> int:
 		_back_src = TilesetBuilder.SRC_STONE if st > pl else TilesetBuilder.SRC_PLANK
 	return _back_src
 
+func has_back_wall(c: Vector2i) -> bool:
+	return back_walls.has(c) or house_back.has(c)
+
+## Place a back wall ("wood" / "stone") at `c`: "" or why not. Any non-solid cell; solid cells hide it anyway.
+func place_back_wall(c: Vector2i, mat: String) -> String:
+	if c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
+		return "Out of the world"
+	if not mat in ["wood", "stone"]:
+		return "Not a back wall"
+	if has_back_wall(c):
+		return "Already has a back wall"
+	if is_solid_cell(c):
+		return "Blocked"
+	back_walls[c] = mat
+	_repaint(c)
+	return ""
+
+## Remove a player back wall: its material, or "" if there was none (the starter house's own wall stays).
+func remove_back_wall(c: Vector2i) -> String:
+	if not back_walls.has(c):
+		return ""
+	var mat := String(back_walls[c])
+	back_walls.erase(c)
+	_repaint(c)
+	return mat
+
+## Back-wall art piece name at `c` (floor row = wainscot), for the bw layer.
+func _back_piece(c: Vector2i, wood: bool) -> String:
+	if GameData.is_solid(gen.get_t(c.x, c.y + 1)):
+		return "wood_wainscot" if wood else "wainscot"
+	var b := ((c.x * 7 + c.y * 3) % 3) == 0
+	if wood:
+		return "wood_b" if b else "wood_a"
+	return "b" if b else "a"
+
+func _paint_bw(bw: TileMapLayer, c: Vector2i) -> void:
+	if back_walls.has(c):
+		var wood := String(back_walls[c]) == "wood"
+		var sid := TilesetBuilder.SRC_PLANK if wood else TilesetBuilder.SRC_STONE
+		var bk: Dictionary = TilesetBuilder.wall_info(sid).back
+		var nm := _back_piece(c, wood)
+		if bk.has(nm):
+			bw.set_cell(c, sid, bk[nm])
+			return
+	if house_back.has(c):
+		_paint_back(bw, c)
+		return
+	bw.erase_cell(c)
+
+## Natural background: earth near the surface; deeper, the cave's own cobble stone (darkened by the bg modulate), like
+## Squid's frost mock, instead of the old flat #26262d (BACKWALL_STONE). Squid's stone_32 back-wall bricks are the
+## player's stone back wall (back_walls), not natural rock.
+func _paint_bg(bg: TileMapLayer, c: Vector2i) -> void:
+	if c.y <= gen.surface[c.x]:
+		return
+	if c.y > gen.surface[c.x] + 5:
+		bg.set_cell(c, 0, TilesetBuilder.coord_for(WorldGen.STONE, c, false))
+		return
+	bg.set_cell(c, 0, TilesetBuilder.coord_for(TilesetBuilder.BACKWALL_EARTH, c, false))
+
 func _paint_back(bg: TileMapLayer, c: Vector2i) -> void:
 	var sid := house_back_src()
 	var bk: Dictionary = TilesetBuilder.wall_info(sid).back
@@ -188,20 +254,23 @@ func _house_wall_changed() -> void:
 	for c: Vector2i in house_back:
 		var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
 		if chunks.has(key):
-			_paint_back(chunks[key].bg, c)
+			_paint_bw(chunks[key].bw, c)
 
-## Back wall art at `c` on the bg layer: [source_id, atlas_coords] (tests / shots).
+## Back wall art at `c` on the back-wall layer: [source_id, atlas_coords] (tests / shots).
 func back_art(c: Vector2i) -> Array:
 	var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
 	if not chunks.has(key):
 		return [-1, Vector2i(-1, -1)]
-	var bg: TileMapLayer = chunks[key].bg
+	var bg: TileMapLayer = chunks[key].bw
 	return [bg.get_cell_source_id(c), bg.get_cell_atlas_coords(c)]
 
 func _repaint(c: Vector2i) -> void:
 	var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
 	if chunks.has(key):
 		_paint_cell(chunks[key].fg, c, gen.get_t(c.x, c.y))
+		if c.x >= 0 and c.x < gen.width and c.y >= 0 and c.y < gen.height:
+			_paint_bw(chunks[key].bw, c)
+			_paint_bg(chunks[key].bg, c)
 
 ## Break a tile and spawn its drop. Returns the dropped item id ("" if none).
 func break_tile(c: Vector2i, with_drop := true) -> String:
@@ -288,7 +357,7 @@ func update_streaming(focus: Vector2, force_all := false) -> void:
 ## collision for the rest of the frame, so after travel the OLD world's tiles could push the freshly placed player
 ## into the new world's ground (the flaky "player didn't move" smoke failures: depenetration out of old terrain).
 func _free_chunk(c: Dictionary) -> void:
-	for layer: TileMapLayer in [c.fg, c.bg]:
+	for layer: TileMapLayer in [c.fg, c.bg, c.bw]:
 		if is_instance_valid(layer):
 			layer.collision_enabled = false
 			if layer.get_parent() == self:
@@ -307,8 +376,13 @@ func _load_chunk(k: Vector2i) -> void:
 	var bg := TileMapLayer.new()
 	bg.tile_set = tileset
 	bg.collision_enabled = false
-	bg.modulate = Color(0.36, 0.33, 0.38)
+	bg.modulate = Color(0.42, 0.40, 0.48)   # cave backdrop: a touch lifted + cooler (Squid frost mock), still well under the terrain
 	bg.z_index = -5
+	var bw := TileMapLayer.new()   # back walls: their own layer between the cave background and the terrain
+	bw.tile_set = tileset
+	bw.collision_enabled = false
+	bw.modulate = BACK_MODULATE
+	bw.z_index = -4
 	var fg := TileMapLayer.new()
 	fg.tile_set = tileset
 	fg.name = "Chunk_%d_%d" % [k.x, k.y]
@@ -319,14 +393,13 @@ func _load_chunk(k: Vector2i) -> void:
 			var id := gen.tiles[y * gen.width + x]
 			if id != WorldGen.AIR or holes.has(Vector2i(x, y)) or gen.pool.has(Vector2i(x, y)) or gen.frost_props.has(Vector2i(x, y)):
 				_paint_cell(fg, Vector2i(x, y), id)
-			if house_back.has(Vector2i(x, y)):
-				_paint_back(bg, Vector2i(x, y))
-			elif y > gen.surface[x]:
-				var wall := TilesetBuilder.BACKWALL_STONE if y > gen.surface[x] + 5 else TilesetBuilder.BACKWALL_EARTH
-				bg.set_cell(Vector2i(x, y), 0, TilesetBuilder.coord_for(wall, Vector2i(x, y), false))
+			if house_back.has(Vector2i(x, y)) or back_walls.has(Vector2i(x, y)):
+				_paint_bw(bw, Vector2i(x, y))
+			_paint_bg(bg, Vector2i(x, y))
 	add_child(bg)
+	add_child(bw)
 	add_child(fg)
-	chunks[k] = {"fg": fg, "bg": bg}
+	chunks[k] = {"fg": fg, "bg": bg, "bw": bw}
 
 func _coord(c: Vector2i, id: int) -> Vector2i:
 	if id == WorldGen.TRUNK:
@@ -496,7 +569,7 @@ func repaint_loaded() -> void:
 	for c: Vector2i in house_back:
 		var bkey := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
 		if chunks.has(bkey):
-			_paint_back(chunks[bkey].bg, c)
+			_paint_bw(chunks[bkey].bw, c)
 	for k: Vector2i in chunks.keys():
 		for y in range(k.y * CHUNK, mini((k.y + 1) * CHUNK, gen.height)):
 			for x in range(k.x * CHUNK, mini((k.x + 1) * CHUNK, gen.width)):

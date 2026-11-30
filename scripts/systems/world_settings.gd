@@ -34,7 +34,10 @@ const CONTENT_PRESETS := {
 @export_range(0, 6) var trader_count := 2             # trader camps placed on the surface
 @export_range(0.0, 3.0) var enemy_spawn_rate := 1.0   # runtime only (does not change tiles)
 @export_range(0.0, 3.0) var raid_frequency := 1.0     # runtime only: house raids
-const GEN_KEYS := ["seed_value", "width", "height", "tier", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count"]
+@export_range(0, 3) var biome_density_ashwood := 2     # None / Low / Normal / High (WorldGen.DENSITY_NAMES); Normal = classic mix
+@export_range(0, 3) var biome_density_cutstone := 2
+@export_range(0, 3) var biome_density_frost := 2
+const GEN_KEYS := ["seed_value", "width", "height", "tier", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]
 
 static func make(p_seed: int, p_size := "Medium", p_content := "Classic", p_tier := Tier.SETTLED) -> WorldSettings:
 	var s := WorldSettings.new()
@@ -74,7 +77,7 @@ func stream_seed(subsystem: String) -> int:
 
 func to_dict() -> Dictionary:
 	var d := {}
-	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency"]:
+	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
 		d[k] = get(k)
 	d["gen_version"] = WorldGen.GEN_VERSION
 	return d

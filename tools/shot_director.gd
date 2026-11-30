@@ -366,6 +366,9 @@ func _physics_process(_d: float) -> void:
 				main.world.set_tile(Vector2i(rx + 5, sy - 2), WorldGen.AIR)
 				var dw: String = main.raids.place_room_piece("plank_door", Vector2i(rx + 5, sy - 1))
 				var lw: String = main.raids.place_room_piece("wall_lantern", Vector2i(rx + 4, sy - 3))
+				for x in range(rx, rx + 5):   # full back-wall coverage (Chaz): wood boards
+					for y in range(sy - 3, sy):
+						main.world.place_back_wall(Vector2i(x, y), "wood")
 				print("[shot] room: door '%s' light '%s' / " % [dw, lw], Housing.query(main.world, Vector2i(rx + 2, sy - 1)), " / ", main.housing_dawn())
 				p.global_position = World.cell_center(Vector2i(rx + 3, sy - 1)) + Vector2(0, 14)
 				p.facing = -1
@@ -376,6 +379,48 @@ func _physics_process(_d: float) -> void:
 			if frame == 30:
 				print("[shot] inspect: ", main.inspect_room())
 			if frame == 60:
+				_save()
+		"torch_room":   # Squid's lights mock: stone + wood back walls, wall torch, candle, ground torch, chest, door; night
+			var g3: WorldGen = main.world.gen
+			var rx: int = g3.spawn_cell.x + 6
+			var sy: int = main.world.surface_y(rx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var w: World = main.world
+				for x in range(rx - 3, rx + 15):
+					w.set_tile(Vector2i(x, sy), WorldGen.CUTSTONE)
+					for dy in range(1, 10):
+						w.set_tile(Vector2i(x, sy - dy), WorldGen.AIR)
+				for x in range(rx - 1, rx + 13):   # 12 x 5 interior, cut stone walls
+					for y in range(sy - 6, sy):
+						if x == rx - 1 or x == rx + 12 or y == sy - 6:
+							w.set_tile(Vector2i(x, y), WorldGen.CUTSTONE)
+							w.built[Vector2i(x, y)] = true
+				w.set_tile(Vector2i(rx + 12, sy - 1), WorldGen.AIR)
+				w.set_tile(Vector2i(rx + 12, sy - 2), WorldGen.AIR)
+				for x in range(rx, rx + 12):
+					for y in range(sy - 5, sy):
+						w.place_back_wall(Vector2i(x, y), "stone" if x < rx + 5 else "wood")
+				var rd: RaidDirector = main.raids
+				var msgs := [rd.place_room_piece("stone_door", Vector2i(rx + 12, sy - 1)),
+					rd.place_light("torch", Vector2i(rx + 2, sy - 3)),        # on the stone back wall
+					rd.place_light("candle", Vector2i(rx + 4, sy - 1)),       # on the floor
+					rd.place_light("torch", Vector2i(rx + 8, sy - 1)),        # a tall ground torch
+					rd.place_room_piece("chest", Vector2i(rx + 10, sy - 1))]
+				print("[shot] torch room: ", msgs, " / ", Housing.query(w, Vector2i(rx + 6, sy - 1)))
+				p.global_position = World.cell_center(Vector2i(rx + 6, sy - 1)) + Vector2(0, 14)
+				p.facing = 1
+				w.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 860.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 30:
+				print("[shot] inspect: ", main.inspect_room())
+			if frame == 70:
 				_save()
 		"forest":   # Squid's 32 px batch: trunks (base / mid / crown / snag), leaves, ash soil under the grass, ice
 			if frame == 5:
@@ -449,7 +494,11 @@ func _physics_process(_d: float) -> void:
 							target = c
 					if target.x >= 0:
 						p.global_position = World.cell_center(Vector2i(target.x, target.y - 1)) + Vector2(0, -6)
-						main.light_tint.color = Color(0.42, 0.42, 0.5)
+						for dx in [-3, -4, -5, 3, 4, 5, -2, 2]:   # a player's torch on the cave floor by the pool (steady light)
+							var tc := Vector2i(target.x + dx, target.y - 1)
+							if not g2.pool.has(tc) and main.raids.place_light("torch", tc) == "":
+								print("[shot] torch at ", tc)
+								break
 				else:
 					var bestx := -1
 					var bn := 0
@@ -469,7 +518,9 @@ func _physics_process(_d: float) -> void:
 				main.camera.snap_to_target()
 				main.clock.clock_s = 300.0
 				main.clock.set_physics_process(false)
-				print("[shot] frost target ", target, " player ", World.to_cell(p.global_position))
+				main.cave_open = main.sky_openness(World.to_cell(p.global_position))
+				main.light_tint.color = main.light_want()   # the game's own cave light (frost floor + opening lift), no lerp-in
+				print("[shot] frost target ", target, " player ", World.to_cell(p.global_position), " tint ", main.light_tint.color)
 			if frame == 70:
 				_save()
 		"cave":

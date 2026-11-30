@@ -23,7 +23,19 @@ static func cost_text(r: Dictionary) -> String:
 	var parts: Array = []
 	for k: String in (r.get("craft", {}) as Dictionary).keys():
 		parts.append("%d %s" % [int(r.craft[k]), k])
-	return ", ".join(parts)
+	var y := yield_of(String(r.get("id", "")))
+	return ", ".join(parts) + (" → %d" % y if y > 1 else "")
+
+## Items one craft makes (torch 3, back walls 4; default 1).
+static func yield_of(id: String) -> int:
+	return maxi(int(recipe(id).get("yield", 1)), 1)
+
+## Hand recipes need no bench (C / pause "Craft"): torch, wood back wall.
+static func is_hand(id: String) -> bool:
+	return bool(recipe(id).get("hand", false))
+
+static func hand_recipes() -> Array:
+	return recipes().filter(func(r: Dictionary) -> bool: return bool(r.get("hand", false)))
 
 ## "" if craftable `qty` times, else why not.
 static func why_not(main: Node, id: String, qty := 1) -> String:
@@ -57,7 +69,7 @@ static func craft(main: Node, id: String, qty := 1) -> String:
 	if r.has("unlocks"):
 		Unlocks.grant_card(main, String(r.unlocks))
 	else:
-		main.player.add_item(id, qty)
+		main.player.add_item(id, qty * yield_of(id))
 	if Sfx.play("craft_succeed") < 0:
 		Sfx.play("ui_click")   # Beans' craft_succeed pending
 	return ""

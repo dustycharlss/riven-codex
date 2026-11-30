@@ -531,6 +531,24 @@ func _handle_building(delta: float) -> void:
 		mine_cell = target
 		mine_t = 0.0
 	var ok := target.x >= 0 and world.get_tile(target) != WorldGen.AIR
+	if not ok:
+		var bwt := back_wall_target()   # nothing solid to dig: the pick takes down a back wall (touch DIG too)
+		if bwt.x >= 0:
+			if bwt != back_cell:
+				back_cell = bwt
+				back_t = 0.0
+			world.set_highlight(bwt, true, back_t)
+			if mining:
+				back_t += delta / BACK_WALL_HARDNESS
+				if back_t >= 1.0:
+					mine_back_wall(bwt)
+					back_t = 0.0
+			else:
+				back_t = 0.0
+			if _pressed("place"):
+				try_place(place_target())
+			return
+	back_t = 0.0
 	if mining and ok:
 		var hard := float(GameData.block(world.get_tile(target)).get("hardness", 0.5))
 		if hard < 0.0:
@@ -592,7 +610,52 @@ func place_target() -> Vector2i:
 		return feet + Vector2i(0, -3)
 	return feet + d
 
+const BACK_WALL_HARDNESS := 0.35
+var back_cell := Vector2i(-1, -1)
+var back_t := 0.0
+
+## A player back wall to take down: the mouse cell (PC), else the aimed cell, the chest cell, then the feet cell.
+func back_wall_target() -> Vector2i:
+	if use_mouse_aim:
+		var mc := _mouse_cell()
+		return mc if mc.x >= 0 and world.back_walls.has(mc) and not world.is_solid_cell(mc) else Vector2i(-1, -1)
+	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
+	var chest := World.to_cell(global_position + Vector2(0, -SIZE.y * 0.25))
+	var d := _aim_dir()
+	for c: Vector2i in [chest + d, feet + d, chest, feet]:
+		if world.back_walls.has(c) and not world.is_solid_cell(c):
+			return c
+	return Vector2i(-1, -1)
+
+## Take down a player back wall: the item comes back (1 back wall, no loss).
+func mine_back_wall(c: Vector2i) -> bool:
+	var mat := world.remove_back_wall(c)
+	if mat == "":
+		return false
+	add_item("backwall_" + mat, 1)
+	Sfx.play("pickaxe_stone" if mat == "stone" else "pickaxe_dirt")
+	return true
+
+## Place the selected back wall: the aimed cell, else the cells the player stands in (walls go behind you).
+func place_back_wall(c: Vector2i) -> bool:
+	var mat := String(World.BACK_WALL_ITEMS.get(selected_item, ""))
+	if mat == "" or int(inventory.get(selected_item, 0)) <= 0:
+		return false
+	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
+	var chest := World.to_cell(global_position + Vector2(0, -SIZE.y * 0.25))
+	var cands: Array = [c] if use_mouse_aim else [c, chest, feet]
+	for cc: Vector2i in cands:
+		if cc.x >= 0 and world.place_back_wall(cc, mat) == "":
+			inventory[selected_item] = int(inventory[selected_item]) - 1
+			if int(inventory[selected_item]) <= 0:
+				inventory.erase(selected_item)
+			stats.blocks_placed += 1
+			return true
+	return false
+
 func try_place(c: Vector2i) -> bool:
+	if World.BACK_WALL_ITEMS.has(selected_item):
+		return place_back_wall(c)
 	if c.x < 0 or world.get_tile(c) != WorldGen.AIR:
 		return false
 	var tile_id: int = int(GameData.placeable.get(selected_item, -1))
@@ -609,7 +672,7 @@ func try_place(c: Vector2i) -> bool:
 	return true
 
 func cycle_item() -> void:
-	var keys: Array = GameData.placeable.keys()
+	var keys: Array = GameData.placeable.keys() + World.BACK_WALL_ITEMS.keys()
 	var i := keys.find(selected_item)
 	for step in range(1, keys.size() + 1):
 		var k: String = keys[(i + step) % keys.size()]

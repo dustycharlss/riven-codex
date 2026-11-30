@@ -170,6 +170,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"clock_s": w.clock_s,                     # day / night clock (SLICE_GAPS §3)
 		"shop": w.shop_state,
 		"housing_pending": w.housing_pending.duplicate(true),
+		"back_walls": w.back_walls.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.back_walls[c])]),   # own layer
 		"built": w.built.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),   # player-placed cells (raid sealed-path rule)                     # Peddler shelves (SLICE_GAPS §7)
 		"checksum_after": w.gen.checksum(),
 	}
@@ -270,6 +271,8 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	w.built = {}
 	for bc: Array in d.get("built", []):
 		w.built[Vector2i(int(bc[0]), int(bc[1]))] = true
+	for bwc: Array in d.get("back_walls", []):
+		w.back_walls[Vector2i(int(bwc[0]), int(bwc[1]))] = String(bwc[2])
 	for hc: Array in d.get("holes", []):
 		w.holes[Vector2i(int(hc[0]), int(hc[1]))] = {"mat": String(hc[2]), "role": String(hc[3])}
 	for lc: Array in d.get("lintels", []):

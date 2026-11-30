@@ -77,7 +77,7 @@ var hold_t := -1.0                  # interact held on a piece (0.8 s = pack up)
 var hold_piece: RaidPiece = null
 var hold_done := false
 var selected_kit := ""
-const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "wall_lantern", "banner", "potted_fern"]
+const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "wall_lantern", "banner", "potted_fern", "torch", "candle"]
 
 # ---------------------------------------------------------------- pure rules (unit-tested)
 static func _rules() -> Dictionary:
@@ -997,6 +997,40 @@ func place_room_piece(kind: String, cell: Vector2i) -> String:
 	room_pieces.append(pc2)
 	return ""
 
+## Which piece a torch item becomes at `cell`: on a floor (solid below, 2 air tall) a standing ground torch; up on a
+## back wall or beside a wall a wall torch; "" if neither fits. (One "torch" item, Squid's two looks.)
+func torch_variant(cell: Vector2i) -> String:
+	var floor_ok := world.is_solid_cell(cell + Vector2i(0, 1)) and not world.is_solid_cell(cell) and not world.is_solid_cell(cell + Vector2i(0, -1))
+	if floor_ok:
+		return "torch_ground"
+	if not world.is_solid_cell(cell) and (world.has_back_wall(cell) or world.is_solid_cell(cell + Vector2i(1, 0)) or world.is_solid_cell(cell + Vector2i(-1, 0))):
+		return "torch_wall"
+	return ""
+
+## A candle sits on a floor or on a furniture top (bed / bench / chest).
+func candle_ok(cell: Vector2i) -> bool:
+	if world.is_solid_cell(cell + Vector2i(0, 1)):
+		return true
+	var below := World.cell_center(cell + Vector2i(0, 1))
+	for pc: RaidPiece in all_pieces():
+		if not pc.removed and pc.kind in ["bed", "crafting_bench", "chest"] and pc.rect().has_point(below):
+			return true
+	return false
+
+## Torch / candle from the pack (any location; not taken here). "" or why not.
+func place_light(item: String, cell: Vector2i) -> String:
+	var k := item
+	if item == "torch":
+		k = torch_variant(cell)
+		if k == "":
+			return "Needs a floor, a wall or a back wall"
+	elif item == "candle" and not candle_ok(cell):
+		return "Needs a floor or a table top"
+	return place_room_piece(k, cell)
+
+## The pack item a placed light gives back when packed (1 for 1; the torch's 3-for-1 craft is not undone).
+const LIGHT_ITEM := {"torch_wall": "torch", "torch_ground": "torch", "candle": "candle"}
+
 ## Place a kit from the pack at `cell` (G). Walls / windows look for a house wall cell near `cell`.
 func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if int(inv.get(kind, 0)) <= 0:
@@ -1013,7 +1047,11 @@ func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 			var why_r := place_room_piece(kind, cell)
 			if why_r != "":
 				return why_r
-		"wall_lantern", "torch", "candle" when not on_lot(cell):
+		"torch", "candle":   # anywhere (lot or a trader room), steady light (Lights)
+			var why_t := place_light(kind, cell)
+			if why_t != "":
+				return why_t
+		"wall_lantern" when not on_lot(cell):
 			var why_l := place_room_piece(kind, cell)
 			if why_l != "":
 				return why_l
@@ -1086,7 +1124,10 @@ func _wall_cell_near(cell: Vector2i, plank_only: bool) -> Vector2i:
 
 ## The cell G places into: one step in front of the player's feet (38 px ahead).
 func kit_target_cell(p: Player) -> Vector2i:
-	return World.to_cell(p.global_position + Vector2(p.facing * 38.0, Player.SIZE.y * 0.5 - 2))
+	var c := World.to_cell(p.global_position + Vector2(p.facing * 38.0, Player.SIZE.y * 0.5 - 2))
+	if Input.is_action_pressed("move_up") and selected_kit in ["torch", "wall_lantern"]:
+		c.y -= 1   # aim up: a wall torch / lantern at head height
+	return c
 
 ## Placement ghost for the selected kit: Squid's ghost atlas, ok / blocked. Empty when nothing to place.
 func ghost_for(p: Player) -> Dictionary:
@@ -1170,7 +1211,7 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 		"chest":
 			if not pc.items.is_empty():
 				return "Empty the chest first"
-	var refund := pc.refund()
+	var refund := pc.refund() if not LIGHT_ITEM.has(pc.kind) else {String(LIGHT_ITEM[pc.kind]): 1}
 	for k: String in refund.keys():
 		inv[k] = int(inv.get(k, 0)) + int(refund[k])
 	if pc == door or pc == chest:

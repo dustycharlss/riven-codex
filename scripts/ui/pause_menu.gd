@@ -121,6 +121,7 @@ func show_page(p: String) -> void:
 			_btn("spellbook", "Spellbook (B)", open_spellbook)
 			_btn("comfort", "Comfort", func(): show_page("comfort"))
 			_btn("travel", "Travel", func(): show_page("travel"))
+			_btn("craft", "Craft (C): torches, wood back walls", open_craft)
 			_btn("room", "Check room for a trader", check_room)
 			_btn("save", "Save (F5)", func():
 				main.save_all()
@@ -132,6 +133,7 @@ func show_page(p: String) -> void:
 			_slider("camera_shake", "Camera shake", "camera_shake")
 			_toggle("screen_flash", "Screen flash", "screen_flash")
 			_toggle("weather_visuals", "Weather visuals", "weather_visuals")
+			_toggle("light_flicker", "Flame flicker", "light_flicker")
 			_toggle("touch", "Touch controls", "show_touch_controls")
 			_btn("back", "Back", func(): show_page("main"))
 		"travel":
@@ -172,6 +174,12 @@ func set_comfort(key: String, v: Variant) -> void:
 func open_spellbook() -> void:
 	close_menu()
 	var why: String = main.spellbook.open_book()
+	if why != "":
+		main.spawn_float(why, Color("#ffd8a8"), main.player.global_position + Vector2(0, -30))
+
+func open_craft() -> void:
+	close_menu()
+	var why: String = main.open_hand_craft()
 	if why != "":
 		main.spawn_float(why, Color("#ffd8a8"), main.player.global_position + Vector2(0, -30))
 

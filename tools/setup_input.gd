@@ -49,7 +49,8 @@ func _init() -> void:
 		"toggle_touch": [_key(KEY_F3)],
 		"pause": [_key(KEY_ESCAPE), _joy(JOY_BUTTON_START)],
 		"spellbook": [_key(KEY_B)],
-		"inspect_room": [_key(KEY_I)],   # Chaz asked for Q, but Q is block cycle: I until he moves one
+		"inspect_room": [_key(KEY_I)],   # Chaz: keep I (Q is block cycle)
+		"hand_craft": [_key(KEY_C)],     # torches + wood back walls without a bench (Chaz)
 	}
 	for action in map.keys():
 		for ev in map[action]:

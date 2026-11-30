@@ -14,8 +14,9 @@ var text_scale: float = 1.0           # 0.85 | 1.0 | 1.25 | 1.5 (menus)
 var reduce_motion: bool = false       # creator preview: no auto-turn; outline pulse steady; weather motes off
 var weather_visuals: bool = true      # Relentless weather sheets / motes (F6). Colour lerp stays either way.
 var bloom: float = 0.0                # 0..1 glow slider (comfort menu); default OFF — the user is motion-sick
+var light_flicker: bool = false       # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
 var cfg_path := "user://settings.cfg"
-const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom"]
+const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \

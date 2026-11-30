@@ -9,7 +9,11 @@ signal broke(piece: RaidPiece)
 
 var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
-const FURNITURE := ["bed", "crafting_bench", "window", "wall_lantern", "banner", "potted_fern", "chest"]
+const FURNITURE := ["bed", "crafting_bench", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
+## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
+## only runs behind Settings.light_flicker (comfort, default off). The light itself never changes.
+const FLAME_KINDS := ["torch_wall", "torch_ground", "candle"]
+const FLAME_FRAME_S := 0.7
 var removed := false                 # packed door / chest slot: invisible, passable, keeps its place for a new kit
 var room := false                    # a trader-room door / light placed off the lot (saved with "room": true)
 var core := false                    # the house-core chest raiders loot
@@ -47,7 +51,7 @@ static func size_for(k: String) -> Vector2i:
 	elif k == "chest":
 		sz = Vector2i(1, 1)
 	elif k in FURNITURE or k.ends_with("_wall"):
-		sz = Vector2i(1, 2) if k == "banner" else Vector2i(1, 1)
+		sz = Vector2i(1, 2) if k in ["banner", "torch_ground"] else Vector2i(1, 1)
 	return sz
 
 func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
@@ -70,7 +74,27 @@ func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
 	z_index = 2
 	add_to_group("raid_pieces")
 	_update_collision()
+	var lt := Lights.make(kind)
+	if lt:
+		add_child(lt)
+		lt.position += Vector2(World.TILE * 0.5, -World.TILE * 0.5)   # Squid's offsets are from the painted (foot) cell centre
+		var m := CanvasItemMaterial.new()
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED   # the flame is not lit by its own light
+		material = m
+	set_process(kind in FLAME_KINDS)
 	return self
+
+## Flame frame: 0 always, unless the comfort flicker toggle is on (then the calm 0.7 s lean).
+func flame_frame() -> int:
+	if not Settings.light_flicker or not kind in FLAME_KINDS:
+		return 0
+	return int(anim_t / FLAME_FRAME_S) % 2
+
+func _process(delta: float) -> void:
+	var f := flame_frame()
+	anim_t += delta
+	if flame_frame() != f:
+		queue_redraw()
 
 func state_name() -> String:
 	if kind == "chest":
@@ -265,6 +289,9 @@ const ART := {
 	"chest": {"closed": ["house", 3, 2], "open": ["house", 4, 2]},
 	"window": {"intact": ["house", 1, 2], "damaged": ["house", 1, 2], "broken": ["house", 2, 2]},
 	"wall_lantern": {"intact": ["house", 5, 2]},
+	"torch_wall": {"intact": ["house", 4, 9]},
+	"torch_ground": {"intact": ["house", 6, 9]},
+	"candle": {"intact": ["house", 0, 10]},
 	"potted_fern": {"intact": ["house", 6, 2]},
 	"banner": {"intact": ["house", 4, 3]},
 	"bed": {"intact": ["house", 5, 3]},
@@ -316,7 +343,7 @@ func art_region() -> Array:
 	if t == null:
 		return []
 	var T := World.TILE
-	return [t, Rect2(int(a[1]) * T, int(a[2]) * T, size_tiles.x * T, size_tiles.y * T)]
+	return [t, Rect2((int(a[1]) + flame_frame()) * T, int(a[2]) * T, size_tiles.x * T, size_tiles.y * T)]
 
 func _draw() -> void:
 	if removed:

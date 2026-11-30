@@ -9,8 +9,13 @@ const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px)
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
 const K := 2
 enum { AIR, DIRT, ASH_GRASS, STONE, CUTSTONE, TRUNK, LEAVES, EMBER_ORE, BEDROCK, ICE, PLANK, ASH_SOIL }
-enum Biome { ASHWOOD, CUTSTONE }
-const BIOME_NAMES := ["Ashwood", "Cutstone"]
+enum Biome { ASHWOOD, CUTSTONE, FROST }
+const BIOME_NAMES := ["Ashwood", "Cutstone", "Frost"]
+## Per-biome density (World Creation): None / Low / Normal / High. Normal (2) reproduces the classic mix exactly:
+## Ashwood / Cutstone scale their band widths after the same rng draws; Frost scales the reach count and width.
+const DENSITY_NAMES := ["None", "Low", "Normal", "High"]
+const BAND_DENSITY := [0.0, 0.55, 1.0, 1.7]
+const FROST_WIDTH := [0.0, 0.6, 1.0, 1.5]
 
 var seed_value: int = 0
 var width: int = 0
@@ -101,11 +106,19 @@ func _place_biomes(rng: RandomNumberGenerator) -> void:
 	var current := rng.randi_range(0, 1)
 	var x := 0
 	# spawn valley sits in the middle; make sure a band starts near it
+	var dens := [settings.biome_density_ashwood, settings.biome_density_cutstone]
+	if dens[0] == 0 and dens[1] == 0:
+		dens = [2, 2]   # both None: nothing to fall back to, keep the classic mix
 	while x < width:
 		var band := int(rng.randi_range(70, 115) * settings.biome_size * (width / 500.0 if width < 500 else 1.0))
 		band = maxi(band, 30)
+		var b := current
+		if int(dens[current]) == 0:
+			b = 1 - current   # None: the other biome takes the band
+		elif int(dens[current]) != 2:
+			band = maxi(int(band * float(BAND_DENSITY[int(dens[current])])), 12)
 		for i in range(x, mini(x + band, width)):
-			biome[i] = current
+			biome[i] = b
 		x += band
 		current = 1 - current
 
@@ -454,9 +467,14 @@ func _place_ice(rng: RandomNumberGenerator) -> void:
 	pool.clear()
 	pool_join.clear()
 	frost_props.clear()
-	var reaches := 2 if width >= 700 else 1
+	var fd := clampi(settings.biome_density_frost, 0, 3)
+	var reaches := (2 if width >= 700 else 1) + (1 if fd == 3 else 0)
+	if fd == 0:
+		reaches = 0
 	for i in reaches:
 		var bw := maxi(int(rng.randi_range(40, 70) * settings.biome_size * (width / 500.0 if width < 500 else 1.0)), 20)
+		if fd != 2:
+			bw = maxi(int(bw * float(FROST_WIDTH[fd])), 12)
 		var best_a := -1
 		var best_n := -1
 		for tries in 30:   # of 30 seeded spots, the one with the most Ashwood ground (snow sits on grass / dirt)
@@ -476,6 +494,9 @@ func _place_ice(rng: RandomNumberGenerator) -> void:
 			for x in range(best_a, mini(best_a + bw, width)):
 				frost[x] = 1
 			(ice_report.reaches as Array).append([best_a, mini(best_a + bw, width) - 1])
+	for x in width:
+		if frost[x] == 1:
+			biome[x] = Biome.FROST   # Frost is a real biome in the table (HUD, spawns, ambience); terrain stays as generated
 	var patch := _noise(_sseed("ice_patch"), 0.11, 2)
 	for x in width:
 		if frost[x] == 0 or ice_clear(x):

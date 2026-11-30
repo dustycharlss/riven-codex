@@ -7,10 +7,27 @@ func _ready() -> void:
 	super._ready()
 	set_tabs(["defence", "house", "page"], 96)
 
+var hand_only := false   # C / pause "Craft": only the no-bench recipes (torch, wood back wall)
+
 func open_bench() -> void:
+	hand_only = false
 	_title.text = "Bench"
 	tab = "defence"
+	for b in _tab_btns.values():
+		b.visible = true
 	open_panel()
+
+## Hand crafting (Chaz): the recipes that need no bench, same panel, no tabs.
+func open_hand() -> String:
+	if main.raids and main.raids.state == "active":
+		return "Not during a raid"
+	hand_only = true
+	_title.text = "Craft (no bench)"
+	tab = "house"
+	for b in _tab_btns.values():
+		b.visible = false
+	open_panel()
+	return ""
 
 func header() -> String:
 	var inv: Dictionary = main.player.inventory
@@ -19,7 +36,7 @@ func header() -> String:
 func rows() -> Array:
 	var out: Array = []
 	for r: Dictionary in Bench.recipes():
-		if String(r.tab) != tab:
+		if (hand_only and not bool(r.get("hand", false))) or (not hand_only and String(r.tab) != tab):
 			continue
 		var why := Bench.why_not(main, String(r.id))
 		var have := int(main.player.inventory.get(String(r.id), 0))
@@ -37,4 +54,9 @@ func _max_qty(id: String) -> int:
 
 func do_confirm(_t: String, id: String, q: int) -> String:
 	var e := Bench.craft(main, id, q)
-	return e if e != "" else "Crafted %s x%d — place it with G (H cycles)." % [Bench.name_of(id), q if not Bench.recipe(id).has("unlocks") else 1]
+	if e != "":
+		return e
+	var n := q * Bench.yield_of(id) if not Bench.recipe(id).has("unlocks") else 1
+	if World.BACK_WALL_ITEMS.has(id):
+		return "Crafted %s x%d — select it with Q, place with R (PUT)." % [Bench.name_of(id), n]
+	return "Crafted %s x%d — place it with G (H cycles)." % [Bench.name_of(id), n]
