@@ -1,0 +1,16 @@
+{
+  "_doc": "Our creator options (placeholder). Chaz's docs/design/creator_options.proposed.json supersedes this once it lands. Palette entries are base colours; ramps are derived (dark/outline, shade, base, highlight).",
+  "layers": {
+    "body": ["Lean", "Broad"],
+    "outfit": ["Wayfarer Coat", "Plated Vest", "Ashen Robe"],
+    "hair": ["Crop", "Long Tail", "Spikes", "Shaved"],
+    "accent": ["Scarf", "Cape", "None"]
+  },
+  "palettes": {
+    "skin": ["#f1d2b4", "#d9a77f", "#b77b55", "#8d5a3b", "#5e3a27", "#c8c3d8"],
+    "hair_color": ["#2b2420", "#6b3d24", "#c9a35b", "#e8e2d6", "#9e2f2f", "#3f5f9e", "#4f8a5a", "#7b4fa3"],
+    "outfit_color": ["#3b4a7a", "#5c3a2e", "#3e5a44", "#6b6b73", "#7a2f3a", "#2f2f38", "#8a6d3b", "#4a3b6b"],
+    "accent_color": ["#e8642c", "#8fd3ff", "#ffd27a", "#b9f2c8", "#d65db1", "#ffffff"],
+    "eye_color": ["#1a1a22", "#3d6bd9", "#3fa35a", "#c25a1d", "#e0c040"]
+  }
+}

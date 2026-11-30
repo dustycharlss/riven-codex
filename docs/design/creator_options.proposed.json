@@ -1,0 +1,2417 @@
+{
+  "$comment": "Proposal only. Supersedes res://data/character_options.json once accepted (that file already defers to this one). Origin ids match data/origins.json. See docs/design/CHARACTER_CREATOR.md.",
+  "schema": 1,
+  "frame": {
+    "width": 64,
+    "height": 64,
+    "pivot": {
+      "x": 32,
+      "y": 56
+    },
+    "facing": "right"
+  },
+  "animations": {
+    "idle": {
+      "frames": 6,
+      "duration": 0.8,
+      "loop": true,
+      "strip": "384x64"
+    },
+    "turn": {
+      "frames": 6,
+      "duration": 1.8,
+      "loop": false,
+      "strip": "384x64"
+    },
+    "run": {
+      "frames": 8,
+      "duration": 0.56,
+      "loop": true,
+      "strip": "512x64"
+    },
+    "jump": {
+      "frames": 6,
+      "duration": 0.0,
+      "loop": false,
+      "strip": "384x64",
+      "note": "held by code from vertical velocity"
+    },
+    "dodge": {
+      "frames": 4,
+      "duration": 0.22,
+      "loop": false,
+      "strip": "256x64"
+    },
+    "parry": {
+      "frames": 4,
+      "duration": 0.13,
+      "loop": false,
+      "strip": "256x64",
+      "hold_last": true
+    },
+    "light_attack": {
+      "frames": 6,
+      "duration": 0.29,
+      "loop": false,
+      "strip": "384x64"
+    },
+    "cast": {
+      "frames": 6,
+      "duration": 0.45,
+      "loop": false,
+      "strip": "384x64"
+    }
+  },
+  "locked_colours": {
+    "outline": "#0B090C",
+    "crease": "#16141A",
+    "eye_white": "#F4F0E8",
+    "gleam": "#F4F0E8"
+  },
+  "source_palettes": {
+    "skin": [
+      "#00000000",
+      "#3A2A22",
+      "#5C4030",
+      "#7A5640",
+      "#A07450",
+      "#C49870",
+      "#D4B08C",
+      "#E8D0B0",
+      "#F4E8D8",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ],
+    "hair": [
+      "#00000000",
+      "#1A1420",
+      "#2C2438",
+      "#3E3450",
+      "#58506C",
+      "#78708C",
+      "#A098B0",
+      "#C8C0D4",
+      "#E8E4F0",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ],
+    "iris": [
+      "#00000000",
+      "#1A1420",
+      "#2C2438",
+      "#3E3450",
+      "#58506C",
+      "#78708C",
+      "#A098B0",
+      "#C8C0D4",
+      "#E8E4F0",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ],
+    "cloth": [
+      "#00000000",
+      "#1A1420",
+      "#2C2438",
+      "#3E3450",
+      "#58506C",
+      "#78708C",
+      "#A098B0",
+      "#C8C0D4",
+      "#E8E4F0",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ],
+    "boots": [
+      "#00000000",
+      "#1A1420",
+      "#2C2438",
+      "#3E3450",
+      "#58506C",
+      "#78708C",
+      "#A098B0",
+      "#C8C0D4",
+      "#E8E4F0",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ],
+    "cape": [
+      "#00000000",
+      "#1A1420",
+      "#2C2438",
+      "#3E3450",
+      "#58506C",
+      "#78708C",
+      "#A098B0",
+      "#C8C0D4",
+      "#E8E4F0",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ],
+    "accent": [
+      "#00000000",
+      "#1A1420",
+      "#2C2438",
+      "#3E3450",
+      "#58506C",
+      "#78708C",
+      "#A098B0",
+      "#C8C0D4",
+      "#E8E4F0",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000",
+      "#00000000"
+    ]
+  },
+  "palette_groups": {
+    "skin": {
+      "source": "skin",
+      "swatches": {
+        "ivory": {
+          "label": "Ivory",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#6B5348",
+            "#8A6C5C",
+            "#A88874",
+            "#C4A894",
+            "#D8C0A8",
+            "#E6D4C0",
+            "#F0E4D4",
+            "#F7F0E6"
+          ],
+          "stops4": [
+            "#6B5348",
+            "#A88874",
+            "#D8C0A8",
+            "#F7F0E6"
+          ]
+        },
+        "sand": {
+          "label": "Sand",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#5A3F30",
+            "#7A5640",
+            "#9A7054",
+            "#B88A68",
+            "#CFA67C",
+            "#DCBA94",
+            "#E8CEAC",
+            "#F2E0C4"
+          ],
+          "stops4": [
+            "#5A3F30",
+            "#9A7054",
+            "#CFA67C",
+            "#F2E0C4"
+          ]
+        },
+        "warm_beige": {
+          "label": "Warm beige",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#4A3024",
+            "#6A4430",
+            "#8A5C40",
+            "#A87454",
+            "#C0906C",
+            "#D4A880",
+            "#E0BC98",
+            "#ECD0B0"
+          ],
+          "stops4": [
+            "#4A3024",
+            "#8A5C40",
+            "#C0906C",
+            "#ECD0B0"
+          ]
+        },
+        "golden": {
+          "label": "Golden",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#3E2A18",
+            "#5C3E24",
+            "#7C542C",
+            "#9C6C38",
+            "#B88448",
+            "#C89C5C",
+            "#D8B474",
+            "#E4C890"
+          ],
+          "stops4": [
+            "#3E2A18",
+            "#7C542C",
+            "#B88448",
+            "#E4C890"
+          ]
+        },
+        "tan": {
+          "label": "Tan",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#3A2418",
+            "#583828",
+            "#784C34",
+            "#966440",
+            "#B07C50",
+            "#C49464",
+            "#D4AA7C",
+            "#E0BE94"
+          ],
+          "stops4": [
+            "#3A2418",
+            "#784C34",
+            "#B07C50",
+            "#E0BE94"
+          ]
+        },
+        "amber": {
+          "label": "Amber",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#2E1C12",
+            "#4A2E1C",
+            "#684028",
+            "#865430",
+            "#A06C3C",
+            "#B48450",
+            "#C49C64",
+            "#D4B47C"
+          ],
+          "stops4": [
+            "#2E1C12",
+            "#684028",
+            "#A06C3C",
+            "#D4B47C"
+          ]
+        },
+        "bronze": {
+          "label": "Bronze",
+          "pattern": "check",
+          "cvd_safe": true,
+          "ramp": [
+            "#2A1810",
+            "#44281C",
+            "#5E3A28",
+            "#785030",
+            "#92683C",
+            "#A87C4C",
+            "#B89060",
+            "#C8A474"
+          ],
+          "stops4": [
+            "#2A1810",
+            "#5E3A28",
+            "#92683C",
+            "#C8A474"
+          ]
+        },
+        "umber": {
+          "label": "Umber",
+          "pattern": "hatch",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C100C",
+            "#302018",
+            "#4A3024",
+            "#644030",
+            "#7A5440",
+            "#8E6850",
+            "#A07C64",
+            "#B09078"
+          ],
+          "stops4": [
+            "#1C100C",
+            "#4A3024",
+            "#7A5440",
+            "#B09078"
+          ]
+        },
+        "espresso": {
+          "label": "Espresso",
+          "pattern": "cross",
+          "cvd_safe": true,
+          "ramp": [
+            "#140C0A",
+            "#241814",
+            "#38241C",
+            "#4C3428",
+            "#624438",
+            "#785848",
+            "#8C6C5C",
+            "#A08070"
+          ],
+          "stops4": [
+            "#140C0A",
+            "#38241C",
+            "#624438",
+            "#A08070"
+          ]
+        },
+        "deep_mahogany": {
+          "label": "Deep mahogany",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#100808",
+            "#1C1010",
+            "#301818",
+            "#442424",
+            "#5A3030",
+            "#704040",
+            "#865454",
+            "#9C6C6C"
+          ],
+          "stops4": [
+            "#100808",
+            "#301818",
+            "#5A3030",
+            "#9C6C6C"
+          ]
+        },
+        "cool_olive": {
+          "label": "Cool olive",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#2A2418",
+            "#403828",
+            "#584C38",
+            "#706448",
+            "#887C5C",
+            "#9C9070",
+            "#B0A484",
+            "#C4B89C"
+          ],
+          "stops4": [
+            "#2A2418",
+            "#584C38",
+            "#887C5C",
+            "#C4B89C"
+          ]
+        },
+        "cool_rose": {
+          "label": "Cool rose",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#4A3034",
+            "#6A4850",
+            "#8A686C",
+            "#A88888",
+            "#C0A4A4",
+            "#D4BCBC",
+            "#E4D4D4",
+            "#F0E8E8"
+          ],
+          "stops4": [
+            "#4A3034",
+            "#8A686C",
+            "#C0A4A4",
+            "#F0E8E8"
+          ]
+        }
+      }
+    },
+    "hair": {
+      "source": "hair",
+      "swatches": {
+        "ink": {
+          "label": "Ink",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#08060C",
+            "#12101A",
+            "#1C1A28",
+            "#2A2838",
+            "#3A384C",
+            "#504C64",
+            "#68647C",
+            "#848098"
+          ],
+          "stops4": [
+            "#08060C",
+            "#1C1A28",
+            "#3A384C",
+            "#848098"
+          ]
+        },
+        "soot": {
+          "label": "Soot",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#121010",
+            "#1E1C1C",
+            "#2C2A2A",
+            "#3C3A3A",
+            "#504C4C",
+            "#686464",
+            "#827E7E",
+            "#9C9898"
+          ],
+          "stops4": [
+            "#121010",
+            "#2C2A2A",
+            "#504C4C",
+            "#9C9898"
+          ]
+        },
+        "ash": {
+          "label": "Ash",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#2A2830",
+            "#3C3A44",
+            "#504E58",
+            "#666470",
+            "#7E7C88",
+            "#9894A0",
+            "#B2B0B8",
+            "#CCCACE"
+          ],
+          "stops4": [
+            "#2A2830",
+            "#504E58",
+            "#7E7C88",
+            "#CCCACE"
+          ]
+        },
+        "silver": {
+          "label": "Silver",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#3A3C44",
+            "#54565E",
+            "#70747C",
+            "#8C9098",
+            "#A8ACB4",
+            "#C0C4CC",
+            "#D8DAE0",
+            "#EEF0F4"
+          ],
+          "stops4": [
+            "#3A3C44",
+            "#70747C",
+            "#A8ACB4",
+            "#EEF0F4"
+          ]
+        },
+        "bone": {
+          "label": "Bone",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#5A5040",
+            "#7A705C",
+            "#9A9078",
+            "#B8B094",
+            "#D0C8B0",
+            "#E0DAC8",
+            "#ECE8DC",
+            "#F6F4EE"
+          ],
+          "stops4": [
+            "#5A5040",
+            "#9A9078",
+            "#D0C8B0",
+            "#F6F4EE"
+          ]
+        },
+        "wheat": {
+          "label": "Wheat",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#5A3C18",
+            "#7A5424",
+            "#9A7030",
+            "#B88C40",
+            "#D0A854",
+            "#E0C070",
+            "#ECD490",
+            "#F4E4B0"
+          ],
+          "stops4": [
+            "#5A3C18",
+            "#9A7030",
+            "#D0A854",
+            "#F4E4B0"
+          ]
+        },
+        "copper": {
+          "label": "Copper",
+          "pattern": "check",
+          "cvd_safe": false,
+          "ramp": [
+            "#3A1808",
+            "#5C2810",
+            "#7C3C18",
+            "#9C5420",
+            "#BC6C28",
+            "#D0843C",
+            "#E09C54",
+            "#ECB470"
+          ],
+          "stops4": [
+            "#3A1808",
+            "#7C3C18",
+            "#BC6C28",
+            "#ECB470"
+          ]
+        },
+        "rust": {
+          "label": "Rust",
+          "pattern": "hatch",
+          "cvd_safe": false,
+          "ramp": [
+            "#2C1008",
+            "#4A1C10",
+            "#682814",
+            "#863818",
+            "#A44C20",
+            "#BE642C",
+            "#D07C40",
+            "#E09858"
+          ],
+          "stops4": [
+            "#2C1008",
+            "#682814",
+            "#A44C20",
+            "#E09858"
+          ]
+        },
+        "auburn": {
+          "label": "Auburn",
+          "pattern": "cross",
+          "cvd_safe": true,
+          "ramp": [
+            "#2A100C",
+            "#481C14",
+            "#66281C",
+            "#843824",
+            "#A04C30",
+            "#B86440",
+            "#C87C54",
+            "#D8986C"
+          ],
+          "stops4": [
+            "#2A100C",
+            "#66281C",
+            "#A04C30",
+            "#D8986C"
+          ]
+        },
+        "wine": {
+          "label": "Wine",
+          "pattern": "dots",
+          "cvd_safe": false,
+          "ramp": [
+            "#1C0810",
+            "#341018",
+            "#4C1824",
+            "#642430",
+            "#7C3040",
+            "#944454",
+            "#AC5868",
+            "#C07080"
+          ],
+          "stops4": [
+            "#1C0810",
+            "#4C1824",
+            "#7C3040",
+            "#C07080"
+          ]
+        },
+        "forest": {
+          "label": "Forest",
+          "pattern": "stripes",
+          "cvd_safe": false,
+          "ramp": [
+            "#08140C",
+            "#102418",
+            "#183824",
+            "#204C30",
+            "#286040",
+            "#347850",
+            "#4C9064",
+            "#68A87C"
+          ],
+          "stops4": [
+            "#08140C",
+            "#183824",
+            "#286040",
+            "#68A87C"
+          ]
+        },
+        "night_blue": {
+          "label": "Night blue",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#080C1C",
+            "#101830",
+            "#182448",
+            "#203060",
+            "#284078",
+            "#385890",
+            "#5074A8",
+            "#6C90C0"
+          ],
+          "stops4": [
+            "#080C1C",
+            "#182448",
+            "#284078",
+            "#6C90C0"
+          ]
+        },
+        "violet": {
+          "label": "Violet",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#140818",
+            "#241028",
+            "#38183C",
+            "#4C2454",
+            "#643070",
+            "#7C448C",
+            "#945CA8",
+            "#B078C0"
+          ],
+          "stops4": [
+            "#140818",
+            "#38183C",
+            "#643070",
+            "#B078C0"
+          ]
+        },
+        "white_glow": {
+          "label": "White glow",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#4A5070",
+            "#6A7090",
+            "#8A90B0",
+            "#A8B0CC",
+            "#C4CCE0",
+            "#DCE0F0",
+            "#EEF0F8",
+            "#F8F8FF"
+          ],
+          "stops4": [
+            "#4A5070",
+            "#8A90B0",
+            "#C4CCE0",
+            "#F8F8FF"
+          ]
+        }
+      }
+    },
+    "iris": {
+      "source": "iris",
+      "swatches": {
+        "ink": {
+          "label": "Ink",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#08060C",
+            "#10101A",
+            "#1A1A28",
+            "#282838",
+            "#3A3A4C",
+            "#505064",
+            "#6A6A7C",
+            "#888898"
+          ],
+          "stops4": [
+            "#08060C",
+            "#1A1A28",
+            "#3A3A4C",
+            "#888898"
+          ]
+        },
+        "umber": {
+          "label": "Umber",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C1008",
+            "#301C10",
+            "#442818",
+            "#5C3820",
+            "#744C28",
+            "#8C6034",
+            "#A47844",
+            "#BC9058"
+          ],
+          "stops4": [
+            "#1C1008",
+            "#442818",
+            "#744C28",
+            "#BC9058"
+          ]
+        },
+        "hazel": {
+          "label": "Hazel",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C1808",
+            "#30280C",
+            "#483C14",
+            "#60501C",
+            "#786428",
+            "#8C7838",
+            "#A08C4C",
+            "#B4A064"
+          ],
+          "stops4": [
+            "#1C1808",
+            "#483C14",
+            "#786428",
+            "#B4A064"
+          ]
+        },
+        "leaf": {
+          "label": "Leaf",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#08140C",
+            "#102418",
+            "#143424",
+            "#1C4830",
+            "#285C40",
+            "#347454",
+            "#488C6C",
+            "#64A484"
+          ],
+          "stops4": [
+            "#08140C",
+            "#143424",
+            "#285C40",
+            "#64A484"
+          ]
+        },
+        "sea": {
+          "label": "Sea",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#08141C",
+            "#102430",
+            "#143848",
+            "#1C4C60",
+            "#246478",
+            "#307C90",
+            "#4898A8",
+            "#64B4C0"
+          ],
+          "stops4": [
+            "#08141C",
+            "#143848",
+            "#246478",
+            "#64B4C0"
+          ]
+        },
+        "storm": {
+          "label": "Storm",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#101828",
+            "#182438",
+            "#243450",
+            "#304868",
+            "#3C5C80",
+            "#547498",
+            "#6C8CB0",
+            "#88A8C8"
+          ],
+          "stops4": [
+            "#101828",
+            "#243450",
+            "#3C5C80",
+            "#88A8C8"
+          ]
+        },
+        "violet": {
+          "label": "Violet",
+          "pattern": "check",
+          "cvd_safe": true,
+          "ramp": [
+            "#140818",
+            "#201028",
+            "#30183C",
+            "#442454",
+            "#5C3070",
+            "#744488",
+            "#8C5CA0",
+            "#A878B8"
+          ],
+          "stops4": [
+            "#140818",
+            "#30183C",
+            "#5C3070",
+            "#A878B8"
+          ]
+        },
+        "gold": {
+          "label": "Gold",
+          "pattern": "hatch",
+          "cvd_safe": true,
+          "ramp": [
+            "#2A1C08",
+            "#443010",
+            "#5C4418",
+            "#785C20",
+            "#947428",
+            "#B08C34",
+            "#C8A44C",
+            "#DCBC68"
+          ],
+          "stops4": [
+            "#2A1C08",
+            "#5C4418",
+            "#947428",
+            "#DCBC68"
+          ]
+        }
+      }
+    },
+    "cloth_top": {
+      "source": "cloth",
+      "swatches": {
+        "ink": {
+          "label": "Ink",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#0C0A14",
+            "#161422",
+            "#242038",
+            "#34304C",
+            "#484064",
+            "#5C587C",
+            "#747094",
+            "#908CA8"
+          ],
+          "stops4": [
+            "#0C0A14",
+            "#242038",
+            "#484064",
+            "#908CA8"
+          ]
+        },
+        "ash_blue": {
+          "label": "Ash blue",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#10141C",
+            "#1C2430",
+            "#283444",
+            "#384858",
+            "#4C6070",
+            "#647888",
+            "#8094A0",
+            "#9CB0B8"
+          ],
+          "stops4": [
+            "#10141C",
+            "#283444",
+            "#4C6070",
+            "#9CB0B8"
+          ]
+        },
+        "page": {
+          "label": "Page",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#2A2418",
+            "#403828",
+            "#5C5040",
+            "#786C58",
+            "#948870",
+            "#B0A488",
+            "#C8C0A4",
+            "#E0D8C0"
+          ],
+          "stops4": [
+            "#2A2418",
+            "#5C5040",
+            "#948870",
+            "#E0D8C0"
+          ]
+        },
+        "ember": {
+          "label": "Ember",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C0C08",
+            "#341410",
+            "#4C2014",
+            "#682C18",
+            "#843C20",
+            "#A05028",
+            "#BC682C",
+            "#D48438"
+          ],
+          "stops4": [
+            "#1C0C08",
+            "#4C2014",
+            "#843C20",
+            "#D48438"
+          ]
+        },
+        "rime": {
+          "label": "Rime",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#10202C",
+            "#183040",
+            "#244858",
+            "#306070",
+            "#487888",
+            "#6094A0",
+            "#7CB0B8",
+            "#A0CCD0"
+          ],
+          "stops4": [
+            "#10202C",
+            "#244858",
+            "#487888",
+            "#A0CCD0"
+          ]
+        },
+        "moss": {
+          "label": "Moss",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#10180C",
+            "#1C2814",
+            "#283C1C",
+            "#385428",
+            "#486C34",
+            "#5C8444",
+            "#749C58",
+            "#90B470"
+          ],
+          "stops4": [
+            "#10180C",
+            "#283C1C",
+            "#486C34",
+            "#90B470"
+          ]
+        },
+        "wine": {
+          "label": "Wine",
+          "pattern": "check",
+          "cvd_safe": false,
+          "ramp": [
+            "#14080C",
+            "#281018",
+            "#3C1824",
+            "#542430",
+            "#6C303C",
+            "#84444C",
+            "#9C5860",
+            "#B47078"
+          ],
+          "stops4": [
+            "#14080C",
+            "#3C1824",
+            "#6C303C",
+            "#B47078"
+          ]
+        },
+        "volt": {
+          "label": "Volt",
+          "pattern": "hatch",
+          "cvd_safe": false,
+          "ramp": [
+            "#101808",
+            "#1C2C10",
+            "#284418",
+            "#385C20",
+            "#487828",
+            "#5C9430",
+            "#74B03C",
+            "#90C850"
+          ],
+          "stops4": [
+            "#101808",
+            "#284418",
+            "#487828",
+            "#90C850"
+          ]
+        }
+      }
+    },
+    "cloth_bottom": {
+      "source": "cloth",
+      "swatches": {
+        "ink": {
+          "label": "Ink",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#0C0A14",
+            "#161422",
+            "#242038",
+            "#34304C",
+            "#484064",
+            "#5C587C",
+            "#747094",
+            "#908CA8"
+          ],
+          "stops4": [
+            "#0C0A14",
+            "#242038",
+            "#484064",
+            "#908CA8"
+          ]
+        },
+        "slate": {
+          "label": "Slate",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#14141C",
+            "#202028",
+            "#30303C",
+            "#444450",
+            "#585864",
+            "#70707C",
+            "#8C8C98",
+            "#A8A8B0"
+          ],
+          "stops4": [
+            "#14141C",
+            "#30303C",
+            "#585864",
+            "#A8A8B0"
+          ]
+        },
+        "trail": {
+          "label": "Trail",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C1410",
+            "#30241C",
+            "#443428",
+            "#5C4834",
+            "#745C40",
+            "#8C7050",
+            "#A48864",
+            "#BCA078"
+          ],
+          "stops4": [
+            "#1C1410",
+            "#443428",
+            "#745C40",
+            "#BCA078"
+          ]
+        },
+        "ash": {
+          "label": "Ash",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C1410",
+            "#2C2018",
+            "#3C2C20",
+            "#503C2C",
+            "#644C38",
+            "#786048",
+            "#8C7458",
+            "#A08C6C"
+          ],
+          "stops4": [
+            "#1C1410",
+            "#3C2C20",
+            "#644C38",
+            "#A08C6C"
+          ]
+        },
+        "pale": {
+          "label": "Pale",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#2C3038",
+            "#40444C",
+            "#585C64",
+            "#747880",
+            "#909498",
+            "#ACB0B4",
+            "#C8CCD0",
+            "#E0E4E8"
+          ],
+          "stops4": [
+            "#2C3038",
+            "#585C64",
+            "#909498",
+            "#E0E4E8"
+          ]
+        },
+        "moss": {
+          "label": "Moss",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#10180C",
+            "#1C2814",
+            "#283C1C",
+            "#385428",
+            "#486C34",
+            "#5C8444",
+            "#749C58",
+            "#90B470"
+          ],
+          "stops4": [
+            "#10180C",
+            "#283C1C",
+            "#486C34",
+            "#90B470"
+          ]
+        },
+        "wine": {
+          "label": "Wine",
+          "pattern": "check",
+          "cvd_safe": false,
+          "ramp": [
+            "#14080C",
+            "#281018",
+            "#3C1824",
+            "#542430",
+            "#6C303C",
+            "#84444C",
+            "#9C5860",
+            "#B47078"
+          ],
+          "stops4": [
+            "#14080C",
+            "#3C1824",
+            "#6C303C",
+            "#B47078"
+          ]
+        },
+        "storm": {
+          "label": "Storm",
+          "pattern": "hatch",
+          "cvd_safe": true,
+          "ramp": [
+            "#101828",
+            "#182438",
+            "#243450",
+            "#304868",
+            "#3C5C80",
+            "#547498",
+            "#6C8CB0",
+            "#88A8C8"
+          ],
+          "stops4": [
+            "#101828",
+            "#243450",
+            "#3C5C80",
+            "#88A8C8"
+          ]
+        }
+      }
+    },
+    "boots": {
+      "source": "boots",
+      "swatches": {
+        "ink": {
+          "label": "Ink",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#0A0A10",
+            "#14141C",
+            "#202028",
+            "#303038",
+            "#44444C",
+            "#5C5C64",
+            "#74747C",
+            "#909098"
+          ],
+          "stops4": [
+            "#0A0A10",
+            "#202028",
+            "#44444C",
+            "#909098"
+          ]
+        },
+        "umber": {
+          "label": "Umber",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#140C08",
+            "#241814",
+            "#38241C",
+            "#4C3428",
+            "#644838",
+            "#7C5C48",
+            "#94745C",
+            "#AC8C74"
+          ],
+          "stops4": [
+            "#140C08",
+            "#38241C",
+            "#644838",
+            "#AC8C74"
+          ]
+        },
+        "ember": {
+          "label": "Ember",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C0C08",
+            "#301410",
+            "#482018",
+            "#603020",
+            "#784028",
+            "#905430",
+            "#A86C38",
+            "#C08444"
+          ],
+          "stops4": [
+            "#1C0C08",
+            "#482018",
+            "#784028",
+            "#C08444"
+          ]
+        },
+        "frost": {
+          "label": "Frost",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#101820",
+            "#1C2834",
+            "#283C4C",
+            "#385464",
+            "#4C6C7C",
+            "#648494",
+            "#80A0AC",
+            "#A0BCC4"
+          ],
+          "stops4": [
+            "#101820",
+            "#283C4C",
+            "#4C6C7C",
+            "#A0BCC4"
+          ]
+        },
+        "brass": {
+          "label": "Brass",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#1C1408",
+            "#34240C",
+            "#4C3814",
+            "#64501C",
+            "#7C6824",
+            "#948030",
+            "#AC9840",
+            "#C4B058"
+          ],
+          "stops4": [
+            "#1C1408",
+            "#4C3814",
+            "#7C6824",
+            "#C4B058"
+          ]
+        },
+        "bone": {
+          "label": "Bone",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#3A3428",
+            "#544C3C",
+            "#6E6650",
+            "#888068",
+            "#A29A80",
+            "#BAB498",
+            "#D0CCB0",
+            "#E4E0C8"
+          ],
+          "stops4": [
+            "#3A3428",
+            "#6E6650",
+            "#A29A80",
+            "#E4E0C8"
+          ]
+        }
+      }
+    },
+    "cape": {
+      "source": "cape",
+      "swatches": {
+        "page": {
+          "label": "Page",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#1A1828",
+            "#28243C",
+            "#383454",
+            "#4C4870",
+            "#3B4A7A",
+            "#5C68A0",
+            "#7C88B8",
+            "#A0A8D0"
+          ],
+          "stops4": [
+            "#1A1828",
+            "#383454",
+            "#3B4A7A",
+            "#A0A8D0"
+          ]
+        },
+        "cinder": {
+          "label": "Cinder",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#180808",
+            "#2C1010",
+            "#441414",
+            "#5C1C18",
+            "#7A2818",
+            "#983018",
+            "#B8441C",
+            "#D45C24"
+          ],
+          "stops4": [
+            "#180808",
+            "#441414",
+            "#7A2818",
+            "#D45C24"
+          ]
+        },
+        "glass": {
+          "label": "Glass",
+          "pattern": "stripes",
+          "cvd_safe": true,
+          "ramp": [
+            "#0C1824",
+            "#142838",
+            "#1C3C50",
+            "#245468",
+            "#307080",
+            "#488C9C",
+            "#64A8B8",
+            "#88C4D0"
+          ],
+          "stops4": [
+            "#0C1824",
+            "#1C3C50",
+            "#307080",
+            "#88C4D0"
+          ]
+        },
+        "gale": {
+          "label": "Gale",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#0C1C14",
+            "#143024",
+            "#1C4834",
+            "#246044",
+            "#2C7C58",
+            "#38986C",
+            "#50B484",
+            "#70CCA0"
+          ],
+          "stops4": [
+            "#0C1C14",
+            "#1C4834",
+            "#2C7C58",
+            "#70CCA0"
+          ]
+        },
+        "ink": {
+          "label": "Ink",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#0A0814",
+            "#141028",
+            "#20183C",
+            "#2C2454",
+            "#3C306C",
+            "#504084",
+            "#68589C",
+            "#8474B4"
+          ],
+          "stops4": [
+            "#0A0814",
+            "#20183C",
+            "#3C306C",
+            "#8474B4"
+          ]
+        },
+        "wine": {
+          "label": "Wine",
+          "pattern": "diamond",
+          "cvd_safe": false,
+          "ramp": [
+            "#14080C",
+            "#281018",
+            "#3C1824",
+            "#542430",
+            "#6C303C",
+            "#84444C",
+            "#9C5860",
+            "#B47078"
+          ],
+          "stops4": [
+            "#14080C",
+            "#3C1824",
+            "#6C303C",
+            "#B47078"
+          ]
+        }
+      }
+    },
+    "accent": {
+      "source": "accent",
+      "swatches": {
+        "ember": {
+          "label": "Ember",
+          "pattern": "solid",
+          "cvd_safe": true,
+          "ramp": [
+            "#3A1008",
+            "#5C1C0C",
+            "#7C280C",
+            "#9C3810",
+            "#C04C14",
+            "#E0642C",
+            "#F0843C",
+            "#FFA85A"
+          ],
+          "stops4": [
+            "#3A1008",
+            "#7C280C",
+            "#C04C14",
+            "#FFA85A"
+          ]
+        },
+        "ice": {
+          "label": "Ice",
+          "pattern": "dots",
+          "cvd_safe": true,
+          "ramp": [
+            "#103048",
+            "#184868",
+            "#206488",
+            "#2880A8",
+            "#409CC4",
+            "#60B8D8",
+            "#8FD3FF",
+            "#C0ECFF"
+          ],
+          "stops4": [
+            "#103048",
+            "#206488",
+            "#409CC4",
+            "#C0ECFF"
+          ]
+        },
+        "volt": {
+          "label": "Volt",
+          "pattern": "stripes",
+          "cvd_safe": false,
+          "ramp": [
+            "#143008",
+            "#1C4C10",
+            "#286C18",
+            "#348C20",
+            "#44B02C",
+            "#5CD03C",
+            "#7CEC58",
+            "#A8FF80"
+          ],
+          "stops4": [
+            "#143008",
+            "#286C18",
+            "#44B02C",
+            "#A8FF80"
+          ]
+        },
+        "violet": {
+          "label": "Violet",
+          "pattern": "bars",
+          "cvd_safe": true,
+          "ramp": [
+            "#180828",
+            "#2C1048",
+            "#441868",
+            "#5C2488",
+            "#7A30A8",
+            "#9848C8",
+            "#A98BFF",
+            "#D0B8FF"
+          ],
+          "stops4": [
+            "#180828",
+            "#441868",
+            "#7A30A8",
+            "#D0B8FF"
+          ]
+        },
+        "gold": {
+          "label": "Gold",
+          "pattern": "plus",
+          "cvd_safe": true,
+          "ramp": [
+            "#3A2408",
+            "#5C3C0C",
+            "#7C5410",
+            "#9C7014",
+            "#C09018",
+            "#E0B020",
+            "#FFE08A",
+            "#FFF0B8"
+          ],
+          "stops4": [
+            "#3A2408",
+            "#7C5410",
+            "#C09018",
+            "#FFF0B8"
+          ]
+        },
+        "blood": {
+          "label": "Blood",
+          "pattern": "diamond",
+          "cvd_safe": true,
+          "ramp": [
+            "#280808",
+            "#440C0C",
+            "#641010",
+            "#881414",
+            "#AC1818",
+            "#C2273A",
+            "#E04858",
+            "#FF7080"
+          ],
+          "stops4": [
+            "#280808",
+            "#641010",
+            "#AC1818",
+            "#FF7080"
+          ]
+        },
+        "moon": {
+          "label": "Moon",
+          "pattern": "check",
+          "cvd_safe": true,
+          "ramp": [
+            "#202838",
+            "#303848",
+            "#485068",
+            "#687088",
+            "#8890A8",
+            "#B0B8C8",
+            "#D8DCE8",
+            "#F4F6FC"
+          ],
+          "stops4": [
+            "#202838",
+            "#485068",
+            "#8890A8",
+            "#F4F6FC"
+          ]
+        },
+        "forest": {
+          "label": "Forest",
+          "pattern": "hatch",
+          "cvd_safe": false,
+          "ramp": [
+            "#082010",
+            "#0C3818",
+            "#105420",
+            "#147028",
+            "#188C30",
+            "#28A848",
+            "#40C464",
+            "#68E088"
+          ],
+          "stops4": [
+            "#082010",
+            "#105420",
+            "#188C30",
+            "#68E088"
+          ]
+        }
+      }
+    }
+  },
+  "slots": {
+    "body": {
+      "z": 1,
+      "palette": "skin",
+      "label": "Body",
+      "variants": [
+        {
+          "id": "compact",
+          "label": "Compact"
+        },
+        {
+          "id": "standard",
+          "label": "Standard"
+        },
+        {
+          "id": "tall",
+          "label": "Tall"
+        }
+      ]
+    },
+    "head": {
+      "z": 5,
+      "palette": "skin",
+      "label": "Head",
+      "variants": [
+        {
+          "id": "round",
+          "label": "Round"
+        },
+        {
+          "id": "oval",
+          "label": "Oval"
+        },
+        {
+          "id": "square",
+          "label": "Square"
+        },
+        {
+          "id": "long",
+          "label": "Long"
+        }
+      ]
+    },
+    "face": {
+      "z": 6,
+      "palette": "skin",
+      "label": "Face",
+      "variants": [
+        {
+          "id": "soft",
+          "label": "Soft"
+        },
+        {
+          "id": "sharp",
+          "label": "Sharp"
+        },
+        {
+          "id": "broad",
+          "label": "Broad"
+        },
+        {
+          "id": "narrow",
+          "label": "Narrow"
+        }
+      ]
+    },
+    "eyes": {
+      "z": 7,
+      "palette": "iris",
+      "label": "Eyes",
+      "variants": [
+        {
+          "id": "almond",
+          "label": "Almond"
+        },
+        {
+          "id": "round",
+          "label": "Round"
+        },
+        {
+          "id": "lidded",
+          "label": "Lidded"
+        },
+        {
+          "id": "narrow",
+          "label": "Narrow"
+        }
+      ]
+    },
+    "hair": {
+      "z": 9,
+      "palette": "hair",
+      "label": "Hair",
+      "variants": [
+        {
+          "id": "close_crop",
+          "label": "Close crop"
+        },
+        {
+          "id": "short_crop",
+          "label": "Short crop"
+        },
+        {
+          "id": "windswept",
+          "label": "Windswept"
+        },
+        {
+          "id": "long_straight",
+          "label": "Long straight"
+        },
+        {
+          "id": "long_wave",
+          "label": "Long wave"
+        },
+        {
+          "id": "bun",
+          "label": "Bun"
+        },
+        {
+          "id": "undercut",
+          "label": "Undercut"
+        },
+        {
+          "id": "braid",
+          "label": "Braid"
+        }
+      ]
+    },
+    "facial_hair": {
+      "z": 8,
+      "palette": "hair",
+      "label": "Facial hair",
+      "none_id": "none",
+      "variants": [
+        {
+          "id": "none",
+          "label": "None"
+        },
+        {
+          "id": "stubble",
+          "label": "Stubble"
+        },
+        {
+          "id": "short_beard",
+          "label": "Short beard"
+        },
+        {
+          "id": "full_beard",
+          "label": "Full beard"
+        },
+        {
+          "id": "moustache",
+          "label": "Moustache"
+        }
+      ]
+    },
+    "top": {
+      "z": 4,
+      "palette": "cloth_top",
+      "label": "Top",
+      "variants": [
+        {
+          "id": "adept_coat",
+          "label": "Adept coat"
+        },
+        {
+          "id": "scorched_wrap",
+          "label": "Scorched wrap"
+        },
+        {
+          "id": "rime_coat",
+          "label": "Rime coat"
+        },
+        {
+          "id": "wind_harness",
+          "label": "Wind harness"
+        },
+        {
+          "id": "sleeveless_tunic",
+          "label": "Sleeveless tunic"
+        },
+        {
+          "id": "layered_vest",
+          "label": "Layered vest"
+        }
+      ]
+    },
+    "bottom": {
+      "z": 3,
+      "palette": "cloth_bottom",
+      "label": "Bottom",
+      "variants": [
+        {
+          "id": "trail_wrap",
+          "label": "Trail wrap"
+        },
+        {
+          "id": "ash_ties",
+          "label": "Ash ties"
+        },
+        {
+          "id": "pale_trousers",
+          "label": "Pale trousers"
+        },
+        {
+          "id": "stride_wraps",
+          "label": "Stride wraps"
+        },
+        {
+          "id": "split_skirt",
+          "label": "Split skirt"
+        }
+      ]
+    },
+    "boots": {
+      "z": 2,
+      "palette": "boots",
+      "label": "Boots",
+      "variants": [
+        {
+          "id": "buckle_boots",
+          "label": "Buckle boots"
+        },
+        {
+          "id": "ember_soles",
+          "label": "Ember soles"
+        },
+        {
+          "id": "frost_treads",
+          "label": "Frost treads"
+        },
+        {
+          "id": "light_treads",
+          "label": "Light treads"
+        }
+      ]
+    },
+    "cape": {
+      "z_back": 0,
+      "z_front": 10,
+      "palette": "cape",
+      "label": "Cape",
+      "none_id": "none",
+      "layers": [
+        "cape_back",
+        "cape_front"
+      ],
+      "variants": [
+        {
+          "id": "none",
+          "label": "None"
+        },
+        {
+          "id": "page_cloak",
+          "label": "Page cloak"
+        },
+        {
+          "id": "cinder_mantle",
+          "label": "Cinder mantle"
+        },
+        {
+          "id": "glass_cape",
+          "label": "Glass cape"
+        },
+        {
+          "id": "gale_cape",
+          "label": "Gale cape"
+        }
+      ]
+    },
+    "accent": {
+      "z": 11,
+      "palette": "accent",
+      "label": "Rune accent",
+      "none_id": "none",
+      "light_when_not_none": true,
+      "variants": [
+        {
+          "id": "none",
+          "label": "None"
+        },
+        {
+          "id": "chest_rune",
+          "label": "Chest rune"
+        },
+        {
+          "id": "arm_rune",
+          "label": "Arm rune"
+        },
+        {
+          "id": "eye_glow",
+          "label": "Eye glow"
+        }
+      ]
+    }
+  },
+  "defaults": {
+    "appearance": {
+      "body": "standard",
+      "head": "oval",
+      "face": "soft",
+      "eyes": "almond",
+      "hair": "windswept",
+      "facial_hair": "none",
+      "top": "adept_coat",
+      "bottom": "trail_wrap",
+      "boots": "buckle_boots",
+      "cape": "page_cloak",
+      "accent": "none",
+      "palette": {
+        "skin": "warm_beige",
+        "hair": "ink",
+        "iris": "storm",
+        "cloth_top": "page",
+        "cloth_bottom": "trail",
+        "boots": "umber",
+        "cape": "page",
+        "accent": "gold"
+      }
+    },
+    "identity": {
+      "name": "",
+      "pronouns": {
+        "id": "they",
+        "subject": "they",
+        "object": "them",
+        "possessive": "their",
+        "possessive_pronoun": "theirs",
+        "reflexive": "themself"
+      },
+      "voice": "reed"
+    },
+    "origin_id": "emberborn",
+    "difficulty": "standard"
+  },
+  "name_rules": {
+    "min_length": 1,
+    "max_length": 20,
+    "unique_case_insensitive": true,
+    "allow": [
+      "unicode letters and marks",
+      "numbers",
+      "inner spaces",
+      "hyphen",
+      "apostrophe"
+    ],
+    "deny": [
+      "leading or trailing spaces or punctuation",
+      "consecutive spaces"
+    ]
+  },
+  "pronouns": [
+    {
+      "id": "he",
+      "label": "He / him",
+      "subject": "he",
+      "object": "him",
+      "possessive": "his",
+      "possessive_pronoun": "his",
+      "reflexive": "himself"
+    },
+    {
+      "id": "she",
+      "label": "She / her",
+      "subject": "she",
+      "object": "her",
+      "possessive": "her",
+      "possessive_pronoun": "hers",
+      "reflexive": "herself"
+    },
+    {
+      "id": "they",
+      "label": "They / them",
+      "subject": "they",
+      "object": "them",
+      "possessive": "their",
+      "possessive_pronoun": "theirs",
+      "reflexive": "themself"
+    },
+    {
+      "id": "any",
+      "label": "Any",
+      "subject": "they",
+      "object": "them",
+      "possessive": "their",
+      "possessive_pronoun": "theirs",
+      "reflexive": "themself"
+    },
+    {
+      "id": "custom",
+      "label": "Custom",
+      "subject": "",
+      "object": "",
+      "possessive": "",
+      "possessive_pronoun": "",
+      "reflexive": ""
+    }
+  ],
+  "voices": [
+    {
+      "id": "reed",
+      "label": "Reed",
+      "note": "Mid, clear. Placeholder until Beans delivers lines."
+    },
+    {
+      "id": "ember",
+      "label": "Ember",
+      "note": "Lower, warm. Placeholder."
+    },
+    {
+      "id": "stone",
+      "label": "Stone",
+      "note": "Low, dry. Placeholder."
+    },
+    {
+      "id": "glass",
+      "label": "Glass",
+      "note": "Higher, bright. Placeholder."
+    }
+  ],
+  "origins": {
+    "emberborn": {
+      "id": "emberborn",
+      "name": "Emberborn",
+      "lean": "Ignite",
+      "weapon": "gauntlets",
+      "blurb": "Raised in the Ashwood burn. Ignite pressure and big cash-outs.",
+      "deck": [
+        "cinder_snap",
+        "cinder_snap",
+        "cinder_snap",
+        "flare_thrust",
+        "flare_thrust",
+        "red_hour",
+        "gale_lift",
+        "slip_cut",
+        "rime_wall",
+        "vein_draw"
+      ],
+      "collection": [
+        "red_hour",
+        "glass_bind"
+      ],
+      "items": {
+        "wood": 10
+      },
+      "modifiers": {
+        "max_hp": 95.0,
+        "spell_damage": 0.08
+      },
+      "outfit": {
+        "top": "scorched_wrap",
+        "bottom": "ash_ties",
+        "boots": "ember_soles",
+        "cape": "cinder_mantle",
+        "accent": "chest_rune",
+        "palette": {
+          "cloth_top": "ember",
+          "cloth_bottom": "ash",
+          "boots": "ember",
+          "cape": "cinder",
+          "accent": "ember"
+        }
+      }
+    },
+    "riftrunner": {
+      "id": "riftrunner",
+      "name": "Riftrunner",
+      "lean": "Step",
+      "weapon": "blade",
+      "blurb": "A courier between broken worlds. Blinks, air stalls, juggles.",
+      "deck": [
+        "slip_cut",
+        "slip_cut",
+        "rift_step",
+        "rift_step",
+        "gale_lift",
+        "gale_lift",
+        "gale_lift",
+        "cinder_snap",
+        "flare_thrust",
+        "rime_wall"
+      ],
+      "collection": [
+        "slip_cut",
+        "red_hour"
+      ],
+      "items": {
+        "dirt": 10
+      },
+      "modifiers": {
+        "max_hp": 90.0,
+        "run_speed": 0.06,
+        "dodge_recover_delta": -0.03
+      },
+      "outfit": {
+        "top": "wind_harness",
+        "bottom": "stride_wraps",
+        "boots": "light_treads",
+        "cape": "gale_cape",
+        "accent": "eye_glow",
+        "palette": {
+          "cloth_top": "volt",
+          "cloth_bottom": "storm",
+          "boots": "bone",
+          "cape": "gale",
+          "accent": "volt"
+        }
+      }
+    },
+    "pale_warden": {
+      "id": "pale_warden",
+      "name": "Pale Warden",
+      "lean": "Bind",
+      "weapon": "staff",
+      "blurb": "Gatekeeper of the cold terraces. Roots, walls, space control.",
+      "deck": [
+        "glass_bind",
+        "glass_bind",
+        "glass_bind",
+        "rime_wall",
+        "rime_wall",
+        "rime_wall",
+        "gale_lift",
+        "cinder_snap",
+        "slip_cut",
+        "guard_breaker"
+      ],
+      "collection": [
+        "rime_wall",
+        "vein_draw"
+      ],
+      "items": {
+        "stone": 10
+      },
+      "modifiers": {
+        "max_hp": 105.0,
+        "ice_wall_melt": 0.25
+      },
+      "outfit": {
+        "top": "rime_coat",
+        "bottom": "pale_trousers",
+        "boots": "frost_treads",
+        "cape": "glass_cape",
+        "accent": "arm_rune",
+        "palette": {
+          "cloth_top": "rime",
+          "cloth_bottom": "pale",
+          "boots": "frost",
+          "cape": "glass",
+          "accent": "ice"
+        }
+      }
+    },
+    "oathbound": {
+      "id": "oathbound",
+      "name": "Oathbound",
+      "lean": "Oath / Siphon",
+      "weapon": "hammer",
+      "blurb": "Sworn to a fallen order. Armored heavies and siphoning hits.",
+      "deck": [
+        "guard_breaker",
+        "guard_breaker",
+        "guard_breaker",
+        "vein_draw",
+        "vein_draw",
+        "vein_draw",
+        "flare_thrust",
+        "cinder_snap",
+        "rime_wall",
+        "gale_lift"
+      ],
+      "collection": [
+        "guard_breaker",
+        "rift_step"
+      ],
+      "items": {
+        "cutstone": 10
+      },
+      "modifiers": {
+        "max_hp": 115.0
+      },
+      "outfit": {
+        "top": "layered_vest",
+        "bottom": "trail_wrap",
+        "boots": "buckle_boots",
+        "cape": "page_cloak",
+        "accent": "chest_rune",
+        "palette": {
+          "cloth_top": "page",
+          "cloth_bottom": "trail",
+          "boots": "umber",
+          "cape": "page",
+          "accent": "gold"
+        }
+      }
+    }
+  },
+  "starting_inventory": {
+    "dirt": 20,
+    "wood": 10
+  },
+  "charge": {
+    "charge_max": 5,
+    "charge_start": 3,
+    "hand_size": 5,
+    "deck_min": 1,
+    "deck_max": 100
+  },
+  "difficulties": {
+    "standard": {
+      "label": "Standard",
+      "incoming_damage": 1.0,
+      "mercy_time": 0.5,
+      "regen": "slow_to_full",
+      "death": "keep_inventory_gravestone",
+      "raids": "night_telegraphed",
+      "charge_start": 3,
+      "loot": "world_tier_only",
+      "blurb": "The intended first play. Worlds still use their own tier."
+    },
+    "hard": {
+      "label": "Hard",
+      "incoming_damage": 1.35,
+      "mercy_time": 0.3,
+      "regen": "slow_to_half",
+      "death": "drop_recoverable_pack",
+      "raids": "more_frequent_tougher",
+      "charge_start": 3,
+      "loot": "world_tier_only",
+      "blurb": "Heavier hits, shorter mercy, raids come sooner. Loot still follows the world's tier."
+    },
+    "relentless": {
+      "label": "Relentless",
+      "incoming_damage": 1.7,
+      "mercy_time": 0.15,
+      "regen": "beds_and_house_only",
+      "death": "drop_all_inventory",
+      "raids": "weather_and_door_break",
+      "charge_start": 2,
+      "loot": "world_tier_only",
+      "blurb": "The world is as hard on this character as it gets. Assists are still allowed; loot is unchanged."
+    }
+  },
+  "world_tier_note": "World tier is chosen when a world is created, then frozen, and already lives on WorldSettings (enum 0/1/2 with multipliers for enemy HP/damage and a tighter parry window). WorldSettings.TIER_NAMES currently reuses Standard/Hard/Relentless, which must be renamed (suggested: Settled, Wild, Riven) so they do not collide with character difficulty. Character difficulty never changes loot.",
+  "paths": {
+    "character_dir": "user://characters/",
+    "world_dir": "user://worlds/",
+    "character_index": "user://characters/index.json",
+    "layers": "res://assets/player/layers/",
+    "legacy_hero_layers": "res://assets/hero/",
+    "palettes": "res://assets/player/palettes/"
+  },
+  "preview": {
+    "viewport": {
+      "width": 128,
+      "height": 160,
+      "display_scale": 2
+    },
+    "idle_then_turn_s": 4.0,
+    "turn_duration_s": 1.8,
+    "bloom": false,
+    "camera_motion": false,
+    "shake": false,
+    "reduce_motion_setting": "Settings.reduce_motion"
+  },
+  "accessibility": {
+    "min_touch_px": 40,
+    "touch_gap_px": 8,
+    "body_text_px_at_1x": 10,
+    "text_scale_steps": [
+      0.85,
+      1.0,
+      1.25,
+      1.5
+    ],
+    "safe_palettes_hides": [
+      "hair.copper",
+      "hair.rust",
+      "hair.wine",
+      "hair.forest",
+      "cloth_top.wine",
+      "cloth_top.volt",
+      "cloth_bottom.wine",
+      "cape.wine",
+      "accent.volt",
+      "accent.forest"
+    ]
+  },
+  "shader": {
+    "path": "res://shaders/palette_swap.gdshader",
+    "model": "grayscale_index_4",
+    "index_values": [
+      0,
+      85,
+      170,
+      255
+    ],
+    "uniforms": [
+      "c0",
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "authoring": "Paint layer sprites with only those four greys. Alpha is coverage. Colour comes from stops4."
+  }
+}

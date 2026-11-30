@@ -1,0 +1,224 @@
+{
+  "_doc": "Character origins (ids fixed). Outfits/modifiers/difficulties promoted from docs/design/creator_options.proposed.json (Chaz). Keepsake is an assist (Settings.assist_keepsake), not a difficulty.",
+  "origins": {
+    "emberborn": {
+      "name": "Emberborn",
+      "blurb": "Raised in the Ashwood burn. Ignite pressure and big cash-outs.",
+      "weapon": "gauntlets",
+      "deck": [
+        "cinder_snap",
+        "cinder_snap",
+        "cinder_snap",
+        "flare_thrust",
+        "flare_thrust",
+        "red_hour",
+        "gale_lift",
+        "slip_cut",
+        "rime_wall",
+        "vein_draw"
+      ],
+      "collection": [
+        "red_hour",
+        "glass_bind"
+      ],
+      "items": {
+        "wood": 10
+      },
+      "stats": {
+        "max_hp": 95
+      },
+      "outfit": {
+        "top": "scorched_wrap",
+        "bottom": "ash_ties",
+        "boots": "ember_soles",
+        "cape": "cinder_mantle",
+        "accent": "chest_rune",
+        "palette": {
+          "cloth_top": "ember",
+          "cloth_bottom": "ash",
+          "boots": "ember",
+          "cape": "cinder",
+          "accent": "ember"
+        }
+      },
+      "modifiers": {
+        "max_hp": 95.0,
+        "spell_damage": 0.08
+      },
+      "lean": "Ignite"
+    },
+    "riftrunner": {
+      "name": "Riftrunner",
+      "blurb": "A courier between broken worlds. Blinks, air stalls, juggles.",
+      "weapon": "blade",
+      "deck": [
+        "slip_cut",
+        "slip_cut",
+        "rift_step",
+        "rift_step",
+        "gale_lift",
+        "gale_lift",
+        "gale_lift",
+        "cinder_snap",
+        "flare_thrust",
+        "rime_wall"
+      ],
+      "collection": [
+        "slip_cut",
+        "red_hour"
+      ],
+      "items": {
+        "dirt": 10
+      },
+      "stats": {
+        "max_hp": 90
+      },
+      "outfit": {
+        "top": "wind_harness",
+        "bottom": "stride_wraps",
+        "boots": "light_treads",
+        "cape": "gale_cape",
+        "accent": "eye_glow",
+        "palette": {
+          "cloth_top": "volt",
+          "cloth_bottom": "storm",
+          "boots": "bone",
+          "cape": "gale",
+          "accent": "volt"
+        }
+      },
+      "modifiers": {
+        "max_hp": 90.0,
+        "run_speed": 0.06,
+        "dodge_recover_delta": -0.03
+      },
+      "lean": "Step"
+    },
+    "pale_warden": {
+      "name": "Pale Warden",
+      "blurb": "Gatekeeper of the cold terraces. Roots, walls, space control.",
+      "weapon": "staff",
+      "deck": [
+        "glass_bind",
+        "glass_bind",
+        "glass_bind",
+        "rime_wall",
+        "rime_wall",
+        "rime_wall",
+        "gale_lift",
+        "cinder_snap",
+        "slip_cut",
+        "guard_breaker"
+      ],
+      "collection": [
+        "rime_wall",
+        "vein_draw"
+      ],
+      "items": {
+        "stone": 10
+      },
+      "stats": {
+        "max_hp": 105
+      },
+      "outfit": {
+        "top": "rime_coat",
+        "bottom": "pale_trousers",
+        "boots": "frost_treads",
+        "cape": "glass_cape",
+        "accent": "arm_rune",
+        "palette": {
+          "cloth_top": "rime",
+          "cloth_bottom": "pale",
+          "boots": "frost",
+          "cape": "glass",
+          "accent": "ice"
+        }
+      },
+      "modifiers": {
+        "max_hp": 105.0,
+        "ice_wall_melt": 0.25
+      },
+      "lean": "Bind"
+    },
+    "oathbound": {
+      "name": "Oathbound",
+      "blurb": "Sworn to a fallen order. Armored heavies and siphoning hits.",
+      "weapon": "hammer",
+      "deck": [
+        "guard_breaker",
+        "guard_breaker",
+        "guard_breaker",
+        "vein_draw",
+        "vein_draw",
+        "vein_draw",
+        "flare_thrust",
+        "cinder_snap",
+        "rime_wall",
+        "gale_lift"
+      ],
+      "collection": [
+        "guard_breaker",
+        "rift_step"
+      ],
+      "items": {
+        "cutstone": 10
+      },
+      "stats": {
+        "max_hp": 115
+      },
+      "outfit": {
+        "top": "layered_vest",
+        "bottom": "trail_wrap",
+        "boots": "buckle_boots",
+        "cape": "page_cloak",
+        "accent": "chest_rune",
+        "palette": {
+          "cloth_top": "page",
+          "cloth_bottom": "trail",
+          "boots": "umber",
+          "cape": "page",
+          "accent": "gold"
+        }
+      },
+      "modifiers": {
+        "max_hp": 115.0
+      },
+      "lean": "Oath / Siphon"
+    }
+  },
+  "difficulties": {
+    "standard": {
+      "label": "Standard",
+      "incoming_damage": 1.0,
+      "mercy_time": 0.5,
+      "regen": "slow_to_full",
+      "death": "keep_inventory_gravestone",
+      "raids": "night_telegraphed",
+      "charge_start": 3,
+      "loot": "world_tier_only",
+      "blurb": "The intended first play. Worlds still use their own tier."
+    },
+    "hard": {
+      "label": "Hard",
+      "incoming_damage": 1.35,
+      "mercy_time": 0.3,
+      "regen": "slow_to_half",
+      "death": "drop_recoverable_pack",
+      "raids": "more_frequent_tougher",
+      "charge_start": 3,
+      "loot": "world_tier_only",
+      "blurb": "Heavier hits, shorter mercy, raids come sooner. Loot still follows the world's tier."
+    },
+    "relentless": {
+      "label": "Relentless",
+      "incoming_damage": 1.7,
+      "mercy_time": 0.15,
+      "regen": "beds_and_house_only",
+      "death": "drop_all_inventory",
+      "raids": "weather_and_door_break",
+      "charge_start": 2,
+      "loot": "world_tier_only",
+      "blurb": "The world is as hard on this character as it gets. Assists are still allowed; loot is unchanged."
+    }
+  }
+}

@@ -1,0 +1,2548 @@
+{
+  "project": "Riven Codex",
+  "pack": "assets-incoming/riven/{sfx,ambience}",
+  "generated": "Sunday 29 November 2026, 09:26 PM America/Chicago (UTC-6)",
+  "format": "Mono Ogg Vorbis (libvorbis q5), 48 kHz. Godot 4 imports Ogg Vorbis (not Opus).",
+  "loudness": "SFX and voice target \u221220 LUFS (integrated for longer beds; ungated K-weighted active LUFS for short one-shots). Ambience target \u221224 LUFS integrated. True peak at or below \u22123 dBTP on every file.",
+  "licence_policy": "CC0 preferred. All files in this pack are CC0 1.0 (Kenney layers and/or original synthesis). No CC-BY, NC, SA, ND or GPL material was used.",
+  "required_attribution": [],
+  "suggested_credit": "Some sounds use CC0 audio by Kenney (www.kenney.nl). Original layers by Beans Bot for Riven Codex (CC0).",
+  "files": [
+    {
+      "file": "hit_light_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Player light melee hit (3-hit string).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.8,
+        "max_momentary_LUFS": -22.0,
+        "active_LUFS": -22.29741763443118,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.430438,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Light thump, stick click, short whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney punch+soft+cloth with synthesized mid thump, transient and pre-whoosh; slight pitch variance.; trim/fade; gain -2.36 dB targeting active_LUFS=-19.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "hit_light_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Player light melee hit (3-hit string).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.6,
+        "max_momentary_LUFS": -21.7,
+        "active_LUFS": -20.143598991416123,
+        "true_peak_dBTP": -4.8,
+        "duration_s": 0.279229,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Light thump, stick click, short whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney punch+soft+cloth with synthesized mid thump, transient and pre-whoosh; slight pitch variance.; trim/fade; gain -4.46 dB targeting active_LUFS=-15.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "hit_light_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Player light melee hit (3-hit string).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.4,
+        "max_momentary_LUFS": -21.6,
+        "active_LUFS": -20.836444209395278,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.341042,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth3.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Light thump, stick click, short whoosh",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney punch+soft+cloth with synthesized mid thump, transient and pre-whoosh; slight pitch variance.; trim/fade; gain -2.89 dB targeting active_LUFS=-17.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "hit_heavy_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Player heavy melee hit.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.8,
+        "max_momentary_LUFS": -18.5,
+        "active_LUFS": -20.24791606005348,
+        "true_peak_dBTP": -4.2,
+        "duration_s": 0.582813,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlank_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deep dropping thump, sub, transient, swing whoosh, soft clip",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney heavy punch+soft+plank with synthesized sub/thump and pre-whoosh; mild soft-clip.; trim/fade; gain -4.62 dB targeting active_LUFS=-15.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "hit_heavy_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Player heavy melee hit.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.3,
+        "max_momentary_LUFS": -18.4,
+        "active_LUFS": -20.06013043703033,
+        "true_peak_dBTP": -3.6,
+        "duration_s": 0.591146,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlank_medium_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deep dropping thump, sub, transient, swing whoosh, soft clip",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney heavy punch+soft+plank with synthesized sub/thump and pre-whoosh; mild soft-clip.; trim/fade; gain -4.12 dB targeting active_LUFS=-15.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "hit_heavy_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Player heavy melee hit.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.1,
+        "max_momentary_LUFS": -18.1,
+        "active_LUFS": -20.025402571541676,
+        "true_peak_dBTP": -3.4,
+        "duration_s": 0.624583,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlank_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Deep dropping thump, sub, transient, swing whoosh, soft clip",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Layered Kenney heavy punch+soft+plank with synthesized sub/thump and pre-whoosh; mild soft-clip.; trim/fade; gain -3.77 dB targeting active_LUFS=-16.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_hit_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Enemy connecting a hit on the player.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.8,
+        "max_momentary_LUFS": -22.8,
+        "active_LUFS": -20.617279317632995,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.244958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Mid-band wet thwack, smaller thump, short smack (not gory)",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney punch+soft pitched slightly up, plus denser mid thwack so enemy hits read apart from player hits.; trim/fade; gain -2.75 dB targeting active_LUFS=-17.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_hit_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Enemy connecting a hit on the player.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.8,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -20.109899889063605,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.274396,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_medium_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Mid-band wet thwack, smaller thump, short smack (not gory)",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney punch+soft pitched slightly up, plus denser mid thwack so enemy hits read apart from player hits.; trim/fade; gain -1.32 dB targeting active_LUFS=-18.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "enemy_hit_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Enemy connecting a hit on the player.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.3,
+        "max_momentary_LUFS": -24.3,
+        "active_LUFS": -21.711559151857134,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.221542,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPunch_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Mid-band wet thwack, smaller thump, short smack (not gory)",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney punch+soft pitched slightly up, plus denser mid thwack so enemy hits read apart from player hits.; trim/fade; gain -2.48 dB targeting active_LUFS=-18.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5. Extra true-peak duck -0.67 dB."
+    },
+    {
+      "file": "parry_success_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Successful parry: crisp metallic ring plus sparkle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.6,
+        "max_momentary_LUFS": -17.5,
+        "active_LUFS": -20.020771619974422,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 0.723771,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Modal metallic ring + high sparkle grains",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Crisp metal strike (Kenney metal/light + muted short bell + glass tick) with synthesized inharmonic ring and sparkle; lowpassed at 11 kHz so it stays bright, not piercing.; trim/fade; gain -5.36 dB targeting active_LUFS=-14.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "parry_success_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Successful parry: crisp metallic ring plus sparkle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.6,
+        "max_momentary_LUFS": -17.6,
+        "active_LUFS": -20.03923387389466,
+        "true_peak_dBTP": -3.9,
+        "duration_s": 0.723479,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactBell_heavy_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Modal metallic ring + high sparkle grains",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Crisp metal strike (Kenney metal/light + muted short bell + glass tick) with synthesized inharmonic ring and sparkle; lowpassed at 11 kHz so it stays bright, not piercing.; trim/fade; gain -4.04 dB targeting active_LUFS=-16.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "parry_fail_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Mistimed parry: dull, short clunk \u2014 not harsh.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.3,
+        "max_momentary_LUFS": -25.3,
+        "active_LUFS": -21.784513614992786,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.180938,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactTin_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dull short thump and muted air miss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Soft + pitched-down muted metal/tin, lowpassed at 2.2 kHz; short dull clunk, no sparkle or error buzz.; trim/fade; gain -2.69 dB targeting active_LUFS=-19.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "parry_fail_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Mistimed parry: dull, short clunk \u2014 not harsh.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.0,
+        "max_momentary_LUFS": -24.0,
+        "active_LUFS": -21.51118716500582,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.227146,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactTin_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Dull short thump and muted air miss",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Soft + pitched-down muted metal/tin, lowpassed at 2.2 kHz; short dull clunk, no sparkle or error buzz.; trim/fade; gain -2.71 dB targeting active_LUFS=-18.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "dodge_whoosh_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Ground dodge air whoosh with cloth rustle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.0,
+        "max_momentary_LUFS": -18.3,
+        "active_LUFS": -20.001002752965814,
+        "true_peak_dBTP": -5.2,
+        "duration_s": 0.583521,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Two-band air whoosh + quiet body thud",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized band-swept noise whoosh layered with Kenney cloth/belt rustle.; trim/fade; gain +2.14 dB targeting active_LUFS=-21.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "dodge_whoosh_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Ground dodge air whoosh with cloth rustle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.7,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -20.228948507035437,
+        "true_peak_dBTP": -7.1,
+        "duration_s": 0.439208,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Two-band air whoosh + quiet body thud",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized band-swept noise whoosh layered with Kenney cloth/belt rustle.; trim/fade; gain +0.36 dB targeting active_LUFS=-20.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "dodge_whoosh_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Ground dodge air whoosh with cloth rustle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.7,
+        "max_momentary_LUFS": -18.8,
+        "active_LUFS": -20.29736561895808,
+        "true_peak_dBTP": -5.4,
+        "duration_s": 0.581979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth3.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Two-band air whoosh + quiet body thud",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized band-swept noise whoosh layered with Kenney cloth/belt rustle.; trim/fade; gain +1.63 dB targeting active_LUFS=-21.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "jump_dodge_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Air / jump-dodge: brighter whoosh with a short lift.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.2,
+        "max_momentary_LUFS": -19.8,
+        "active_LUFS": -20.214003375293366,
+        "true_peak_dBTP": -6.7,
+        "duration_s": 0.438438,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Higher whoosh, rising lift tone, soft hop thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Dodge whoosh pitched brighter with a rising lift and hop, plus Kenney cloth.; trim/fade; gain -0.82 dB targeting active_LUFS=-19.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "jump_dodge_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Air / jump-dodge: brighter whoosh with a short lift.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.2,
+        "max_momentary_LUFS": -18.8,
+        "active_LUFS": -20.27895095239077,
+        "true_peak_dBTP": -4.2,
+        "duration_s": 0.570333,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth4.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Higher whoosh, rising lift tone, soft hop thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Dodge whoosh pitched brighter with a rising lift and hop, plus Kenney cloth.; trim/fade; gain +0.44 dB targeting active_LUFS=-20.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "card_draw_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Drawing a spell card: paper / book flick (var 3 has a quiet arcane tick).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.2,
+        "max_momentary_LUFS": -21.2,
+        "active_LUFS": -21.883495499829916,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.627208,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookFlip1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "handleSmallLeather.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Paper flick (filtered noise)",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney book flip + leather handle, extra synthesized paper flick.; trim/fade; gain +0.89 dB targeting active_LUFS=-22.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "card_draw_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Drawing a spell card: paper / book flick (var 3 has a quiet arcane tick).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.9,
+        "max_momentary_LUFS": -20.9,
+        "active_LUFS": -20.21140689389362,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.347479,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookFlip2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "handleSmallLeather2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Paper flick (filtered noise)",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney book flip + leather handle, extra synthesized paper flick.; trim/fade; gain +1.46 dB targeting active_LUFS=-21.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "card_draw_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Drawing a spell card: paper / book flick (var 3 has a quiet arcane tick).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.2,
+        "max_momentary_LUFS": -21.7,
+        "active_LUFS": -19.953319654589322,
+        "true_peak_dBTP": -5.7,
+        "duration_s": 0.272083,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookFlip3.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "dropLeather.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Paper flick + quiet arcane tick (var 3)",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney book flip + leather handle, extra synthesized paper flick; quiet arcane tick on var 3.; trim/fade; gain +0.12 dB targeting active_LUFS=-19.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "card_cast_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Playing a spell card: paper snap plus a generic magical ignition.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.4,
+        "max_momentary_LUFS": -20.0,
+        "active_LUFS": -19.995914204144807,
+        "true_peak_dBTP": -7.3,
+        "duration_s": 0.400042,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookFlip2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookOpen.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ignition whoosh, low pulse, sparkle, soft triad chime",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Paper snap (Kenney book) plus synthesized magical ignition; generic cast, not elemental.; trim/fade; gain -5.90 dB targeting active_LUFS=-14.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "card_cast_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Playing a spell card: paper snap plus a generic magical ignition.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.9,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -20.43796580168754,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.547417,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookFlip1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "bookOpen.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ignition whoosh, low pulse, sparkle, soft triad chime",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Paper snap (Kenney book) plus synthesized magical ignition; generic cast, not elemental.; trim/fade; gain -2.80 dB targeting active_LUFS=-17.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_fire_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Fire spell (Cinder Snap / Flare / Red Hour): ignition, roar, crackle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -19.9,
+        "max_momentary_LUFS": -16.2,
+        "active_LUFS": -20.761165240811522,
+        "true_peak_dBTP": -3.9,
+        "duration_s": 1.447188,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Sci-Fi Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/sci-fi-sounds",
+          "file": "explosionCrunch_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ignition whoosh, bandpassed roar, crackle, ember hiss, low boom",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized fire (whoosh, roar, crackle, hiss, boom) with a quiet Kenney crunch for body; soft-clipped.; trim/fade; gain -4.70 dB targeting I=-14.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_fire_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Fire spell (Cinder Snap / Flare / Red Hour): ignition, roar, crackle.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.0,
+        "max_momentary_LUFS": -18.8,
+        "active_LUFS": -21.15911299731391,
+        "true_peak_dBTP": -5.6,
+        "duration_s": 1.312125,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Sci-Fi Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/sci-fi-sounds",
+          "file": "explosionCrunch_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Ignition whoosh, bandpassed roar, crackle, ember hiss, low boom",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized fire (whoosh, roar, crackle, hiss, boom) with a quiet Kenney crunch for body; soft-clipped.; trim/fade; gain -6.30 dB targeting I=-12.7 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_arcane_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Arcane spell: mystical chord and shimmer (not a sci-fi laser).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.9,
+        "max_momentary_LUFS": -16.9,
+        "active_LUFS": -19.991065504208233,
+        "true_peak_dBTP": -3.4,
+        "duration_s": 0.872979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising swell, detuned mystical chord, shimmer bed, sparkle, soft body",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized arcane chord (not a laser) with swell, shimmer and sparkle; quiet Kenney glass tick.; trim/fade; gain -2.77 dB targeting active_LUFS=-17.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_arcane_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Arcane spell: mystical chord and shimmer (not a sci-fi laser).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.9,
+        "max_momentary_LUFS": -16.8,
+        "active_LUFS": -19.98623662239341,
+        "true_peak_dBTP": -3.5,
+        "duration_s": 0.872583,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Rising swell, detuned mystical chord, shimmer bed, sparkle, soft body",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized arcane chord (not a laser) with swell, shimmer and sparkle; quiet Kenney glass tick.; trim/fade; gain -3.22 dB targeting active_LUFS=-16.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_frost_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Frost spell (Rime Wall): crystals, ice crack, cold air, freeze lock-in.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.0,
+        "max_momentary_LUFS": -17.4,
+        "active_LUFS": -20.052696451785202,
+        "true_peak_dBTP": -5.9,
+        "duration_s": 0.762854,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Cold air hiss, crystalline modal cluster, falling whistle, freeze thud, sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney glass impacts as ice cracks, plus synthesized crystals, cold air and a soft freeze lock-in.; trim/fade; gain -4.95 dB targeting active_LUFS=-15.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_frost_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Frost spell (Rime Wall): crystals, ice crack, cold air, freeze lock-in.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -21.1,
+        "max_momentary_LUFS": -17.4,
+        "active_LUFS": -20.046566272619355,
+        "true_peak_dBTP": -5.3,
+        "duration_s": 0.762188,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactGlass_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Cold air hiss, crystalline modal cluster, falling whistle, freeze thud, sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney glass impacts as ice cracks, plus synthesized crystals, cold air and a soft freeze lock-in.; trim/fade; gain -5.05 dB targeting active_LUFS=-14.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_shadow_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Shadow spell: low void pulse, muted swell, swallow.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.2,
+        "max_momentary_LUFS": -17.4,
+        "active_LUFS": -19.932363779022833,
+        "true_peak_dBTP": -4.7,
+        "duration_s": 0.770167,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth3.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Reverse-like dark swell, void pulse, muffled body, downward swallow",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized shadow (low pulse, muted swell, swallow) with quiet pitched-down cloth; heavily lowpassed.; trim/fade; gain -2.66 dB targeting active_LUFS=-17.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_shadow_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Shadow spell: low void pulse, muted swell, swallow.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.4,
+        "max_momentary_LUFS": -17.4,
+        "active_LUFS": -19.944008180057793,
+        "true_peak_dBTP": -4.1,
+        "duration_s": 0.762021,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Reverse-like dark swell, void pulse, muffled body, downward swallow",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized shadow (low pulse, muted swell, swallow) with quiet pitched-down cloth; heavily lowpassed.; trim/fade; gain -2.72 dB targeting active_LUFS=-17.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "pickaxe_dirt_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pickaxe striking dirt / ash soil.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.6,
+        "max_momentary_LUFS": -20.3,
+        "active_LUFS": -22.363556053376076,
+        "true_peak_dBTP": -3.4,
+        "duration_s": 0.649729,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "footstep_grass_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soil grit burst and dull dirt thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney mining + grass footstep + soft impact, with synthesized soil grit; less metallic than stone.; trim/fade; gain -0.45 dB targeting active_LUFS=-21.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5. Extra true-peak duck -0.32 dB."
+    },
+    {
+      "file": "pickaxe_dirt_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pickaxe striking dirt / ash soil.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -30.4,
+        "max_momentary_LUFS": -24.9,
+        "active_LUFS": -26.757068845894644,
+        "true_peak_dBTP": -3.3,
+        "duration_s": 0.618688,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "footstep_grass_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soil grit burst and dull dirt thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney mining + grass footstep + soft impact, with synthesized soil grit; less metallic than stone.; trim/fade; gain -2.71 dB targeting active_LUFS=-24.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "pickaxe_dirt_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pickaxe striking dirt / ash soil.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -25.8,
+        "max_momentary_LUFS": -25.8,
+        "active_LUFS": -26.867352968940146,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.518708,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "footstep_grass_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_medium_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soil grit burst and dull dirt thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney mining + grass footstep + soft impact, with synthesized soil grit; less metallic than stone.; trim/fade; gain -2.71 dB targeting active_LUFS=-24.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "pickaxe_stone_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pickaxe striking stone / cutstone / ore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -28.6,
+        "max_momentary_LUFS": -25.7,
+        "active_LUFS": -26.30960976284666,
+        "true_peak_dBTP": -4.4,
+        "duration_s": 0.461979,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sharp tick, bright grit, short chip ring",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney mining + light metal/plate, plus synthesized stone tick and short chip ring; brighter/harder than dirt.; trim/fade; gain -1.55 dB targeting active_LUFS=-23.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5. Extra true-peak duck -0.87 dB."
+    },
+    {
+      "file": "pickaxe_stone_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pickaxe striking stone / cutstone / ore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -27.0,
+        "max_momentary_LUFS": -24.1,
+        "active_LUFS": -25.17137994002785,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.512208,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sharp tick, bright grit, short chip ring",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney mining + light metal/plate, plus synthesized stone tick and short chip ring; brighter/harder than dirt.; trim/fade; gain -2.48 dB targeting active_LUFS=-22.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "pickaxe_stone_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Pickaxe striking stone / cutstone / ore.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -26.1,
+        "max_momentary_LUFS": -23.3,
+        "active_LUFS": -24.39058966612721,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.516,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMetal_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactPlate_light_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sharp tick, bright grit, short chip ring",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney mining + light metal/plate, plus synthesized stone tick and short chip ring; brighter/harder than dirt.; trim/fade; gain -1.65 dB targeting active_LUFS=-22.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5. Extra true-peak duck -0.32 dB."
+    },
+    {
+      "file": "block_break_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Block breaks and collapses into debris.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -26.8,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -24.881117625874655,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.8705,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Sci-Fi Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/sci-fi-sounds",
+          "file": "explosionCrunch_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_004.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Collapse thump, grit, falling-air whoosh, delayed debris",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney crunch + wood/mining/soft plus delayed light-wood debris chips and a collapse thump.; trim/fade; gain -2.35 dB targeting active_LUFS=-22.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "block_break_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Block breaks and collapses into debris.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -27.0,
+        "max_momentary_LUFS": -22.6,
+        "active_LUFS": -26.10894966620758,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 1.412833,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Sci-Fi Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/sci-fi-sounds",
+          "file": "explosionCrunch_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactMining_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactSoft_heavy_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "impactWood_light_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Collapse thump, grit, falling-air whoosh, delayed debris",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney crunch + wood/mining/soft plus delayed light-wood debris chips and a collapse thump.; trim/fade; gain -2.86 dB targeting I=-24.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "item_pickup_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Picking up a dropped item: short rewarding chime.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.1,
+        "max_momentary_LUFS": -19.0,
+        "active_LUFS": -19.958650354451095,
+        "true_peak_dBTP": -5.0,
+        "duration_s": 0.504771,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "handleCoins.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "metalClick.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Interface Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/interface-sounds",
+          "file": "pluck_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft two-note chime, quiet lower confirmation, tiny sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized short rewarding chime as the lead; Kenney coin/metal/pluck kept very quiet so it isn't cartoony.; trim/fade; gain -4.57 dB targeting active_LUFS=-15.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "item_pickup_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Picking up a dropped item: short rewarding chime.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.0,
+        "max_momentary_LUFS": -19.1,
+        "active_LUFS": -20.00648780459552,
+        "true_peak_dBTP": -6.3,
+        "duration_s": 0.504958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "handleCoins2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "metalClick.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Interface Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/interface-sounds",
+          "file": "pluck_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Soft two-note chime, quiet lower confirmation, tiny sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Synthesized short rewarding chime as the lead; Kenney coin/metal/pluck kept very quiet so it isn't cartoony.; trim/fade; gain -4.44 dB targeting active_LUFS=-15.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "ui_click_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "HUD / menu click, slightly darkened for the fantasy UI.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -29.8,
+        "max_momentary_LUFS": -29.8,
+        "active_LUFS": -20.915693050783734,
+        "true_peak_dBTP": -3.5,
+        "duration_s": 0.054208,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Interface Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/interface-sounds",
+          "file": "click_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "UI Audio (Kenney)",
+          "url": "https://kenney.nl/assets/ui-audio",
+          "file": "click1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Quiet low thock so the click sits in a dark HUD",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney interface + UI clicks pitched slightly down, short fade, tiny thock; not a bright mobile-app click.; trim/fade; gain +1.27 dB targeting active_LUFS=-22.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5. Extra true-peak duck -0.22 dB."
+    },
+    {
+      "file": "ui_click_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "HUD / menu click, slightly darkened for the fantasy UI.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -28.6,
+        "max_momentary_LUFS": -28.6,
+        "active_LUFS": -21.41212268094079,
+        "true_peak_dBTP": -3.0,
+        "duration_s": 0.078333,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Interface Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/interface-sounds",
+          "file": "click_003.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "UI Audio (Kenney)",
+          "url": "https://kenney.nl/assets/ui-audio",
+          "file": "click2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Quiet low thock so the click sits in a dark HUD",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney interface + UI clicks pitched slightly down, short fade, tiny thock; not a bright mobile-app click.; trim/fade; gain +1.80 dB targeting active_LUFS=-23.2 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "ui_click_03.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "HUD / menu click, slightly darkened for the fantasy UI.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -28.5,
+        "max_momentary_LUFS": -28.5,
+        "active_LUFS": -20.91733440105361,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.0725,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Interface Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/interface-sounds",
+          "file": "tick_001.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "UI Audio (Kenney)",
+          "url": "https://kenney.nl/assets/ui-audio",
+          "file": "click3.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Quiet low thock so the click sits in a dark HUD",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Kenney interface + UI clicks pitched slightly down, short fade, tiny thock; not a bright mobile-app click.; trim/fade; gain +2.94 dB targeting active_LUFS=-23.6 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_gale_cast_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gale / wind spell cast: air ignition and a rising lift hint (Gale Lift, wind-step cards).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -22.3,
+        "max_momentary_LUFS": -20.1,
+        "active_LUFS": -20.11946919059409,
+        "true_peak_dBTP": -7.2,
+        "duration_s": 0.401688,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth1.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Air whooshes, rising tone, light sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Two whoosh bands + rising sine + sparkle + Kenney cloth.; trim/fade; gain -3.02 dB targeting active_LUFS=-17.0 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_gale_cast_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gale / wind spell cast: air ignition and a rising lift hint (Gale Lift, wind-step cards).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.0,
+        "max_momentary_LUFS": -20.7,
+        "active_LUFS": -20.149786053400064,
+        "true_peak_dBTP": -7.4,
+        "duration_s": 0.356333,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth3.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Air whooshes, rising tone, light sparkle",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Two whoosh bands + rising sine + sparkle + Kenney cloth.; trim/fade; gain -3.46 dB targeting active_LUFS=-16.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_gale_lift_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gale Lift sustain: rising whoosh that holds while the target is launched (juggle, not a killer).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.1,
+        "max_momentary_LUFS": -18.2,
+        "active_LUFS": -20.49630072056911,
+        "true_peak_dBTP": -7.7,
+        "duration_s": 1.300958,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Long rising whoosh, air bed, lift tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Sustained two-band whoosh + rising tones + air bed. One-shot covering the launch, not a loop.; trim/fade; gain -5.50 dB targeting I=-14.5 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_gale_lift_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Gale Lift sustain: rising whoosh that holds while the target is launched (juggle, not a killer).",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -20.1,
+        "max_momentary_LUFS": -18.3,
+        "active_LUFS": -20.48586203552113,
+        "true_peak_dBTP": -6.6,
+        "duration_s": 1.300771,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "clothBelt2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Long rising whoosh, air bed, lift tone",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Sustained two-band whoosh + rising tones + air bed. One-shot covering the launch, not a loop.; trim/fade; gain -5.60 dB targeting I=-14.4 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_wind_step_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Wind-step dash (Slip Cut / Rift Step): short sharp air cut, tighter than a dodge whoosh.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -23.9,
+        "max_momentary_LUFS": -22.3,
+        "active_LUFS": -19.91849049863315,
+        "true_peak_dBTP": -3.6,
+        "duration_s": 0.233542,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth2.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sharp whoosh cut and high tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short bright whoosh + cut tick + pitched-up cloth.; trim/fade; gain -2.57 dB targeting active_LUFS=-16.9 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_wind_step_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Wind-step dash (Slip Cut / Rift Step): short sharp air cut, tighter than a dodge whoosh.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.7,
+        "max_momentary_LUFS": -23.2,
+        "active_LUFS": -20.757055738145713,
+        "true_peak_dBTP": -3.8,
+        "duration_s": 0.231167,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "RPG Audio (Kenney)",
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "file": "cloth4.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Sharp whoosh cut and high tick",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Short bright whoosh + cut tick + pitched-up cloth.; trim/fade; gain -3.48 dB targeting active_LUFS=-16.8 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_gale_land_01.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Landing puff after a Gale Lift (self or launched foe): air puff and a soft thud.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.2,
+        "max_momentary_LUFS": -21.6,
+        "active_LUFS": -19.99573389095551,
+        "true_peak_dBTP": -3.1,
+        "duration_s": 0.252917,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "footstep_grass_000.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Downward whoosh, dust puff, soft thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Downward whoosh + bandpassed dust + quiet grass footstep.; trim/fade; gain -2.41 dB targeting active_LUFS=-17.1 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    },
+    {
+      "file": "spell_gale_land_02.ogg",
+      "folder": "sfx",
+      "kind": "sfx",
+      "description": "Landing puff after a Gale Lift (self or launched foe): air puff and a soft thud.",
+      "licence": "CC0 1.0",
+      "loop": false,
+      "loudness": {
+        "I_LUFS": -24.8,
+        "max_momentary_LUFS": -22.2,
+        "active_LUFS": -20.545092982574303,
+        "true_peak_dBTP": -3.2,
+        "duration_s": 0.252229,
+        "target_lufs": -20.0
+      },
+      "sources": [
+        {
+          "kind": "kenney",
+          "author": "Kenney (www.kenney.nl)",
+          "title": "Impact Sounds (Kenney)",
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "file": "footstep_grass_002.ogg",
+          "licence": "CC0 1.0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "kind": "original",
+          "author": "Beans Bot for Riven Codex",
+          "title": "Downward whoosh, dust puff, soft thump",
+          "url": "",
+          "file": "",
+          "licence": "original, CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "processing": "Downward whoosh + bandpassed dust + quiet grass footstep.; trim/fade; gain -2.73 dB targeting active_LUFS=-17.3 \u2192 -20.0 LUFS; TP cap \u2264 -3.0 dBTP; mono 48 kHz libvorbis q5."
+    }
+  ]
+}

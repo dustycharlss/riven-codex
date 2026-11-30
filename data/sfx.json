@@ -1,0 +1,32 @@
+{
+  "_doc": "SFX events -> files in res://assets/sfx/ (Beans pack, CC0). Variations _01.._03 are picked at random, never the same twice in a row. gain_db is per event on top of the bus. Buses: Master -> SFX -> (Combat, Spells, Foley); UI is a sibling of SFX.",
+  "events": {
+    "hit_light":      {"base": "hit_light",      "bus": "Combat", "gain_db": 0.0},
+    "hit_heavy":      {"base": "hit_heavy",      "bus": "Combat", "gain_db": 0.0},
+    "enemy_hit":      {"base": "enemy_hit",      "bus": "Combat", "gain_db": 0.0},
+    "player_hurt":    {"base": "enemy_hit",      "bus": "Combat", "gain_db": -1.0, "pitch": 0.85},
+    "parry_success":  {"base": "parry_success",  "bus": "Combat", "gain_db": 0.0},
+    "parry_fail":     {"base": "parry_fail",     "bus": "Combat", "gain_db": 0.0},
+    "dodge":          {"base": "dodge_whoosh",   "bus": "Combat", "gain_db": 0.0},
+    "jump_answer":    {"base": "jump_dodge",     "bus": "Combat", "gain_db": 0.0},
+    "card_cast":      {"base": "card_cast",      "bus": "Spells", "gain_db": 0.0},
+    "card_draw":      {"base": "card_draw",      "bus": "Spells", "gain_db": -2.0},
+    "spell_fire":     {"base": "spell_fire",     "bus": "Spells", "gain_db": 0.0},
+    "spell_frost":    {"base": "spell_frost",    "bus": "Spells", "gain_db": 0.0},
+    "spell_arcane":   {"base": "spell_arcane",   "bus": "Spells", "gain_db": 0.0},
+    "spell_shadow":   {"base": "spell_shadow",   "bus": "Spells", "gain_db": 0.0},
+    "spell_wind":     {"base": "dodge_whoosh",   "bus": "Spells", "gain_db": 0.0, "pitch": 1.15, "_note": "Gale Lift placeholder until the wind set lands"},
+    "pickaxe_dirt":   {"base": "pickaxe_dirt",   "bus": "Foley",  "gain_db": 3.5},
+    "pickaxe_stone":  {"base": "pickaxe_stone",  "bus": "Foley",  "gain_db": 3.5},
+    "block_break":    {"base": "block_break",    "bus": "Foley",  "gain_db": 3.5},
+    "item_pickup":    {"base": "item_pickup",    "bus": "Foley",  "gain_db": 0.0},
+    "ui_click":       {"base": "ui_click",       "bus": "UI",     "gain_db": 0.0}
+  },
+  "card_sounds": {
+    "cinder_snap": "spell_fire", "flare_thrust": "spell_fire", "red_hour": "spell_fire",
+    "rime_wall": "spell_frost", "glass_bind": "spell_frost",
+    "gale_lift": "spell_wind",
+    "slip_cut": "spell_shadow", "rift_step": "spell_shadow", "vein_draw": "spell_shadow",
+    "guard_breaker": "spell_arcane"
+  }
+}

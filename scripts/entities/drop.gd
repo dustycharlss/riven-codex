@@ -1,0 +1,53 @@
+## An item drop: falls with simple tile collision, magnets to the player, picks up on touch.
+extends Node2D
+
+var item := "dirt"
+var world: World
+var velocity := Vector2.ZERO
+var age := 0.0
+
+func _ready() -> void:
+	add_to_group("drops")
+	z_index = 4
+
+func _physics_process(delta: float) -> void:
+	age += delta
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	if p and age > 0.25:
+		var d := p.global_position - global_position
+		if d.length() < 10.0:
+			p.add_item(item)
+			Sfx.play("item_pickup")
+			queue_free()
+			return
+		if d.length() < 48.0:
+			velocity = velocity.lerp(d.normalized() * 220.0, 0.2)
+			global_position += velocity * delta
+			return
+	velocity.y = minf(velocity.y + 700.0 * delta, 300.0)
+	var next := global_position + Vector2(0, velocity.y * delta)
+	if world.is_solid_at(next + Vector2(0, 3)):
+		velocity.y = 0.0
+		velocity.x *= 0.8
+	else:
+		global_position = next
+	var nx := global_position + Vector2(velocity.x * delta, 0)
+	if world.is_solid_at(nx):
+		velocity.x = 0.0
+	else:
+		global_position = nx
+	if age > 120.0:
+		queue_free()
+	queue_redraw()
+
+func _draw() -> void:
+	var col := Color("#8a6a4a")
+	match item:
+		"stone": col = Color("#7d7f8a")
+		"cutstone": col = Color("#b0a690")
+		"wood": col = Color("#9c6b3d")
+		"ember_ore": col = Color("#ff7a2f")
+		"ash_coin": col = Color("#f2d16b")
+	var bob := sin(age * 4.0) * 1.0
+	draw_rect(Rect2(-3, -3 + bob, 6, 6), col)
+	draw_rect(Rect2(-3, -3 + bob, 6, 6), col.lightened(0.4), false, 1.0)

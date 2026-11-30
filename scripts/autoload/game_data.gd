@@ -1,0 +1,52 @@
+## Loads data-driven definitions (cards, enemies, blocks) from res://data/*.json.
+extends Node
+
+var cards: Dictionary = {}
+var card_rules: Dictionary = {}
+var starter_deck: Array = []
+var spawn_tables: Dictionary = {}
+var enemies: Dictionary = {}
+var blocks: Array = []          # index = tile id
+var placeable: Dictionary = {}  # item id -> tile id
+var origins: Dictionary = {}
+var difficulties: Dictionary = {}
+
+func _ready() -> void:
+	reload()
+
+func reload() -> void:
+	var c := _load_json("res://data/cards.json")
+	cards = c.get("cards", {})
+	card_rules = c.get("rules", {})
+	starter_deck = c.get("starter_deck", [])
+	var ed := _load_json("res://data/enemies.json")
+	enemies = ed.get("enemies", {})
+	spawn_tables = ed.get("spawn_tables", {})
+	var b := _load_json("res://data/blocks.json")
+	blocks = b.get("blocks", [])
+	placeable = b.get("placeable", {})
+	var o := _load_json("res://data/origins.json")
+	origins = o.get("origins", {})
+	difficulties = o.get("difficulties", {})
+
+func block(id: int) -> Dictionary:
+	if id >= 0 and id < blocks.size():
+		return blocks[id]
+	return {}
+
+func is_solid(id: int) -> bool:
+	return bool(block(id).get("solid", false))
+
+func rule(key: String, fallback: Variant = null) -> Variant:
+	return card_rules.get(key, fallback)
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("GameData: cannot open %s" % path)
+		return {}
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("GameData: bad JSON in %s" % path)
+		return {}
+	return parsed

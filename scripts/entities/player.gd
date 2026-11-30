@@ -1,0 +1,645 @@
+## The player character: platforming feel, 3-hit string + heavy, dodge/parry, spells, mining/building.
+## Inputs go through _pressed()/_held() so tests and the shot director can inject them.
+class_name Player
+extends CharacterBody2D
+
+signal feedback(text: String, color: Color, at: Vector2)
+signal hp_changed(hp: float, max_hp: float)
+signal died
+
+enum S { FREE, ATTACK, DODGE, DODGE_RECOVER, PARRY, PARRY_WHIFF, CAST, HURT, DEAD }
+
+const SIZE := Vector2(10, 26)
+# --- movement feel (GDD: Movement and platforming) ---
+const RUN_SPEED := 150.0
+const ACCEL_GROUND := 1500.0
+const ACCEL_AIR := 950.0
+const FRICTION := 1800.0
+const GRAVITY := 950.0
+const FAST_FALL_MULT := 1.7
+const MAX_FALL := 430.0
+const JUMP_VELOCITY := -335.0
+const JUMP_CUT := 0.45           # variable jump: release early -> short hop
+const COYOTE_TIME := 0.12
+const JUMP_BUFFER := 0.10
+# --- defense ---
+const DODGE_TIME := 0.22
+const DODGE_SPEED := 270.0
+const DODGE_IFRAMES := 0.20      # generous
+const DODGE_DEAD_TIME := 0.16    # short recovery so dodge isn't a free panic button
+const PARRY_WHIFF_TIME := 0.38   # mistimed parry = long stagger
+const MERCY_TIME := 0.5
+const MINE_REACH := 4.5          # tiles (mouse aim)
+# --- light string: [damage, startup, active, recovery, reach, knockback, poise] ---
+const STRING := [
+	[6.0, 0.05, 0.08, 0.16, 20.0, 15.0, 4.0],
+	[7.0, 0.05, 0.08, 0.18, 20.0, 20.0, 4.0],
+	[12.0, 0.08, 0.10, 0.30, 24.0, 170.0, 10.0],
+]
+const HEAVY := [16.0, 0.20, 0.10, 0.34, 26.0, 210.0, 18.0]
+
+var world: World
+var deck := Deck.new()
+var inventory: Dictionary = {}
+var selected_item := "dirt"
+var spawn_point := Vector2.ZERO
+var parry_mult := 1.0   # from character difficulty only (never world tier)
+var run_speed := RUN_SPEED
+var dodge_dead_time := DODGE_DEAD_TIME
+var spell_mult := 1.0
+var incoming_mult := 1.0
+var mercy_time := MERCY_TIME
+var character: CharacterData
+var doll: Node2D
+
+var state: S = S.FREE
+var facing := 1
+var max_hp := 100.0
+var hp := 100.0
+var coyote := 0.0
+var jump_buffer := 0.0
+var jumping := false
+var state_t := 0.0
+var iframes := 0.0
+var parry_timer := 0.0
+var mercy := 0.0
+var hitstop := 0.0
+var attack_index := 0
+var attack_is_heavy := false
+var attack_hit_ids: Dictionary = {}
+var queued_light := false
+var cast_slot := -1
+var cast_id := ""
+var cast_cue_pressed := false
+var cast_cue_hit := false
+var mine_cell := Vector2i(-1, -1)
+var mine_t := 0.0
+var use_mouse_aim := false
+var last_result := ""
+var stats := {"parries": 0, "dodges": 0, "jumps": 0, "hits_taken": 0, "casts": 0, "cues": 0, "blocks_mined": 0, "blocks_placed": 0}
+
+var _inject_press: Dictionary = {}
+var _inject_hold: Dictionary = {}
+var _light: PointLight2D
+
+func _ready() -> void:
+	add_to_group("player")
+	collision_layer = 2
+	collision_mask = 1
+	floor_snap_length = 4.0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = SIZE
+	shape.shape = rect
+	add_child(shape)
+	_light = PointLight2D.new()
+	_light.texture = FX.radial_texture(128)
+	_light.texture_scale = 2.2
+	_light.energy = 1.1
+	_light.position = Vector2(0, -12)
+	_light.color = Color(1.0, 0.82, 0.62)
+	add_child(_light)
+	z_index = 5
+
+func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
+	world = p_world
+	spawn_point = p_spawn
+	global_position = p_spawn
+	velocity = Vector2.ZERO
+	if character == null:
+		character = CharacterData.from_origin("emberborn")
+	if doll == null:
+		doll = PaperDoll.new()
+		doll.position = Vector2(0, SIZE.y * 0.5)   # foot-plant meets the bottom of the 10x26 hurtbox
+		doll.z_index = -1                           # gameplay FX draw on top
+		add_child(doll)
+	doll.apply(character.appearance)
+	# origin leans + character difficulty (player-side only; world tier is separate)
+	run_speed = RUN_SPEED * (1.0 + character.mod("run_speed"))
+	dodge_dead_time = maxf(DODGE_DEAD_TIME + character.mod("dodge_recover_delta"), 0.05)
+	spell_mult = 1.0 + character.mod("spell_damage")
+	var dd := character.difficulty_def()
+	incoming_mult = float(dd.get("incoming_damage", 1.0))
+	mercy_time = float(dd.get("mercy_time", MERCY_TIME))
+	parry_mult = float(dd.get("parry_window_mult", 1.0))
+	deck.setup(character.deck, deck_seed)
+	deck.charge = float(character.difficulty_def().get("charge_start", deck.charge))
+	if character:
+		max_hp = float(character.max_hp())
+	hp = max_hp
+	state = S.FREE
+	hp_changed.emit(hp, max_hp)
+
+# --- input abstraction ------------------------------------------------------
+func inject_press(action: String) -> void:
+	_inject_press[action] = true
+
+func inject_hold(action: String, on: bool) -> void:
+	if on:
+		_inject_hold[action] = true
+	else:
+		_inject_hold.erase(action)
+
+func _pressed(a: String) -> bool:
+	return _inject_press.has(a) or Input.is_action_just_pressed(a)
+
+func _held(a: String) -> bool:
+	return _inject_hold.has(a) or Input.is_action_pressed(a)
+
+func _axis() -> float:
+	var v := Input.get_axis("move_left", "move_right")
+	if _inject_hold.has("move_left"):
+		v -= 1.0
+	if _inject_hold.has("move_right"):
+		v += 1.0
+	return clampf(v, -1.0, 1.0)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and not Settings.show_touch_controls:
+		use_mouse_aim = true
+	elif event is InputEventKey or event is InputEventJoypadButton:
+		if event.is_action("mine") or event.is_action("place"):
+			use_mouse_aim = false
+
+# --- main loop -------------------------------------------------------------
+func _physics_process(delta: float) -> void:
+	if hitstop > 0.0:   # animation-only hit-stop: the fighter pauses, the camera does not
+		hitstop -= delta
+		# keep buffered input through hit-stop so strings don't drop presses
+		if state == S.ATTACK and _pressed("light"):
+			queued_light = true
+		_inject_press.erase("light")
+		queue_redraw()
+		return
+	deck.update(delta)
+	state_t += delta
+	iframes = maxf(iframes - delta, 0.0)
+	mercy = maxf(mercy - delta, 0.0)
+	var dir := _axis()
+	var on_floor := is_on_floor()
+
+	# gravity + fast fall
+	if not on_floor:
+		var g := GRAVITY
+		if _held("move_down") and velocity.y > -50.0:
+			g *= FAST_FALL_MULT
+		if state == S.CAST:
+			g *= 0.45   # brief air stall while casting
+		velocity.y = minf(velocity.y + g * delta, MAX_FALL)
+
+	coyote = COYOTE_TIME if on_floor else coyote - delta
+	jump_buffer = JUMP_BUFFER if _pressed("jump") else jump_buffer - delta
+	if on_floor and velocity.y >= 0.0:
+		jumping = false
+
+	match state:
+		S.FREE:
+			_move(dir, delta, 1.0)
+			_try_jump()
+			_handle_actions()
+			_handle_building(delta)
+		S.ATTACK:
+			_move(dir, delta, 0.25)
+			_try_jump()
+			_update_attack()
+		S.DODGE:
+			velocity.x = facing * DODGE_SPEED
+			if state_t >= DODGE_TIME:
+				_set_state(S.DODGE_RECOVER)
+		S.DODGE_RECOVER:
+			_move(dir, delta, 0.4)
+			if state_t >= dodge_dead_time:
+				_set_state(S.FREE)
+		S.PARRY:
+			_move(0.0, delta, 0.0)
+			parry_timer -= delta
+			if parry_timer <= 0.0:
+				parry_timer = 0.0
+				Sfx.play("parry_fail")
+				_set_state(S.PARRY_WHIFF)
+		S.PARRY_WHIFF:
+			_move(0.0, delta, 0.0)
+			if state_t >= PARRY_WHIFF_TIME:
+				_set_state(S.FREE)
+		S.CAST:
+			_move(dir, delta, 0.5)
+			_try_jump()
+			_update_cast()
+		S.HURT:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.5 * delta)
+			if state_t >= 0.3:
+				_set_state(S.FREE)
+		S.DEAD:
+			velocity.x = 0.0
+			if state_t >= 1.2:
+				_respawn()
+
+	# variable jump height
+	if jumping and velocity.y < 0.0 and not _held("jump"):
+		velocity.y *= JUMP_CUT
+		jumping = false
+
+	move_and_slide()
+	_inject_press.clear()
+	_update_doll()
+	if world and global_position.y > world.world_size_px().y + 64:
+		_die()
+	queue_redraw()
+
+func _set_state(s: S) -> void:
+	state = s
+	state_t = 0.0
+
+func _move(dir: float, delta: float, control: float) -> void:
+	if dir != 0.0 and control > 0.0 and state in [S.FREE, S.CAST]:
+		facing = 1 if dir > 0.0 else -1
+	var target := dir * run_speed * control
+	var accel := ACCEL_GROUND if is_on_floor() else ACCEL_AIR
+	if dir == 0.0 or control == 0.0:
+		accel = FRICTION if is_on_floor() else ACCEL_AIR * 0.5
+	velocity.x = move_toward(velocity.x, target, accel * delta)
+
+func _try_jump() -> void:
+	if jump_buffer > 0.0 and coyote > 0.0:
+		velocity.y = JUMP_VELOCITY
+		jump_buffer = 0.0
+		coyote = 0.0
+		jumping = true
+
+func _handle_actions() -> void:
+	if _pressed("light"):
+		_start_attack(0, false)
+	elif _pressed("heavy"):
+		_start_attack(0, true)
+	elif _pressed("dodge"):
+		_start_dodge()
+	elif _pressed("parry"):
+		_start_parry()
+	else:
+		for i in deck.hand.size():
+			if _pressed("spell_%d" % (i + 1)):
+				try_cast(i)
+				break
+
+# --- melee -----------------------------------------------------------------
+func _start_attack(index: int, heavy: bool) -> void:
+	attack_index = index
+	attack_is_heavy = heavy
+	attack_hit_ids.clear()
+	queued_light = false
+	_set_state(S.ATTACK)
+
+func _attack_data() -> Array:
+	return HEAVY if attack_is_heavy else STRING[attack_index]
+
+func attack_phase() -> String:
+	var d := _attack_data()
+	if state_t < d[1]:
+		return "startup"
+	if state_t < d[1] + d[2]:
+		return "active"
+	return "recovery"
+
+func attack_rect() -> Rect2:
+	var d := _attack_data()
+	var reach: float = d[4]
+	var x0 := global_position.x + (SIZE.x * 0.5 if facing > 0 else -SIZE.x * 0.5 - reach)
+	return Rect2(Vector2(x0, global_position.y - SIZE.y * 0.5 + 2), Vector2(reach, SIZE.y - 4))
+
+func _update_attack() -> void:
+	var d := _attack_data()
+	if _pressed("light"):
+		queued_light = true
+	var phase := attack_phase()
+	if phase == "active":
+		var r := attack_rect()
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if e.is_dead() or attack_hit_ids.has(e.get_instance_id()):
+				continue
+			if r.intersects(e.hurtbox()):
+				attack_hit_ids[e.get_instance_id()] = true
+				var kb := Vector2(facing * float(d[5]), -40.0 if attack_index == 2 or attack_is_heavy else 0.0)
+				e.take_hit(float(d[0]), kb, {"poise": d[6], "source": self})
+				Sfx.play("hit_heavy" if attack_is_heavy or attack_index == 2 else "hit_light")
+				deck.add_charge(0.2)   # melee builds a little; defense builds more
+				hitstop = 0.05
+	elif phase == "recovery":
+		# cancels: light -> next light; late string hits -> spell; heavy recovery -> dodge (costs 1 Charge)
+		if queued_light and not attack_is_heavy and attack_index < STRING.size() - 1:
+			_start_attack(attack_index + 1, false)
+			return
+		if not attack_is_heavy and attack_index >= 1 and _pressed("heavy"):
+			_start_attack(0, true)
+			return
+		if attack_index >= 1 or attack_is_heavy:
+			for i in deck.hand.size():
+				if _pressed("spell_%d" % (i + 1)):
+					if try_cast(i):
+						return
+		if attack_is_heavy and _pressed("dodge") and deck.charge >= 1.0:
+			deck.add_charge(-1.0)
+			_start_dodge()
+			return
+		var total: float = d[1] + d[2] + d[3]
+		if state_t >= total:
+			_set_state(S.FREE)
+
+# --- defense ---------------------------------------------------------------
+func _start_dodge() -> void:
+	var dir := _axis()
+	if dir != 0.0:
+		facing = 1 if dir > 0.0 else -1
+	iframes = DODGE_IFRAMES
+	Sfx.play("dodge")
+	_set_state(S.DODGE)
+
+func _start_parry() -> void:
+	parry_timer = Settings.parry_window() * parry_mult
+	_set_state(S.PARRY)
+
+## Called by an enemy attack whose hitbox overlaps us. Returns "parried"/"dodged"/"jumped"/"hit"/"ignored".
+func receive_attack(atk: Dictionary, attacker: Node) -> String:
+	if state == S.DEAD:
+		return "ignored"
+	var low: bool = atk.get("low", false)
+	if low and not is_on_floor():
+		_reward("JUMP +1", 1.0, Color("#b9f2c8"))
+		Sfx.play("jump_answer")
+		stats.jumps += 1
+		last_result = "jumped"
+		return last_result
+	if not low and bool(atk.get("parryable", true)) and state == S.PARRY and parry_timer > 0.0:
+		deck.add_charge(2.0)
+		var drew := deck.draw_one()
+		Sfx.play("parry_success")
+		if drew:
+			Sfx.play("card_draw")
+		feedback.emit("PARRY +2" + (" +CARD" if drew else (" +CARD next" if deck.bonus_draws > 0 else "")), Color("#ffe08a"), global_position + Vector2(0, -26))
+		hitstop = 0.08
+		parry_timer = 0.0
+		_set_state(S.FREE)
+		stats.parries += 1
+		if attacker and attacker.has_method("on_parried"):
+			attacker.on_parried()
+		last_result = "parried"
+		return last_result
+	if not low and iframes > 0.0:
+		_reward("DODGE +1", 1.0, Color("#9fd6ff"))
+		stats.dodges += 1
+		last_result = "dodged"
+		return last_result
+	if mercy > 0.0:
+		return "ignored"
+	take_damage(float(atk.get("damage", 10.0)) * incoming_mult, Vector2(signf(global_position.x - attacker.global_position.x) * 140.0, -120.0))
+	last_result = "hit"
+	return last_result
+
+func _reward(text: String, charge: float, col: Color) -> void:
+	deck.add_charge(charge)
+	feedback.emit(text, col, global_position + Vector2(0, -26))
+
+func take_damage(amount: float, knock: Vector2) -> void:
+	Sfx.play("player_hurt")
+	hp = maxf(hp - amount, 0.0)
+	stats.hits_taken += 1
+	hp_changed.emit(hp, max_hp)
+	mercy = mercy_time
+	hitstop = 0.06
+	velocity = knock
+	feedback.emit("-%d" % int(amount), Color("#ff6b5b"), global_position + Vector2(0, -20))
+	if hp <= 0.0:
+		_die()
+	else:
+		_set_state(S.HURT)
+
+func _die() -> void:
+	if state == S.DEAD:
+		return
+	_set_state(S.DEAD)
+	died.emit()
+
+func _respawn() -> void:
+	hp = max_hp
+	global_position = spawn_point
+	velocity = Vector2.ZERO
+	_set_state(S.FREE)
+	hp_changed.emit(hp, max_hp)
+
+# --- spells ----------------------------------------------------------------
+func try_cast(slot: int) -> bool:
+	if not deck.can_play(slot):
+		if slot < deck.hand.size() and deck.hand[slot] != "":
+			feedback.emit("Need %d Charge" % deck.cost_of(slot), Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return false
+	cast_id = deck.begin_play(slot)
+	Sfx.play_card(cast_id)
+	cast_slot = slot
+	cast_cue_pressed = false
+	cast_cue_hit = Settings.assist_auto_cue
+	_set_state(S.CAST)
+	if not is_on_floor() and velocity.y > 0.0:
+		velocity.y = 0.0
+	return true
+
+func cue_time() -> float:
+	return float(GameData.rule("cue_time", 0.28))
+
+func cast_time() -> float:
+	return float(GameData.rule("cast_time", 0.45))
+
+func cue_window() -> float:
+	var w := float(GameData.rule("cue_window", 0.07))
+	return w * (1.7 if Settings.assist_wide_cue else 1.0)
+
+func _update_cast() -> void:
+	if not cast_cue_pressed and _pressed("spell_%d" % (cast_slot + 1)):
+		cast_cue_pressed = true
+		if absf(state_t - cue_time()) <= cue_window():
+			cast_cue_hit = true
+	if state_t >= cast_time():
+		if cast_cue_hit:
+			stats.cues += 1
+			feedback.emit("CUE!", Color("#ffffff"), global_position + Vector2(0, -34))
+		Spells.resolve(self, cast_id, cast_cue_hit)
+		stats.casts += 1
+		deck.finish_play(cast_slot, cast_id)
+		cast_slot = -1
+		_set_state(S.FREE)
+
+# --- mining / building ----------------------------------------------------
+func _handle_building(delta: float) -> void:
+	if world == null:
+		return
+	if _pressed("cycle_block"):
+		cycle_item()
+	var target := mine_target()
+	var mining := _held("mine")
+	if target != mine_cell:
+		mine_cell = target
+		mine_t = 0.0
+	var ok := target.x >= 0 and world.get_tile(target) != WorldGen.AIR
+	if mining and ok:
+		var hard := float(GameData.block(world.get_tile(target)).get("hardness", 0.5))
+		if hard < 0.0:
+			ok = false
+		else:
+			var before := mine_t
+			mine_t += delta / maxf(hard, 0.05)
+			if int(before * 3.0) != int(mine_t * 3.0) or before == 0.0:   # ~3 pick strikes per block
+				var tid := world.get_tile(target)
+				Sfx.play("pickaxe_stone" if tid in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
+			if mine_t >= 1.0:
+				world.break_tile(target)
+				Sfx.play("block_break")
+				stats.blocks_mined += 1
+				mine_t = 0.0
+	else:
+		mine_t = 0.0
+	if _pressed("place"):
+		try_place(place_target())
+	world.set_highlight(target if target.x >= 0 else place_target(), ok, mine_t)
+
+func _aim_dir() -> Vector2i:
+	if _held("move_up"):
+		return Vector2i(0, -1)
+	if _held("move_down"):
+		return Vector2i(0, 1)
+	return Vector2i(facing, 0)
+
+func _mouse_cell() -> Vector2i:
+	var c := World.to_cell(get_global_mouse_position())
+	if (World.cell_center(c) - global_position).length() > MINE_REACH * World.TILE:
+		return Vector2i(-1, -1)
+	return c
+
+## Cell to mine: mouse cell (PC) or the first non-air cell next to the player in the aim direction.
+func mine_target() -> Vector2i:
+	if use_mouse_aim:
+		return _mouse_cell()
+	var d := _aim_dir()
+	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
+	var chest := World.to_cell(global_position + Vector2(0, -SIZE.y * 0.25))
+	if d.y > 0:
+		return feet + Vector2i(0, 1)
+	if d.y < 0:
+		return chest + Vector2i(0, -1)
+	for c in [chest + d, feet + d]:
+		if world.get_tile(c) != WorldGen.AIR:
+			return c
+	return Vector2i(-1, -1)
+
+func place_target() -> Vector2i:
+	if use_mouse_aim:
+		return _mouse_cell()
+	var d := _aim_dir()
+	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
+	if d.y > 0:
+		return feet + Vector2i(0, 1)
+	if d.y < 0:
+		return feet + Vector2i(0, -3)
+	return feet + d
+
+func try_place(c: Vector2i) -> bool:
+	if c.x < 0 or world.get_tile(c) != WorldGen.AIR:
+		return false
+	var tile_id: int = int(GameData.placeable.get(selected_item, -1))
+	if tile_id < 0 or int(inventory.get(selected_item, 0)) <= 0:
+		feedback.emit("No %s" % selected_item, Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return false
+	var cell_rect := Rect2(Vector2(c * World.TILE), Vector2(World.TILE, World.TILE))
+	if cell_rect.intersects(hurtbox()):
+		return false
+	world.set_tile(c, tile_id)
+	inventory[selected_item] = int(inventory[selected_item]) - 1
+	stats.blocks_placed += 1
+	return true
+
+func cycle_item() -> void:
+	var keys: Array = GameData.placeable.keys()
+	var i := keys.find(selected_item)
+	for step in range(1, keys.size() + 1):
+		var k: String = keys[(i + step) % keys.size()]
+		if int(inventory.get(k, 0)) > 0 or step == keys.size():
+			selected_item = k
+			return
+
+func add_item(item: String, n := 1) -> void:
+	inventory[item] = int(inventory.get(item, 0)) + n
+
+func hurtbox() -> Rect2:
+	return Rect2(global_position - SIZE * 0.5, SIZE)
+
+# --- visuals: animated paper doll + small gameplay FX (no placeholder figure) ---
+func _update_doll() -> void:
+	if doll == null:
+		return
+	doll.scale.x = float(facing)
+	doll.visible = state != S.DEAD
+	var a := 1.0
+	if state == S.DODGE:
+		a = 0.6
+	if mercy > 0.0 and int(mercy * 20.0) % 2 == 0:
+		a = 0.45
+	doll.modulate = Color(1, 1, 1, a)
+	match state:
+		S.DODGE, S.DODGE_RECOVER:
+			doll.play("dodge")
+		S.PARRY:
+			doll.play("parry")
+		S.PARRY_WHIFF:
+			doll.hold("parry", 3)
+		S.ATTACK:
+			var d := _attack_data()
+			var total: float = d[1] + d[2] + d[3]
+			doll.play("light_attack", 0.29 / maxf(total, 0.05), state_t < 0.02)
+		S.CAST:
+			doll.play("cast", 1.0, state_t < 0.02)
+		_:
+			if not is_on_floor():
+				var f := clampi(int(remap(velocity.y, JUMP_VELOCITY, MAX_FALL * 0.8, 1.0, 4.99)), 1, 4)
+				doll.hold("jump", f)
+			elif absf(velocity.x) > 20.0:
+				doll.play("run", clampf(absf(velocity.x) / run_speed, 0.5, 1.2))
+			else:
+				doll.play("idle")
+
+func _draw() -> void:
+	var f := float(facing)
+	if state == S.DEAD:
+		draw_rect(Rect2(-8, 8, 16, 5), Color(0.3, 0.3, 0.35, 0.8))
+		return
+	if state == S.DODGE:   # afterimages: shape cue, low alpha
+		for i in 3:
+			draw_rect(Rect2(Vector2(-5 - f * (6 + i * 6), -13), Vector2(10, 26)), Color(0.6, 0.8, 1.0, 0.14 - i * 0.04))
+	if state == S.ATTACK and attack_phase() == "active":
+		var reach: float = _attack_data()[4]
+		var arc := Color(1, 0.95, 0.8, 0.85) if not attack_is_heavy else Color(1, 0.7, 0.35, 0.9)
+		var a0 := -PI * 0.5 if f > 0 else PI * 0.5
+		draw_arc(Vector2(f * (5.0 + reach * 0.5), -1), reach * 0.5, a0, a0 + PI, 8, arc, 2.0)
+	if state == S.PARRY:   # guard bracket shape (not colour-only)
+		var px := f * 9.0
+		draw_line(Vector2(px, -12), Vector2(px + f * 3, -6), Color("#ffe08a"), 2.0)
+		draw_line(Vector2(px + f * 3, -6), Vector2(px + f * 3, 6), Color("#ffe08a"), 2.0)
+		draw_line(Vector2(px + f * 3, 6), Vector2(px, 12), Color("#ffe08a"), 2.0)
+	if state == S.CAST and cast_id != "":
+		var col := Color(String(GameData.cards.get(cast_id, {}).get("color", "#ffffff")))
+		var top := Vector2(0, -50)
+		draw_rect(Rect2(top + Vector2(-4, -5), Vector2(8, 10)), col)
+		draw_rect(Rect2(top + Vector2(-4, -5), Vector2(8, 10)), Color.WHITE, false, 1.0)
+		var to_cue := cue_time() - state_t
+		if to_cue > -cue_window():
+			var r := 5.0 + maxf(to_cue, 0.0) * 40.0
+			var in_win := absf(to_cue) <= cue_window()
+			draw_arc(top, r, 0, TAU, 16, Color.WHITE if in_win else Color(1, 1, 1, 0.5), 2.0 if in_win else 1.0)
+		# palm glyph: Squid's cast clip opens the near palm at doll-frame (44, 30) on frames 2-4
+		var fr: int = doll.current_frame() if doll else 0
+		if fr >= 2 and fr <= 4:
+			var palm := cast_glyph_anchor()
+			var g := 2.0 + float(fr - 1)
+			draw_colored_polygon(PackedVector2Array([palm + Vector2(0, -g), palm + Vector2(g, 0), palm + Vector2(0, g), palm + Vector2(-g, 0)]), Color(col, 0.9))
+			draw_arc(palm, g + 2.0, 0, TAU, 12, Color(1, 1, 1, 0.6), 1.0)
+
+## Doll frame point (44, 30) -> player local space (doll at (0, 13), pivot (32, 56)), mirrored by facing.
+func cast_glyph_anchor() -> Vector2:
+	var d := Vector2(44, 30) - Vector2(HeroLayers.PIVOT)
+	return Vector2(float(facing) * d.x, 13.0 + d.y)

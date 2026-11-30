@@ -1,0 +1,288 @@
+{
+  "_doc": "Enemy archetypes (data-driven tells). Each attack: windup/delay/active/recovery, one answer. glyph: diamond=parry, chevron_down=jump (low), chevron_side=dodge. pose: rear|flat|lunge|spit|dive. Roster: docs/design/ENEMY_ROSTER.md; themes: docs/BESTIARY_THEMES.md.",
+  "enemies": {
+    "cinderhide": {
+      "name": "Cinderhide Stalker",
+      "theme": "Elemental-corrupted beast (Ashwood)",
+      "role": "Striker",
+      "hp": 60,
+      "poise": 30,
+      "speed": 55,
+      "aggro_range": 220,
+      "attack_range": 26,
+      "color": "#5a3a33",
+      "glow": "#ff7a2f",
+      "attacks": {
+        "maul": {
+          "windup": 0.55,
+          "delay_chance": 0.35,
+          "delay": 0.4,
+          "active": 0.12,
+          "recovery": 0.7,
+          "damage": 15,
+          "reach": 26,
+          "low": false,
+          "weight": 0.7,
+          "tell": "rears up, ember mane flares into a diamond crest; delayed version holds the rear",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear",
+          "lunge": 120
+        },
+        "tail_sweep": {
+          "windup": 0.6,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.14,
+          "recovery": 0.6,
+          "damage": 10,
+          "reach": 34,
+          "low": true,
+          "weight": 0.3,
+          "tell": "drops flat, tail coils, ember line crawls along the floor",
+          "answer": "jump",
+          "glyph": "chevron_down",
+          "pose": "flat"
+        }
+      },
+      "drops": {
+        "ember_ore": [
+          0,
+          1
+        ],
+        "ash_coin": [
+          1,
+          3
+        ]
+      },
+      "body": "quadruped",
+      "size": [
+        22,
+        16
+      ],
+      "biomes": [
+        "Ashwood",
+        "Cutstone"
+      ]
+    },
+    "pitchurn": {
+      "name": "Pitchurn Spitter",
+      "theme": "Walking kiln / pitch-urn (Ashwood)",
+      "role": "Artillery",
+      "hp": 45,
+      "poise": 16,
+      "speed": 40,
+      "aggro_range": 260,
+      "attack_range": 72,
+      "color": "#4a3a32",
+      "glow": "#ff9a3c",
+      "attacks": {
+        "pitch_glob": {
+          "windup": 0.7,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.2,
+          "recovery": 0.8,
+          "damage": 12,
+          "reach": 72,
+          "low": false,
+          "weight": 0.65,
+          "tell": "urn lid tips back, side chevron, pitch glob charges in the mouth",
+          "answer": "dodge",
+          "glyph": "chevron_side",
+          "pose": "spit",
+          "projectile": {
+            "speed": 240,
+            "radius": 4,
+            "life": 0.6
+          },
+          "parryable": false
+        },
+        "kiln_stomp": {
+          "windup": 0.5,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.16,
+          "recovery": 0.55,
+          "damage": 8,
+          "reach": 36,
+          "low": true,
+          "weight": 0.35,
+          "tell": "legs bunch, body drops, ember line along the floor",
+          "answer": "jump",
+          "glyph": "chevron_down",
+          "pose": "flat"
+        }
+      },
+      "drops": {
+        "ember_ore": [
+          0,
+          1
+        ],
+        "ash_coin": [
+          1,
+          2
+        ]
+      },
+      "body": "urn",
+      "size": [
+        18,
+        22
+      ],
+      "biomes": [
+        "Ashwood"
+      ]
+    },
+    "keywarden": {
+      "name": "Keywarden Husk",
+      "theme": "Hollow ceremonial construct (Cutstone)",
+      "role": "Brute",
+      "hp": 110,
+      "poise": 50,
+      "speed": 32,
+      "aggro_range": 200,
+      "attack_range": 30,
+      "color": "#8a8173",
+      "glow": "#c8b56a",
+      "attacks": {
+        "lockstep_slam": {
+          "windup": 0.8,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.14,
+          "recovery": 0.9,
+          "damage": 22,
+          "reach": 30,
+          "low": false,
+          "weight": 0.45,
+          "tell": "both arms rise, lock-core flips into a large diamond crest",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear"
+        },
+        "pavement_cleave": {
+          "windup": 0.5,
+          "delay_chance": 0.4,
+          "delay": 0.35,
+          "active": 0.12,
+          "recovery": 0.7,
+          "damage": 14,
+          "reach": 34,
+          "low": false,
+          "weight": 0.3,
+          "tell": "shoulder drops, side chevron; delayed version holds with a white pulse",
+          "answer": "dodge",
+          "glyph": "chevron_side",
+          "pose": "lunge",
+          "lunge": 70
+        },
+        "cobble_rake": {
+          "windup": 0.6,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.16,
+          "recovery": 0.65,
+          "damage": 12,
+          "reach": 38,
+          "low": true,
+          "weight": 0.25,
+          "tell": "kneels, gauntlet rakes cobbles, floor line and down chevron",
+          "answer": "jump",
+          "glyph": "chevron_down",
+          "pose": "flat"
+        }
+      },
+      "drops": {
+        "cutstone": [
+          1,
+          3
+        ],
+        "ash_coin": [
+          2,
+          5
+        ]
+      },
+      "body": "husk",
+      "size": [
+        28,
+        36
+      ],
+      "biomes": [
+        "Cutstone"
+      ]
+    },
+    "glasschoir": {
+      "name": "Glasschoir Moth",
+      "theme": "Stained-glass moth (Cutstone)",
+      "role": "Skirmisher",
+      "hp": 36,
+      "poise": 12,
+      "speed": 80,
+      "aggro_range": 240,
+      "attack_range": 40,
+      "color": "#3a3044",
+      "glow": "#e8d6ff",
+      "attacks": {
+        "glass_dive": {
+          "windup": 0.45,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.16,
+          "recovery": 0.5,
+          "damage": 11,
+          "reach": 40,
+          "low": false,
+          "weight": 0.6,
+          "tell": "wings pin back, body lifts, side chevron aims at the player",
+          "answer": "dodge",
+          "glyph": "chevron_side",
+          "pose": "dive",
+          "lunge": 200
+        },
+        "shard_fan": {
+          "windup": 0.55,
+          "delay_chance": 0.0,
+          "delay": 0.0,
+          "active": 0.18,
+          "recovery": 0.55,
+          "damage": 8,
+          "reach": 36,
+          "low": true,
+          "weight": 0.4,
+          "tell": "lands, wings spread flat, glass line crawls along the floor",
+          "answer": "jump",
+          "glyph": "chevron_down",
+          "pose": "flat",
+          "land": true
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          1,
+          2
+        ]
+      },
+      "body": "moth",
+      "size": [
+        20,
+        14
+      ],
+      "biomes": [
+        "Cutstone"
+      ],
+      "flying": true,
+      "hover": 22
+    }
+  },
+  "spawn_tables": {
+    "Ashwood": {
+      "cinderhide": 0.6,
+      "pitchurn": 0.4
+    },
+    "Cutstone": {
+      "keywarden": 0.35,
+      "glasschoir": 0.4,
+      "cinderhide": 0.25
+    }
+  }
+}

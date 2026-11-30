@@ -1,0 +1,96 @@
+## Minimal HUD drawn in 640x360 base pixels: HP, Charge pips, 3-card hand with cue beat, deck counts,
+## inventory/selected block, biome + seed. Cue beats live on the card chip (never screen-wide).
+extends Control
+
+var player: Player
+var world: World
+var seed_text := ""
+var hint := true
+var _font: Font
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font = ThemeDB.fallback_font
+
+func _process(_d: float) -> void:
+	queue_redraw()
+
+func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
+	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 2, Color(0, 0, 0, 0.75))
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+func _draw() -> void:
+	if player == null:
+		return
+	var vs := get_viewport_rect().size
+	# HP
+	draw_rect(Rect2(8, 8, 104, 8), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(10, 10, 100 * player.hp / player.max_hp, 4), Color("#d9534f"))
+	_text(Vector2(116, 15), "%d" % int(player.hp))
+	# Charge pips (diamonds; filled = usable)
+	var d := player.deck
+	for i in int(d.charge_max):
+		var c := Vector2(14 + i * 12, 26)
+		var full := d.charge >= i + 1 - 0.001
+		var part := clampf(d.charge - i, 0.0, 1.0)
+		var pts := PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)])
+		draw_colored_polygon(pts, Color("#ffcf5a") if full else Color(0.3, 0.25, 0.2, 0.8))
+		if not full and part > 0.0:
+			draw_rect(Rect2(c.x - 1, c.y + 3 - part * 6, 2, part * 6), Color("#ffcf5a"))
+		draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color(0, 0, 0, 0.7), 1.0)
+	_text(Vector2(76, 29), "CHARGE")
+	# biome / seed
+	if world:
+		_text(Vector2(8, 46), "%s  ·  seed %s" % [world.biome_name_at(player.global_position), seed_text], 8, Color(0.85, 0.85, 0.9))
+	# hand of 3 cards, bottom centre
+	var cw := 64.0
+	var ch := 40.0
+	var n := d.hand.size()
+	var x0 := vs.x * 0.5 - (cw * n + 4 * (n - 1)) * 0.5
+	var y0 := vs.y - ch - 8
+	for i in d.hand.size():
+		var r := Rect2(x0 + i * (cw + 4), y0, cw, ch)
+		var id: String = d.hand[i]
+		var casting := player.state == Player.S.CAST and player.cast_slot == i
+		if casting:
+			id = player.cast_id
+		if id == "":
+			draw_rect(r, Color(0.1, 0.1, 0.12, 0.6))
+			draw_rect(r, Color(0.4, 0.4, 0.45, 0.6), false, 1.0)
+			_text(r.position + Vector2(4, 22), "drawing..." if d.reshuffle_timer > 0 else "empty", 8, Color(0.6, 0.6, 0.65))
+		else:
+			var def: Dictionary = GameData.cards.get(id, {})
+			var col := Color(String(def.get("color", "#ffffff")))
+			var afford := d.charge + 0.001 >= float(def.get("cost", 1))
+			draw_rect(r, Color(0.08, 0.07, 0.1, 0.85))
+			draw_rect(Rect2(r.position, Vector2(4, ch)), col)
+			draw_rect(r, col if afford or casting else Color(0.4, 0.4, 0.4), false, 1.0)
+			_text(r.position + Vector2(7, 11), String(def.get("name", id)), 8, Color.WHITE if afford or casting else Color(0.6, 0.6, 0.6))
+			_text(r.position + Vector2(7, 22), String(def.get("tag", "")), 8, col)
+			for k in int(def.get("cost", 1)):
+				draw_rect(Rect2(r.position.x + cw - 8 - k * 6, r.position.y + 4, 4, 4), Color("#ffcf5a"))
+			_text(r.position + Vector2(7, 35), "[%d]" % (i + 1), 8, Color(0.75, 0.75, 0.8))
+			if casting:
+				# cue beat on the chip: a bar that fills to the cue mark
+				var t := player.state_t / player.cast_time()
+				var cue_x := player.cue_time() / player.cast_time()
+				draw_rect(Rect2(r.position.x + 24, r.end.y - 6, (cw - 28) * t, 3), Color(1, 1, 1, 0.8))
+				draw_rect(Rect2(r.position.x + 24 + (cw - 28) * cue_x - 1, r.end.y - 8, 3, 7), Color("#ffe08a"))
+				if absf(player.state_t - player.cue_time()) <= player.cue_window():
+					draw_rect(r.grow(1), Color.WHITE, false, 2.0)
+	_text(Vector2(x0 - 54, y0 + 14), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
+	_text(Vector2(x0 - 54, y0 + 26), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
+	if d.reshuffle_timer > 0.0:
+		var p := 1.0 - d.reshuffle_timer / d.reshuffle_windup
+		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), Color("#8fd3ff"))
+	# inventory (top right)
+	var items := ["dirt", "stone", "cutstone", "wood", "ember_ore", "ash_coin"]
+	var ix := vs.x - 92
+	for j in items.size():
+		var it: String = items[j]
+		var sel := it == player.selected_item
+		_text(Vector2(ix, 14 + j * 10), ("> " if sel else "  ") + "%s %d" % [it, int(player.inventory.get(it, 0))], 8, Color("#ffe08a") if sel else Color(0.85, 0.85, 0.85))
+	if hint and not Settings.show_touch_controls:
+		_text(Vector2(8, 58), "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry", 8, Color(0.8, 0.8, 0.85, 0.8))
+		_text(Vector2(8, 68), "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · Q block · F2 new world · F5 save", 8, Color(0.8, 0.8, 0.85, 0.8))

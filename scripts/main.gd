@@ -1,0 +1,227 @@
+## Game root: builds the world, player, camera, HUD, touch controls and keeps a few enemies nearby.
+## User args (after `--`): --seed=N  --touch  --shot=NAME --out=PATH  (see tools/shot_director.gd)
+class_name Main
+extends Node2D
+
+const EnemyScript := preload("res://scripts/entities/enemy.gd")
+const FloatText := preload("res://scripts/entities/float_text.gd")
+const MAX_ENEMIES_NEAR := 3
+
+var world: World
+var player: Player
+var camera: CameraRig
+var hud: Control
+var touch: CanvasLayer
+var backdrop: Node2D
+var light_tint: CanvasModulate
+var world_seed := 0
+var spawn_timer := 0.0
+var args: Dictionary = {}
+var auto_spawn := true
+
+func _ready() -> void:
+	add_to_group("main")
+	_parse_args()
+	world_seed = int(args.get("seed", randi() % 1000000))
+	if Session.world_settings == null:
+		Session.world_settings = WorldSettings.make(world_seed, String(args.get("size", "Medium")), String(args.get("preset", "Classic")))
+	else:
+		world_seed = Session.world_settings.seed_value
+	if Session.character == null:
+		Session.character = CharacterData.from_origin(String(args.get("origin", "emberborn")), "Wanderer")
+
+	var bg_layer := CanvasLayer.new()
+	bg_layer.layer = -10
+	add_child(bg_layer)
+	backdrop = preload("res://scripts/ui/backdrop.gd").new()
+	bg_layer.add_child(backdrop)
+
+	light_tint = CanvasModulate.new()
+	add_child(light_tint)
+
+	world = World.new()
+	world.name = "World"
+	add_child(world)
+
+	player = Player.new()
+	player.name = "Player"
+	player.character = Session.character
+	player.inventory = Session.character.inventory
+	add_child(player)
+	player.feedback.connect(spawn_float)
+
+	camera = CameraRig.new()
+	camera.target = player
+	add_child(camera)
+	camera.make_current()
+	backdrop.camera = camera
+	backdrop.world = world
+
+	var ui := CanvasLayer.new()
+	ui.layer = 10
+	add_child(ui)
+	hud = preload("res://scripts/ui/hud.gd").new()
+	hud.player = player
+	hud.world = world
+	ui.add_child(hud)
+
+	touch = preload("res://scripts/ui/touch_controls.gd").new()
+	add_child(touch)
+
+	if not Session.world_save.is_empty():
+		load_world_save(Session.world_save)
+	else:
+		start_world(Session.world_settings)
+
+	if args.has("shot"):
+		var d: Node = preload("res://tools/shot_director.gd").new()
+		d.main = self
+		d.shot = String(args.shot)
+		d.out_path = String(args.get("out", "user://shot.png"))
+		add_child(d)
+
+func _parse_args() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--") and "=" in a:
+			var kv := a.substr(2).split("=", true, 1)
+			args[kv[0]] = kv[1]
+		elif a.begins_with("--"):
+			args[a.substr(2)] = true
+
+## Travel to a fresh seed with the current world's settings (F2). Character keeps deck + inventory.
+func new_world(p_seed: int) -> void:
+	var st := WorldSettings.from_dict(Session.world_settings.to_dict()) if Session.world_settings else WorldSettings.make(p_seed)
+	st.seed_value = p_seed
+	st.world_name = "World %d" % p_seed
+	start_world(st)
+
+func start_world(st: WorldSettings) -> void:
+	Session.world_settings = st
+	var t0 := Time.get_ticks_msec()
+	_clear_world_entities()
+	world.setup_with(st)
+	_after_world_ready(Time.get_ticks_msec() - t0)
+
+func load_world_save(d: Dictionary) -> void:
+	_clear_world_entities()
+	Saves.apply_world_dict(world, d)
+	Session.world_settings = world.gen.settings
+	_after_world_ready(0)
+
+func _clear_world_entities() -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+
+func _after_world_ready(ms: int) -> void:
+	var st := world.gen.settings
+	world_seed = st.seed_value
+	print("[RivenCodex] world '%s' seed=%d %dx%d tier=%s preset=%s gen=%dms checksum=%s" % [st.world_name, st.seed_value, st.width, st.height, WorldSettings.TIER_NAMES[st.tier], st.content_preset, ms, world.gen.checksum()])
+	var keep_inv := player.inventory
+	player.setup(world, world.spawn_position(), st.seed_value)
+	player.inventory = keep_inv
+	if player.character and not (st.world_name in player.character.worlds_visited):
+		player.character.worlds_visited.append(st.world_name)
+	var home := world.gen.find_structure("house")
+	if player.character and not home.is_empty() and (player.character.house == null or (player.character.house is Dictionary and (player.character.house as Dictionary).is_empty())):
+		player.character.bind_house(st.world_id, home.door)
+	world.update_streaming(player.global_position, true)
+	camera.set_world_limits(world.world_size_px())
+	camera.snap_to_target()
+	hud.seed_text = "%d · %s" % [st.seed_value, WorldSettings.TIER_NAMES[st.tier]]
+	if auto_spawn:
+		spawn_enemy_at(world.gen.spawn_cell.x + 14)
+
+func save_all() -> void:
+	if player.character:
+		player.character.inventory = player.inventory
+		print("[save] character -> ", Saves.save_character(player.character))
+	print("[save] world -> ", Saves.save_world(world))
+	spawn_float("Saved", Color.WHITE, player.global_position + Vector2(0, -30))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:
+		save_all()
+
+func spawn_enemy_at(x_cell: int, kind := "cinderhide") -> Enemy:
+	var e: Enemy = EnemyScript.new()
+	e.kind = kind
+	e.world = world
+	e.rng.seed = world_seed + x_cell
+	var st := world.gen.settings
+	e.hp_mult = st.tier_hp_mult()
+	e.damage_mult = st.tier_damage_mult()
+	var sy := world.surface_y(x_cell)
+	var sz: Array = GameData.enemies.get(kind, {}).get("size", [22, 16])
+	e.position = World.cell_center(Vector2i(x_cell, sy - 1)) + Vector2(0, 8 - float(sz[1]) * 0.5 - 1)
+	add_child(e)
+	return e
+
+func spawn_float(text: String, col: Color, at: Vector2) -> void:
+	var f: Node2D = FloatText.new()
+	f.text = text
+	f.color = col
+	f.position = at
+	add_child(f)
+
+func _physics_process(delta: float) -> void:
+	world.update_streaming(player.global_position)
+	if Input.is_action_just_pressed("new_world"):
+		new_world(randi() % 1000000)
+	if Input.is_action_just_pressed("toggle_touch"):
+		Settings.show_touch_controls = not Settings.show_touch_controls
+		touch.visible = Settings.show_touch_controls
+	_update_light(delta)
+	if auto_spawn:
+		spawn_timer -= delta
+		if spawn_timer <= 0.0:
+			spawn_timer = 6.0 / maxf(world.gen.settings.enemy_spawn_rate, 0.05)
+			_maintain_enemies()
+
+## Darker underground; the player's soft light carries the caves (HD-2D-lite placeholder).
+func _update_light(delta: float) -> void:
+	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
+	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
+	var want := Color(0.92, 0.86, 0.84).lerp(Color(0.28, 0.26, 0.32), depth)
+	light_tint.color = light_tint.color.lerp(want, 1.0 - exp(-2.0 * delta))
+
+func _maintain_enemies() -> void:
+	var near := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if (e.global_position - player.global_position).length() < 600.0:
+			near += 1
+	if near >= MAX_ENEMIES_NEAR:
+		return
+	var pc := World.to_cell(player.global_position).x
+	if absi(pc - world.gen.spawn_cell.x) < 6:
+		return   # keep the spawn valley quiet
+	var side := 1 if randf() < 0.5 else -1
+	var x := clampi(pc + side * randi_range(22, 32), 4, world.gen.width - 5)
+	if is_quiet(x):
+		return
+	spawn_enemy_at(x, pick_kind(world.gen.biome_at(x), randf()))
+
+## Quiet rules (BIOMES_WORLDGEN §4): spawn 6, house door 12, trader door 8, nave door 20.
+func is_quiet(x: int) -> bool:
+	if absi(x - world.gen.spawn_cell.x) < 6:
+		return true
+	var radii := {"house": 12, "trader_camp": 8, "nave": 20}
+	for stc in world.gen.structures:
+		if radii.has(stc.type):
+			var door: Vector2i = stc.get("door", stc.cell)
+			if absi(x - door.x) < int(radii[stc.type]):
+				return true
+	return false
+
+## Weighted pick from enemies.json spawn_tables for the biome.
+static func pick_kind(biome_idx: int, roll: float) -> String:
+	var tables: Dictionary = GameData.spawn_tables
+	var t: Dictionary = tables.get(WorldGen.BIOME_NAMES[biome_idx], {"cinderhide": 1.0})
+	var total := 0.0
+	for k in t.keys():
+		total += float(t[k])
+	var acc := 0.0
+	for k in t.keys():
+		acc += float(t[k]) / maxf(total, 0.0001)
+		if roll <= acc:
+			return String(k)
+	return "cinderhide"

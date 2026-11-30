@@ -1,0 +1,373 @@
+## Seeded, deterministic world generator (Terraria-style column surface + caves).
+## Same seed + same GEN_VERSION => identical tiles. Pure data: no nodes.
+class_name WorldGen
+extends RefCounted
+
+const GEN_VERSION := 3   # 3: mandatory nave + starter house
+enum { AIR, DIRT, ASH_GRASS, STONE, CUTSTONE, TRUNK, LEAVES, EMBER_ORE, BEDROCK, ICE, PLANK, ASH_SOIL }
+enum Biome { ASHWOOD, CUTSTONE }
+const BIOME_NAMES := ["Ashwood", "Cutstone"]
+
+var seed_value: int = 0
+var width: int = 0
+var height: int = 0
+var tiles := PackedByteArray()
+var surface := PackedInt32Array()   # first solid row per column (at generation time)
+var biome := PackedByteArray()      # per column
+var spawn_cell := Vector2i.ZERO
+var settings: WorldSettings
+var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
+const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
+const NAVE_CLEAR := 12
+const HOUSE_W := 7
+const HOUSE_H := 5
+
+func idx(x: int, y: int) -> int:
+	return y * width + x
+
+func get_t(x: int, y: int) -> int:
+	if x < 0 or y < 0 or x >= width or y >= height:
+		return BEDROCK
+	return tiles[y * width + x]
+
+func set_t(x: int, y: int, v: int) -> void:
+	if x < 0 or y < 0 or x >= width or y >= height:
+		return
+	tiles[y * width + x] = v
+
+## Back-compat helper: classic settings at a given size.
+func generate(p_seed: int, w: int = 800, h: int = 220) -> void:
+	var st := WorldSettings.make(p_seed)
+	st.width = w
+	st.height = h
+	generate_with(st)
+
+## Fully settings-driven generation. Each subsystem draws from its own RNG/noise stream.
+func generate_with(st: WorldSettings) -> void:
+	settings = st
+	seed_value = st.seed_value
+	width = st.width
+	height = st.height
+	tiles = PackedByteArray()
+	tiles.resize(width * height)
+	surface.resize(width)
+	biome.resize(width)
+	structures.clear()
+	_place_biomes(_rng("biomes"))
+	_shape_surface()
+	_fill_columns()
+	_carve_caves()
+	_place_ore()
+	_decorate(_rng("structures"))
+	_place_nave(_rng("nave"))          # mandatory, never scaled by structure density
+	_place_traders(_rng("traders"))
+	_bedrock(_rng("bedrock"))
+	_make_spawn()
+	_place_house()                      # mandatory starter house, west of the spawn valley
+
+func _rng(stream: String) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = settings.stream_seed(stream)
+	return r
+
+func _sseed(stream: String) -> int:
+	return settings.stream_seed(stream)
+
+func _noise(s: int, freq: float, octaves: int = 3, type := FastNoiseLite.TYPE_SIMPLEX_SMOOTH) -> FastNoiseLite:
+	var n := FastNoiseLite.new()
+	n.seed = s
+	n.noise_type = type
+	n.frequency = freq
+	n.fractal_octaves = octaves
+	return n
+
+## Alternating biome bands of random width (both biomes always present).
+func _place_biomes(rng: RandomNumberGenerator) -> void:
+	var current := rng.randi_range(0, 1)
+	var x := 0
+	# spawn valley sits in the middle; make sure a band starts near it
+	while x < width:
+		var band := int(rng.randi_range(140, 230) * settings.biome_size * (width / 1000.0 if width < 1000 else 1.0))
+		band = maxi(band, 60)
+		for i in range(x, mini(x + band, width)):
+			biome[i] = current
+		x += band
+		current = 1 - current
+
+func _shape_surface() -> void:
+	var big := _noise(_sseed("surface"), 0.006, 4)
+	var detail := _noise(_sseed("surface_detail"), 0.05, 2)
+	var raw := PackedFloat32Array()
+	raw.resize(width)
+	var base := height * 0.32
+	for x in width:
+		var hgt := base + big.get_noise_1d(x) * 22.0
+		if biome[x] == Biome.ASHWOOD:
+			hgt += detail.get_noise_1d(x) * 3.0
+		else:
+			hgt = round(hgt / 3.0) * 3.0  # terraced ruined streets
+		raw[x] = hgt
+	# smooth biome seams
+	for x in width:
+		var acc := 0.0
+		var n := 0
+		for k in range(-3, 4):
+			var xi := clampi(x + k, 0, width - 1)
+			acc += raw[xi]
+			n += 1
+		var v := raw[x] if biome[x] == Biome.CUTSTONE and _is_inside_band(x) else acc / n
+		surface[x] = clampi(int(round(v)), 20, height - 60)
+
+func _is_inside_band(x: int) -> bool:
+	return x > 3 and x < width - 4 and biome[x - 4] == biome[x] and biome[x + 4] == biome[x]
+
+func _fill_columns() -> void:
+	var dirt_n := _noise(_sseed("soil"), 0.08, 1)
+	for x in width:
+		var s := surface[x]
+		var b := biome[x]
+		var dirt_depth := 4 + int((dirt_n.get_noise_1d(x) + 1.0) * 2.0)
+		for y in range(s, height):
+			var d := y - s
+			var t := STONE
+			if d == 0:
+				t = ASH_GRASS if b == Biome.ASHWOOD else CUTSTONE
+			elif d < dirt_depth:
+				if b == Biome.ASHWOOD:
+					t = ASH_SOIL if d < 2 else DIRT
+				else:
+					t = CUTSTONE if d < 2 else DIRT
+			tiles[y * width + x] = t
+
+func _carve_caves() -> void:
+	var worm := _noise(_sseed("caves_a"), 0.035, 2)
+	var worm2 := _noise(_sseed("caves_b"), 0.035, 2)
+	var blob := _noise(_sseed("caverns"), 0.025, 3)
+	var cd := settings.cave_density
+	var t1 := 0.06 * cd
+	var t2 := 0.045 * cd
+	var t_ent := 0.03 * cd
+	var t_blob := 0.38 + (1.0 - cd) * 0.25
+	for y in height:
+		for x in width:
+			var depth := y - surface[x]
+			if depth < 3:
+				continue
+			var carve := false
+			var w1 := absf(worm.get_noise_2d(x, y * 1.6))
+			var w2 := absf(worm2.get_noise_2d(x * 1.3, y))
+			if depth > 8 and (w1 < t1 or w2 < t2):
+				carve = true
+			elif depth >= 3 and w1 < t_ent:  # occasional surface entrances
+				carve = true
+			if depth > 22 and blob.get_noise_2d(x, y) > t_blob:
+				carve = true
+			if carve:
+				tiles[y * width + x] = AIR
+
+func _place_ore() -> void:
+	var ore := _noise(_sseed("ore"), 0.12, 1)
+	var thr := clampf(0.62 + (1.0 - settings.ore_abundance) * 0.12, 0.35, 0.95)
+	for y in height:
+		for x in width:
+			if tiles[y * width + x] == STONE and y - surface[x] > 14 and ore.get_noise_2d(x, y) > thr:
+				tiles[y * width + x] = EMBER_ORE
+
+func _decorate(rng: RandomNumberGenerator) -> void:
+	var x := 4
+	while x < width - 4:
+		var s := surface[x]
+		var flat := absi(surface[x - 1] - s) <= 1 and absi(surface[x + 1] - s) <= 1
+		if get_t(x, s) == AIR:
+			x += 1
+			continue
+		if biome[x] == Biome.ASHWOOD and flat:
+			_burnt_tree(rng, x, s)
+			x += _gap(rng, 6, 13)
+		elif biome[x] == Biome.CUTSTONE and flat:
+			if rng.randf() < 0.25 * settings.structure_density:
+				_ruin_wall(rng, x, s)
+				structures.append({"type": "ruin", "cell": Vector2i(x, s), "center_x": x})
+				x += _gap(rng, 14, 24)
+			else:
+				_pillar(rng, x, s)
+				x += _gap(rng, 8, 18)
+		else:
+			x += 2
+
+func _gap(rng: RandomNumberGenerator, a: int, b: int) -> int:
+	var d := maxf(settings.structure_density, 0.05)
+	return maxi(2, int(rng.randi_range(a, b) / d))
+
+## Trader camps: a small plank shelter on flat surface ground, spread across the map.
+func _place_traders(rng: RandomNumberGenerator) -> void:
+	var n := settings.trader_count
+	for i in n:
+		var lo := int(width * (i + 0.5) / float(n + 1) + width * 0.25 / float(n + 1))
+		var x := clampi(lo + rng.randi_range(-30, 30), 10, width - 12)
+		var tries := 0
+		while tries < 40 and (absi(x - int(width / 2.0)) < 20 or _near(x, "nave", NAVE_W / 2 + 8)):
+			x = clampi(x + 25, 10, width - 12)
+			tries += 1
+		var s := surface[x]
+		for dx in range(-3, 4):
+			for dy in range(1, 6):
+				set_t(x + dx, s - dy, AIR)
+			if get_t(x + dx, s) == AIR:
+				set_t(x + dx, s, DIRT)
+		for dy in range(1, 5):
+			set_t(x - 3, s - dy, PLANK)
+			set_t(x + 3, s - dy, PLANK)
+		for dx in range(-4, 5):
+			set_t(x + dx, s - 5, PLANK)
+		set_t(x - 3, s - 1, AIR)   # doorways
+		set_t(x - 3, s - 2, AIR)
+		set_t(x + 3, s - 1, AIR)
+		set_t(x + 3, s - 2, AIR)
+		structures.append({"type": "trader_camp", "cell": Vector2i(x, s - 1), "center_x": x})
+
+func find_structure(type: String) -> Dictionary:
+	for st in structures:
+		if st.type == type:
+			return st
+	return {}
+
+func _near(x: int, type: String, r: int) -> bool:
+	var st := find_structure(type)
+	if st.is_empty():
+		return false
+	return absi(x - int(st.center_x)) <= r
+
+## Embercantor nave (BOSS_01.md §4). Prefers a Cutstone stretch away from spawn; always placed.
+func _place_nave(rng: RandomNumberGenerator) -> void:
+	var span := NAVE_W + 2
+	var cx := int(width / 2.0)
+	var best: Array = []
+	var best_score := -1
+	var x := 6
+	while x < width - span - 6:
+		if absi(x + int(span / 2.0) - cx) > 60:
+			var cut := 0
+			for k in span:
+				if biome[x + k] == Biome.CUTSTONE:
+					cut += 1
+			if cut > best_score:
+				best_score = cut
+				best = [x]
+			elif cut == best_score:
+				best.append(x)
+		x += 4
+	if best.is_empty():
+		best = [clampi(cx + 70, 6, width - span - 6)]
+	var x0: int = best[rng.randi_range(0, best.size() - 1)]
+	var acc := 0
+	for k in span:
+		acc += surface[x0 + k]
+	var floor_y := clampi(int(round(acc / float(span))), NAVE_CLEAR + 4, height - 30)
+	for k in span:
+		var xx := x0 + k
+		for y in range(floor_y - NAVE_CLEAR - 3, floor_y):
+			set_t(xx, y, AIR)
+		for y in range(floor_y, floor_y + 4):   # solid flat floor, no pits
+			set_t(xx, y, CUTSTONE)
+		var y2 := floor_y + 4
+		while y2 < height and get_t(xx, y2) == AIR and y2 < floor_y + 30:
+			set_t(xx, y2, STONE)
+			y2 += 1
+		surface[xx] = floor_y
+		# ceiling
+		set_t(xx, floor_y - NAVE_CLEAR - 1, CUTSTONE)
+	# end walls with 4-tall gate openings (gates close when the fight arms; entity later)
+	for wx: int in [x0, x0 + span - 1]:
+		for y in range(floor_y - NAVE_CLEAR - 1, floor_y - 4):
+			set_t(wx, y, CUTSTONE)
+	# two 3x2 platforms, top at +4 tiles, at x = 8 and x = 24 inside the nave
+	for px: int in [8, 24]:
+		for dx in 3:
+			for dy in 2:
+				set_t(x0 + px + dx, floor_y - 4 + dy, CUTSTONE)
+	structures.append({"type": "nave", "cell": Vector2i(x0 + int(span / 2.0), floor_y - 1),
+		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1})
+
+## Starter house: 7x5 plank room, door facing east toward spawn, chest marker, bed cell.
+func _place_house() -> void:
+	var s := spawn_cell.y + 2
+	var x0 := spawn_cell.x - 6 - HOUSE_W   # just west of the valley's mid 13 columns
+	for k in range(-1, HOUSE_W + 1):
+		var xx := x0 + k
+		for y in range(s - HOUSE_H - 4, s):
+			set_t(xx, y, AIR)
+		for y in range(s, s + 3):
+			var t := get_t(xx, y)
+			if t == AIR or t == TRUNK or t == LEAVES:
+				set_t(xx, y, DIRT)
+		set_t(xx, s, ASH_GRASS if biome[xx] == Biome.ASHWOOD else CUTSTONE)
+		surface[xx] = s
+	for dy in range(1, HOUSE_H):
+		set_t(x0, s - dy, PLANK)
+		set_t(x0 + HOUSE_W - 1, s - dy, PLANK)
+	for k in HOUSE_W:
+		set_t(x0 + k, s - HOUSE_H, PLANK)   # plank roof
+	set_t(x0 + HOUSE_W - 1, s - 1, AIR)      # door, east
+	set_t(x0 + HOUSE_W - 1, s - 2, AIR)
+	set_t(x0 + 1, s - 1, PLANK)              # "chest" marker (2 tiles) until a chest entity exists
+	set_t(x0 + 2, s - 1, PLANK)
+	structures.append({"type": "house", "cell": Vector2i(x0 + 3, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
+		"bed": Vector2i(x0 + 4, s - 1), "chest": Vector2i(x0 + 1, s - 1), "center_x": x0 + 3})
+
+func _burnt_tree(rng: RandomNumberGenerator, x: int, s: int) -> void:
+	var h := rng.randi_range(4, 8)
+	for i in range(1, h + 1):
+		set_t(x, s - i, TRUNK)
+	var top := s - h
+	var r := rng.randi_range(1, 2)
+	for dy in range(-r, 1):
+		for dx in range(-r - 1, r + 2):
+			if rng.randf() < 0.72 and get_t(x + dx, top + dy) == AIR:
+				set_t(x + dx, top + dy, LEAVES)
+
+func _pillar(rng: RandomNumberGenerator, x: int, s: int) -> void:
+	var h := rng.randi_range(2, 6)
+	for i in range(1, h + 1):
+		set_t(x, s - i, CUTSTONE)
+
+## A broken hall: two walls and a partly collapsed roof you can jump onto.
+func _ruin_wall(rng: RandomNumberGenerator, x: int, s: int) -> void:
+	var w := rng.randi_range(7, 11)
+	var h := rng.randi_range(4, 6)
+	for i in range(1, h + 1):
+		set_t(x, s - i, CUTSTONE)
+		if rng.randf() < 0.85:
+			set_t(x + w, s - i, CUTSTONE)
+	for dx in range(0, w + 1):
+		if rng.randf() < 0.7:
+			set_t(x + dx, s - h - 1, CUTSTONE)
+
+func _bedrock(rng: RandomNumberGenerator) -> void:
+	for x in width:
+		var d := 2 + rng.randi_range(0, 2)
+		for y in range(height - d, height):
+			tiles[y * width + x] = BEDROCK
+
+func _make_spawn() -> void:
+	var cx := int(width / 2.0)
+	# flatten a small spawn valley and clear decoration
+	var s := surface[cx]
+	for x in range(cx - 6, cx + 7):
+		for y in range(s - 12, s):
+			set_t(x, y, AIR)
+		for y in range(s, s + 3):
+			if get_t(x, y) == AIR or get_t(x, y) == TRUNK or get_t(x, y) == LEAVES:
+				set_t(x, y, DIRT)
+		set_t(x, s, ASH_GRASS if biome[x] == Biome.ASHWOOD else CUTSTONE)
+		surface[x] = s
+	spawn_cell = Vector2i(cx, s - 2)
+
+func checksum() -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	ctx.update(tiles)
+	return ctx.finish().hex_encode()
+
+func biome_at(x: int) -> int:
+	return biome[clampi(x, 0, width - 1)]

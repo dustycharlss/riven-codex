@@ -1,0 +1,240 @@
+## The live tile world: owns WorldGen data and streams it into chunked TileMapLayers.
+## Every edit goes through set_tile() so chunks, drops and temp tiles stay in sync.
+class_name World
+extends Node2D
+
+signal tile_changed(cell: Vector2i, old_id: int, new_id: int)
+
+const TILE := 16
+const CHUNK := 32
+const LOAD_RADIUS := Vector2i(2, 2)    # chunks around the focus kept loaded
+const UNLOAD_RADIUS := Vector2i(4, 3)
+const MAX_LOADS_PER_FRAME := 3
+
+var gen := WorldGen.new()
+var tileset: TileSet
+var chunks: Dictionary = {}            # Vector2i -> {"fg": TileMapLayer, "bg": TileMapLayer}
+var temp_tiles: Dictionary = {}        # Vector2i -> {"t": seconds_left, "then": id}
+var edits: Dictionary = {}             # Vector2i -> id : player/spell edits vs generated world (saved as diff)
+var drop_scene_script: Script = preload("res://scripts/entities/drop.gd")
+var overlay: Node2D
+var highlight_cell := Vector2i(-1, -1)
+var highlight_ok := false
+var mine_progress := 0.0
+var _clock := 0.0
+
+func setup(p_seed: int, w: int = 800, h: int = 220) -> void:
+	var st := WorldSettings.make(p_seed)
+	st.width = w
+	st.height = h
+	setup_with(st)
+
+func setup_with(st: WorldSettings) -> void:
+	edits.clear()
+	for c in chunks.values():
+		c.fg.queue_free()
+		c.bg.queue_free()
+	chunks.clear()
+	temp_tiles.clear()
+	for d in get_tree().get_nodes_in_group("drops"):
+		d.queue_free()
+	gen.generate_with(st)
+	if tileset == null:
+		tileset = TilesetBuilder.build()
+	_build_bounds()
+	if overlay == null:
+		overlay = Node2D.new()
+		overlay.name = "Overlay"
+		overlay.z_index = 20
+		overlay.draw.connect(_draw_overlay)
+		add_child(overlay)
+
+func world_size_px() -> Vector2:
+	return Vector2(gen.width * TILE, gen.height * TILE)
+
+func spawn_position() -> Vector2:
+	return cell_center(gen.spawn_cell)
+
+# --- coordinates ---------------------------------------------------------
+static func to_cell(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / TILE), floori(p.y / TILE))
+
+static func cell_center(c: Vector2i) -> Vector2:
+	return Vector2(c.x * TILE + TILE * 0.5, c.y * TILE + TILE * 0.5)
+
+func get_tile(c: Vector2i) -> int:
+	return gen.get_t(c.x, c.y)
+
+func is_solid_cell(c: Vector2i) -> bool:
+	return GameData.is_solid(get_tile(c))
+
+func is_solid_at(p: Vector2) -> bool:
+	return is_solid_cell(to_cell(p))
+
+func surface_y(x_cell: int) -> int:
+	for y in gen.height:
+		if GameData.is_solid(gen.get_t(x_cell, y)):
+			return y
+	return gen.height
+
+func biome_name_at(p: Vector2) -> String:
+	return WorldGen.BIOME_NAMES[gen.biome_at(to_cell(p).x)]
+
+# --- edits -----------------------------------------------------------------
+func set_tile(c: Vector2i, id: int) -> void:
+	if c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
+		return
+	var old := gen.get_t(c.x, c.y)
+	if old == id:
+		return
+	gen.set_t(c.x, c.y, id)
+	temp_tiles.erase(c)
+	if id != WorldGen.ICE:
+		edits[c] = id
+	var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
+	if chunks.has(key):
+		_paint_cell(chunks[key].fg, c, id)
+	tile_changed.emit(c, old, id)
+
+## Break a tile and spawn its drop. Returns the dropped item id ("" if none).
+func break_tile(c: Vector2i, with_drop := true) -> String:
+	var id := get_tile(c)
+	var b: Dictionary = GameData.block(id)
+	if id == WorldGen.AIR or float(b.get("hardness", 0.0)) < 0.0:
+		return ""
+	set_tile(c, WorldGen.AIR)
+	var item: String = b.get("drop", "")
+	if with_drop and item != "":
+		spawn_drop(item, cell_center(c))
+	return item
+
+func spawn_drop(item: String, at: Vector2, count := 1) -> void:
+	for i in count:
+		var d: Node2D = drop_scene_script.new()
+		d.item = item
+		d.world = self
+		d.position = at
+		d.velocity = Vector2(randf_range(-40, 40), randf_range(-120, -60))
+		add_child(d)
+
+## Temporary tile (e.g. ice) that turns into `then_id` after `seconds`.
+func set_temp_tile(c: Vector2i, id: int, seconds: float, then_id := WorldGen.AIR) -> bool:
+	var cur := get_tile(c)
+	if cur != WorldGen.AIR and not temp_tiles.has(c):
+		return false
+	set_tile(c, id)
+	temp_tiles[c] = {"t": seconds, "then": then_id}
+	return true
+
+## Resolve every temporary tile now (used before saving: ice is never persisted).
+func clear_temp_tiles() -> void:
+	for c in temp_tiles.keys():
+		var then_id: int = temp_tiles[c].then
+		temp_tiles.erase(c)
+		set_tile(c, then_id)
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if temp_tiles.is_empty():
+		return
+	var expired: Array = []
+	for c in temp_tiles.keys():
+		temp_tiles[c].t -= delta
+		if temp_tiles[c].t <= 0.0:
+			expired.append(c)
+	for c in expired:
+		var then_id: int = temp_tiles[c].then
+		temp_tiles.erase(c)
+		set_tile(c, then_id)
+
+# --- streaming -------------------------------------------------------------
+func update_streaming(focus: Vector2, force_all := false) -> void:
+	var fc := Vector2i(floori(focus.x / (TILE * CHUNK)), floori(focus.y / (TILE * CHUNK)))
+	var max_c := Vector2i(ceili(float(gen.width) / CHUNK), ceili(float(gen.height) / CHUNK))
+	var loads := 0
+	# nearest first so the player never stands in an unloaded chunk
+	var wanted: Array = []
+	for cy in range(fc.y - LOAD_RADIUS.y, fc.y + LOAD_RADIUS.y + 1):
+		for cx in range(fc.x - LOAD_RADIUS.x, fc.x + LOAD_RADIUS.x + 1):
+			if cx < 0 or cy < 0 or cx >= max_c.x or cy >= max_c.y:
+				continue
+			var k := Vector2i(cx, cy)
+			if not chunks.has(k):
+				wanted.append(k)
+	wanted.sort_custom(func(a, b): return (a - fc).length_squared() < (b - fc).length_squared())
+	for k in wanted:
+		if not force_all and loads >= MAX_LOADS_PER_FRAME:
+			break
+		_load_chunk(k)
+		loads += 1
+	for k in chunks.keys():
+		if absi(k.x - fc.x) > UNLOAD_RADIUS.x or absi(k.y - fc.y) > UNLOAD_RADIUS.y:
+			chunks[k].fg.queue_free()
+			chunks[k].bg.queue_free()
+			chunks.erase(k)
+
+func _load_chunk(k: Vector2i) -> void:
+	var bg := TileMapLayer.new()
+	bg.tile_set = tileset
+	bg.collision_enabled = false
+	bg.modulate = Color(0.36, 0.33, 0.38)
+	bg.z_index = -5
+	var fg := TileMapLayer.new()
+	fg.tile_set = tileset
+	fg.name = "Chunk_%d_%d" % [k.x, k.y]
+	var x0 := k.x * CHUNK
+	var y0 := k.y * CHUNK
+	for y in range(y0, mini(y0 + CHUNK, gen.height)):
+		for x in range(x0, mini(x0 + CHUNK, gen.width)):
+			var id := gen.tiles[y * gen.width + x]
+			if id != WorldGen.AIR:
+				fg.set_cell(Vector2i(x, y), 0, Vector2i(id, 0))
+			if y > gen.surface[x] + 1:
+				var wall := TilesetBuilder.BACKWALL_STONE if y > gen.surface[x] + 10 else TilesetBuilder.BACKWALL_EARTH
+				bg.set_cell(Vector2i(x, y), 0, Vector2i(wall, 0))
+	add_child(bg)
+	add_child(fg)
+	chunks[k] = {"fg": fg, "bg": bg}
+
+func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
+	if id == WorldGen.AIR:
+		layer.erase_cell(c)
+	else:
+		layer.set_cell(c, 0, Vector2i(id, 0))
+
+func loaded_chunk_count() -> int:
+	return chunks.size()
+
+func _build_bounds() -> void:
+	for n in get_children():
+		if n.name.begins_with("Bound"):
+			n.queue_free()
+	var sz := world_size_px()
+	for i in 2:
+		var body := StaticBody2D.new()
+		body.name = "Bound%d" % i
+		body.collision_layer = 1
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(32, sz.y * 2)
+		shape.shape = rect
+		body.add_child(shape)
+		body.position = Vector2(-16 if i == 0 else sz.x + 16, sz.y * 0.5)
+		add_child(body)
+
+# --- overlay: mining target + progress -------------------------------------
+func set_highlight(c: Vector2i, ok: bool, progress: float) -> void:
+	if c != highlight_cell or ok != highlight_ok or absf(progress - mine_progress) > 0.01:
+		highlight_cell = c
+		highlight_ok = ok
+		mine_progress = progress
+		overlay.queue_redraw()
+
+func _draw_overlay() -> void:
+	if highlight_cell.x < 0:
+		return
+	var r := Rect2(Vector2(highlight_cell * TILE), Vector2(TILE, TILE))
+	var col := Color(1, 0.95, 0.8, 0.9) if highlight_ok else Color(1, 0.4, 0.3, 0.6)
+	overlay.draw_rect(r, col, false, 1.0)
+	if mine_progress > 0.0:
+		overlay.draw_rect(Rect2(r.position + Vector2(1, TILE - 3), Vector2((TILE - 2) * mine_progress, 2)), Color(1, 0.8, 0.3))
