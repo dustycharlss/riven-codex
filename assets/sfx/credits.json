@@ -1,7 +1,7 @@
 {
   "project": "Riven Codex",
   "pack": "assets-incoming/riven/{sfx,ambience}",
-  "generated": "Monday 30 November 2026, 07:04 AM America/Chicago (UTC-6)",
+  "generated": "Monday 30 November 2026, 07:06 AM America/Chicago (UTC-6)",
   "format": "Mono Ogg Vorbis (libvorbis q5), 48 kHz. Godot 4 imports Ogg Vorbis (not Opus).",
   "loudness": "SFX and voice target \u221220 LUFS (integrated for longer beds; ungated K-weighted active LUFS for short one-shots). Ambience target \u221224 LUFS integrated. True peak at or below \u22123 dBTP on every file.",
   "licence_policy": "CC0 preferred. All files in this pack are CC0 1.0 (Kenney layers and/or original synthesis). No CC-BY, NC, SA, ND or GPL material was used.",
@@ -10030,9 +10030,9 @@
       "loop": true,
       "loudness": {
         "I_LUFS": -24.1,
-        "max_momentary_LUFS": -22.6,
-        "active_LUFS": -24.078295702670577,
-        "true_peak_dBTP": -8.3,
+        "max_momentary_LUFS": -21.8,
+        "active_LUFS": -24.0751156961132,
+        "true_peak_dBTP": -8.1,
         "duration_s": 60.0,
         "target_lufs": -24.0
       },

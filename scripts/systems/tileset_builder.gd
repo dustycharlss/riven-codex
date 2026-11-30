@@ -31,7 +31,13 @@ const MAP := {
 const HAS_TOP := [2, 3, 6, 9, 10, 11]   # ids whose row 2 differs (only used when the cell above is open)
 
 static func build() -> TileSet:
-	var tex := ImageTexture.create_from_image(atlas_image())
+	var tex: Texture2D = ImageTexture.create_from_image(atlas_image())
+	if RenderFX.features().normals and has_normals():
+		var ct := CanvasTexture.new()   # Squid's _n.png sheets composed into the same layout as the diffuse atlas
+		ct.diffuse_texture = tex
+		ct.normal_texture = ImageTexture.create_from_image(atlas_image(true))
+		ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tex = ct
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
 	ts.add_physics_layer()
@@ -63,7 +69,7 @@ static func build() -> TileSet:
 	# cells are tiles; doors and furniture are RaidPiece sprites. Holes have no collision.
 	for sid: int in [SRC_PLANK, SRC_STONE]:
 		var info := wall_info(sid)
-		var t: Texture2D = load(String(info.png)) if ResourceLoader.exists(String(info.png)) else null
+		var t: Texture2D = RenderFX.load_lit(String(info.png))
 		var ws := TileSetAtlasSource.new()
 		ws.texture = t if t else ImageTexture.create_from_image(Image.create(T * 8, T * 8, false, Image.FORMAT_RGBA8))
 		ws.texture_region_size = Vector2i(T, T)
@@ -104,7 +110,7 @@ static func frost_coord(name: String) -> Vector2i:
 	return (frost_info().get(name, {}) as Dictionary).get("coord", Vector2i(-1, -1))
 
 static func _add_frost_source(ts: TileSet, square: PackedVector2Array) -> void:
-	var t: Texture2D = load(TERRAIN) if ResourceLoader.exists(TERRAIN) else null
+	var t: Texture2D = RenderFX.load_lit(TERRAIN)
 	var fs := TileSetAtlasSource.new()
 	fs.texture = t if t else ImageTexture.create_from_image(Image.create(T * 8, T * 29, false, Image.FORMAT_RGBA8))
 	fs.texture_region_size = Vector2i(T, T)
@@ -178,7 +184,7 @@ static func wall_piece(sid: int, mask: int, cell: Vector2i, open_diag := false) 
 	var nm := String(MASK_PIECE.get(mask, "single"))
 	if open_diag and FRAME.has(mask) and (info.pieces as Dictionary).has(FRAME[mask]):
 		nm = FRAME[mask]
-	if mask == 15 and ((cell.x * 7 + cell.y * 13) & 1) == 1:
+	if mask == 15 and RenderFX.pick(cell, 2, SALT_WALL) == 1:
 		nm = "fill_b"
 	return info.pieces.get(nm, Vector2i(0, 0))
 
@@ -197,9 +203,42 @@ static func _sheet(path: String) -> Image:
 	img.convert(Image.FORMAT_RGBA8)
 	return img
 
-static func atlas_image() -> Image:
+## Re-point the built TileSet's sources at lit (normal-mapped) or flat textures for the current tier.
+static func apply_tier(ts: TileSet) -> void:
+	var normals: bool = RenderFX.features().normals
+	var s0 := ts.get_source(0) as TileSetAtlasSource
+	var diffuse := RenderFX.flat(s0.texture)
+	if normals and has_normals():
+		if not s0.texture is CanvasTexture:
+			var ct := CanvasTexture.new()
+			ct.diffuse_texture = diffuse
+			ct.normal_texture = ImageTexture.create_from_image(atlas_image(true))
+			ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			s0.texture = ct
+	else:
+		s0.texture = diffuse
+	for sid: int in [SRC_PLANK, SRC_STONE, SRC_FROST]:
+		if not ts.has_source(sid):
+			continue
+		var src := ts.get_source(sid) as TileSetAtlasSource
+		var path := TERRAIN if sid == SRC_FROST else String(wall_info(sid).png)
+		var flat := RenderFX.flat(src.texture)
+		src.texture = RenderFX.lit(flat, path) if normals else flat
+
+## True when Squid shipped a normal map for either sheet behind the composed atlas.
+static func has_normals() -> bool:
+	return ResourceLoader.exists(RenderFX.normal_path(TERRAIN)) or ResourceLoader.exists(RenderFX.normal_path(HOUSE))
+
+const FLAT_NORMAL := Color(0.5, 0.5, 1.0, 1.0)
+## The composed terrain atlas; normals = true composes the matching _n.png sheets (flat normal where a sheet or a
+## procedural cell has none), so the CanvasTexture's two images line up cell for cell.
+static func atlas_image(normals := false) -> Image:
 	var img := Image.create(T * ATLAS_COUNT, T * VARIANTS, false, Image.FORMAT_RGBA8)
+	if normals:
+		img.fill(FLAT_NORMAL)
 	var sheets := {"t": _sheet(TERRAIN), "h": _sheet(HOUSE)}
+	if normals:
+		sheets = {"t": _sheet(RenderFX.normal_path(TERRAIN)), "h": _sheet(RenderFX.normal_path(HOUSE))}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for id in ATLAS_COUNT:
@@ -209,11 +248,11 @@ static func atlas_image() -> Image:
 			var sh: Image = sheets.get(String(m[v][0])) if v < m.size() else null
 			if sh != null:
 				img.blit_rect(sh, Rect2i(int(m[v][1]) * T, int(m[v][2]) * T, T, T), dst)
-				if id == WorldGen.BEDROCK:
+				if id == WorldGen.BEDROCK and not normals:
 					for y in T:
 						for x in T:
 							img.set_pixelv(dst + Vector2i(x, y), img.get_pixelv(dst + Vector2i(x, y)).darkened(0.55))
-			else:
+			elif not normals:
 				_paint(img, id, rng, dst)
 	return img
 
@@ -232,13 +271,28 @@ static func trunk_coord(cell: Vector2i, below_trunk: bool, above_trunk: bool, le
 		if leaves_side:
 			return Vector2i(5, TRUNK_CROWN)
 		return Vector2i(5, TRUNK_TOP if leaves_above else TRUNK_SNAG)
-	return Vector2i(5, (cell.x * 7 + cell.y * 13) & 1)
+	return Vector2i(5, RenderFX.pick(cell, 2, SALT_TRUNK))
 
 ## Atlas coord for block `id` at `cell`, given whether the cell above is open (not solid; for leaves: not leaves).
 static func coord_for(id: int, cell: Vector2i, open_above: bool) -> Vector2i:
 	if open_above and id in HAS_TOP:
-		return Vector2i(id, 2)
-	return Vector2i(id, (cell.x * 7 + cell.y * 13) & 1)
+		var tops: Array = TOP_ROWS.get(id, [2])
+		return Vector2i(id, int(tops[RenderFX.pick(cell, tops.size(), id + 50)]))
+	var rows: Array = FILL_ROWS.get(id, [0, 1])
+	return Vector2i(id, int(rows[RenderFX.pick(cell, rows.size(), id)]))
+
+## Squid's refine plan (STYLE_RULES §7) appends variants on NEW rows (fill c / d, extra edge_n caps): list those rows
+## here per id when a batch lands; ids and existing coords never move. Default: fill a / b on rows 0-1, top on row 2.
+const FILL_ROWS := {}
+const TOP_ROWS := {}
+
+## Fill variants per id (atlas rows 0..n-1, picked by RenderFX.pos_hash so neighbours don't stripe or checker).
+const SALT_WALL := 101
+const SALT_TRUNK := 102
+const SALT_POOL := 103
+static func fill_variants(id: int) -> int:
+	return (FILL_ROWS.get(id, [0, 1]) as Array).size()
+
 
 static func _col(id: int) -> Color:
 	match id:

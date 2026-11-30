@@ -67,6 +67,8 @@ func setup_with(st: WorldSettings) -> void:
 						house_back[hc] = dy == 1   # interior: Squid's plank back wall (wainscot on the floor row)
 	if tileset == null:
 		tileset = TilesetBuilder.build()
+	TilesetBuilder.apply_tier(tileset)
+	grade = RenderFX.grade_material(gen)   # this world's biome map; null on the low tier
 	_build_bounds()
 	if overlay == null:
 		overlay = Node2D.new()
@@ -74,6 +76,14 @@ func setup_with(st: WorldSettings) -> void:
 		overlay.z_index = 20
 		overlay.draw.connect(_draw_overlay)
 		add_child(overlay)
+
+## Per-biome grade (RenderFX.grade_material) on every chunk tile layer; null = ungraded (low tier).
+var grade: ShaderMaterial
+func set_grade(m: ShaderMaterial) -> void:
+	grade = m
+	for c: Dictionary in chunks.values():
+		for k: String in ["bg", "bw", "fg"]:
+			(c[k] as TileMapLayer).material = m
 
 func world_size_px() -> Vector2:
 	return Vector2(gen.width * TILE, gen.height * TILE)
@@ -400,6 +410,9 @@ func _load_chunk(k: Vector2i) -> void:
 			if house_back.has(Vector2i(x, y)) or back_walls.has(Vector2i(x, y)):
 				_paint_bw(bw, Vector2i(x, y))
 			_paint_bg(bg, Vector2i(x, y))
+	for layer: TileMapLayer in [bg, bw, fg]:
+		layer.material = grade
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(bg)
 	add_child(bw)
 	add_child(fg)
@@ -515,7 +528,7 @@ func frost_art(c: Vector2i, id: int) -> Vector2i:
 			return TilesetBuilder.frost_coord("pond/sheet_end_" + role.substr(6))
 		var w_in := _pool_ice(c + Vector2i(-1, 0), role)
 		var e_in := _pool_ice(c + Vector2i(1, 0), role)
-		var alt := "a" if ((c.x * 7 + c.y * 13) & 1) == 0 else "b"
+		var alt := "a" if RenderFX.pick(c, 2, TilesetBuilder.SALT_POOL) == 0 else "b"
 		if role == "top":
 			return TilesetBuilder.frost_coord("pond/surface_l" if not w_in and e_in else ("pond/surface_r" if w_in and not e_in else "pond/surface_mid_" + alt))
 		return TilesetBuilder.frost_coord("pond/body_l" if not w_in and e_in else ("pond/body_r" if w_in and not e_in else "pond/body_" + alt))

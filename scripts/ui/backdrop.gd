@@ -23,6 +23,15 @@ func _tile_x(t: Texture2D, y: float, a: float, vs: Vector2) -> void:
 		draw_texture(t, Vector2(x, y), Color(1, 1, 1, a))
 		x += t.get_width()
 var _hills: PackedFloat32Array
+var last_far := Color.BLACK   # the far-layer colours drawn last frame (tests: haze reaches these, nothing else)
+var last_mid := Color.BLACK
+const FAR_PARALLAX := 0.08
+const MID_PARALLAX := 0.2
+## Whole-pixel scroll offsets for the far ruins / hill ridge (the camera is snapped too, so nothing shimmers).
+static func far_offset(cam_x: float) -> float:
+	return fposmod(floorf(cam_x * FAR_PARALLAX), 64.0)
+static func ridge_x0(cam_x: float, step := 8.0) -> float:
+	return -fposmod(floorf(cam_x * MID_PARALLAX), step)
 
 func _ready() -> void:
 	var n := FastNoiseLite.new()
@@ -89,26 +98,35 @@ func _draw() -> void:
 				while x < vs.x:
 					draw_texture(t2, Vector2(x, float(layer[2])), Color(mod.r, mod.g, mod.b, ow))
 					x += w
-	# far ruins (0.08 parallax)
+	# far ruins (0.08 parallax). Offsets are whole pixels (no sub-pixel shimmer); haze lifts only these far layers
+	# toward the horizon colour (Settings.haze, comfort toggle) — static, nothing moves or pulses.
+	var horizon := top.lerp(bot, 0.55)   # aerial perspective: the far layers drift toward the sky between band and horizon
 	var far := Color("#2a1d2e").lerp(Color("#0a080c"), depth)
-	var off := fmod(cam.x * 0.08, 64.0)
+	far = far.lerp(horizon, RenderFX.haze_amount("far") * (1.0 - depth))
+	last_far = far
+	var px_far := floorf(cam.x * FAR_PARALLAX)
+	var off := far_offset(cam.x)
 	for i in range(-1, int(vs.x / 64.0) + 2):
 		var x := i * 64.0 - off
-		var seed_i := int(floor((cam.x * 0.08) / 64.0)) + i
+		var seed_i := int(floor(px_far / 64.0)) + i
 		var h := 40.0 + float(absi(seed_i * 37) % 50)
-		draw_rect(Rect2(x, vs.y * 0.62 - h, 18, h + vs.y), far)
+		draw_rect(Rect2(x, roundf(vs.y * 0.62 - h), 18, h + vs.y), far)
 		if seed_i % 3 == 0:
-			draw_rect(Rect2(x + 4, vs.y * 0.62 - h - 10, 10, 10), far)   # bell tower cap
-	# burnt hills (0.2 parallax)
+			draw_rect(Rect2(x + 4, roundf(vs.y * 0.62 - h - 10), 10, 10), far)   # bell tower cap
+	# burnt hills (0.2 parallax): the ridge scrolls with the camera in whole pixels (it used to resample in place)
 	var mid := Color("#1f1518").lerp(Color("#050405"), depth)
+	mid = mid.lerp(horizon, RenderFX.haze_amount("mid") * (1.0 - depth))
+	last_mid = mid
 	var step := 8.0
-	var base_y := vs.y * 0.72 - (cam.y - 1100.0) * 0.05
+	var base_y := roundf(vs.y * 0.72 - (cam.y - 1100.0) * 0.05)
+	var px_mid := floorf(cam.x * MID_PARALLAX)
+	var k0 := int(floor(px_mid / step))
+	var sx := ridge_x0(cam.x, step)
 	var pts := PackedVector2Array()
 	pts.append(Vector2(0, vs.y))
-	var x2 := 0.0
-	while x2 <= vs.x + step:
-		var wx := int((x2 + cam.x * 0.2) / step) & 2047
-		pts.append(Vector2(x2, base_y + _hills[wx] * 40.0))
-		x2 += step
+	var k := 0
+	while sx + k * step <= vs.x + step:
+		pts.append(Vector2(sx + k * step, roundf(base_y + _hills[(k0 + k) & 2047] * 40.0)))
+		k += 1
 	pts.append(Vector2(vs.x, vs.y))
 	draw_colored_polygon(pts, mid)

@@ -323,13 +323,13 @@ static func ghost_region(k: String, ok: bool) -> Array:
 
 static func strip(path: String) -> Texture2D:
 	if not _tex.has(path):
-		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+		_tex[path] = RenderFX.load_lit(path)
 	return _tex[path]
 
 static func sheet(name: String) -> Texture2D:
 	if not _tex.has(name):
 		var path := String(SHEETS.get(name, ""))
-		_tex[name] = load(path) if path != "" and ResourceLoader.exists(path) else null
+		_tex[name] = RenderFX.load_lit(path)
 	return _tex[name]
 
 ## [texture, region] for this piece's current state, or [] (no art: draw the placeholder).

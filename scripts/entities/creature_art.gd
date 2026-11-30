@@ -45,7 +45,7 @@ static func max_art_height(kind: String, anims: Array) -> float:
 		var t := a.texture(n)
 		if t == null:
 			continue
-		var img := t.get_image()
+		var img := RenderFX.flat(t).get_image()
 		if img.is_compressed():
 			img.decompress()
 		var top := -1
@@ -77,7 +77,7 @@ func texture(name: String) -> Texture2D:
 	if tex.has(name):
 		return tex[name]
 	var p := dir + (name if name.ends_with(".png") else name + ".png")
-	var t: Texture2D = load(p) if ResourceLoader.exists(p) else null
+	var t: Texture2D = RenderFX.load_lit(p)   # Squid's <name>_n.png normal map when present, else flat
 	tex[name] = t
 	return t
 

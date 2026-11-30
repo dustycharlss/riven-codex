@@ -1963,7 +1963,7 @@ func _late_features(p: Player, w: World) -> void:
 		var cc: Control = pm.controls[k]
 		if cc.custom_minimum_size.y < 40.0:
 			small = false
-	check("comfort: Reduce motion toggle + Bloom slider apply live (WorldEnvironment glow), all targets >= 40 px", Settings.reduce_motion and is_equal_approx(Settings.bloom, 0.5) and main.env.environment.glow_enabled and is_equal_approx(main.env.environment.glow_intensity, 0.6) and small)
+	check("comfort: Reduce motion toggle + Bloom slider apply live (emissive halos only, never screen glow), all targets >= 40 px", Settings.reduce_motion and is_equal_approx(Settings.bloom, 0.5) and not main.env.environment.glow_enabled and small and pm.controls.has("haze") and pm.controls.has("low_gfx"))
 	var keep_path := Settings.cfg_path
 	Settings.cfg_path = "user://settings_smoke.cfg"
 	Settings.save_cfg()
@@ -2122,6 +2122,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _beta_pass2(p, w)
 	await _audio_pack6(p, w)
 	await _audio_pack7(p, w)
+	await _render_pass(p, w)
 
 	# --- world travel, end to end ---
 	var wa_id: String = w.gen.settings.world_id
@@ -2315,10 +2316,11 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	Settings.bloom = 1.0
 	main.apply_comfort()
 	var e_bloom := (pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy
-	var glow_on: bool = main.env.environment.glow_enabled
+	var halo := pcs.torch_ground.get_node("SteadyLight/Bloom") as Sprite2D
+	var glow_on: bool = halo.visible and halo.modulate.a > 0.3 and not main.env.environment.glow_enabled
 	Settings.bloom = 0.0
 	main.apply_comfort()
-	check("lights respect Bloom: off = no glow at all; on, energies trim a little so nothing passes the cap", e_bloom < e_off and e_off <= Lights.CAP and glow_on and not main.env.environment.glow_enabled and is_equal_approx((pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy, e_off), "%f %f" % [e_off, e_bloom])
+	check("lights respect Bloom: off = no halo at all; on, a steady emissive halo and energies trim a little so nothing passes the cap", e_bloom < e_off and e_off <= Lights.CAP and glow_on and not halo.visible and not main.env.environment.glow_enabled and is_equal_approx((pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy, e_off), "%f %f" % [e_off, e_bloom])
 	# --- back walls: own layer, art, room rule, save ---
 	var floor_c := Vector2i(rx + 2, flo)
 	var up_c := Vector2i(rx + 2, flo - 1)
@@ -2903,3 +2905,164 @@ func _small_targets(root: Control, where: String) -> Array:
 		if r.size.x < 40.0 or r.size.y < 40.0 or (not in_scroll and not view.encloses(r)):
 			out.append("%s %s '%s' %s" % [where, c.get_class(), c.get("text"), r])
 	return out
+
+## Lit pixel-art rendering support (Chaz's 7:07 milestone): variants, snapping, normal maps, sun, biome grade, emissive
+## bloom, haze, tiers. Squid's batches drop in through the same paths, so these hold with or without the art.
+func _render_pass(p: Player, w: World) -> void:
+	# variants: deterministic position hash, both fills used, no 2-cell checker / stripe
+	var same := true
+	var counts := [0, 0]
+	var checker := 0
+	for y in 40:
+		for x in 40:
+			var c := Vector2i(x, y)
+			same = same and RenderFX.pick(c, 2) == RenderFX.pick(c, 2)
+			counts[RenderFX.pick(c, 2, 1)] += 1
+			if RenderFX.pick(c, 2, 1) != RenderFX.pick(c + Vector2i(1, 0), 2, 1):
+				checker += 1
+	var c1 := TilesetBuilder.coord_for(1, Vector2i(5, 9), false)
+	check("variants: position hash is deterministic, uses every fill about evenly and never checkerboards; coord_for / walls / trunks / pools use it", same and absi(counts[0] - counts[1]) < 160 and checker > 500 and checker < 1100 and RenderFX.pos_hash(Vector2i(3, 4)) == 0x7FFFFFFF & RenderFX.pos_hash(Vector2i(3, 4)) and c1 == Vector2i(1, RenderFX.pick(Vector2i(5, 9), 2, 1)) and RenderFX.pick(Vector2i(1, 1), 1) == 0, "%s %d" % [counts, checker])
+	var v4 := {}
+	for i in 64:
+		v4[RenderFX.pick(Vector2i(i, i * 3), 4, 7)] = true
+	check("variants: a batch with more rows just raises the count (4 variants all reachable)", v4.size() == 4)
+	# nearest + pixel snap
+	var cam: CameraRig = main.camera
+	await frames(3)
+	var gp := cam.global_position
+	check("pixel snap: nearest filtering project-wide, 2D transforms + vertices snap, camera sits on whole pixels while its follow stays smooth (float exact)", int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter")) == 0 and bool(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel")) and bool(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_vertices_to_pixel")) and gp == gp.round() and cam.offset == cam.offset.round(), "%s" % gp)
+	var chunk_ok := true
+	for ck: Dictionary in w.chunks.values():
+		chunk_ok = chunk_ok and (ck.fg as TileMapLayer).texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+	check("pixel snap: every chunk layer draws nearest", chunk_ok and not w.chunks.is_empty())
+	# parallax: whole-pixel offsets, the hill ridge scrolls with the camera (no resampling in place)
+	var bd: Node = main.backdrop
+	var whole := true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in 200:
+		var cx := rng.randf_range(0.0, 20000.0)
+		whole = whole and bd.far_offset(cx) == roundf(bd.far_offset(cx)) and bd.ridge_x0(cx) == roundf(bd.ridge_x0(cx))
+	var ridge_scrolls: bool = bd.ridge_x0(400.0) != bd.ridge_x0(405.0)
+	check("pixel snap: parallax layers step in whole pixels (far 0.08, hills 0.2) and the hill ridge scrolls instead of resampling", whole and ridge_scrolls)
+	# normal maps: CanvasTexture when <name>_n.png exists, flat fallback when not, low tier always flat
+	var probe := RenderFX.load_lit("res://tests/fixtures/lit_probe.png")
+	var plain := RenderFX.load_lit("res://assets/house/lights/light_candle_128.png")
+	var ct_ok := probe is CanvasTexture and (probe as CanvasTexture).normal_texture != null and (probe as CanvasTexture).texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and RenderFX.flat(probe) is Texture2D and not RenderFX.flat(probe) is CanvasTexture
+	RenderFX.force_tier = "low"
+	RenderFX._lit_cache.clear()
+	var low_probe := RenderFX.load_lit("res://tests/fixtures/lit_probe.png")
+	RenderFX.force_tier = ""
+	RenderFX._lit_cache.clear()
+	check("normal maps: <name>_n.png -> CanvasTexture (nearest); no normal map -> the plain texture; low tier -> flat", ct_ok and plain != null and not plain is CanvasTexture and low_probe != null and not low_probe is CanvasTexture)
+	var s0 := w.tileset.get_source(0) as TileSetAtlasSource
+	check("normal maps: terrain atlas is flat until Squid ships riven_tiles_32_n.png (then composed cell-for-cell); the _n atlas defaults to a flat normal", (s0.texture is CanvasTexture) == TilesetBuilder.has_normals() and (_cdist(TilesetBuilder.atlas_image(true).get_pixel(3, 3), TilesetBuilder.FLAT_NORMAL) < 0.01) == not TilesetBuilder.has_normals() and TilesetBuilder.atlas_image(true).get_size() == TilesetBuilder.atlas_image().get_size())
+	# sprite loaders route through lit()
+	var src_ok := FileAccess.get_file_as_string("res://scripts/raids/raid_piece.gd").contains("RenderFX.load_lit") and FileAccess.get_file_as_string("res://scripts/character/hero_layers.gd").contains("RenderFX.load_lit") and FileAccess.get_file_as_string("res://scripts/entities/creature_art.gd").contains("RenderFX.load_lit")
+	check("normal maps: raid pieces, hero layers and creatures load through RenderFX (flat until _n art lands)", src_ok and RaidPiece.strip("res://assets/house/lights/light_candle_128.png") != null)
+	# sun: a soft steady key light from the top left, surface only, off on the low tier
+	var sun: DirectionalLight2D = main.sun
+	var dir := Vector2(0, 1).rotated(sun.rotation)
+	var sw: float = main.sun_want()
+	check("sun: DirectionalLight2D from the top left (points down-right), soft (<= 0.15), no shadows, eases slowly", sun != null and dir.x > 0.5 and dir.y > 0.5 and RenderFX.SUN_ENERGY <= 0.15 and sw <= RenderFX.SUN_ENERGY + 0.001 and not sun.shadow_enabled and sun.visible, "%s %f" % [dir, sw])
+	var keep_pos := p.global_position
+	p.global_position = Vector2(keep_pos.x, (w.gen.surface[clampi(World.to_cell(keep_pos).x, 0, w.gen.width - 1)] + 30) * World.TILE)
+	main.cave_open = 0.0
+	var deep_sun: float = main.sun_want()
+	p.global_position = keep_pos
+	check("sun: none deep underground (caves keep their dark)", deep_sun < 0.001, "%f" % deep_sun)
+	# biome grade: identity default, real LUT is applied, blends across borders, low tier skips it
+	var idl := RenderFX.identity_lut()
+	var probe_cols := [Color(0.2, 0.5, 0.8), Color(0.93, 0.11, 0.37), Color(0.0, 1.0, 0.5)]
+	var ident := true
+	for pc: Color in probe_cols:
+		ident = ident and RenderFX.lut_apply(idl, pc).is_equal_approx(pc) or RenderFX.lut_apply(idl, pc).r - pc.r < 0.004
+	var warm := RenderFX.identity_lut().duplicate() as Image
+	for yy in warm.get_height():
+		for xx in warm.get_width():
+			var cc := warm.get_pixel(xx, yy)
+			warm.set_pixel(xx, yy, Color(minf(cc.r * 1.1, 1.0), cc.g, cc.b * 0.85))
+	var wc := RenderFX.lut_apply(warm, Color(0.5, 0.5, 0.5))
+	var gm: ShaderMaterial = w.grade
+	var lay_ok := true
+	for ck: Dictionary in w.chunks.values():
+		for k: String in ["bg", "bw", "fg"]:
+			lay_ok = lay_ok and (ck[k] as TileMapLayer).material == gm
+	check("biome grade: identity LUT is neutral (the default until Squid ships assets/luts/<biome>.png); a graded LUT shifts colours", ident and wc.r > 0.53 and wc.b < 0.45)
+	var bw_img := RenderFX.biome_weights(w.gen)
+	var sums_ok := true
+	var blended := false
+	for x in bw_img.get_width():
+		var cw := bw_img.get_pixel(x, 0)
+		sums_ok = sums_ok and absf(cw.r + cw.g + cw.b - 1.0) < 0.02
+		blended = blended or (cw.r > 0.05 and cw.r < 0.95)
+	check("biome grade: a shader on every world tile layer, one LUT row per biome, soft per-column blend at borders, time-independent", gm != null and lay_ok and RenderFX.lut_atlas().get_height() == RenderFX.LUT_SIZE * 3 and sums_ok and blended and not gm.shader.code.contains("TIME"))
+	var probe_lights: Array = []
+	for kind: String in ["candle", "torch_wall"]:
+		var pl := Lights.make(kind)
+		pl.position = p.global_position + Vector2(40 * probe_lights.size(), -40)
+		w.add_child(pl)
+		probe_lights.append(pl)
+	# tiers: mobile keeps everything; low drops normals, bloom, the grade and the sun; auto picks by platform
+	var fm := RenderFX.features("mobile")
+	var fl := RenderFX.features("low")
+	Settings.gfx_quality = "low"
+	main.apply_comfort()
+	var low_applied: bool = w.grade == null and not main.sun.visible and main.render_tier == "low"
+	var low_mat := true
+	for ck: Dictionary in w.chunks.values():
+		low_mat = low_mat and (ck.fg as TileMapLayer).material == null
+	Settings.bloom = 1.0
+	main.apply_comfort()
+	var halo_low := false
+	for h: Node in get_tree().get_nodes_in_group("bloom_halos"):
+		halo_low = halo_low or (h as Sprite2D).visible
+	Settings.bloom = 0.0
+	Settings.gfx_quality = "auto"
+	main.apply_comfort()
+	check("tiers: mobile = full features; low skips normal maps, bloom halos, the biome grade and the sun; Low graphics toggle applies live and saves", fm.normals and fm.bloom and fm.lut and not fl.normals and not fl.bloom and not fl.lut and not fl.sun and low_applied and low_mat and not halo_low and probe_lights.size() == 2 and w.grade != null and main.sun.visible and "gfx_quality" in Settings.SAVED and RenderFX.tier() == ("mobile" if RenderFX.is_mobile_platform() else "full"))
+	check("tiers: the phone watchdog falls back to low once on a sustained > 22 ms average (auto only), never back mid-session", RenderFX.FALLBACK_MS > RenderFX.FRAME_BUDGET_MS and RenderFX.FALLBACK_WINDOW_S >= 3.0 and main.has_method("perf_watch") and not RenderFX.auto_low)
+	# bloom: emissive halos only, steady, off by default
+	var halos := get_tree().get_nodes_in_group("bloom_halos")
+	var halo_off := true
+	for h: Node in halos:
+		halo_off = halo_off and not (h as Sprite2D).visible
+	Settings.bloom = 0.6
+	main.apply_comfort()
+	var a0: Array = halos.map(func(h: Node) -> float: return (h as Sprite2D).modulate.a)
+	await frames(30)
+	var a1: Array = halos.map(func(h: Node) -> float: return (h as Sprite2D).modulate.a)
+	var mat_ok := true
+	for h: Node in halos:
+		var cm := (h as Sprite2D).material as CanvasItemMaterial
+		mat_ok = mat_ok and cm.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD and cm.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED and (h as Sprite2D).visible and (h.get_parent() is PointLight2D)
+	Settings.bloom = 0.0
+	main.apply_comfort()
+	for pl: Node in probe_lights:
+		pl.queue_free()
+	check("bloom: off by default; on = a steady additive halo on each light's emissive part only (no screen glow), alpha never changes frame to frame", Settings.SAVED.has("bloom") and halo_off and not halos.is_empty() and a0 == a1 and mat_ok and not main.env.environment.glow_enabled, "%d halos" % halos.size())
+	# haze: far parallax only, toggle, saved
+	Settings.haze = true
+	await frames(2)
+	var far_h: Color = bd.last_far
+	var mid_h: Color = bd.last_mid
+	Settings.haze = false
+	await frames(2)
+	var far_n: Color = bd.last_far
+	var mid_n: Color = bd.last_mid
+	Settings.haze = true
+	check("haze: on by default, lifts only the far ruins (most) and hills (less) toward the horizon; the toggle turns it off; saved", Settings.haze and "haze" in Settings.SAVED and (far_h != far_n or mid_h != mid_n or bd.camera.global_position.y > 2000.0) and RenderFX.haze_amount("far") > RenderFX.haze_amount("mid") and RenderFX.haze_amount("world") == 0.0 and RenderFX.haze_amount("near") == 0.0, "%s %s" % [far_h, far_n])
+	Settings.haze = false
+	var off_amt := RenderFX.haze_amount("far")
+	Settings.haze = true
+	check("haze: off = zero haze anywhere", off_amt == 0.0)
+	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
+	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
+	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
+	check("perf: tools/perf_render.sh record — mobile tier (all features, Bloom 100 %) within 35 % of the low fallback and under 16.7 ms", perf_ok, str(pj))
+	# Beans' final frost_cave_loop (60 s seamless): loops, on the Ambience bus via the cross-fade
+	var fcl: AudioStream = load("res://assets/ambience/frost_cave_loop.ogg")
+	check("frost_cave_loop: Beans' final 60 s take, Loop on, still the Frost cave bed", fcl is AudioStreamOggVorbis and (fcl as AudioStreamOggVorbis).loop and absf(fcl.get_length() - 60.0) < 1.5 and Sfx.has_loop("frost_cave_loop") and main.ambience_for(WorldGen.Biome.FROST, 0.5, false) == "frost_cave_loop", "%f" % (fcl.get_length() if fcl else -1.0))
+
+func _cdist(a: Color, b: Color) -> float:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)

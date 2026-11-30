@@ -15,8 +15,10 @@ var reduce_motion: bool = false       # creator preview: no auto-turn; outline p
 var weather_visuals: bool = true      # Relentless weather sheets / motes (F6). Colour lerp stays either way.
 var bloom: float = 0.0                # 0..1 glow slider (comfort menu); default OFF — the user is motion-sick
 var light_flicker: bool = false       # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
+var haze: bool = true                 # soft distance haze on the far parallax (ruins / hills) only; the world never hazes
+var gfx_quality: String = "auto"      # auto | full | low. auto = full on desktop, mobile tier on phones (low if over budget)
 var cfg_path := "user://settings.cfg"
-const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker"]
+const SAVED := ["camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "bloom", "light_flicker", "haze", "gfx_quality"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
@@ -30,7 +32,7 @@ static func persist_enabled() -> bool:
 		if String(a).begins_with("res://tests/"):
 			return false
 	for a in OS.get_cmdline_user_args():
-		if String(a).begins_with("--shot"):
+		if String(a).begins_with("--shot") or String(a).begins_with("--perf"):
 			return false
 	return true
 
@@ -52,6 +54,8 @@ func load_cfg() -> void:
 				set(k, v)
 	bloom = clampf(bloom, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)
+	if not gfx_quality in ["auto", "full", "low"]:
+		gfx_quality = "auto"
 
 func parry_window() -> float:
 	return 0.20 if assist_wide_parry else 0.13

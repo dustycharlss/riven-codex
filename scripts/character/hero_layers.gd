@@ -90,7 +90,7 @@ static func frames(layer: String, variant: String, anim: String, body_type := "s
 	if not ResourceLoader.exists(strip_path):
 		strip_path = "%s/%s/%s/%s.png" % [ART_ROOT, layer, variant, anim]
 	if ResourceLoader.exists(strip_path):
-		var strip: Texture2D = load(strip_path)
+		var strip: Texture2D = RenderFX.load_lit(strip_path)   # CanvasTexture with the _n.png normal map when present
 		for i in n:
 			var at := AtlasTexture.new()
 			at.atlas = strip

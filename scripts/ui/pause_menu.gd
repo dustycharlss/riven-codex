@@ -1,6 +1,6 @@
 ## Pause menu (Esc / Start / the touch MENU button): Resume, Spellbook, Comfort, Travel, Check room, Save.
-## Pauses the tree while open. Comfort: Reduce motion, Bloom (default off), Camera shake (default 0), Screen flash,
-## Weather visuals, Touch controls — saved to user://settings.cfg. All targets >= 40 px. No motion, no flash.
+## Pauses the tree while open. Comfort: Reduce motion, Bloom (default off), Haze (far background, default on), Camera shake (default 0), Screen flash,
+## Weather visuals, Touch controls, Low graphics — saved to user://settings.cfg. All targets >= 40 px. No motion, no flash.
 class_name PauseMenu
 extends Control
 
@@ -92,6 +92,17 @@ func _toggle(name: String, text: String, key: String) -> CheckButton:
 	controls[name] = c
 	return c
 
+## Low graphics: skips normal maps, bloom and the biome grade (RenderFX "low" tier). Off = auto (full / mobile).
+func _low_gfx_toggle() -> CheckButton:
+	var c := CheckButton.new()
+	c.text = "Low graphics (older phones)"
+	c.custom_minimum_size = Vector2(SIZE.x - 40, 40)
+	c.button_pressed = Settings.gfx_quality == "low"
+	c.toggled.connect(func(on: bool): set_comfort("gfx_quality", "low" if on else "auto"))
+	_box.add_child(c)
+	controls["low_gfx"] = c
+	return c
+
 func _slider(name: String, text: String, key: String) -> HSlider:
 	var l := UiKit.label("%s  %d%%" % [text, int(round(float(Settings.get(key)) * 100.0))], 10)
 	_box.add_child(l)
@@ -130,11 +141,13 @@ func show_page(p: String) -> void:
 			_title("Comfort")
 			_toggle("reduce_motion", "Reduce motion", "reduce_motion")
 			_slider("bloom", "Bloom", "bloom")
+			_toggle("haze", "Haze (far background)", "haze")
 			_slider("camera_shake", "Camera shake", "camera_shake")
 			_toggle("screen_flash", "Screen flash", "screen_flash")
 			_toggle("weather_visuals", "Weather visuals", "weather_visuals")
 			_toggle("light_flicker", "Flame flicker", "light_flicker")
 			_toggle("touch", "Touch controls", "show_touch_controls")
+			_low_gfx_toggle()
 			_btn("back", "Back", func(): show_page("main"))
 		"travel":
 			_title("Travel")

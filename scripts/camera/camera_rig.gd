@@ -14,6 +14,19 @@ var _shake := 0.0
 ## the arena is sized in tiles to fit the internal resolution instead.
 var fixed := false
 var fixed_point := Vector2.ZERO
+## Pixel snap: the follow runs on a float `exact` position and the camera sits on the nearest whole pixel, so the
+## world, sprites and parallax never shimmer between texels. A position set from outside (snap_to_target, tests)
+## is adopted as the new exact position.
+var exact := Vector2.ZERO
+var _placed := Vector2.INF
+
+func _cur() -> Vector2:
+	return exact if global_position == _placed else global_position
+
+func _place(p: Vector2) -> void:
+	exact = p
+	global_position = RenderFX.snap(p)
+	_placed = global_position
 
 func lock_to(p: Vector2) -> void:
 	fixed = true
@@ -47,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if fixed:   # same slow exponential ease as the follow, just toward the arena centre
 		var kf := 1.0 - exp(-Settings.camera_follow_speed * delta)
-		global_position = global_position.lerp(fixed_point, kf)
+		_place(_cur().lerp(fixed_point, kf))
 		offset = Vector2.ZERO
 		zoom = Vector2.ONE
 		return
@@ -59,15 +72,16 @@ func _physics_process(delta: float) -> void:
 	look_ahead = lerpf(look_ahead, want_ahead, 1.0 - exp(-LOOK_BLEND * delta))
 	var k := 1.0 - exp(-Settings.camera_follow_speed * delta)
 	var goal := target.global_position + Vector2(look_ahead, -16)
-	var nx := lerpf(global_position.x, goal.x, k)
-	var ny := global_position.y
+	var cur := _cur()
+	var nx := lerpf(cur.x, goal.x, k)
+	var ny := cur.y
 	var grounded: bool = target.is_on_floor() if target.has_method("is_on_floor") else true
-	var dy := goal.y - global_position.y
+	var dy := goal.y - cur.y
 	if grounded or absf(dy) > VERTICAL_DEADZONE:
-		ny = lerpf(global_position.y, goal.y, k * 0.7)   # vertical re-centres slower; never snaps
-	global_position = Vector2(nx, ny)
+		ny = lerpf(cur.y, goal.y, k * 0.7)   # vertical re-centres slower; never snaps
+	_place(Vector2(nx, ny))
 	if _shake > 0.0:
-		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 3.0
+		offset = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 3.0).round()
 		_shake = maxf(_shake - delta * 2.0, 0.0)
 	else:
 		offset = Vector2.ZERO

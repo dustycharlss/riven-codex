@@ -1,5 +1,5 @@
 ## Game root: builds the world, player, camera, HUD, touch controls and keeps a few enemies nearby.
-## User args (after `--`): --seed=N  --touch  --shot=NAME --out=PATH  (see tools/shot_director.gd)
+## User args (after `--`): --seed=N  --touch  --shot=NAME --out=PATH  (see tools/shot_director.gd)  --perf=TIER (tools/perf_render.sh)
 class_name Main
 extends Node2D
 
@@ -47,6 +47,15 @@ func _ready() -> void:
 
 	light_tint = CanvasModulate.new()
 	add_child(light_tint)
+	sun = DirectionalLight2D.new()   # soft top-left key light for normal-mapped art (surface only, steady)
+	sun.name = "Sun"
+	sun.rotation = RenderFX.SUN_ROTATION
+	sun.height = RenderFX.SUN_HEIGHT
+	sun.color = RenderFX.SUN_COLOR
+	sun.energy = 0.0
+	sun.blend_mode = Light2D.BLEND_MODE_ADD
+	sun.shadow_enabled = false
+	add_child(sun)
 	clock = WorldClock.new()
 	clock.name = "Clock"
 	add_child(clock)
@@ -96,10 +105,10 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.main = self
 	ui.add_child(pause_menu)
-	env = WorldEnvironment.new()   # bloom slider (comfort menu); off by default
+	env = WorldEnvironment.new()   # canvas background only: Bloom is emissive halos now (Lights), never screen glow
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_CANVAS
-	env.environment.glow_hdr_threshold = 0.75
+	env.environment.glow_enabled = false
 	add_child(env)
 	apply_comfort()
 	_hook_web_autosave()
@@ -120,6 +129,12 @@ func _ready() -> void:
 		d.out_path = String(args.get("out", "user://shot.png"))
 		d.process_mode = Node.PROCESS_MODE_ALWAYS   # keeps counting frames while the pause menu pauses the tree
 		add_child(d)
+	if args.has("perf"):   # tools/perf_render.sh: frame times for one render tier (load(): tools/ is not exported)
+		var pd: Node = (load("res://tools/perf_director.gd") as GDScript).new()
+		pd.main = self
+		pd.tier = String(args.perf)
+		pd.out_path = String(args.get("out", "user://perf.json"))
+		add_child(pd)
 
 func _parse_args() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -305,12 +320,11 @@ func open_hand_craft() -> String:
 		return ""
 	return bench_ui.open_hand()
 
-## Comfort settings that live outside their readers: bloom (WorldEnvironment glow) and the touch layer.
+## Comfort settings that live outside their readers: bloom (emissive halos), the render tier and the touch layer.
 func apply_comfort() -> void:
 	if env:
-		env.environment.glow_enabled = Settings.bloom > 0.01
-		env.environment.glow_intensity = lerpf(0.0, 1.2, Settings.bloom)
-		env.environment.glow_bloom = lerpf(0.0, 0.15, Settings.bloom)
+		env.environment.glow_enabled = false   # no full-screen glow, ever: only the emissive halos bloom
+	apply_render_tier()
 	if touch:
 		touch.visible = Settings.show_touch_controls
 	if is_inside_tree():
@@ -439,6 +453,7 @@ func _physics_process(delta: float) -> void:
 		Settings.show_touch_controls = not Settings.show_touch_controls
 		touch.visible = Settings.show_touch_controls
 	_update_light(delta)
+	perf_watch(delta)
 	if auto_spawn:
 		spawn_timer -= delta
 		if spawn_timer <= 0.0:
@@ -516,10 +531,57 @@ func _update_light(delta: float) -> void:
 		cave_open = sky_openness(World.to_cell(player.global_position))
 		Sfx.set_loop("crackle", "torch_crackle" if crackle_wanted() else "")
 	light_tint.color = light_tint.color.lerp(light_want(), 1.0 - exp(-2.0 * delta))
+	if sun:
+		sun.energy = lerpf(sun.energy, sun_want(), 1.0 - exp(-1.0 * delta))   # slow, steady ease (seconds)
 
 ## The CanvasModulate the light lerps toward at the player's spot. Clock (+ Relentless weather) lights the surface;
 ## caves keep their own dark. min() so night never multiplies cave dark a second time (SLICE_GAPS §3.3), and the cave
 ## lift can never go above the surface light (the brightness cap for ambient).
+## Render tier (RenderFX.tier): full / mobile get normal maps, the biome grade, bloom halos and the sun; low skips
+## them. Re-applied on a settings change or a perf fallback, never per frame.
+var sun: DirectionalLight2D
+var render_tier := ""
+func apply_render_tier() -> void:
+	var f := RenderFX.features()
+	render_tier = String(f.tier)
+	if world and world.tileset:
+		TilesetBuilder.apply_tier(world.tileset)
+		world.set_grade(RenderFX.grade_material(world.gen) if f.lut else null)
+	if sun:
+		sun.visible = bool(f.sun)
+
+## The sun's energy at the player's spot: SUN_ENERGY by day on the surface, fading with depth and at night.
+func sun_want() -> float:
+	if player == null or not RenderFX.features().sun:
+		return 0.0
+	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
+	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
+	var day := 1.0 - WorldClock.night_amount(clock.clock_s)
+	var open := maxf(1.0 - depth, CAVE_OPEN_LIFT * cave_open)
+	return RenderFX.SUN_ENERGY * day * open
+
+## Phone perf watchdog (auto tier only): a sustained average frame time over RenderFX.FALLBACK_MS drops to the low
+## tier once and says so quietly. Never switches back mid-session (no toggling = no visible popping).
+var _perf_acc := 0.0
+var _perf_n := 0
+var _perf_t := 0.0
+func perf_watch(delta: float) -> void:
+	if RenderFX.auto_low or Settings.gfx_quality != "auto" or not RenderFX.is_mobile_platform():
+		return
+	_perf_acc += delta
+	_perf_n += 1
+	_perf_t += delta
+	if _perf_t < RenderFX.FALLBACK_WINDOW_S:
+		return
+	var avg_ms := _perf_acc / maxf(_perf_n, 1) * 1000.0
+	_perf_acc = 0.0
+	_perf_n = 0
+	_perf_t = 0.0
+	if avg_ms > RenderFX.FALLBACK_MS:
+		RenderFX.auto_low = true
+		apply_comfort()
+		spawn_float("Low graphics on (phone over budget)", Color("#ffe0a8"), player.global_position + Vector2(0, -30))
+
 func light_want() -> Color:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)

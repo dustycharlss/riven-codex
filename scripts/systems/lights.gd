@@ -1,7 +1,8 @@
 ## Steady 2D lights for torches, candles and lanterns (Squid's house/lights textures, house_32.json "light" keys).
 ## Comfort rules: every light is a static PointLight2D. No flicker, no tween, no energy sync to flame frames;
-## nothing goes above CAP; Bloom off means no glow at all (WorldEnvironment), and Bloom on trims the energy a
-## little so the glow never pushes a light past the cap.
+## nothing goes above CAP. Bloom is emissive-only: a steady additive halo (RenderFX.make_halo, Squid's `_e.png` mask
+## when present) over each flame, hidden at Bloom 0 (the default) and on the low tier — there is no full-screen glow.
+## Bloom on trims the light energy a little so halo + light never read brighter than the cap.
 class_name Lights
 extends RefCounted
 
@@ -9,6 +10,8 @@ const CAP := 2.0              # brightest PointLight2D energy anywhere (caves an
 const SCALE := 0.9            # Squid tuned for CanvasModulate ~(0.45, 0.45, 0.55); our night / cave ambient is close
 const BLOOM_TRIM := 0.2       # energy x (1 - 0.2 x bloom)
 const GROUP := "steady_lights"
+## kind -> halo scale (the 32 px soft disc, or the _e mask at 1:1 when Squid ships one)
+const HALO := {"torch_wall": 0.75, "torch_ground": 0.85, "candle": 0.4, "wall_lantern": 0.6}
 ## kind -> [texture, energy, texture_scale, offset from the painted cell centre]
 const DEFS := {
 	"torch_wall": ["res://assets/house/lights/light_torch_wall_256.png", 2.0, 1.0, Vector2(0, -8)],
@@ -39,9 +42,15 @@ static func make(kind: String) -> PointLight2D:
 	l.energy = energy_for(kind)
 	l.set_meta("kind", kind)
 	l.add_to_group(GROUP)
+	var h := RenderFX.make_halo(kind, Vector2.ZERO)
+	if not ResourceLoader.exists("res://assets/house/lights/%s_e.png" % kind):
+		h.scale = Vector2.ONE * float(HALO.get(kind, 0.6))
+	l.add_child(h)
 	return l
 
 ## Re-apply energies after the Bloom slider moves (a settings change, not an animation).
 static func refresh(tree: SceneTree) -> void:
 	for l: Node in tree.get_nodes_in_group(GROUP):
 		(l as PointLight2D).energy = energy_for(String(l.get_meta("kind", "")))
+	for h: Node in tree.get_nodes_in_group("bloom_halos"):
+		RenderFX.apply_halo(h as Sprite2D)

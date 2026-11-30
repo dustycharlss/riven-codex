@@ -193,8 +193,8 @@ Beans packs 6 + 7 (CC0, mono 48 kHz; credits in assets/sfx/credits.json now cove
 Exponential follow (speed 2.4), long look-ahead blend, vertical deadzone, **no zoom, no shake** (shake slider defaults to 0),
 hit-stop is animation-only. Framing is set by internal resolution (640×360), never camera zoom.
 Pause menu (`scripts/ui/pause_menu.gd`, Esc / Start / touch MENU) pauses the tree: Resume, Spellbook, Comfort, Travel,
-Check room, Save. Comfort = Reduce motion, Bloom (WorldEnvironment glow, default 0), Camera shake (default 0), Screen
-flash, Weather visuals, Touch controls; saved to `user://settings.cfg` (`Settings.save_cfg/load_cfg`; tests and shots
+Check room, Save. Comfort = Reduce motion, Bloom (emissive halos only, default 0), Haze (far background, default on), Camera shake
+(default 0), Screen flash, Weather visuals, Flame flicker, Touch controls, Low graphics; saved to `user://settings.cfg` (`Settings.save_cfg/load_cfg`; tests and shots
 never read or write it). `TapToClick` runs while paused so taps press the menu.
 
 ## Travel
@@ -223,7 +223,8 @@ on a floor or a bed / bench / chest top. Pieces use Squid's house_32 cells (torc
 candle (0,10)); the flame draws unshaded. Every light (and the lantern) is a static `PointLight2D` from `Lights.make`:
 Squid's textures / scale / offsets, Add, white, no shadows, energy x0.9 under `Lights.CAP` 2.0, trimmed 20 % at full
 Bloom; never animated. Comfort "Flame flicker" (`Settings.light_flicker`, default off) only swaps in the 1 px lean frame
-every 0.7 s. Caves: `main.light_want()` lerps CanvasModulate toward a cave dark that is cooler and lifted in the Frost
+every 0.7 s. Bloom = a steady additive, unshaded halo Sprite2D ("Bloom") on each light (Squid's `<kind>_e.png` mask when
+present, else a soft disc); there is no WorldEnvironment glow. Caves: `main.light_want()` lerps CanvasModulate toward a cave dark that is cooler and lifted in the Frost
 biome (0.42, 0.44, 0.55), lifted up to 35 % under open sky (`sky_openness`), and never above the surface light.
 
 ## Back walls (own layer, like Terraria)
@@ -259,6 +260,27 @@ under the text (dark wash on the text side); frames/full 80×112 cards are copie
 Spellbook (`scripts/ui/spellbook_panel.gd`, B / pause menu / touch BOOK): Deck tab removes, Cards tab adds owned copies;
 deck 1-100 (`Deck.validate`), hand 5. The hand is redealt once when the book closes (`Player.rebuild_deck`, Charge kept);
 the book refuses mid-raid, in the nave fight, or mid-cast.
+
+## Lit pixel-art rendering (`scripts/render/render_fx.gd`, `shaders/world_grade.gdshader`)
+Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, pivots and atlas coords unchanged.
+- Variants: `RenderFX.pick(cell, n, salt)` (32-bit position hash) picks fill rows in `TilesetBuilder.coord_for`, wall
+  fill_b, trunk mids and pool surfaces. New variant rows go in `TilesetBuilder.FILL_ROWS` / `TOP_ROWS` per id (raise
+  `VARIANTS` if a row index passes 5).
+- Nearest + snap: project default filter nearest, `snap_2d_transforms_to_pixel` + vertices; `CameraRig` follows on a
+  float `exact` and sits on whole pixels; backdrop parallax (`far_offset`, `ridge_x0`) scrolls in whole pixels.
+- Normal maps: `RenderFX.lit(tex, path)` returns a `CanvasTexture` with `<name>_n.png` when it exists (and the tier
+  allows), else the plain texture. Used by the terrain atlas (the `_n` sheets composed cell for cell, flat normal
+  elsewhere), wall / frost sources, RaidPiece, HeroLayers and CreatureArt. Sprite caches pick up a tier change on the
+  next load; tiles switch at once (`TilesetBuilder.apply_tier`).
+- Sun: one `DirectionalLight2D` (main.sun) from the top left, energy `SUN_ENERGY` 0.14 by day on the surface, fading
+  with depth / night, eased over seconds. Raise it when the normal-mapped art lands (Squid suggests ~0.8).
+- Biome grade: `world_grade.gdshader` on every chunk TileMapLayer; `assets/luts/<ashwood|cutstone|frost>.png` (256x16,
+  16 slices of 16x16, x = b*16 + r, y = g) or identity (neutral default). A per-column weight map blends borders over
+  13 columns. Static (no TIME).
+- Haze: `Settings.haze` (default on, comfort toggle) lifts only the far ruins (35 %) and hills (16 %) toward the sky.
+- Tiers: `RenderFX.tier()` = full (desktop) / mobile (phones, same features) / low (no normal maps, bloom, grade or sun).
+  `Settings.gfx_quality` auto | full | low ("Low graphics" toggle). On a phone in auto, `main.perf_watch` drops to low
+  once after a 5 s average above 22 ms. Perf: `tools/perf_render.sh` -> `docs/perf/render_perf.json`.
 
 ## Tiles
 Leaves: the canopy-top variant (`edge_n`, atlas row 2) has a one-way collision polygon on TileSet physics layer 1

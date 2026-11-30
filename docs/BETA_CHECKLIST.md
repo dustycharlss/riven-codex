@@ -36,7 +36,16 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Beans pack 6 wired in: torch / candle place, back-wall place / remove, room_valid (once), frost_loop (2.5 s cross-fade),
   footstep_ice, ice_slide, thin_ice_crack, and torch_crackle (only with Flame flicker on).
 - [x] Beans pack 7: ice_form, ice_melt, ice_break, torch_pack, candle_pack at their real triggers (tests).
-- [x] `frost_cave_loop` (optional, it arrived anyway): Frost caves cross-fade to it, with hysteresis at the cave mouth.
+- [x] `frost_cave_loop`: Beans' final 60 s seamless take (Loop on); Frost caves cross-fade to it, with hysteresis at the cave mouth.
+
+## Lit pixel art (rendering support for Squid's refine pass)
+- [x] Position-hash tile variants; nearest filtering and pixel snap (camera, sprites, parallax).
+- [x] CanvasTexture normal maps when `_n.png` exists, flat fallback; soft top-left DirectionalLight2D.
+- [x] Per-biome LUT grade shader on the world tile layers, identity by default.
+- [x] Bloom = steady emissive halos only, still off by default; Haze toggle (far parallax only).
+- [x] Tiers + Low graphics toggle + phone watchdog; `tools/perf_render.sh` perf check.
+- [ ] Squid's refined tiles / sprites / normal maps / LUTs (waiting on Chaz's okay of the mock).
+- [ ] Perf on a real phone (box numbers are llvmpipe).
 
 ## Chaz's calls (2026-11-30, kept and locked by tests)
 - Cave background: the darkened cobble in natural caves; Squid's stone_32 bricks only for the player's stone back wall.
