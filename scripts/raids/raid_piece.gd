@@ -95,6 +95,16 @@ func _process(delta: float) -> void:
 	anim_t += delta
 	if flame_frame() != f:
 		queue_redraw()
+		_sync_halo()
+
+## The bloom halo follows the flame frame (frame 0 always unless the comfort flicker toggle is on).
+func _sync_halo() -> void:
+	for l: Node in get_children():
+		if l is PointLight2D:
+			for h: Node in l.get_children():
+				if h is Sprite2D and h.has_meta("frames"):
+					var fr: Array = h.get_meta("frames")
+					(h as Sprite2D).texture = fr[mini(flame_frame(), fr.size() - 1)]
 
 func state_name() -> String:
 	if kind == "chest":

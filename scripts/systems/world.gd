@@ -203,8 +203,9 @@ func set_tile(c: Vector2i, id: int) -> void:
 		edits[c] = id
 	if id != WorldGen.AIR:
 		holes.erase(c)   # a wall placed back into a hole closes it
-	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
-		_repaint(c + d)   # exposed tops and wall / hole masks of the neighbours
+	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1),
+			Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+		_repaint(c + d)   # exposed edges / corners (8-neighbour peering) and wall / hole masks of the neighbours
 	if house_cells.has(c):
 		_house_wall_changed()
 	tile_changed.emit(c, old, id)
@@ -568,7 +569,51 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			var m := wall_mask(c, ws)
 			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, m, c, not _diag_wall(c, m, ws)))
 		return
+	var ta := terrain_art(c, id)
+	if ta.x >= 0:
+		layer.set_cell(c, TilesetBuilder.SRC_FROST, ta)
+		return
 	layer.set_cell(c, 0, _coord(c, id))
+
+## Auto-tiled natural terrain (Squid's peered edge / corner pieces on the sheet source, REFINE_STEP2): the terrain for
+## a block id and its 8-neighbour bits. Ground connects to any solid cell (so dirt meets stone without a seam and only
+## open sides get lips); leaves connect to leaves and trunks. Dirt keeps a plain top when dug (north counts as joined:
+## no grass regrows on a dug floor); in a frost-reach column it uses the snow_dirt set. (-1, -1) = not auto-tiled.
+func terrain_art(c: Vector2i, id: int) -> Vector2i:
+	var tn := ""
+	var force_n := false
+	match id:
+		WorldGen.DIRT:
+			tn = "snow_dirt" if frost_column(c.x) else "forest"
+			force_n = true
+		WorldGen.ASH_GRASS:
+			tn = "forest"
+		WorldGen.STONE:
+			tn = "cave"
+		WorldGen.ASH_SOIL:
+			tn = "ash_soil"
+		WorldGen.LEAVES:
+			tn = "leaves"
+		WorldGen.ICE:
+			tn = "ice"
+	if tn == "":
+		return Vector2i(-1, -1)
+	var bits := 0
+	for i in 8:
+		if _peer(c + (TilesetBuilder.PEER_DIRS[i] as Vector2i), id):
+			bits |= 1 << i
+	if force_n:
+		bits |= 1 | 16 | 128
+	return TilesetBuilder.terrain_piece(tn, bits, c)
+
+func _peer(n: Vector2i, id: int) -> bool:
+	var t := gen.get_t(n.x, n.y)
+	if id == WorldGen.LEAVES:
+		return t == WorldGen.LEAVES or t == WorldGen.TRUNK
+	return GameData.is_solid(t)
+
+func frost_column(x: int) -> bool:
+	return x >= 0 and x < gen.width and not gen.frost.is_empty() and gen.frost[x] != 0 and not gen.ice_clear(x)
 
 ## Squid's frost decor for a natural cell (TilesetBuilder.SRC_FROST coord, or (-1, -1) = normal art). Worked out from
 ## the generator's pool / join / prop maps and the live tiles, so a mined pool cell or a dug-out prop support repaints
@@ -614,6 +659,12 @@ func frost_art(c: Vector2i, id: int) -> Vector2i:
 			return TilesetBuilder.frost_coord(sset + "fade_e")
 		if _plain_grass_top(c + Vector2i(-1, 0)):
 			return TilesetBuilder.frost_coord(sset + "fade_w")
+		var w_open := not GameData.is_solid(gen.get_t(c.x - 1, c.y))
+		var e_open := not GameData.is_solid(gen.get_t(c.x + 1, c.y))
+		if w_open or e_open:   # cliff ends: Squid's rounded outer corners (col_top when both sides are open)
+			var piece := sset + ("col_top" if w_open and e_open else ("outer_nw" if w_open else "outer_ne"))
+			if TilesetBuilder.frost_info().has(piece):
+				return TilesetBuilder.frost_coord(piece)
 		var caps: Array = [sset + "edge_n", sset + "edge_n_b", sset + "edge_n_c"].filter(func(n: String) -> bool: return TilesetBuilder.frost_info().has(n))
 		return TilesetBuilder.frost_coord(String(caps[RenderFX.pick(c, caps.size(), 203)]))   # hashed snow caps
 	return Vector2i(-1, -1)

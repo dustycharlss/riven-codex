@@ -43,8 +43,11 @@ static func make(kind: String) -> PointLight2D:
 	l.energy = energy_for(kind)
 	l.set_meta("kind", kind)
 	l.add_to_group(GROUP)
-	var h := RenderFX.make_halo(kind, Vector2.ZERO)
-	if not ResourceLoader.exists("res://assets/house/lights/%s_e.png" % kind):
+	var fh := RenderFX.flame_halo(kind)
+	# Squid's house _e mask over the piece's own art (same rect, so the halo covers the flame pixels only); the soft
+	# disc, scaled, only if a piece has no mask
+	var h := RenderFX.make_halo(kind, (fh.centre as Vector2) - (d[3] as Vector2) if not fh.is_empty() else Vector2.ZERO)
+	if fh.is_empty() and not ResourceLoader.exists("res://assets/house/lights/%s_e.png" % kind):
 		h.scale = Vector2.ONE * float(HALO.get(kind, 0.6))
 	l.add_child(h)
 	return l

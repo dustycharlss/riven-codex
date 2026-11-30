@@ -14,6 +14,9 @@ extends RefCounted
 const BIOME_LUTS := ["ashwood", "cutstone", "frost", "caves"]   # rows 0-2 follow WorldGen.Biome order; 3 = caves (by depth)
 const CAVE_GRADE_FROM := 3   # cells below the column's surface where the caves grade starts / is full
 const CAVE_GRADE_FULL := 8
+## The caves LUT ("indigo shadows") at full strength read bluer than Squid's cave previews (frost_cave B/R 1.45 vs
+## 1.28); 0.4 keeps its glow-moss lift with less indigo.
+const CAVE_GRADE_STRENGTH := 0.4
 const LUT_SIZE := 16
 const FRAME_BUDGET_MS := 16.7                          # 60 fps target on phones
 const FALLBACK_MS := 22.0                              # avg over FALLBACK_WINDOW_S above this -> low tier (once)
@@ -28,7 +31,7 @@ const SUN_HEIGHT := 0.6
 const SUN_AMBIENT := Color(0.56, 0.58, 0.70)   # day ambient multiplier while the full sun is up (lerped by sun strength)
 ## PointLight2D height over normal-mapped art (px). At the default 0 a light skims flat faces (N.L = 0) and the
 ## refined fills go dark; at 2.5 tiles flat faces keep most of the light and bevels still read.
-const POINT_LIGHT_HEIGHT := 80.0
+const POINT_LIGHT_HEIGHT := 160.0
 const HIGHLIGHT_CAP := 246                      # Squid's light budget: no non-flame pixel above this on screen
 
 ## CPU reference of shaders/highlight_cap.gdshader (tests): the brightest channel eased into [knee, cap], hue kept.
@@ -246,6 +249,7 @@ static func grade_material(gen: WorldGen, emissive := false) -> ShaderMaterial:
 	m.set_shader_parameter("tile_px", float(World.TILE))
 	m.set_shader_parameter("cave_from", float(CAVE_GRADE_FROM))
 	m.set_shader_parameter("cave_full", float(CAVE_GRADE_FULL))
+	m.set_shader_parameter("cave_strength", CAVE_GRADE_STRENGTH)
 	return m
 
 # ------------------------------------------------------------------ bloom (emissive masks only)
@@ -269,11 +273,58 @@ static func emissive_mask(kind: String) -> Texture2D:
 		_lit_cache["_halo"] = gt
 	return _lit_cache["_halo"]
 
-## A steady additive halo over the emissive part of a light (hidden at Bloom 0 or on the low tier).
+## Squid's house _e mask for a light piece: the piece's own art (house_32 decor/<kind>_0, _1) kept only where
+## house_32_e.png is lit, one texture per flame frame, plus the art rect's centre from the painted (foot) cell centre
+## (pieces are bottom-anchored). {} when the sheet has no such piece or no mask (then the soft disc is used).
+static var _flame_halos: Dictionary = {}
+static func flame_halo(kind: String) -> Dictionary:
+	if _flame_halos.has(kind):
+		return _flame_halos[kind]
+	var out := {}
+	var base := "res://assets/house/house_32"
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(base + ".json")) if FileAccess.file_exists(base + ".json") else null
+	var dif := TilesetBuilder._sheet(base + ".png")
+	var msk := TilesetBuilder._sheet(base + "_e.png")
+	if typeof(v) == TYPE_DICTIONARY and dif != null and msk != null and dif.get_size() == msk.get_size():
+		var by_name := {}
+		for t: Dictionary in (v as Dictionary).get("tiles", []):
+			by_name[String(t.get("name", ""))] = t
+		var frames: Array = []
+		var size := Vector2i(1, 1)
+		for nm: String in ["decor/%s_0" % kind, "decor/%s_1" % kind, "decor/%s" % kind]:
+			if not by_name.has(nm) or (nm == "decor/%s" % kind and not frames.is_empty()):
+				continue
+			var t: Dictionary = by_name[nm]
+			var ac: Array = t.get("atlas_coords", [0, 0])
+			var sz: Array = t.get("size_in_atlas", [1, 1])
+			size = Vector2i(int(sz[0]), int(sz[1]))
+			var r := Rect2i(int(ac[0]) * 32, int(ac[1]) * 32, size.x * 32, size.y * 32)
+			var img := dif.get_region(r)
+			var m := msk.get_region(r)
+			var lit := false
+			for y in img.get_height():
+				for x in img.get_width():
+					var a := m.get_pixel(x, y).r
+					var c := img.get_pixel(x, y)
+					if a > 0.0 and c.a > 0.0:
+						lit = true
+					img.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * a))
+			if lit:
+				frames.append(ImageTexture.create_from_image(img))
+		if not frames.is_empty():
+			out = {"frames": frames, "centre": Vector2((size.x - 1) * 16.0, -(size.y - 1) * 16.0)}
+	_flame_halos[kind] = out
+	return out
+
+## A steady additive halo over the emissive part of a light (hidden at Bloom 0 or on the low tier): the flame's own
+## pixels through Squid's house _e mask (so it never spills past the flame), else the soft disc.
 static func make_halo(kind: String, at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.name = "Bloom"
-	s.texture = emissive_mask(kind)
+	var fh := flame_halo(kind)
+	s.texture = (fh.frames as Array)[0] if not fh.is_empty() else emissive_mask(kind)
+	if not fh.is_empty():
+		s.set_meta("frames", fh.frames)
 	s.position = at
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var mat := CanvasItemMaterial.new()

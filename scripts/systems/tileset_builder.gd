@@ -156,6 +156,116 @@ static func _add_frost_source(ts: TileSet, square: PackedVector2Array) -> void:
 			td.set_collision_polygon_points(0, 0, pts)
 		else:
 			td.set_collision_polygon_points(0, 0, square)
+	# Squid's peered terrain pieces (edges, outer / inner corners, 1-wide pieces) on the same sheet source
+	for tn: String in terrain_pieces():
+		for bits: int in terrain_pieces()[tn]:
+			for c: Vector2i in terrain_pieces()[tn][bits]:
+				if fs.has_tile(c):
+					continue
+				fs.create_tile(c)
+				var td := fs.get_tile_data(c, 0)
+				if tn == "leaves":
+					if bits & 1 == 0:   # canopy top (north open): stand on it, jump up through it (one-way, player only)
+						td.add_collision_polygon(1)
+						td.set_collision_polygon_points(1, 0, square)
+						td.set_collision_polygon_one_way(1, 0, true)
+				elif String(_terr_col.get(c, "full")) != "none":
+					td.add_collision_polygon(0)
+					td.set_collision_polygon_points(0, 0, square)
+
+# ------------------------------------------------------------------ auto-tiling (Squid's terrain_set_0 peering)
+## Peering bits: sides N1 E2 S4 W8, corners NE16 SE32 SW64 NW128 (a corner only counts when both its sides connect).
+const PEER_BITS := {"top_side": 1, "right_side": 2, "bottom_side": 4, "left_side": 8, "top_right_corner": 16,
+	"bottom_right_corner": 32, "bottom_left_corner": 64, "top_left_corner": 128}
+const PEER_DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, -1), Vector2i(1, 1),
+	Vector2i(-1, 1), Vector2i(-1, -1)]
+## Terrains without 1-wide pieces (forest, cave: REFINE_STEP2 "known gap") fall back by side pattern to a shipped
+## piece, never new art: column middle -> fill (no lips), column top / row middle / single -> edge_n (the cap),
+## column bottom -> edge_s, row ends -> outer_nw / outer_ne.
+const SIDE_FALLBACK := {5: 255, 4: 110, 1: 155, 10: 110, 2: 38, 8: 76, 0: 110}
+const SALT_TERRAIN := 104
+static var _terr: Dictionary = {}       # terrain name -> {peering bits: [coords, variants in sheet order]}
+static var _terr_col: Dictionary = {}   # coord -> json collision
+
+static func terrain_pieces() -> Dictionary:
+	if not _terr.is_empty():
+		return _terr
+	var path := TERRAIN.get_basename() + ".json"
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if typeof(v) != TYPE_DICTIONARY:
+		return _terr
+	var names: Dictionary = ((v as Dictionary).get("terrain_set_0", {}) as Dictionary).get("terrains", {})
+	for t: Dictionary in (v as Dictionary).get("tiles", []):
+		if t.get("terrain") == null:
+			continue   # slopes / feet / props: not auto-tiled
+		var tn := String(t.get("name", "")).get_slice("/", 0)
+		if not names.has(tn):
+			continue
+		var bits := 0
+		for pn: String in t.get("peering", []):
+			bits |= int(PEER_BITS.get(pn, 0))
+		var ac: Array = t.get("atlas_coords", [0, 0])
+		var c := Vector2i(int(ac[0]), int(ac[1]))
+		if not _terr.has(tn):
+			_terr[tn] = {}
+		if not (_terr[tn] as Dictionary).has(bits):
+			_terr[tn][bits] = []
+		(_terr[tn][bits] as Array).append(c)
+		_terr_col[c] = String(t.get("collision", "full"))
+	return _terr
+
+## Drop corner bits whose two sides are not both connected (Godot's MATCH_CORNERS_AND_SIDES convention).
+static func normalize_peering(bits: int) -> int:
+	var b := bits & 15
+	var corner_sides := {16: 1 | 2, 32: 2 | 4, 64: 4 | 8, 128: 8 | 1}
+	for cb: int in corner_sides:
+		if bits & cb and (bits & int(corner_sides[cb])) == int(corner_sides[cb]):
+			b |= cb
+	return b
+
+static func _popcount(x: int) -> int:
+	var n := 0
+	while x:
+		n += x & 1
+		x >>= 1
+	return n
+
+## The sheet coord (source SRC_FROST) for a terrain cell with these neighbour bits: the exact peering match, else the
+## closest corner set with the same sides, else the side fallback; variants with equal peering are position-hashed.
+static func terrain_piece(terrain: String, bits: int, cell: Vector2i) -> Vector2i:
+	var tp: Dictionary = terrain_pieces().get(terrain, {})
+	if tp.is_empty():
+		return Vector2i(-1, -1)
+	var b := normalize_peering(bits)
+	if not tp.has(b):
+		var best := -1
+		var best_d := 99
+		for k: int in tp:
+			if (k & 15) == (b & 15):
+				var d := _popcount(k ^ b)
+				if d < best_d or (d == best_d and k < best):
+					best = k
+					best_d = d
+		if best < 0 and SIDE_FALLBACK.has(b & 15) and tp.has(int(SIDE_FALLBACK[b & 15])):
+			best = int(SIDE_FALLBACK[b & 15])
+		if best < 0:
+			best = 255 if tp.has(255) else int(tp.keys()[0])
+		b = best
+	var list: Array = tp[b]
+	return list[RenderFX.pick(cell, list.size(), SALT_TERRAIN)]
+
+## Name of a sheet coord ("leaves/edge_s_b"), for tests and shots.
+static func sheet_name(c: Vector2i) -> String:
+	var path := TERRAIN.get_basename() + ".json"
+	if not _names.is_empty():
+		return String(_names.get(c, ""))
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if typeof(v) == TYPE_DICTIONARY:
+		for t: Dictionary in (v as Dictionary).get("tiles", []):
+			var ac: Array = t.get("atlas_coords", [0, 0])
+			_names[Vector2i(int(ac[0]), int(ac[1]))] = String(t.get("name", ""))
+	return String(_names.get(c, ""))
+static var _names: Dictionary = {}
 
 const LEAVES_ID := 6
 const LEAF_TOP_LAYER := 8   # physics bit for one-way leaf tops (1 world, 2 player, 4 enemies)
@@ -304,9 +414,12 @@ static func _add_em_source(ts: TileSet, sid: int, dif: Image, mask: Image, frost
 	if mask == null or dif == null or mask.get_size() != dif.get_size():
 		return
 	var allowed := {}
-	if frost_only:
+	terrain_pieces()
+	if frost_only:   # the sheet source: frost decor + the auto-tiled terrain pieces
 		for nm: String in frost_info():
 			allowed[(_frost[nm] as Dictionary).coord] = true
+		for c: Vector2i in _terr_col:
+			allowed[c] = true
 	for c: Vector2i in emissive_cells(mask):
 		if not frost_only or allowed.has(c):
 			src.create_tile(c)

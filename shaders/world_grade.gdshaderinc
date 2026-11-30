@@ -11,6 +11,7 @@ uniform float tile_px = 32.0;
 uniform float cave_from = 3.0;   // cells below the surface: caves grade starts
 uniform float cave_full = 8.0;   // ... and is full
 uniform float strength = 1.0;
+uniform float cave_strength = 1.0;   // how far the caves LUT moves a colour (toward Squid's ungraded cave previews)
 varying vec2 world_pos;
 
 void vertex() {
@@ -39,7 +40,7 @@ void fragment() {
 	vec3 graded = (lut(col.rgb, 0.0) * w.r + lut(col.rgb, 1.0) * w.g + lut(col.rgb, 2.0) * w.b) / sum;
 	float surf_px = bm.a * 255.0 * tile_px;
 	float cave_w = smoothstep(surf_px + cave_from * tile_px, surf_px + cave_full * tile_px, world_pos.y);
-	graded = mix(graded, lut(col.rgb, 3.0), cave_w);
+	graded = mix(graded, mix(col.rgb, lut(col.rgb, 3.0), cave_strength), cave_w);
 	COLOR = vec4(mix(col.rgb, graded, strength), col.a);
 #ifdef EMISSIVE_MASK
 	COLOR.a *= SPECULAR_SHININESS.r;   // the emissive layer: only Squid's _e pixels show

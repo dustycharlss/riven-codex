@@ -3092,6 +3092,7 @@ func _render_pass(p: Player, w: World) -> void:
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
 	await _refine_step2(p, w)
 	await _refine_step3(p)
+	_refine_gaps(p, w)
 	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
@@ -3380,3 +3381,99 @@ func _refine_step3(p: Player) -> void:
 	var ivory: Array = opts.palette_groups.skin.swatches.ivory.stops4
 	check("refine step 3: hero creator palettes use Squid's refined stops4 (70 swatches, c3 <= 246 outside accent), grey source palettes unchanged",
 		n_sw == 70 and cap_ok and src_ok and ivory == ["#4C3A37", "#9D7E6F", "#D8C0A8", "#F6EDE0"], "%d swatches %s" % [n_sw, ivory])
+
+## Closing the gaps to Squid's previews: peered edge / corner pieces (auto-tiling), 1-wide fallback, house _e halos,
+## a softer caves grade.
+func _piece_name(tn: String, bits: int, c: Vector2i) -> String:
+	return TilesetBuilder.sheet_name(TilesetBuilder.terrain_piece(tn, bits, c))
+
+func _refine_gaps(p: Player, w: World) -> void:
+	var nm := {}
+	var ok := true
+	ok = ok and _piece_name("leaves", 2 | 4 | 32, Vector2i(3, 3)) == "leaves/outer_nw"
+	ok = ok and _piece_name("leaves", 2 | 4 | 32 | 8 | 64, Vector2i(3, 3)) == "leaves/edge_n"
+	ok = ok and _piece_name("forest", 255 & ~128, Vector2i(3, 3)) == "forest/inner_nw"
+	ok = ok and _piece_name("forest", 1 | 2 | 4 | 16 | 32, Vector2i(3, 3)) == "forest/edge_w"
+	var es := {}
+	var sdf := {}
+	for i in 200:
+		es[_piece_name("leaves", 1 | 2 | 8 | 16 | 128, Vector2i(i * 7, i % 13))] = true
+		sdf[_piece_name("snow_dirt", 255, Vector2i(i * 5, i % 11))] = true
+	check("auto-tiling: Squid's peering picks rounded canopy corners, edges, inner corners and side lips; leaves edge_s_b and snow_dirt fill_c are hashed in",
+		ok and es.has("leaves/edge_s_b") and es.has("leaves/edge_s") and sdf.has("snow_dirt/fill_c") and sdf.size() == 3, "%s %s" % [es.keys(), sdf.keys()])
+	var fb := _piece_name("forest", 1 | 4, Vector2i(1, 1)) == "forest/fill_a" or _piece_name("forest", 1 | 4, Vector2i(1, 1)).begins_with("forest/fill")
+	check("auto-tiling: forest / cave have no 1-wide pieces, so they fall back to shipped pieces (column middle -> fill, top -> edge_n, bottom -> edge_s, single -> edge_n); ash / leaves use their col_* pieces",
+		fb and _piece_name("cave", 4, Vector2i(1, 1)).begins_with("cave/edge_n") and _piece_name("cave", 1, Vector2i(1, 1)) == "cave/edge_s"
+		and _piece_name("forest", 0, Vector2i(1, 1)).begins_with("forest/edge_n") and _piece_name("leaves", 1 | 4, Vector2i(1, 1)) == "leaves/col_mid" and _piece_name("ash_soil", 0, Vector2i(1, 1)) == "ash_soil/single")
+	# in the world: a canopy, a cliff lip and a dug dirt top
+	var ts: TileSet = w.tileset
+	var shs := ts.get_source(TilesetBuilder.SRC_FROST) as TileSetAtlasSource
+	var top_c := TilesetBuilder.terrain_piece("leaves", 2 | 4 | 8 | 32 | 64, Vector2i(0, 0))
+	var mid_c := TilesetBuilder.terrain_piece("leaves", 255, Vector2i(0, 0))
+	var dirt_c := TilesetBuilder.terrain_piece("forest", 255, Vector2i(0, 0))
+	var td_top := shs.get_tile_data(top_c, 0)
+	var td_mid := shs.get_tile_data(mid_c, 0)
+	var td_dirt := shs.get_tile_data(dirt_c, 0)
+	check("auto-tiling: sheet pieces carry collision (ground square, canopy tops one-way for the player only, leaves inside passable)",
+		td_top.get_collision_polygons_count(1) == 1 and td_top.is_collision_polygon_one_way(1, 0) and td_top.get_collision_polygons_count(0) == 0
+		and td_mid.get_collision_polygons_count(1) == 0 and td_mid.get_collision_polygons_count(0) == 0 and td_dirt.get_collision_polygons_count(0) == 1)
+	var lc := Vector2i(-1, -1)
+	for x in range(10, w.gen.width - 10):
+		for y in range(5, w.gen.surface[x]):
+			if w.gen.get_t(x, y) == WorldGen.LEAVES and w.gen.get_t(x, y - 1) == WorldGen.AIR:
+				lc = Vector2i(x, y)
+				break
+		if lc.x >= 0:
+			break
+	var la := [TilesetBuilder.SRC_FROST, w.terrain_art(lc, WorldGen.LEAVES)] if lc.x >= 0 else [-1, Vector2i(-1, -1)]
+	var cliff := Vector2i(-1, -1)
+	for x in range(10, w.gen.width - 10):
+		var y: int = w.gen.surface[x] + 1
+		if w.gen.get_t(x, y) == WorldGen.DIRT and not w.frost_column(x) and not GameData.is_solid(w.gen.get_t(x - 1, y)) and GameData.is_solid(w.gen.get_t(x + 1, y)) and GameData.is_solid(w.gen.get_t(x, y + 1)) and GameData.is_solid(w.gen.get_t(x, y - 1)):
+			cliff = Vector2i(x, y)
+			break
+	if cliff.x < 0:   # carve one in the generator grid for the check, then restore it
+		for x in range(10, w.gen.width - 10):
+			var yy: int = w.gen.surface[x] + 2
+			if not w.frost_column(x) and w.gen.get_t(x, yy) == WorldGen.DIRT:
+				cliff = Vector2i(x, yy)
+				break
+	var keep: Array = []
+	for d: Vector2i in [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1)]:
+		keep.append(w.gen.get_t(cliff.x + d.x, cliff.y + d.y))
+		w.gen.set_t(cliff.x + d.x, cliff.y + d.y, WorldGen.AIR)
+	var solid_ok := GameData.is_solid(w.gen.get_t(cliff.x + 1, cliff.y)) and GameData.is_solid(w.gen.get_t(cliff.x, cliff.y + 1))
+	var cn := TilesetBuilder.sheet_name(w.terrain_art(cliff, WorldGen.DIRT)) if solid_ok else "forest/edge_w (no solid cliff found)"
+	for i in 3:
+		var d2: Vector2i = [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1)][i]
+		w.gen.set_t(cliff.x + d2.x, cliff.y + d2.y, int(keep[i]))
+	check("auto-tiling in the world: canopy tops paint leaves edge / corner pieces from the sheet source; a dirt cliff side gets its lip (edge_w); a dug dirt top stays plain (no grass)",
+		la[0] == TilesetBuilder.SRC_FROST and TilesetBuilder.sheet_name(la[1]).begins_with("leaves/") and TilesetBuilder.sheet_name(la[1]) in ["leaves/edge_n", "leaves/outer_nw", "leaves/outer_ne", "leaves/col_top", "leaves/row_l", "leaves/row_mid", "leaves/row_r", "leaves/single"]
+		and cn.begins_with("forest/edge_w") and not TilesetBuilder.sheet_name(w.terrain_art(Vector2i(lc.x, 0), WorldGen.DIRT)).contains("edge_n"),
+		"%s %s %s" % [lc, TilesetBuilder.sheet_name(la[1]) if lc.x >= 0 else "", cn])
+	# halos: the flame's own pixels through house_32_e, steady, on the flame only
+	var hk_ok := true
+	var info := ""
+	for kind: String in ["torch_wall", "torch_ground", "candle", "wall_lantern"]:
+		var fh := RenderFX.flame_halo(kind)
+		if fh.is_empty():
+			hk_ok = false
+			info += kind + " none "
+			continue
+		var img: Image = (fh.frames[0] as Texture2D).get_image()
+		var lit := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				if img.get_pixel(x, y).a > 0.0:
+					lit += 1
+		info += "%s %d px  " % [kind, lit]
+		hk_ok = hk_ok and lit > 0 and lit <= 90
+	var lt := Lights.make("torch_ground")
+	var hs: Sprite2D = lt.get_node("Bloom")
+	var want: Vector2 = (RenderFX.flame_halo("torch_ground").centre as Vector2) - (Lights.DEFS.torch_ground[3] as Vector2)
+	check("halos: Squid's house _e masks over each flame's own pixels (no soft disc), placed on the art, steady (frame 0 unless the flicker toggle is on)",
+		hk_ok and hs.texture == RenderFX.flame_halo("torch_ground").frames[0] and hs.position == want and hs.scale == Vector2.ONE and not (hs.material as CanvasItemMaterial == null), info)
+	lt.free()
+	var gm := RenderFX.grade_material(w.gen)
+	check("caves grade: the caves LUT at 0.4 strength (closer to Squid's ungraded cave previews); point lights at height 160",
+		RenderFX.CAVE_GRADE_STRENGTH == 0.4 and is_equal_approx(float(gm.get_shader_parameter("cave_strength")), 0.4) and RenderFX.POINT_LIGHT_HEIGHT == 160.0)

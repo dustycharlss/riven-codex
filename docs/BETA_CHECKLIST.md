@@ -46,8 +46,12 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Tiers + Low graphics toggle + phone watchdog; `tools/perf_render.sh` perf check.
 - [x] Squid's refine step 2 (tiles): variant rows, `_n` normal maps, `_e` emissive layer, painted parallax, LUTs
   (+ caves), mining cursor, sun 0.8 + highlight cap 246 (`tools/check_highlights.sh`).
-- [ ] Tile gaps vs Squid's previews: no 1-wide column pieces for forest / cave; the builder uses fill / top cells
-  only, so leaf edge / corner pieces (incl. edge_s_b), cliff side lips and snow_dirt fill_c are unused (canopy reads blocky).
+- [x] Auto-tiling with Squid's edge / corner pieces: rounded canopy, cliff side lips, leaves edge_s_b, snow_dirt fill_c.
+- [ ] Forest / cave 1-wide shapes fall back to fill / edge_n / edge_s (no col_* / row_* / single art yet: Squid).
+- [ ] Canopies are 1-2 tiles tall from the generator, so they read as strips next to Squid's big clumps (worldgen, not art).
+- [x] Light halos use the house `_e` masks (flame pixels only), steady.
+- [ ] No refined sun disc shipped (sky/sun_disc.png is the old art): Squid.
+- [ ] Refined back walls (house wood / stone) are violet; the torch room stays cooler than the old lights mock: Squid.
 - [ ] Near parallax 0.3 vs Squid's 0.4: Chaz to decide.
 - [x] Squid's refine step 3 (characters): `_n` on every strip, `_e` emissive pass (creatures, boss, NPC, hero accent),
   refined hero palettes, Glasschoir hurtbox re-checked (20x14 unchanged, 91 % covered, core inside), Keywarden <= 63 px.

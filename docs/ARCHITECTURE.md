@@ -292,6 +292,17 @@ Support for Squid's refine pass (STYLE_RULES.md); art drops in by file name, piv
   Hero creator palettes (`data/creator_options.json`) carry Squid's refined `stops4`; the grey sources are unchanged.
   `tools/check_highlights.sh` also renders `lineup` / `lineup_night` / `chars_cave`; the shot's `<shot>.em.png` (the
   `_e` pixels as drawn, from `CreatureArt.em_log` + the hero glow) is the only place besides flames allowed over 246.
+- Auto-tiling (Squid's `terrain_set_0` peering): natural dirt / grass (forest), stone (cave), ash soil, leaves and
+  loose ice paint from the sheet source (`SRC_FROST` = riven_tiles_32 itself) through `World.terrain_art`: 8-neighbour
+  bits (ground joins any solid cell, leaves join leaves / trunks) -> `TilesetBuilder.terrain_piece` (exact peering,
+  else the closest corner set, else `SIDE_FALLBACK` for the 1-wide shapes forest / cave have no art for: column middle
+  -> fill, top / row / single -> edge_n, bottom -> edge_s, row ends -> outer corners). Equal-peering variants
+  (fill_a-d, edge_n_b/c, edge_s_b) are position-hashed. Dug dirt keeps a plain top (north counts as joined); frost-reach
+  dirt uses the snow_dirt set; snow caps use outer_nw / outer_ne / col_top at cliff ends. Canopy pieces with an open
+  north are one-way tops. `set_tile` repaints all 8 neighbours. Bedrock, ore, cut stone and trunks keep source 0.
+- Halos: `RenderFX.flame_halo(kind)` = the light piece's own art (house_32 decor/<kind>_0, _1) kept only where
+  `house_32_e.png` is lit, placed on the art; `RaidPiece` swaps the frame only when the flicker toggle is on.
+- Caves grade at `CAVE_GRADE_STRENGTH` 0.4 (Squid's cave previews are ungraded); point lights at height 160.
 - Refine step 2 variants: atlas rows 6-9 come from Squid's rows 29-32 (`TilesetBuilder.EXTRA`), picked by
   `FILL_ROWS` / `TOP_ROWS`; stone / wood / house back walls hash over fill_a-d. Dug-out surface back walls use the
   biome walls (frost 14, ice 16 under pools, ash 15 in Cutstone); deeper caves keep the cobble (Chaz).
