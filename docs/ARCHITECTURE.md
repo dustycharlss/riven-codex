@@ -82,6 +82,11 @@
   player built (`world.built`, saved; ≥3 tiles tall so it can't be hopped, on the lot) runs the shared `path_blocked_s`; at 8 s
   that wall's 2 floor tiles become a wall piece (player walls don't count toward the house cap). Short hop gaps (<0.5 s)
   don't reset the timer. Mining house walls is still deferred.
+- **Raid spawn planning (Chaz):** at T-30 `plan_raid()` path-checks surface tiles 12-20 out
+  from the lot on the picked side (`walk_path_ok`: climb <=2, drop <=30, 3 tiles headroom) and spawns
+  on the nearest reachable one; if none, it flips sides before the HUD arrow shows. If neither side
+  has a path the raid is skipped (`skipped_raids`), `raid_count` still increments. No worldgen ramps or
+  digging. The west breach column is 3 tiles (48 px) so a Keywarden (28x36) fits.
 - **Pack-up** (`pack_up`, hold E 0.8 s): `RaidPiece.refund_for` 100/50/25% (floor, min 1 if cost ≥2). Only barricades during a
   raid (not mid-hit), never the last bed, chests only when empty. Door / core chest leave a `removed` slot (a gap) until a
   new kit is placed. House wall tiles are still "packed" by mining (tile grid undecided).
@@ -130,4 +135,4 @@ hit-stop is animation-only. Framing is set by internal resolution (640×360), ne
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 209 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 215 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

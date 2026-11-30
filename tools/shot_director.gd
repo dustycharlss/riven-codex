@@ -277,6 +277,12 @@ func _physics_process(_d: float) -> void:
 			if frame == 20:
 				rw.next_raid_in_s = 0.02
 			if frame == 30:
+				var kw: Enemy = main.spawn_enemy_at(x0w - 2, "keywarden")   # a Keywarden leads: 36 px through the 48 px hole
+				kw.raider = true
+				kw.raid = rw
+				kw.add_to_group("raiders")
+				kw.modulate = Color(0.9, 0.88, 0.86)
+				rw.raiders.push_front(kw)
 				var k := 0
 				for e: Enemy in rw.raiders:
 					e.global_position = Vector2((x0w - 2 - k * 2) * World.TILE, flw * World.TILE - e.SIZE.y * 0.5 - 1)

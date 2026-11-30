@@ -54,6 +54,11 @@ var raid_count := 0                 # raids started in this world (raid number =
 var raid_side := "east"             # side of the raid in flight ("east" | "west"), picked by side_for(seed, n)
 var unsealed_t := 0.0
 var seal_t: Dictionary = {}         # raider id -> s blocked by a player-built wall (debug / tests)
+var planned := false               # side + spawn picked (and path-checked) at T-30
+var planned_side := ""
+var planned_x := -1                 # spawn column: nearest reachable surface tile 12-20 tiles off the lot
+var spawn_x := -1   # column the last raid spawned on
+var skipped_raids := 0
 var force_side := ""                # tests / shots only: override the hashed side
 const ARROW_LEAD_S := 30.0          # HUD side arrow shows from T-30
 var path_blocked_s := 0.0
@@ -145,9 +150,96 @@ static func side_for(world_seed: int, n: int) -> String:
 func upcoming_side() -> String:
 	if state in ["warning", "active", "ending"]:
 		return raid_side
+	if planned:
+		return planned_side
 	if force_side != "":
 		return force_side
 	return side_for(world.gen.settings.seed_value, raid_count + 1)
+
+# ---------------------------------------------------------------- spawn planning (Chaz: path-checked sides)
+const SPAWN_MIN := 12
+const SPAWN_MAX := 20
+const STEP_UP := 2        # raiders hop 2-tile steps (a 3-tile wall stops them)
+const HEADROOM := 3       # 48 px of air over every floor tile (Keywarden is 36 px)
+const MAX_DROP := 30
+
+## Floor row (first solid from the top) of column x, or -1.
+func _surface_row(x: int) -> int:
+	for y in world.gen.height:
+		if world.is_solid_cell(Vector2i(x, y)):
+			return y
+	return -1
+
+func _clear_above(x: int, floor_y: int) -> bool:
+	for k in range(1, HEADROOM + 1):
+		if world.is_solid_cell(Vector2i(x, floor_y - k)):
+			return false
+	return true
+
+## Walk from column `from_x` (standing on its surface) toward the lot: steps up <= 2 tiles, any drop <= 30,
+## 3 tiles of headroom everywhere. True once a lot column is reached. Pure tile read: digs or ramps nothing.
+func walk_path_ok(from_x: int, dir: int) -> bool:
+	var fy := _surface_row(from_x)
+	if fy < 1 or not _clear_above(from_x, fy):
+		return false
+	var x := from_x
+	for _i in SPAWN_MAX + 4:
+		if on_lot(Vector2i(x, fy)):
+			return true
+		var nx := x + dir
+		if nx < 1 or nx >= world.gen.width - 1:
+			return false
+		var ny := fy
+		if world.is_solid_cell(Vector2i(nx, fy - 1)):   # wall at feet level: climb
+			var h := 0
+			while h <= STEP_UP and world.is_solid_cell(Vector2i(nx, fy - 1 - h)):
+				h += 1
+			if h > STEP_UP:
+				return false
+			ny = fy - h
+			if not _clear_above(x, ny):   # room to hop up from here
+				return false
+		else:   # fall to the first floor below
+			var d := 0
+			while not world.is_solid_cell(Vector2i(nx, ny)):
+				ny += 1
+				d += 1
+				if d > MAX_DROP:
+					return false
+		if not _clear_above(nx, ny):
+			return false
+		x = nx
+		fy = ny
+	return on_lot(Vector2i(x, fy))
+
+## Nearest surface column 12-20 tiles off the lot on `side` with a walkable path in, or -1.
+func reachable_spawn(side: String) -> int:
+	var sg := -1 if side == "west" else 1
+	for d in range(SPAWN_MIN, SPAWN_MAX + 1):
+		var x := (lot_x1() + d) if sg > 0 else (lot_x0() - d)
+		if x < 4 or x > world.gen.width - 5:
+			continue
+		if walk_path_ok(x, -sg):
+			return x
+	return -1
+
+## At T-30 (before the arrow shows): hashed side, path-checked; flip if that side has no path; if neither does, skip
+## the raid (the raid number still advances) and roll the next interval. Returns the planned side or "" (skipped).
+func plan_raid() -> String:
+	planned = false
+	var first := force_side if force_side != "" else side_for(world.gen.settings.seed_value, raid_count + 1)
+	for sd: String in [first, "west" if first == "east" else "east"]:
+		var x := reachable_spawn(sd)
+		if x >= 0:
+			planned = true
+			planned_side = sd
+			planned_x = x
+			return sd
+	raid_count += 1
+	skipped_raids += 1
+	state = "idle"
+	next_raid_in_s = interval_s(world.gen.settings.tier, world.gen.settings.raid_frequency, difficulty)
+	return ""
 
 func side_sign() -> int:
 	return -1 if raid_side == "west" else 1
@@ -208,6 +300,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 	grace_t = float(saved.get("grace_t", 0.0))
 	walls_broken = int(saved.get("walls_broken", 0))
 	raid_count = int(saved.get("raid_count", 0))
+	skipped_raids = int(saved.get("skipped_raids", 0))
 	last_result = saved.get("last_result", null)
 	rebuild_crate_pending = bool(saved.get("rebuild_crate_pending", false))
 	var s := String(saved.get("state", "idle"))
@@ -251,7 +344,7 @@ func to_dict() -> Dictionary:
 	return {
 		"enabled": enabled, "next_raid_in_s": next_raid_in_s, "state": state, "warning_t": maxf(next_raid_in_s, 0.0) if state == "warning" else 0.0,
 		"wave_t": wave_t, "last_result": last_result, "rebuild_crate_pending": rebuild_crate_pending,
-		"house_age_s": house_age_s, "grace_t": grace_t, "door_kind": door.kind, "pieces": pieces, "walls_broken": walls_broken, "raid_count": raid_count,
+		"house_age_s": house_age_s, "grace_t": grace_t, "door_kind": door.kind, "pieces": pieces, "walls_broken": walls_broken, "raid_count": raid_count, "skipped_raids": skipped_raids,
 	}
 
 func cleanup() -> void:
@@ -329,7 +422,9 @@ func _physics_process(delta: float) -> void:
 						next_raid_in_s = maxf(next_raid_in_s, 60.5)   # interval elapsed in full day: hold, wait for dusk
 					elif next_raid_in_s <= 60.0 and state == "idle":
 						state = "omen"
-					if next_raid_in_s <= 10.0:
+					if state == "omen" and not planned and next_raid_in_s <= ARROW_LEAD_S:
+						plan_raid()
+					if next_raid_in_s <= 10.0 and state == "omen":
 						begin_warning()
 		"warning":
 			next_raid_in_s -= delta
@@ -365,6 +460,8 @@ func _physics_process(delta: float) -> void:
 
 ## T-10: banner + horn + banner sting + 10 s approach (one-shot). Raiders spawn 20-28 tiles off the lot.
 func begin_warning() -> void:
+	if not planned and plan_raid() == "":
+		return   # neither side reachable: skipped (count advanced in plan_raid)
 	state = "warning"
 	next_raid_in_s = minf(next_raid_in_s, 10.0)
 	banner("RAID ON YOUR HOUSE", 10.0)
@@ -372,8 +469,10 @@ func begin_warning() -> void:
 	Sfx.play("raid_warning_banner")
 	Sfx.play("raid_approach")
 	raid_count += 1
-	raid_side = force_side if force_side != "" else side_for(world.gen.settings.seed_value, raid_count)
+	raid_side = planned_side
+	planned = false
 	_spawn_raiders()
+	planned_x = -1
 	if trader:   # the Peddler takes the yard on the incoming side
 		var yx := door.cell.x + 2 if raid_side == "east" else int(house.x0) - 2
 		trader.call("raid_call", Vector2(yx * World.TILE, door.position.y))
@@ -384,10 +483,14 @@ func _spawn_raiders() -> void:
 	walls_broken = 0
 	var side := side_sign()   # east raiders meet the door, west raiders the breachable west column
 	var comp := composition(world.gen.settings.tier, difficulty)
-	var base := lot_x1() if side > 0 else lot_x0()
+	var sx := planned_x if planned_x >= 0 else reachable_spawn(raid_side)
+	if sx < 0:   # direct calls with no reachable tile: fall back to 16 tiles out
+		sx = lot_x1() + 16 if raid_side == "east" else lot_x0() - 16
+	spawn_x = sx
 	for i in comp.size():
-		var x := clampi(base + side * (20 + (i * 2) % 9), 4, world.gen.width - 5)
-		var e: Enemy = main.spawn_enemy_at(x, comp[i])
+		var e: Enemy = main.spawn_enemy_at(sx, comp[i])
+		var fy := _surface_row(sx)   # stand on the real surface (edits included), spread a few px outward
+		e.global_position = Vector2((sx + 0.5) * World.TILE + side * i * 3.0, fy * World.TILE - e.SIZE.y * 0.5 - 1.0)
 		e.raider = true
 		e.raid = self
 		e.add_to_group("raiders")
@@ -492,9 +595,10 @@ func _tick_channel(delta: float) -> void:
 static func breach_cfg() -> Dictionary:
 	return GameData.slice.get("wall_breach", {})
 
-## The starter house's breachable column: the 2 floor-level tiles of the west wall (Chaz option B).
+## The starter house's breachable column: the 3 floor-level tiles (48 px, door height per Chaz) of the west wall.
 func west_column_cells() -> Array:
-	var cols: Array = house.get("breach_col", [Vector2i(int(house.x0), int(house.floor) - 1), Vector2i(int(house.x0), int(house.floor) - 2)])
+	var fl := int(house.floor)
+	var cols: Array = house.get("breach_col", [Vector2i(int(house.x0), fl - 1), Vector2i(int(house.x0), fl - 2), Vector2i(int(house.x0), fl - 3)])
 	var out: Array = []
 	for c: Vector2i in cols:
 		if world.is_solid_cell(c):
@@ -506,7 +610,7 @@ func start_west_breach() -> bool:
 	if breach != null:
 		return false
 	var cells := west_column_cells()
-	if cells.size() < 2:
+	if cells.size() < 3:
 		return false   # already open (broken earlier, not rebuilt): raiders just walk in
 	return _make_breach(cells)
 
@@ -1044,7 +1148,7 @@ func _draw_fx() -> void:
 
 ## The incoming-side arrow beside the raid timer: from T-30 through the active wave. Steady, never animated.
 func arrow_visible() -> bool:
-	return (state in ["omen", "warning"] and next_raid_in_s <= ARROW_LEAD_S) or state == "active"
+	return (state == "omen" and planned and next_raid_in_s <= ARROW_LEAD_S) or state in ["warning", "active"]
 
 func _draw_side_arrow(c: Vector2, side: String) -> void:
 	var d := -1.0 if side == "west" else 1.0

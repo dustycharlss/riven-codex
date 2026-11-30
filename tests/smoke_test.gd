@@ -639,7 +639,9 @@ func _run() -> void:
 	Sfx.history.clear()
 	await frames(90)
 	check("T-10: warning state, banner, horn + banner + approach", rd.state == "warning" and rd.banner_t > 0.0 and Sfx.history.has("raid_warning_horn") and Sfx.history.has("raid_warning_banner") and Sfx.history.has("raid_approach"), "%s %s" % [rd.state, Sfx.history])
-	check("raiders spawn off the lot (tier wave)", rd.raiders.size() == 3 and (rd.raiders[0] as Enemy).global_position.x > (rd.lot_x1() + 15) * World.TILE)
+	var r0x := rd.spawn_x
+	var off_d := r0x - rd.lot_x1() if rd.raid_side == "east" else rd.lot_x0() - r0x
+	check("raiders spawn off the lot, 12-20 tiles out (tier wave)", rd.raiders.size() == 3 and off_d >= 12 and off_d <= 20, "%s d=%d" % [rd.raid_side, off_d])
 	rd.next_raid_in_s = 0.02
 	await frames(5)
 	check("T-0: raid active, 90 s wave", rd.state == "active" and rd.wave_t > 89.0)
@@ -904,18 +906,92 @@ func _run() -> void:
 	rd.next_raid_in_s = 45.0
 	var arrow_early := rd.arrow_visible()
 	rd.next_raid_in_s = 29.0
+	var plan_side := rd.plan_raid()
 	var rm_save: bool = Settings.reduce_motion
 	Settings.reduce_motion = false
-	check("HUD side arrow from T-30 (not at T-45), side = hash(seed, next raid number)", not arrow_early and rd.arrow_visible() and rd.upcoming_side() == RaidDirector.side_for(wseed, rd.raid_count + 1))
+	check("HUD side arrow from T-30 (not at T-45), side = hash(seed, next raid number)", not arrow_early and rd.arrow_visible() and rd.upcoming_side() == plan_side and plan_side != "")
 	var src := FileAccess.get_file_as_string("res://scripts/raids/raid_director.gd")
 	var ui_src := src.substr(src.find("func _draw_ui()"), src.find("func _draw_fx(") - src.find("func _draw_ui()")) if src.find("func _draw_fx(") > src.find("func _draw_ui()") else src.substr(src.find("func _draw_ui()"))
 	var arrow_src := src.substr(src.find("func _draw_side_arrow("), 600)
 	check("raid pip + arrow steady (no anim_t / sin in the HUD draw, Reduce motion off)", not ui_src.contains("sin(") and not arrow_src.contains("anim_t") and not arrow_src.contains("sin("))
 	Settings.reduce_motion = rm_save
 	rd.state = "idle"
+	rd.planned = false
+	# --- path-checked raid spawning (Chaz): nearest reachable tile 12-20 off the lot, flip, or skip
+	var lx0 := rd.lot_x0()
+	var lx1 := rd.lot_x1()
+	var hx0 := int(rd.house.x0)
+	var hx1 := hx0 + int(rd.house.w) - 1
+	for x in range(lx0 - 24, lx1 + 25):   # flat fixture outside the house
+		if x >= hx0 - 1 and x <= hx1 + 1:
+			continue
+		main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
+		for dy in range(1, 8):
+			main.world.set_tile(Vector2i(x, fl - dy), WorldGen.AIR)
+	for dfc2 in rd.defences.duplicate():
+		rd.defences.erase(dfc2)
+		dfc2.queue_free()
+	var step_c := Vector2i(lx1 + 6, fl - 1)
+	main.world.set_tile(step_c, WorldGen.STONE)
+	main.world.set_tile(step_c + Vector2i(0, -1), WorldGen.STONE)   # a 2-tile step: hoppable
+	rd.force_side = "east"
+	rd.planned = false
+	var ps := rd.plan_raid()
+	check("normal case: side kept, spawn = nearest reachable tile (12 off the lot; a 2-tile step is walkable)", ps == "east" and rd.planned_x == lx1 + 12 and rd.reachable_spawn("west") == lx0 - 12, "%s x=%d lx1=%d" % [ps, rd.planned_x, lx1])
+	rd.state = "omen"
+	rd.next_raid_in_s = 10.0
+	var rc0 := rd.raid_count
+	rd.begin_warning()
+	var on_tile := rd.raiders.size() > 0
+	for re2: Enemy in rd.raiders:
+		if World.to_cell(re2.global_position).x != lx1 + 12:
+			on_tile = false
+	check("raiders spawn on that tile, raid count +1", on_tile and rd.raid_count == rc0 + 1 and rd.raid_side == "east")
+	for re3: Enemy in rd.raiders:
+		re3.queue_free()
+	rd.raiders.clear()
+	rd.state = "idle"
+	main.world.set_tile(step_c, WorldGen.AIR)
+	main.world.set_tile(step_c + Vector2i(0, -1), WorldGen.AIR)
+	# cliff east (3+ tiles, natural, off the lot): flips west before the arrow shows
+	var cliff_e: Array = []
+	for dy in range(1, 5):
+		cliff_e.append(Vector2i(lx1 + 4, fl - dy))
+	for c: Vector2i in cliff_e:
+		main.world.set_tile(c, WorldGen.STONE)
+	rd.planned = false
+	rd.house_age_s = 9999.0
+	rd.grace_t = 0.0
+	main.clock.clock_s = 800.0
+	rd.state = "omen"
+	rd.next_raid_in_s = 31.0
+	var arrow_before := rd.arrow_visible()
+	await frames(75)
+	check("cliff blocks east: raid flips west at T-30, arrow shows west (never wrong)", not arrow_before and rd.planned and rd.planned_side == "west" and rd.upcoming_side() == "west" and rd.arrow_visible() and rd.reachable_spawn("east") == -1, "%s %s %.1f" % [rd.planned, rd.planned_side, rd.next_raid_in_s])
+	# both sides blocked: skipped, raid count still advances, no raiders, no arrow
+	var cliff_w: Array = []
+	for dy in range(1, 5):
+		cliff_w.append(Vector2i(lx0 - 4, fl - dy))
+	for c: Vector2i in cliff_w:
+		main.world.set_tile(c, WorldGen.STONE)
+	rd.planned = false
+	var rc1 := rd.raid_count
+	var sk0 := rd.skipped_raids
+	var ps2 := rd.plan_raid()
+	check("both sides blocked: raid skipped, raid count still +1, no raiders, next interval rolled", ps2 == "" and rd.raid_count == rc1 + 1 and rd.skipped_raids == sk0 + 1 and rd.state == "idle" and rd.raiders.is_empty() and not rd.arrow_visible() and rd.next_raid_in_s > 60.0)
+	rd.state = "omen"
+	rd.next_raid_in_s = 9.0
+	rd.begin_warning()
+	check("begin_warning with no path also skips (no raiders spawned)", rd.state == "idle" and rd.raiders.is_empty() and rd.raid_count == rc1 + 2)
+	for c: Vector2i in cliff_e + cliff_w:
+		main.world.set_tile(c, WorldGen.AIR)
+	rd.state = "idle"
+	rd.planned = false
+	rd.next_raid_in_s = 9999.0
+	rd.grace_t = 9999.0
 	var x0h := int(rd.house.x0)
 	var wcol: Array = rd.west_column_cells()
-	check("starter house: breachable 2-tile floor-level west column (plank)", wcol == [Vector2i(x0h, fl - 1), Vector2i(x0h, fl - 2)] and main.world.get_tile(wcol[0]) == WorldGen.PLANK, "%s x0=%d fl=%d tiles=%d,%d,%d" % [wcol, x0h, fl, main.world.get_tile(Vector2i(x0h, fl - 1)), main.world.get_tile(Vector2i(x0h, fl - 2)), main.world.get_tile(Vector2i(x0h, fl - 3))])
+	check("starter house: breachable 3-tile (48 px) floor-level west column (plank)", wcol == [Vector2i(x0h, fl - 1), Vector2i(x0h, fl - 2), Vector2i(x0h, fl - 3)] and main.world.get_tile(wcol[0]) == WorldGen.PLANK, "%s x0=%d fl=%d tiles=%d,%d,%d" % [wcol, x0h, fl, main.world.get_tile(Vector2i(x0h, fl - 1)), main.world.get_tile(Vector2i(x0h, fl - 2)), main.world.get_tile(Vector2i(x0h, fl - 3))])
 	# flat approach on both sides for the sims
 	for x in range(x0h - 12, x0h):
 		main.world.set_tile(Vector2i(x, fl), WorldGen.STONE)
@@ -967,7 +1043,7 @@ func _run() -> void:
 		if rd.breach == null:
 			hits_ok = true
 			break
-	check("west raider breaks the west column: tiles cleared, cap counts 2, door untouched", hits_ok and main.world.get_tile(wcol[0]) == WorldGen.AIR and main.world.get_tile(wcol[1]) == WorldGen.AIR and rd.walls_broken == 2 and rd.door.hp == door_hp_w and main.world.get_tile(above_door) == above_tile, "broken=%s walls=%d" % [hits_ok, rd.walls_broken])
+	check("west raider breaks the west column: 3 tiles cleared, cap counts 3, door untouched", hits_ok and main.world.get_tile(wcol[0]) == WorldGen.AIR and main.world.get_tile(wcol[1]) == WorldGen.AIR and main.world.get_tile(wcol[2]) == WorldGen.AIR and rd.walls_broken == 3 and rd.door.hp == door_hp_w and main.world.get_tile(above_door) == above_tile, "broken=%s walls=%d" % [hits_ok, rd.walls_broken])
 	var walked_in := false
 	for i in 300:
 		await frames(1)
@@ -979,6 +1055,21 @@ func _run() -> void:
 	check("raiders walk in through the west hole (to the chest)", walked_in, "x=%.0f hole=%d" % [we.global_position.x if is_instance_valid(we) else -1.0, x0h * World.TILE])
 	if is_instance_valid(we):
 		we.queue_free()
+	rd.raiders.clear()
+	rd.state = "active"
+	rd.wave_t = 999.0
+	var kw: Enemy = mk_raider.call(x0h - 6, "keywarden")
+	var kw_in := false
+	for i in 600:
+		await frames(1)
+		if not is_instance_valid(kw):
+			break
+		if kw.global_position.x >= x0h * World.TILE:
+			kw_in = true
+			break
+	check("Keywarden (36 px, hitbox unchanged) walks in through the 48 px hole", kw_in and kw.SIZE.y == 36.0, "x=%.0f hole=%d" % [kw.global_position.x if is_instance_valid(kw) else -1.0, x0h * World.TILE])
+	if is_instance_valid(kw):
+		kw.queue_free()
 	rd.raiders.clear()
 	rd.state = "active"
 	for c: Vector2i in wcol:

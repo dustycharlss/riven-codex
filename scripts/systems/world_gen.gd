@@ -293,7 +293,7 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
 		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
 
-## Starter house: 7x5 plank room, door facing east toward spawn, chest marker, bed cell. West wall: the 2 floor-level
+## Starter house: 7x5 plank room, door facing east toward spawn, chest marker, bed cell. West wall: the 3 floor-level
 ## tiles are the breachable column for raids from the west (Chaz option B); east raiders break the door.
 func _place_house() -> void:
 	var s := spawn_cell.y + 2
@@ -319,7 +319,7 @@ func _place_house() -> void:
 	set_t(x0 + 2, s - 1, PLANK)
 	structures.append({"type": "house", "cell": Vector2i(x0 + 3, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),
 		"bed": Vector2i(x0 + 4, s - 1), "chest": Vector2i(x0 + 1, s - 1), "center_x": x0 + 3, "x0": x0, "w": HOUSE_W, "h": HOUSE_H, "floor": s,
-		"breach_col": [Vector2i(x0, s - 1), Vector2i(x0, s - 2)]})   # Chaz option B: breachable 2-tile floor-level west column
+		"breach_col": [Vector2i(x0, s - 1), Vector2i(x0, s - 2), Vector2i(x0, s - 3)]})   # Chaz: breachable 3-tile (48 px) floor-level west column
 
 func _burnt_tree(rng: RandomNumberGenerator, x: int, s: int) -> void:
 	var h := rng.randi_range(4, 8)
