@@ -492,7 +492,9 @@ func _draw_art() -> bool:
 			var ga := CreatureArt.anchor(at, a.glyph_anchor, facing)
 			var sz := g.get_size()
 			var flip := facing < 0 and String(a.get("glyph", "")) == "chevron_side"
-			draw_texture_rect(g, Rect2(ga - sz * 0.5 + (Vector2(sz.x, 0) if flip else Vector2.ZERO), Vector2(-sz.x if flip else sz.x, sz.y)), false)
+			draw_set_transform(ga, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+			draw_texture_rect(g, Rect2(-sz * 0.5, sz), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
 func _draw_floor_line(a: Dictionary, at: Vector2) -> void:
@@ -503,9 +505,11 @@ func _draw_floor_line(a: Dictionary, at: Vector2) -> void:
 	var k := clampi(int(floor(windup_progress() * 4.0)), 0, 3)
 	var h := 6.0
 	var src := Rect2(Vector2(k * reach, 0), Vector2(reach, h))
-	draw_texture_rect_region(t, Rect2(Vector2(at.x, at.y - h), Vector2(reach * facing, h)), src)
-	if bool(a.get("both_ways", false)):
-		draw_texture_rect_region(t, Rect2(Vector2(at.x, at.y - h), Vector2(-reach * facing, h)), src)
+	var dirs: Array = [facing, -facing] if bool(a.get("both_ways", false)) else [facing]
+	for d: int in dirs:   # flipped transform, not a negative-width rect (that keeps its left edge)
+		draw_set_transform(Vector2(at.x, 0.0), 0.0, Vector2(signf(d), 1.0))
+		draw_texture_rect_region(t, Rect2(Vector2(0.0, at.y - h), Vector2(reach, h)), src)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Shared telegraph language. `top` = y of the head/crest anchor in local space.
 func _draw_glyphs(glow: Color, top: float) -> void:

@@ -42,6 +42,11 @@ var repair_target: RaidPiece = null
 var repair_t := 0.0
 var banner_text := ""
 var banner_t := 0.0
+const SKIP_TEXT := "The raiders couldn't find a way in."
+const QUIET_HOLD_S := 3.0   # steady text, then a 1 s fade; no sound, no flash
+const QUIET_FADE_S := 1.0
+var quiet_text := ""
+var quiet_age := -1.0       # seconds since the quiet message appeared (-1 = none)
 var anim_t := 0.0
 var ui: CanvasLayer
 var hud: Control
@@ -237,6 +242,7 @@ func plan_raid() -> String:
 			return sd
 	raid_count += 1
 	skipped_raids += 1
+	quiet_message(SKIP_TEXT)
 	state = "idle"
 	next_raid_in_s = interval_s(world.gen.settings.tier, world.gen.settings.raid_frequency, difficulty)
 	return ""
@@ -259,6 +265,9 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 	# starter pieces: door in the doorway, house-core chest on its marker, bed, crafting bench
 	var dk := String(saved.get("door_kind", "plank_door"))
 	door = _add_piece(dk, Vector2i(house.door))
+	var lintel := Vector2i(house.door) + Vector2i(0, -2)   # 3-tile (48 px) doorway: older saves had a plank here
+	if world.get_tile(lintel) == WorldGen.PLANK and not world.built.has(lintel):
+		world.set_tile(lintel, WorldGen.AIR)
 	chest = _add_piece("chest", Vector2i(house.chest.x, house.chest.y - 1))
 	chest.core = true
 	var saved_pieces: Array = saved.get("pieces", [])
@@ -371,7 +380,7 @@ func lot_center_px() -> Vector2:
 	return World.cell_center(Vector2i(int(house.center_x), int(house.floor) - 1))
 
 func house_wall_tiles() -> int:
-	return 2 * (int(house.h) - 1) - 2 + int(house.w)   # two side walls (minus the doorway) + roof
+	return 2 * (int(house.h) - 1) - 3 + int(house.w)   # two side walls (minus the 3-tile doorway) + roof
 
 ## House envelope cells (side walls + roof) — the wall tiles a breach / stone upgrade / window may use.
 func house_wall_cells() -> Array:
@@ -406,6 +415,11 @@ func can_arm() -> bool:
 func _physics_process(delta: float) -> void:
 	anim_t += delta
 	banner_t = maxf(banner_t - delta, 0.0)
+	if quiet_age >= 0.0:
+		quiet_age += delta
+		if quiet_age >= QUIET_HOLD_S + QUIET_FADE_S:
+			quiet_age = -1.0
+			quiet_text = ""
 	house_age_s += delta
 	_tick_repair(delta)
 	_handle_input()
@@ -615,7 +629,7 @@ func start_west_breach() -> bool:
 	return _make_breach(cells)
 
 ## Player-built wall cells sealing `e`'s path: a column in front of it, on the lot, too tall to hop (3 tiles).
-## Returns the 2 floor-level cells to cut, or [] if the raider is not sealed by a wall the player built.
+## Returns the 3 floor-level cells to cut (48 px: a Keywarden fits), or [] if not sealed by a wall the player built.
 func sealing_cells(e: Enemy) -> Array:
 	if e.flying or not on_lot(World.to_cell(e.global_position)):
 		return []
@@ -641,10 +655,10 @@ func sealing_cells(e: Enemy) -> Array:
 			built = true
 	if not built or not on_lot(col[0]):
 		return []
-	for c: Vector2i in col.slice(0, 2):
+	for c: Vector2i in col:
 		if c in breach_cells:
 			return []
-	return col.slice(0, 2)
+	return col
 
 ## Promote `cells` (floor-level first) to a plank_wall / stone_wall piece. House wall tiles count toward the
 ## wall-break cap; walls the player built on the lot do not (they are not the house). Stone obeys stone_rule.
@@ -683,7 +697,7 @@ func _make_breach(cells: Array) -> bool:
 	return true
 
 ## 8 s sealed-path rule (SLICE_GAPS §1.1), both sides: while a hole-starter is pressed against a wall the player
-## built across the raid path (3+ tiles tall, on the lot), the shared path_blocked_s runs; at 8 s that wall's 2
+## built across the raid path (3+ tiles tall, on the lot), the shared path_blocked_s runs; at 8 s that wall's 3
 ## floor-level tiles become a wall piece. East raiders never cut the house: they break the door (it keeps its own HP).
 func _tick_breach(delta: float) -> void:
 	if breach != null:
@@ -859,7 +873,7 @@ func can_place(kind: String, cell: Vector2i) -> String:
 			var c := cell + Vector2i(dx, -dy)
 			if world.is_solid_at(World.cell_center(c)):
 				return "Blocked"
-			if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - 1 and c.y <= door.cell.y:
+			if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - 2 and c.y <= door.cell.y:
 				return "Keep the bed and door clear"
 			for pc: RaidPiece in all_pieces():
 				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
@@ -1126,6 +1140,18 @@ func _tick_repair(delta: float) -> void:
 		repair_target.repair()
 		repair_target = null
 
+## A quiet HUD line (skipped raid): steady for 3 s, then a linear 1 s fade. Plays no sound.
+func quiet_message(text: String) -> void:
+	quiet_text = text
+	quiet_age = 0.0
+
+func quiet_alpha() -> float:
+	if quiet_age < 0.0:
+		return 0.0
+	if quiet_age <= QUIET_HOLD_S:
+		return 1.0
+	return clampf(1.0 - (quiet_age - QUIET_HOLD_S) / QUIET_FADE_S, 0.0, 1.0)
+
 func banner(text: String, t: float) -> void:
 	banner_text = text
 	banner_t = t
@@ -1182,6 +1208,9 @@ func _draw_ui() -> void:
 		hud.draw_rect(Rect2(cp, Vector2(40, 4)), Color(0, 0, 0, 0.6))
 		hud.draw_rect(Rect2(cp, Vector2(40 * clampf(hold_t / need, 0, 1), 4)), Color("#9fe0a0"))
 		hud.draw_string(f, cp + Vector2(-20, -3), "pack up", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, Color(0.9, 1, 0.9))
+	var qa := quiet_alpha()
+	if qa > 0.0:
+		hud.draw_string(f, Vector2(0, 78), quiet_text, HORIZONTAL_ALIGNMENT_CENTER, hud.size.x, 10, Color(0.92, 0.88, 0.8, 0.9 * qa))
 	if banner_t > 0.0:
 		var ba := clampf(banner_t / 0.5, 0.0, 1.0)
 		hud.draw_rect(Rect2(0, 64, hud.size.x, 22), Color(0.08, 0.06, 0.08, 0.55 * ba))

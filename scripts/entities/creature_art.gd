@@ -98,8 +98,11 @@ func draw_frame(ci: CanvasItem, name: String, i: int, at: Vector2, facing: int, 
 	if facing >= 0:
 		ci.draw_texture_rect_region(t, Rect2(at - pv, fs), src, mod)
 	else:
-		# mirror around the pivot: negative width flips the region horizontally
-		ci.draw_texture_rect_region(t, Rect2(Vector2(at.x + pv.x, at.y - pv.y), Vector2(-fs.x, fs.y)), src, mod)
+		# mirror around the pivot with a flipped transform (a negative-width rect keeps its left edge and drew
+		# west-facing art one frame width to the right of the body)
+		ci.draw_set_transform(at, 0.0, Vector2(-1, 1))
+		ci.draw_texture_rect_region(t, Rect2(-pv, fs), src, mod)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Anchor in local space from a pivot-relative art anchor (+x = facing, -y = up).
 static func anchor(at: Vector2, a: Array, facing: int) -> Vector2:

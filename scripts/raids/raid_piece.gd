@@ -40,7 +40,9 @@ func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
 	def = def_for("chest_core" if kind == "chest" else kind)
 	var st: Array = def.get("size_tiles", [1, 1 if kind == "spike_trap" else 2])
 	size_tiles = Vector2i(int(st[0]), int(st[1]))
-	if kind in ["chest", "bed"]:
+	if is_door():
+		size_tiles = Vector2i(1, 3)   # 48 px doorway (Chaz); placeholder art stretches until the tile size is picked
+	elif kind in ["chest", "bed"]:
 		size_tiles = Vector2i(2, 1)
 	elif kind in FURNITURE or kind.ends_with("_wall"):
 		size_tiles = Vector2i(1, 1)
@@ -264,7 +266,7 @@ func _draw() -> void:
 				draw_rect(r, c.darkened(0.35), false, 1.0)
 				draw_rect(Rect2(r.end.x - 5, r.get_center().y, 2, 2), Color("#d8b46a"))
 				if st == "damaged":
-					draw_line(r.position + Vector2(3, 5), r.position + Vector2(r.size.x - 4, 14), c.darkened(0.6), 1.0)
+					draw_line(r.position + Vector2(3, r.size.y * 0.16), r.position + Vector2(r.size.x - 4, r.size.y * 0.44), c.darkened(0.6), 1.0)
 		"barricade":
 			if st == "broken":
 				draw_rect(Rect2(r.position.x, r.end.y - 3, r.size.x, 3), wood.darkened(0.3))

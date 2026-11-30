@@ -87,6 +87,12 @@
   on the nearest reachable one; if none, it flips sides before the HUD arrow shows. If neither side
   has a path the raid is skipped (`skipped_raids`), `raid_count` still increments. No worldgen ramps or
   digging. The west breach column is 3 tiles (48 px) so a Keywarden (28x36) fits.
+- **48 px openings (Chaz final):** the starter door is 3 tiles (RaidPiece doors are 1x3; placeholder art stretched
+  until Squid redraws at the picked tile size; older saves lose the plank above a 2-tile doorway on load). Holes
+  cut by the 8 s sealed-path rule are 3 floor-level tiles; the 25% / max 6 cap still counts house tiles only.
+  A skipped raid shows "The raiders couldn't find a way in." steady 3 s, then a 1 s fade; silent, no flash.
+- **Creature art mirroring:** west-facing art is drawn with a flipped `draw_set_transform` (a negative-width rect
+  keeps its left edge, which drew west-facing enemies one frame width to the right of their bodies).
 - **Pack-up** (`pack_up`, hold E 0.8 s): `RaidPiece.refund_for` 100/50/25% (floor, min 1 if cost ≥2). Only barricades during a
   raid (not mid-hit), never the last bed, chests only when empty. Door / core chest leave a `removed` slot (a gap) until a
   new kit is placed. House wall tiles are still "packed" by mining (tile grid undecided).
@@ -135,4 +141,4 @@ hit-stop is animation-only. Framing is set by internal resolution (640×360), ne
 under the text (dark wash on the text side); frames/full 80×112 cards are copied for the deck screen.
 
 ## Tests
-`tools/test.sh` (headless, `--fixed-fps 60`, 215 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).
+`tools/test.sh` (headless, `--fixed-fps 60`, 223 checks; duels run on a flat stone pad), `tools/check.sh` (boot main 120 frames), `tools/shots.sh` (xvfb screenshots).

@@ -315,6 +315,7 @@ func _place_house() -> void:
 		set_t(x0 + k, s - HOUSE_H, PLANK)   # plank roof
 	set_t(x0 + HOUSE_W - 1, s - 1, AIR)      # door, east
 	set_t(x0 + HOUSE_W - 1, s - 2, AIR)
+	set_t(x0 + HOUSE_W - 1, s - 3, AIR)      # 3-tile (48 px) doorway, matches the west breach column
 	set_t(x0 + 1, s - 1, PLANK)              # "chest" marker (2 tiles) until a chest entity exists
 	set_t(x0 + 2, s - 1, PLANK)
 	structures.append({"type": "house", "cell": Vector2i(x0 + 3, s - 1), "door": Vector2i(x0 + HOUSE_W - 1, s - 1),

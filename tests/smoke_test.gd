@@ -979,10 +979,26 @@ func _run() -> void:
 	var sk0 := rd.skipped_raids
 	var ps2 := rd.plan_raid()
 	check("both sides blocked: raid skipped, raid count still +1, no raiders, next interval rolled", ps2 == "" and rd.raid_count == rc1 + 1 and rd.skipped_raids == sk0 + 1 and rd.state == "idle" and rd.raiders.is_empty() and not rd.arrow_visible() and rd.next_raid_in_s > 60.0)
+	check("skip shows the quiet message", rd.quiet_text == "The raiders couldn't find a way in." and rd.quiet_alpha() == 1.0)
 	rd.state = "omen"
 	rd.next_raid_in_s = 9.0
+	Sfx.history.clear()
+	rd.banner_t = 0.0
 	rd.begin_warning()
-	check("begin_warning with no path also skips (no raiders spawned)", rd.state == "idle" and rd.raiders.is_empty() and rd.raid_count == rc1 + 2)
+	var skip_sfx: Array = Sfx.history.duplicate()
+	check("begin_warning with no path also skips (no raiders, no banner, no sound)", rd.state == "idle" and rd.raiders.is_empty() and rd.raid_count == rc1 + 2 and skip_sfx.is_empty() and rd.banner_t == 0.0, "%s" % [skip_sfx])
+	rd.next_raid_in_s = 9999.0
+	rd.grace_t = 9999.0
+	await frames(170)
+	var qa_hold := rd.quiet_alpha()
+	await frames(40)
+	var qa_mid := rd.quiet_alpha()
+	await frames(40)
+	var raid_snd := false
+	for h: String in Sfx.history:
+		if h.begins_with("raid") or h.contains("horn") or h.contains("banner"):
+			raid_snd = true
+	check("quiet message: steady 3 s, fades over 1 s, gone by 4 s, silent", qa_hold == 1.0 and qa_mid > 0.3 and qa_mid < 0.7 and rd.quiet_alpha() == 0.0 and rd.quiet_text == "" and not raid_snd, "hold=%.2f mid=%.2f end=%.2f %s" % [qa_hold, qa_mid, rd.quiet_alpha(), Sfx.history])
 	for c: Vector2i in cliff_e + cliff_w:
 		main.world.set_tile(c, WorldGen.AIR)
 	rd.state = "idle"
@@ -1006,7 +1022,7 @@ func _run() -> void:
 		dfc.queue_free()
 	p.global_position = World.cell_center(Vector2i(rd.door.cell.x + 30, fl - 2))
 	p.velocity = Vector2.ZERO
-	var above_door := Vector2i(rd.door.cell.x, rd.door.cell.y - 2)
+	var above_door := Vector2i(rd.door.cell.x, rd.door.cell.y - 3)   # lintel over the 3-tile doorway
 	var above_tile: int = main.world.get_tile(above_door)
 	var mk_raider := func(xc: int, kind: String) -> Enemy:
 		var re: Enemy = main.spawn_enemy_at(xc, kind)
@@ -1029,6 +1045,51 @@ func _run() -> void:
 	ee.queue_free()
 	rd.raiders.clear()
 	rd.door.repair()
+	# 3-tile (48 px) door: geometry, Keywarden through a broken door, player still enters
+	var dcx := rd.door.cell.x
+	var door_air := true
+	for dy in 3:
+		if main.world.is_solid_cell(Vector2i(dcx, rd.door.cell.y - dy)):
+			door_air = false
+	var ca_src := FileAccess.get_file_as_string("res://scripts/entities/creature_art.gd")
+	check("west-facing creature art mirrors with a flipped transform (no negative-width rect offset)", ca_src.contains("draw_set_transform(at, 0.0, Vector2(-1, 1))") and not ca_src.contains("Vector2(-fs.x, fs.y)"))
+	check("starter door is 3 tiles (48 px) under a plank lintel", door_air and rd.door.size_tiles == Vector2i(1, 3) and rd.door.rect().size.y == 48.0 and main.world.get_tile(above_door) == WorldGen.PLANK)
+	rd.state = "active"
+	rd.wave_t = 999.0
+	rd.door.take_damage(99999.0)
+	var kwd: Enemy = mk_raider.call(dcx + 6, "keywarden")
+	var kwd_in := false
+	for i in 600:
+		await frames(1)
+		if not is_instance_valid(kwd):
+			break
+		if kwd.global_position.x < dcx * World.TILE:
+			kwd_in = true
+			break
+	check("Keywarden (28x36, hitbox unchanged) walks in through the broken 48 px door", rd.door.state_name() == "broken" and kwd_in, "x=%.0f door=%d" % [kwd.global_position.x if is_instance_valid(kwd) else -1.0, dcx * World.TILE])
+	if is_instance_valid(kwd):
+		kwd.queue_free()
+	rd.raiders.clear()
+	rd.door.repair()
+	rd.state = "idle"
+	var p_save := p.global_position
+	rd.door.toggle_door()
+	p.global_position = World.cell_center(Vector2i(dcx + 3, rd.door.cell.y))
+	p.velocity = Vector2.ZERO
+	p.inject_hold("move_left", true)
+	var p_in := false
+	for i in 180:
+		await frames(1)
+		if p.global_position.x < dcx * World.TILE:
+			p_in = true
+			break
+	p.inject_hold("move_left", false)
+	check("player still walks in through the open 3-tile door", rd.door.is_open and p_in, "x=%.0f" % p.global_position.x)
+	rd.door.toggle_door()
+	p.global_position = p_save
+	p.velocity = Vector2.ZERO
+	await frames(2)
+	rd.state = "active"
 	# west: the west column is the wall piece; break it and raiders walk in
 	rd.raid_side = "west"
 	rd.walls_broken = 0
@@ -1098,6 +1159,10 @@ func _run() -> void:
 		var c3 := Vector2i(wx_c, fl - 3)
 		main.world.set_tile(c3, WorldGen.PLANK)
 		main.world.built[c3] = true
+		var c4 := Vector2i(wx_c, fl - 4)   # a 4-tall wall: the hole is 3 tiles, the top course stays
+		main.world.set_tile(c4, WorldGen.PLANK)
+		main.world.built[c4] = true
+		var hole3: Array = low + [c3]
 		rd.path_blocked_s = 0.0
 		var made_at := -1
 		var made_cells: Array = []
@@ -1110,14 +1175,29 @@ func _run() -> void:
 				made_at = fr
 				made_cells = rd.breach_cells.duplicate()
 				break
-		check("%s: player wall 3 tall seals the path; 2 tall is hopped; hole only after 8 s, on its 2 floor tiles" % side_case[0], not low_sealed and sealed4 == low and made_at >= 470 and made_at <= 500 and made_cells == low, "low=%s sealed=%s made_at=%d cells=%s" % [low_sealed, sealed4, made_at, made_cells])
+		check("%s: player wall 3 tall seals the path; 2 tall is hopped; hole only after 8 s, on its 3 floor tiles" % side_case[0], not low_sealed and sealed4 == hole3 and made_at >= 470 and made_at <= 500 and made_cells == hole3, "low=%s sealed=%s made_at=%d cells=%s" % [low_sealed, sealed4, made_at, made_cells])
 		if rd.breach:
 			rd.breach.take_damage(9999.0)
 			await frames(2)
-		check("%s: player wall hole opens (not counted toward the house cap)" % side_case[0], main.world.get_tile(low[0]) == WorldGen.AIR and main.world.get_tile(low[1]) == WorldGen.AIR and rd.walls_broken == 0)
-		main.world.set_tile(c3, WorldGen.AIR)
+		check("%s: player wall hole opens 3 tiles (48 px), top course stays, not counted toward the house cap" % side_case[0], main.world.get_tile(low[0]) == WorldGen.AIR and main.world.get_tile(low[1]) == WorldGen.AIR and main.world.get_tile(c3) == WorldGen.AIR and main.world.get_tile(c4) == WorldGen.PLANK and rd.walls_broken == 0)
 		se3.queue_free()
 		rd.raiders.clear()
+		var kwh: Enemy = mk_raider.call(int(side_case[2]), "keywarden")
+		var kwh_in := false
+		for i in 600:
+			await frames(1)
+			if not is_instance_valid(kwh):
+				break
+			var kx := kwh.global_position.x
+			if (side_case[3] == -1 and kx < wx_c * World.TILE) or (side_case[3] == 1 and kx > (wx_c + 1) * World.TILE):
+				kwh_in = true
+				break
+		check("%s: Keywarden walks through the hole in the player-built wall" % side_case[0], kwh_in, "x=%.0f wall=%d" % [kwh.global_position.x if is_instance_valid(kwh) else -1.0, wx_c * World.TILE])
+		if is_instance_valid(kwh):
+			kwh.queue_free()
+		rd.raiders.clear()
+		main.world.set_tile(c4, WorldGen.AIR)
+		main.world.built.erase(c4)
 		rd.path_blocked_s = 0.0
 	p.add_item("dirt", 1)
 	p.selected_item = "dirt"

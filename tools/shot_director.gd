@@ -218,7 +218,7 @@ func _physics_process(_d: float) -> void:
 					panel.select(String(rs[1].id))
 			if frame == 70:
 				_save()
-		"breach":   # night raid at the door: frame-column breach only where a floor-level frame exists (16 px grid)
+		"breach":   # east night raid: the 3-tile (48 px) door is broken and a Keywarden walks in (16 px grid)
 			var rd3: RaidDirector = main.raids
 			var dx3: int = rd3.door.cell.x
 			var fl3 := int(rd3.house.floor)
@@ -230,27 +230,31 @@ func _physics_process(_d: float) -> void:
 					main.world.set_tile(Vector2i(x, fl3), WorldGen.STONE)
 					for dy in range(1, 5):
 						main.world.set_tile(Vector2i(x, fl3 - dy), WorldGen.AIR)
-				p.global_position = World.cell_center(Vector2i(int(rd3.house.center_x), fl3 - 2))
+				p.global_position = World.cell_center(Vector2i(int(rd3.house.x0) + 2, fl3 - 2))
+				p.facing = 1
 				main.world.update_streaming(p.global_position, true)
 				main.camera.snap_to_target()
 				main.clock.clock_s = 760.0
 				main.clock.set_physics_process(false)
+				rd3.force_side = "east"
 				rd3.house_age_s = 9999.0
 				rd3.grace_t = 0.0
 				rd3.next_raid_in_s = 10.05
 			if frame == 20:
 				rd3.next_raid_in_s = 0.02
 			if frame == 30 and rd3.state == "active":
+				var kw3: Enemy = main.spawn_enemy_at(dx3 + 2, "keywarden")   # a Keywarden leads through the 48 px door
+				kw3.raider = true
+				kw3.raid = rd3
+				kw3.add_to_group("raiders")
+				kw3.modulate = Color(0.9, 0.88, 0.86)
+				rd3.raiders.push_front(kw3)
 				var k := 0
 				for e: Enemy in rd3.raiders:
-					e.global_position = Vector2((dx3 + 2 + k * 2) * World.TILE, fl3 * World.TILE - e.SIZE.y * 0.5 - 1)
+					e.global_position = Vector2((dx3 + 1.5 + k * 2) * World.TILE, fl3 * World.TILE - e.SIZE.y * 0.5 - 1)
 					k += 1
-				rd3.try_start_breach()   # 16 px starter house has no floor-level frame column: no hole, never above the door
-			if frame == 60:
-				if rd3.breach:
-					rd3.breach.take_damage(rd3.breach.max_hp * 0.7)
-				rd3.door.take_damage(rd3.door.max_hp * 0.5)   # raiders just break the door (it keeps its own HP)
-			if frame == 110:
+				rd3.door.take_damage(rd3.door.max_hp * 9.0)   # the door has given way (it keeps its own HP)
+			if frame == 98:   # the Keywarden is mid-doorway, walking in
 				_save()
 		"breach_west":   # Chaz option B: a west raid at night; the west column is broken and raiders walk in
 			var rw: RaidDirector = main.raids
