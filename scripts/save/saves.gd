@@ -1,11 +1,61 @@
 ## JSON save files. Character saves and world saves are separate (a character can enter any world).
-##   user://characters/<uuid>.json  -> CharacterData.to_dict()   (+ index.json listing)
-##   user://worlds/<slug>.json      -> WorldSettings + tile diff + houses + traders + raid state
+##   <root>characters/<uuid>.json  -> CharacterData.to_dict()   (+ index.json listing)
+##   <root>worlds/<slug>.json      -> WorldSettings + tile diff + houses + traders + raid state
 class_name Saves
 extends RefCounted
 
-const CHAR_DIR := "user://characters"
-const WORLD_DIR := "user://worlds"
+## Tests and scripted shots save into a per-run scratch folder (user://scratch/run-<pid>) that the test run deletes
+## when it finishes; stale scratch runs older than an hour are swept on the next scratch start. Real play uses user://.
+static var _root := ""
+const SCRATCH := "user://scratch"
+
+static func root() -> String:
+	if _root == "":
+		if Settings.persist_enabled():
+			_root = "user://"
+		else:
+			_root = "%s/run-%d/" % [SCRATCH, OS.get_process_id()]
+			sweep_scratch(3600)
+	return _root
+
+static func char_dir() -> String:
+	return root() + "characters"
+
+static func world_dir() -> String:
+	return root() + "worlds"
+
+static func _rm_tree(path: String) -> void:
+	var da := DirAccess.open(path)
+	if da == null:
+		return
+	for d in da.get_directories():
+		_rm_tree(path.path_join(d))
+	for f in da.get_files():
+		da.remove(f)
+	DirAccess.remove_absolute(path)
+
+## Delete scratch runs older than max_age_s (0 = all, except the live one unless remove_own).
+static func sweep_scratch(max_age_s: int, remove_own := false) -> int:
+	var n := 0
+	var da := DirAccess.open(SCRATCH)
+	if da == null:
+		return 0
+	var now := int(Time.get_unix_time_from_system())
+	var own := "run-%d" % OS.get_process_id()
+	for d in da.get_directories():
+		if d == own and not remove_own:
+			continue
+		var p := SCRATCH.path_join(d)
+		var newest := 0
+		for sub in ["", "characters", "worlds"]:
+			var sd := DirAccess.open(p.path_join(sub))
+			if sd:
+				for f in sd.get_files():
+					newest = maxi(newest, FileAccess.get_modified_time(p.path_join(sub).path_join(f)))
+		if d == own or max_age_s <= 0 or now - newest > max_age_s:
+			_rm_tree(p)
+			n += 1
+	return n
 const WORLD_SAVE_VERSION := 2   # 2: 32 px tiles ("tile_px"), holes + lintels; v1 (16 px) migrates on load
 
 static func slug(s: String) -> String:
@@ -36,7 +86,7 @@ static func _read(path: String) -> Dictionary:
 	return v if typeof(v) == TYPE_DICTIONARY else {}
 
 static func character_path(id: String) -> String:
-	return "%s/%s.json" % [CHAR_DIR, id]
+	return "%s/%s.json" % [char_dir(), id]
 
 static func save_character(c: CharacterData) -> String:
 	c.updated_at = Time.get_datetime_string_from_system(true) + "Z"
@@ -46,14 +96,14 @@ static func save_character(c: CharacterData) -> String:
 	return path
 
 static func delete_character(id: String) -> void:
-	var da := DirAccess.open(CHAR_DIR)
+	var da := DirAccess.open(char_dir())
 	if da and da.file_exists(id + ".json"):
 		da.remove(id + ".json")
 	_update_index()
 
 static func list_characters() -> Array[CharacterData]:
 	var out: Array[CharacterData] = []
-	for p in list_saves(CHAR_DIR):
+	for p in list_saves(char_dir()):
 		if p.ends_with("index.json"):
 			continue
 		var c := load_character(p)
@@ -73,7 +123,7 @@ static func _update_index() -> void:
 	var entries: Array = []
 	for c in list_characters():
 		entries.append({"id": c.id, "name": c.char_name, "origin": c.origin, "difficulty": c.difficulty, "updated_at": c.updated_at, "portrait": ""})
-	_write(CHAR_DIR + "/index.json", {"save_version": 1, "entries": entries})
+	_write(char_dir() + "/index.json", {"save_version": 1, "entries": entries})
 
 static func load_character(path: String) -> CharacterData:
 	var d := _read(path)
@@ -128,7 +178,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 static func save_world(w: World, extra: Dictionary = {}) -> String:
 	w.clear_temp_tiles()
 	var st := w.gen.settings
-	var path := "%s/%s.json" % [WORLD_DIR, st.world_id if st.world_id != "" else slug(st.world_name)]
+	var path := "%s/%s.json" % [world_dir(), st.world_id if st.world_id != "" else slug(st.world_name)]
 	_write(path, world_to_dict(w, extra))
 	return path
 
@@ -239,7 +289,7 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 ## [{path, settings: Dictionary}] newest first.
 static func list_worlds() -> Array:
 	var out: Array = []
-	var paths := list_saves(WORLD_DIR)
+	var paths := list_saves(world_dir())
 	paths.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(a) > FileAccess.get_modified_time(b))
 	for p in paths:
 		var d := _read(p)

@@ -470,4 +470,5 @@ func _save() -> void:
 	HeroLayers.clear_cache()
 	Weather.clear_cache()
 	ListPanel.clear_cache()
+	Saves.sweep_scratch(3600, true)   # shots never leave saves behind
 	get_tree().quit(0 if err == OK else 1)

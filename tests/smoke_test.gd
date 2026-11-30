@@ -1596,6 +1596,10 @@ func _run() -> void:
 	HeroLayers.clear_cache()
 	Weather.clear_cache()
 	ListPanel.clear_cache()
+	check("test saves live in a per-run scratch folder, never user://characters or user://worlds", Saves.root().begins_with("user://scratch/run-") and Saves.world_dir().begins_with(Saves.root()))
+	var own_scratch := Saves.root()
+	Saves.sweep_scratch(3600, true)
+	check("test scratch saves deleted at the end of the run", not DirAccess.dir_exists_absolute(own_scratch))
 	print("SMOKE RESULT: %d passed, %d failed" % [passed, failed])
 	var f := FileAccess.open("user://smoke_result.txt", FileAccess.WRITE)
 	if f:
@@ -1678,6 +1682,9 @@ func _defend(p: Player, e: Enemy, attack: String, verb: String, lead: float) -> 
 
 ## Spellbook, comfort menu, trader housing, world travel (end to end).
 func _late_features(p: Player, w: World) -> void:
+	# --- web smoke hook (tools/web_smoke.js reads this as window.rivenSmoke on ?smoke=1) ---
+	var snap: Dictionary = WebSmoke.snapshot()
+	check("web smoke hook: snapshot reports in game, menu / book shut, and lists tappable buttons", bool(snap.ingame) and not bool(snap.menu_open) and not bool(snap.book_open) and snap.has("buttons") and snap.has("touch") and not WebSmoke.active, JSON.stringify(snap).left(200))
 	# --- spellbook: free deck editing, deck 1-100, hand 5 ---
 	var sb: SpellbookPanel = main.spellbook
 	var chx: CharacterData = p.character

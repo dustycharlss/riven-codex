@@ -24,6 +24,7 @@ Settings="*res://scripts/autoload/settings.gd"
 Session="*res://scripts/autoload/session.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
 TapToClick="*res://scripts/autoload/tap_to_click.gd"
+WebSmoke="*res://scripts/autoload/web_smoke.gd"
 
 [display]
 
