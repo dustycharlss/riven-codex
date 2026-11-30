@@ -9,4 +9,6 @@ OUT="$OUT
 $(timeout 120 godot --headless --path . --quit-after $((FRAMES + 600)) -- --quit-frames="$FRAMES" 2>&1)"
 echo "$OUT" | grep -E "SCRIPT ERROR|ERROR|WARNING|RivenCodex|at: " | head -40
 if echo "$OUT" | grep -qE "SCRIPT ERROR|^ERROR"; then echo "CHECK: FAIL"; exit 1; fi
+# Chaz's HUD coverage limit (desktop overview after the hint fade <= 22,141 px), back in since the 50d734e review.
+if ! tools/check_hud_cover.sh; then echo "CHECK: FAIL (hud cover)"; exit 1; fi
 echo "CHECK: PASS"

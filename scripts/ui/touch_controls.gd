@@ -29,6 +29,7 @@ const DEAD_ZONE := 0.18
 const STICK_R := 34.0          # knob clamp = full deflection (Squid)
 const STICK_REST := Vector2(84, 262)   # Squid: (84, 276); 14 px up so the 96 px base clears the deck / disc plate
 const JUMP_C := Vector2(600, 320)
+const DPAD_C := Vector2(76, 248)        # d-pad centre: its 128 px drawing ends at x 140 / y 312, clear of the first card and the deck plate
 const MENU_Y := 24.0
 const MENU_X := {"inspect_room": 472.0, "hand_craft": 520.0, "cycle_block": 568.0, "pause": 616.0}
 const STICK_ZONE := 0.40
@@ -47,11 +48,14 @@ const SPEC := {
 	"hand_craft": ["CRAFT", "small", "btn_craft"], "inspect_room": ["LOOK", "small", "btn_inspect"],
 	"move_left": ["", "dpad", ""], "move_right": ["", "dpad", ""], "move_up": ["", "dpad", ""], "move_down": ["", "dpad", ""],
 }
-## Arc angles (degrees round JUMP, 180 = left, 270 = up), mirrored left-handed. Solved so every hit area keeps 8 px
-## to its neighbours, the hand of cards, the menu row and the moved pack plate at both sizes.
-const INNER := {"light": 196.0, "cast": 222.0, "use": 248.0}
-const OUTER := {"heavy": 192.0, "dodge": 210.0, "parry": 228.0}
-const INNER_HALF := 13.0
+## Right-thumb cluster (Chaz review of 50d734e): tucked into the bottom-right corner, centres as offsets from JUMP_C,
+## mirrored left-handed. Solved (circle hit areas at both sizes, 1.0 and Large 1.15) so every button keeps 8 px to its
+## neighbours, the hand row and every card hit area, the menu row and the pack plate; nothing reaches left of x 445 or
+## above y 144 (the old arc put HVY over the hand and DODGE / PARRY into the play space).
+const CLUSTER := {
+	"light": Vector2(-74, -11), "cast": Vector2(-60, -78), "use": Vector2(8, -75),
+	"heavy": Vector2(-125, -56), "dodge": Vector2(-60, -146), "parry": Vector2(8, -143),
+}
 
 var root: Node2D
 var _buttons: Dictionary = {}    # key -> TouchScreenButton
@@ -151,17 +155,12 @@ static func layout_rects(vs: Vector2, scale: float, left: bool, dpad: bool) -> D
 	var bb := BTN_PX * scale
 	var jc := JUMP_C + (vs - Vector2(640, 360))
 	out["jump"] = Rect2(jc - Vector2(j, j) * 0.5, Vector2(j, j))
-	var r1 := maxf(j * 0.5 + GAP + bb * 0.5, (bb + GAP) / (2.0 * sin(deg_to_rad(INNER_HALF)))) + 1.0
-	var r2 := r1 + bb + GAP + 1.0
-	for ring: Array in [[INNER, r1], [OUTER, r2]]:
-		for k: String in ring[0]:
-			var a := deg_to_rad(float(ring[0][k]))
-			var cc := jc + Vector2(cos(a), sin(a)) * float(ring[1])
-			out[k] = Rect2(cc - Vector2(bb, bb) * 0.5, Vector2(bb, bb))
+	for k: String in CLUSTER:
+		out[k] = Rect2(jc + CLUSTER[k] - Vector2(bb, bb) * 0.5, Vector2(bb, bb))
 	for k: String in MENU_X:
 		out[k] = Rect2(Vector2(float(MENU_X[k]) + vs.x - 640.0, MENU_Y) - Vector2(SMALL_PX, SMALL_PX) * 0.5, Vector2(SMALL_PX, SMALL_PX))
 	if dpad:
-		var dc := STICK_REST + Vector2(0, vs.y - 360.0)
+		var dc := DPAD_C + Vector2(0, vs.y - 360.0)
 		var h := Vector2(DPAD_PX, DPAD_PX) * 0.5
 		out["move_up"] = Rect2(dc + Vector2(0, -DPAD_OFF) - h, h * 2.0)
 		out["move_down"] = Rect2(dc + Vector2(0, DPAD_OFF) - h, h * 2.0)
@@ -401,7 +400,7 @@ func _draw_pad() -> void:
 			for m in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 				sb.set_texture_margin(m, 32)
 			_dpad_sb[st] = sb
-		var c := _rest()
+		var c := Vector2(640.0 - DPAD_C.x, DPAD_C.y) if Settings.touch_left_handed else DPAD_C
 		if (_dpad_sb[st] as StyleBoxTexture).texture:
 			_pad_gfx.draw_style_box(_dpad_sb[st], Rect2(c - Vector2(DPAD_DRAW, DPAD_DRAW) * 0.5, Vector2(DPAD_DRAW, DPAD_DRAW)))
 		return

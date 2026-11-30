@@ -350,13 +350,15 @@ Art: Squid's leafy redraw (riven_tiles_32 row 35, ids 280-287) adds same-peering
   first row, and refresh keeps focus on the same row.
 
 ## Step 6: plate, twigs, touch, spell variety, enemy AI
-- **HUD plate** (`hud.gd plate_texture`): every painted pixel a uniform 82 % alpha (steady, no blur, same size). Coverage gate
-  `tools/check_hud_cover.sh` (hide-HUD frame diff, limit 22,141 px overview) - currently over (translucency cannot drop the
-  diff below the >6 threshold); not wired into check.sh.
+- **HUD plate** (`hud.gd plate_texture`): every painted pixel a uniform 82 % alpha (steady, no blur, same size). Keyboard hint
+  lines show for the first 20 s and on F1 / Pause > Help, then fade linearly over 1 s (`hud.hint_alpha`). Coverage gate
+  `tools/check_hud_cover.sh` (hide-HUD frame diff after the fade, limit 22,141 px overview) runs inside `tools/check.sh`.
 - **Twigs** (`World.twig_art`, tiles 288-295 `twig/`): art-only decor on AIR / TRUNK cells round v7 crowns (branch_l/r, tuft_top,
   sprig_hang); no collision, saves and raid paths untouched; Squid's `_peer` patch applied.
 - **Touch** (`scripts/ui/touch_controls.gd`): floating stick (left 40 %, dead zone 18 %, base clamped at/above its rest row) or
-  d-pad; right arc JUMP 64 / ATTACK / CAST / USE 52 + placeholder DODGE / PARRY / HVY; menu row 40 px; Squid's atlas at native
+  d-pad (`DPAD_C`); right-thumb `CLUSTER` tucked in the bottom-right corner (JUMP 64 / ATTACK / CAST / USE 52 + placeholder
+  DODGE / PARRY / HVY), 8 px clear of the hand row, every card hit area and the deck plate (moves right of the hand
+  left-handed); menu row 40 px; Squid's atlas at native
   size, 0.55 opacity, nearest; tap-to-select cards, tap tiles to mine / place, optional auto-aim. Settings > Comfort > Touch layout.
 - **Status** (`scripts/systems/status_set.gd`): haste / ward / empower / regen, slow / weaken / vulnerable / root / burn / poison;
   re-apply refreshes to the longer timer and stacks to the cap. Steady icon rows on the HUD and above foes.

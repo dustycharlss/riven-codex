@@ -3100,6 +3100,32 @@ func _render_pass(p: Player, w: World) -> void:
 	await _step5_hud(p)
 	_step6_plate(p)
 	await _step6_touch(p)
+	var hd: Control = main.hud
+	var keep_ht: float = hd.hint_t
+	var keep_touch_vis: bool = main.touch.visible
+	main.touch.visible = false
+	var fade_ok := true
+	var fade_rows: Array = []
+	for t: float in [0.0, 19.9, 20.0, 20.5, 21.0, 30.0]:
+		hd.hint_t = t
+		fade_rows.append("%.1f:%.2f" % [t, hd.hint_alpha()])
+	fade_ok = fade_ok and fade_rows == ["0.0:1.00", "19.9:1.00", "20.0:1.00", "20.5:0.50", "21.0:0.00", "30.0:0.00"]
+	hd.hint_t = 30.0
+	var rects_off: int = hd.footprint_rects(Vector2(640, 360)).size() if hd.has_method("footprint_rects") else -1
+	var f1 := InputEventKey.new()
+	f1.keycode = KEY_F1
+	f1.pressed = true
+	Input.parse_input_event(f1)
+	await frames(2)
+	fade_ok = fade_ok and hd.hint_t < 0.5 and hd.hint_alpha() == 1.0
+	var f1u := InputEventKey.new()
+	f1u.keycode = KEY_F1
+	Input.parse_input_event(f1u)
+	main.touch.visible = true
+	fade_ok = fade_ok and hd.hint_alpha() == 0.0   # never with touch up
+	main.touch.visible = keep_touch_vis
+	hd.hint_t = keep_ht
+	check("HUD: keyboard hint lines show for the first 20 s, fade steadily over 1 s (linear, no flashing), come back on F1, stay hidden with touch", fade_ok, str(fade_rows) + " off=%d" % rects_off)
 	var so: Vector2 = preload("res://scripts/ui/touch_controls.gd").stick_origin(Vector2(110, 334))
 	check("touch: the floating stick base never drops onto the card row / deck readout (origin y <= rest 262, on screen)", so.y <= 262.0 and so.y - 48.0 >= 0.0 and preload("res://scripts/ui/touch_controls.gd").stick_origin(Vector2(10, 200)).x >= 48.0, str(so))
 	await _step6_spells(p)
@@ -3745,6 +3771,8 @@ func _step5_hud(p: Player) -> void:
 	var keep_sel := p.selected_item
 	var keep_touch := Settings.show_touch_controls
 	var keep_hint: bool = hud.hint
+	var keep_hint_t: float = hud.hint_t
+	hud.hint_t = 0.0
 	var rows: Array = []
 	var ok := true
 	for case: Array in [[false, true, "dirt", 20], [true, true, "dirt", 20], [false, true, "backwall_wood", 3], [false, false, "ash_coin", 9999]]:
@@ -3760,6 +3788,7 @@ func _step5_hud(p: Player) -> void:
 		ok = ok and a_new <= a_old
 	Settings.show_touch_controls = keep_touch
 	hud.hint = keep_hint
+	hud.hint_t = keep_hint_t
 	p.inventory = keep_inv
 	p.selected_item = keep_sel
 	check("HUD step 5: Squid's inventory plate covers no more of the 640x360 play area than the old floating list (footprint, 4 states)", ok, ", ".join(rows))
@@ -4002,6 +4031,57 @@ func _step6_touch(p: Player) -> void:
 						if not gap_ok:
 							bad.append([keys[a], keys[b], sc, left, dp])
 	check("touch: JUMP 64 px, ATK / CAST / USE / DODGE / PARRY / HVY >= 48 px with 8 px gaps, MENU / PACK / CRAFT / LOOK 40 px (y 24 row); on screen, clear of the cards and the pack plate (moved under the row); sizes 100 / 115 %, both hands, stick / d-pad", bad.is_empty() and plate_moved, str(bad.slice(0, 6)))
+	# --- Chaz review of 50d734e: no button over the hand row or any card hit area (8 px clear, circle hit areas measured
+	# as circles), the right-thumb cluster tucked into its corner, the d-pad drawing clear of the first card
+	var ov: Array = []
+	var hand_row: Rect2 = chips[0]
+	for ch: Rect2 in chips:
+		hand_row = hand_row.merge(ch)
+	var live: Array = []
+	for i in (p.deck.hand.size() if p.deck else 0):
+		live.append(main.hud.chip_rect(i, vs))
+	var corner_ok := true
+	for sc: float in [1.0, 1.15]:
+		for left: bool in [false, true]:
+			for dp: bool in [false, true]:
+				var rs: Dictionary = TC.layout_rects(vs, sc, left, dp)
+				for k: String in rs:
+					var r: Rect2 = rs[k]
+					for area: Rect2 in [hand_row] + chips + live:
+						var d: float
+						if TC.is_round(k):
+							var c := r.get_center()
+							var q := Vector2(clampf(c.x, area.position.x, area.end.x), clampf(c.y, area.position.y, area.end.y))
+							d = c.distance_to(q) - r.size.x * 0.5
+						else:
+							d = maxf(maxf(area.position.x - r.end.x, r.position.x - area.end.x), maxf(area.position.y - r.end.y, r.position.y - area.end.y))
+						if d < 8.0 - 0.01:
+							ov.append([k, sc, left, dp, snappedf(d, 0.1)])
+					if TC.CLUSTER.has(k) or k == "jump":
+						corner_ok = corner_ok and r.position.y >= 144.0 - 0.01 and (r.end.x <= 195.01 if left else r.position.x >= 444.99)
+				var save_l := Settings.touch_left_handed
+				var save_s := Settings.show_touch_controls
+				var save_v: bool = main.touch.visible
+				Settings.touch_left_handed = left
+				Settings.show_touch_controls = true
+				main.touch.visible = true
+				var deck_plate: Rect2 = main.hud.deck_plate_rect(vs)
+				Settings.touch_left_handed = save_l
+				Settings.show_touch_controls = save_s
+				main.touch.visible = save_v
+				for k: String in rs:
+					var r2: Rect2 = rs[k]
+					if r2.intersects(deck_plate):
+						ov.append([k, "deck plate", sc, left, dp])
+				var stick_base := Rect2(Vector2(640.0 - TC.STICK_REST.x if left else TC.STICK_REST.x, TC.STICK_REST.y) - Vector2(48, 48), Vector2(96, 96))
+				if not dp and stick_base.intersects(deck_plate):
+					ov.append(["stick base", "deck plate", left])
+				if dp:
+					var dcx: float = 640.0 - TC.DPAD_C.x if left else TC.DPAD_C.x
+					var draw := Rect2(Vector2(dcx, TC.DPAD_C.y) - Vector2(TC.DPAD_DRAW, TC.DPAD_DRAW) * 0.5, Vector2(TC.DPAD_DRAW, TC.DPAD_DRAW))
+					if draw.grow(7.99).intersects(hand_row) or draw.intersects(deck_plate):
+						ov.append(["dpad drawing", left])
+	check("touch: no button over the hand row or any card hit area (>= 8 px clear, all sizes / hands / d-pad) or the deck / disc plate; right cluster tucked in its corner (x >= 445, y >= 144, mirrored left-handed)", ov.is_empty() and corner_ok and not live.is_empty(), str(ov.slice(0, 6)))
 	# --- dead zone 18 %
 	var R: float = TC.STICK_R
 	var dz_ok: bool = TC.stick_dirs(Vector2(R * 0.17, 0)) == [false, false, false, false] and TC.stick_dirs(Vector2(0, R * 0.17)) == [false, false, false, false] \

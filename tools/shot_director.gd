@@ -11,6 +11,8 @@ func _physics_process(_d: float) -> void:
 	frame += 1
 	if frame == 1 and _clean():
 		CreatureArt.log_em = true   # record the emissive pixels drawn, for <out>.em.png
+	if frame == 1 and "--after-fade" in OS.get_cmdline_user_args():
+		main.hud.hint_t = 999.0   # as after the first 20 s + 1 s fade: keyboard hint lines gone
 	if frame == 1 and "--bloom" in OS.get_cmdline_user_args():
 		Settings.bloom = 1.0   # show the emissive halos (off by default); applied to halos as they are made
 	var p: Player = main.player

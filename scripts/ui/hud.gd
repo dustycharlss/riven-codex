@@ -6,6 +6,24 @@ var player: Player
 var world: World
 var seed_text := ""
 var hint := true
+## Keyboard hint lines (Chaz review of 50d734e): shown for the first 20 s of a session and again on F1, then a steady
+## 1 s linear fade to hidden (no flashing); they stay in Pause > Help: controls.
+const HINT_SHOW := 20.0
+const HINT_FADE := 1.0
+var hint_t := 0.0
+
+func hint_alpha() -> float:
+	if not hint or touch_on():
+		return 0.0
+	return clampf((HINT_SHOW + HINT_FADE - hint_t) / HINT_FADE, 0.0, 1.0)
+
+func show_hints() -> void:
+	hint_t = 0.0
+	queue_redraw()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_F1:
+		show_hints()
 var _font: Font
 
 func _ready() -> void:
@@ -47,6 +65,10 @@ func selected_label() -> String:
 	return it
 
 func _process(d: float) -> void:
+	if hint_t < HINT_SHOW + HINT_FADE:
+		hint_t += d
+		if hint_t >= HINT_SHOW:
+			queue_redraw()   # the 1 s fade (and the final clear)
 	if saved_t > 0.0:
 		saved_t = maxf(saved_t - d, 0.0)
 		if saved_t == 0.0:
@@ -72,8 +94,8 @@ func _process(d: float) -> void:
 	queue_redraw()
 
 const OUTLINE_PX := 2   # outline_size: 1 px of dark edge each side
-func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE) -> void:
-	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, OUTLINE_PX, Color(0, 0, 0, 0.75))
+func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE, fade := 1.0) -> void:
+	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, OUTLINE_PX, Color(0, 0, 0, 0.75 * fade))
 	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 ## On a plate: no outline, the plate is the contrast (and one draw per line instead of two).
@@ -149,7 +171,7 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
 	var y0 := vs.y - 48.0
 	out.append(Rect2(x0, y0, 64.0 * n + 4 * (n - 1), 40))
-	out.append(Rect2(x0 - 58, y0 + 3, 50, 28))
+	out.append(deck_plate_rect(vs))
 	if legacy:
 		var lines: Array = inventory_lines()
 		if extra_line() != "":
@@ -161,10 +183,20 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 		out.append(ir)
 		if extra_line() != "":
 			out.append(line.call(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), extra_line(), true))
-	if hint and not touch_on():
+	if hint_alpha() > 0.0:
 		out.append(line.call(Vector2(8, 58), HINT_1, true))
 		out.append(line.call(Vector2(8, 68), HINT_2, true))
 	return out
+
+## Deck / discard readout plate: left of the hand; right of it when the left-handed touch cluster takes the bottom-left
+## corner (Chaz review of 50d734e: ATK sat over the counts).
+func deck_plate_rect(vs := Vector2(640, 360)) -> Rect2:
+	var n: int = player.deck.hand.size() if player and player.deck else 5
+	var x0 := vs.x * 0.5 - (64.0 * n + 4 * (n - 1)) * 0.5
+	var y0 := vs.y - 48.0
+	if touch_on() and Settings.touch_left_handed:
+		return Rect2(x0 + 68.0 * n + 4.0, y0 + 3, 50, 28)
+	return Rect2(x0 - 58, y0 + 3, 50, 28)
 
 ## Touch (step 6): the hand slot CAST plays (tap a chip), drawn as a steady brass frame; -1 = none.
 var touch_sel := 0
@@ -332,9 +364,10 @@ func _draw() -> void:
 				draw_rect(Rect2(r.position.x + 24 + (cw - 28) * cue_x - 1, r.end.y - 8, 3, 7), Color("#f2d27e"))
 	if Settings.show_touch_controls and touch_sel >= 0 and touch_sel < n:
 		draw_rect(chip_rect(touch_sel, vs).grow(1.0), Color("#c9a66b"), false, 2.0)   # CAST plays this one: steady brass
-	draw_style_box(_plate(), Rect2(x0 - 58, y0 + 3, 50, 28))   # Squid's HUD plate behind deck / disc
-	_plain(Vector2(x0 - 54, y0 + 14), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
-	_plain(Vector2(x0 - 54, y0 + 26), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
+	var dp := deck_plate_rect(vs)
+	draw_style_box(_plate(), dp)   # Squid's HUD plate behind deck / disc
+	_plain(dp.position + Vector2(4, 11), "deck %d" % d.draw_pile.size(), 8, Color(0.8, 0.8, 0.85))
+	_plain(dp.position + Vector2(4, 23), "disc %d" % d.discard.size(), 8, Color(0.8, 0.8, 0.85))
 	if d.reshuffle_timer > 0.0:
 		var p := 1.0 - d.reshuffle_timer / d.reshuffle_windup
 		draw_rect(Rect2(x0, y0 - 6, (cw * n + 4 * (n - 1)) * p, 2), Color("#8fd3ff"))
@@ -350,6 +383,7 @@ func _draw() -> void:
 		_text(Vector2(ir.position.x + INV_PAD + 1.0, ir.end.y + 9.0), xl, 8, Color("#ffe08a"))
 	if saved_t > 0.0:
 		_text(Vector2(vs.x - 44, vs.y - 8), "Saved", 8, Color(0.85, 0.85, 0.85, 0.8))
-	if hint and not touch_on():
-		_text(Vector2(8, 58), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8))
-		_text(Vector2(8, 68), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8))
+	var ha := hint_alpha()
+	if ha > 0.0:
+		_text(Vector2(8, 58), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
+		_text(Vector2(8, 68), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)

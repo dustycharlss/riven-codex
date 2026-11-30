@@ -145,7 +145,10 @@ func show_page(p: String) -> void:
 			_btn("travel", "Travel", func(): show_page("travel"))
 			_btn("craft", "Craft (C): torches, wood back walls", open_craft)
 			_btn("room", "Check room for a trader", check_room)
-			_btn("help", "Help: controls", func(): show_page("help"))
+			_btn("help", "Help: controls", func():
+				if main.get("hud") and main.hud.has_method("show_hints"):
+					main.hud.show_hints()   # the on-screen lines come back for 20 s too
+				show_page("help"))
 			_btn("save", "Save (F5)", func():
 				main.save_all()
 				_set_msg("Saved."))
