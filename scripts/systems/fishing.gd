@@ -34,6 +34,9 @@ static func is_bait(id: String) -> bool:
 static func rod_id() -> String:
 	return String(data().get("rod", "rillrod"))
 
+static func rare_bait_id() -> String:
+	return String(data().get("rare_bait", "lodegrub"))
+
 static func bait_id() -> String:
 	return String(data().get("bait", "glowgrub"))
 
@@ -268,10 +271,10 @@ static func in_reach(p, c: Vector2i) -> bool:
 	return (World.cell_center(c) - p.global_position).length() <= reach
 
 ## Seeded roll. Returns an item id, or "" for a miss.
-static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenerator, luck := 0.0) -> String:
+static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenerator, luck := 0.0, lode := false) -> String:
 	var table := String(table_of(w, c))
 	var t: Dictionary = data().get("tables", {}).get(table, {})
-	var odds: Dictionary = data().get("odds", {}).get("bait" if used_bait else "plain", {})
+	var odds: Dictionary = data().get("odds", {}).get("lode" if lode else ("bait" if used_bait else "plain"), {})
 	var u := rng.randf()
 	if u < float(odds.get("nothing", 0.08)):
 		return ""
@@ -312,11 +315,14 @@ static func try_start(p, aim: Vector2i) -> bool:
 		return true
 	p.fishing = true
 	p.fish_cell = c
-	p.fish_used_bait = int(p.inventory.get(bait_id(), 0)) > 0
+	# the rare quest bait (Lodegrub) goes on first, then the everyday Glowgrub
+	var bid := rare_bait_id() if int(p.inventory.get(rare_bait_id(), 0)) > 0 else bait_id()
+	p.set_meta("fish_lode", bid == rare_bait_id())
+	p.fish_used_bait = int(p.inventory.get(bid, 0)) > 0
 	if p.fish_used_bait:
-		p.inventory[bait_id()] = int(p.inventory[bait_id()]) - 1
-		if int(p.inventory[bait_id()]) <= 0:
-			p.inventory.erase(bait_id())
+		p.inventory[bid] = int(p.inventory[bid]) - 1
+		if int(p.inventory[bid]) <= 0:
+			p.inventory.erase(bid)
 		p.pack()
 	var rng := _rng(p, c)
 	var lo := float(data().get("wait_min", 2.4))
@@ -342,7 +348,7 @@ static func tick(p, delta: float) -> void:
 	var rng := _rng(p, p.fish_cell)
 	# consume the wait roll already used in try_start by reseeding the same and skipping one float
 	rng.randf()
-	var got := roll(p.world, p.fish_cell, bool(p.fish_used_bait), rng, p.g("fish_luck"))
+	var got := roll(p.world, p.fish_cell, bool(p.fish_used_bait), rng, p.g("fish_luck"), bool(p.get_meta("fish_lode", false)))
 	if got == "":
 		_end(p, "Nothing this time.", false)
 		return

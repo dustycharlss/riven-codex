@@ -519,6 +519,8 @@ func _die() -> void:
 	remove_from_group("enemies")
 	collision_layer = 0
 	_drop_page()
+	if world and not raider:
+		Quests.note_kill(world, kind)
 	if world:
 		for item in def.get("drops", {}).keys():
 			var r: Array = def.drops[item]

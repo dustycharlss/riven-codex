@@ -30,6 +30,7 @@ var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
 var chart_ui: ChartPanel
 var lodging_ui: LodgingPanel
+var quest_ui: QuestPanel
 var chest_ui: ChestPanel
 var env: WorldEnvironment
 var world_seed := 0
@@ -152,6 +153,9 @@ func _ready() -> void:
 	lodging_ui = LodgingPanel.new()
 	lodging_ui.main = self
 	ui.add_child(lodging_ui)
+	quest_ui = QuestPanel.new()
+	quest_ui.main = self
+	ui.add_child(quest_ui)
 	chest_ui = ChestPanel.new()
 	chest_ui.main = self
 	ui.add_child(chest_ui)

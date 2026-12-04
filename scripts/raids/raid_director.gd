@@ -1327,6 +1327,8 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 			if not pc.items.is_empty():
 				return "Empty the chest first"
 	var refund := pc.refund() if not LIGHT_ITEM.has(pc.kind) else {String(LIGHT_ITEM[pc.kind]): 1}
+	if BaseBuild.is_trophy(pc.kind):
+		refund = {pc.kind: 1}   # quest furniture has no recipe: it packs back whole
 	for k: String in refund.keys():
 		inv[k] = int(inv.get(k, 0)) + int(refund[k])
 	if pc == door or pc == chest:

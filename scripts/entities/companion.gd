@@ -28,4 +28,4 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	Companions.draw_pet(self, kind, facing)
+	Companions.draw_pet(self, kind, facing, String(owner_player.character.pet_cosmetic) if owner_player != null and is_instance_valid(owner_player) and owner_player.character else "")

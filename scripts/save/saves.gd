@@ -220,6 +220,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"spans": w.spans.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.spans[c])]),
 		"stairs": w.stairs.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, int(w.stairs[c])]),
 		"weather": w.weather_save,
+		"quests": w.quest_state,
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -349,6 +350,7 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 		if sr.size() >= 2:
 			w.stairs[Vector2i(int(sr[0]), int(sr[1]))] = int(sr[2]) if sr.size() >= 3 else 1
 	w.weather_save = (d.get("weather", {}) as Dictionary).duplicate(true)
+	w.quest_state = (d.get("quests", {}) as Dictionary).duplicate(true)
 	w.sky_weather = String((w.weather_save as Dictionary).get("sky_state", "clear")) if not w.weather_save.is_empty() else "clear"
 	w.waymarks = []
 	for mc: Array in d.get("waymarks", []):

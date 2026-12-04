@@ -870,6 +870,39 @@ func _physics_process(_d: float) -> void:
 					sc.scroll_vertical = int(get_meta("armor_idx", 0)) * 44
 			if frame == 60:
 				_save()
+		"quests", "quest_rewards":   # batch 6: the Quest Board; quest furniture + a cosmetic on the pet
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var w2: World = main.world
+				for g: String in ["salvewright", "versebroker", "wortstill"]:
+					if not w2.trader_homes.has(g):
+						w2.trader_homes[g] = [0, 0]
+				Quests.note_kill(w2, "cinderhide")
+				Quests.note_kill(w2, "cinderhide")
+				Quests.note_kill(w2, "cinderhide")
+				p.inventory.merge({"ashfin": 2, "rimefin": 2}, true)
+				var rd3: RaidDirector = main.raids
+				var bx := int(Vector2i(rd3.house.bench).x)
+				var fy := int(rd3.house.floor) - 1
+				p.global_position = World.cell_center(Vector2i(bx + 1, fy - 1))
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				if shot == "quest_rewards":
+					var xs := [bx + 2, bx + 3, bx + 4, bx + 5, bx + 6]
+					for i in BaseBuild.TROPHIES.size():
+						var t: String = BaseBuild.TROPHIES[i]
+						p.inventory[t] = 1
+						rd3.place_kit(t, Vector2i(int(xs[i]), fy), p.inventory)
+					p.inventory["mossel"] = 1
+					p.inventory["mossel_ribbon"] = 1
+					p.character.pet_cosmetic = "mossel_ribbon"
+					Companions._set_pet(p, "mossel")
+			if frame == 30 and shot == "quests":
+				main.quest_ui.open_board()
+			if frame == 60:
+				_save()
 		"rain", "snow", "storm":   # batch 6 sky weather: slow sparse fall, storm has no lightning
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

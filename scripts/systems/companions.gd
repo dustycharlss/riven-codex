@@ -10,6 +10,12 @@ const PETS := {
 	"rimefleck": {"name": "Rimefleck"},
 }
 
+## Quest-reward pet cosmetics (docs/design/QUESTS.md): use one to put it on (or take it off) its pet.
+const COSMETICS := {
+	"mossel_ribbon": {"name": "Mossel Ribbon", "pet": "mossel"},
+	"rimefleck_scarf": {"name": "Rimefleck Scarf", "pet": "rimefleck"},
+}
+
 const MOUNTS := {
 	"ridgeback": {"name": "Ridgeback"},
 	"softstrider": {"name": "Softstrider"},
@@ -21,14 +27,19 @@ static func is_pet(id: String) -> bool:
 static func is_mount(id: String) -> bool:
 	return MOUNTS.has(id)
 
+static func is_cosmetic(id: String) -> bool:
+	return COSMETICS.has(id)
+
 static func is_item(id: String) -> bool:
-	return is_pet(id) or is_mount(id)
+	return is_pet(id) or is_mount(id) or is_cosmetic(id)
 
 static func name_of(id: String) -> String:
 	if PETS.has(id):
 		return String(PETS[id]["name"])
 	if MOUNTS.has(id):
 		return String(MOUNTS[id]["name"])
+	if COSMETICS.has(id):
+		return String(COSMETICS[id]["name"])
 	return id
 
 static func cap_h_speed(p, speed: float) -> float:
@@ -44,6 +55,16 @@ static func try_use(p) -> bool:
 		return false
 	if int(p.inventory.get(id, 0)) <= 0:
 		return false
+	if is_cosmetic(id):
+		var on := String(p.character.pet_cosmetic) == id if p.character else false
+		if p.character:
+			p.character.pet_cosmetic = "" if on else id
+		p.feedback.emit(("%s off." if on else "%s on.") % name_of(id), Color("#c8b46a"), p.global_position + Vector2(0, -26))
+		if p.companion != null and is_instance_valid(p.companion):
+			p.companion.queue_redraw()
+		if Sfx.play("ui_click") < 0:
+			Sfx.play("pack_pickup")
+		return true
 	if is_pet(id):
 		if String(p.companion_id) == id:
 			_set_pet(p, "")
@@ -98,8 +119,17 @@ static func _remember(p) -> void:
 		p.character.companion_id = String(p.companion_id)
 		p.character.mounted_id = String(p.mounted_id)
 
-static func draw_pet(ci: CanvasItem, kind: String, facing: int) -> void:
+static func draw_pet(ci: CanvasItem, kind: String, facing: int, cosmetic := "") -> void:
 	var f := float(facing)
+	_draw_pet_body(ci, kind, f)
+	if cosmetic == "mossel_ribbon" and kind == "mossel":
+		ci.draw_rect(Rect2(Vector2(-6.0, -5.0), Vector2(12, 2)), Color8(168, 70, 64, 255))
+		ci.draw_rect(Rect2(Vector2(-4.0 * f - 2.0, -8.0), Vector2(4, 3)), Color8(190, 92, 80, 255))
+	elif cosmetic == "rimefleck_scarf" and kind == "rimefleck":
+		ci.draw_rect(Rect2(Vector2(-5.0, -2.0), Vector2(10, 2)), Color8(196, 160, 72, 255))
+		ci.draw_rect(Rect2(Vector2(-5.0 * f - 1.0, 0.0), Vector2(2, 4)), Color8(196, 160, 72, 255))
+
+static func _draw_pet_body(ci: CanvasItem, kind: String, f: float) -> void:
 	if kind == "rimefleck":
 		ci.draw_rect(Rect2(Vector2(-5.0, -9.0), Vector2(10, 12)), Color8(110, 142, 168, 230))
 		ci.draw_rect(Rect2(Vector2(-3.0, -6.0), Vector2(6, 7)), Color8(150, 176, 196, 255))

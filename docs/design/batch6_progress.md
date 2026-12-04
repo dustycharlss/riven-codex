@@ -46,3 +46,10 @@ Committing and publishing next.
 ## Feature 2 live
 - LIVE OK b4efa37 (4:23 PM CST); APK 74,182,862 bytes uploaded 4:24 PM CST.
 
+
+## Feature 3: Townsfolk quests (stress 29.8%, walk 26.9%; tests 765 twice; HUD 21,884; highlights OK)
+- Quests class, data/quests.json, QuestPanel (Pause → Quest Board), kill and mine hooks, daily catch, 5 quest furniture pieces, 2 pet cosmetics, Lodegrub rare bait.
+- Tests 765/765.
+- Shots:
+  - docs/shots/render/batch6/quests.png (109,230 bytes)
+  - docs/shots/render/batch6/quest_rewards.png (67,718 bytes, quantized)

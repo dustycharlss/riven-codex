@@ -70,6 +70,7 @@ func setup_with(st: WorldSettings) -> void:
 	beacon_cells = []
 	sky_weather = "clear"
 	weather_save = {}
+	quest_state = {}
 	if has_meta("build_map"):
 		var bm: Variant = get_meta("build_map")
 		if bm is TileMapLayer and is_instance_valid(bm):
@@ -271,6 +272,7 @@ var spans: Dictionary = {}    # Spanboard cells (BaseBuild; empty on old saves)
 var stairs: Dictionary = {}   # Rise Step cells -> facing (BaseBuild; empty on old saves)
 var beacon_cells: Array = []  # Haven Beacon feet (Cinderblight ward)
 var sky_weather := "clear"   # rain / storm / clear (snow is rain in frost; Weather writes this)
+var quest_state: Dictionary = {}  # Quests (townsfolk + daily catch); empty on old saves
 var weather_save: Dictionary = {}  # sky + Relentless overlay; empty on old saves
 const BACK_WALL_ITEMS := {"backwall_wood": "wood", "backwall_stone": "stone"}
 const BACK_MODULATE := Color(1, 1, 1)   # Squid painted back walls darker + lower contrast already (lights need to read on them)

@@ -1,0 +1,34 @@
+{
+ "_doc": "Townsfolk quests (docs/design/QUESTS.md). Each giver cycles its list in order; every quest repeats. kind: bring (hand over items), mine (break natural ore after taking it), beat (defeat foes after taking it), build (list one more valid room). Rewards: ash_coin plus an optional item.",
+ "givers": {
+  "peddler": [
+   {"kind": "beat", "target": "cinderhide", "n": 3, "coin": 20, "say": "Three Cinderhides keep circling my cart."},
+   {"kind": "bring", "target": "sootscale", "n": 2, "coin": 20, "item": "pack_lantern", "say": "Sootscale sells well up the road."},
+   {"kind": "mine", "target": "ember_ore", "n": 6, "coin": 15, "say": "Ember ore, six lumps, fresh from the rock."}
+  ],
+  "salvewright": [
+   {"kind": "bring", "target": "ashfin", "n": 3, "coin": 15, "say": "Ashfin oil thins a salve nicely."},
+   {"kind": "beat", "target": "pitchurn", "n": 2, "coin": 20, "item": "salve_shelf", "say": "Pitchurns spoil my herb beds."},
+   {"kind": "mine", "target": "ember_ore", "n": 4, "coin": 18, "item": "lodegrub", "item_n": 2, "say": "Warm ore keeps the jars from cracking."}
+  ],
+  "versebroker": [
+   {"kind": "build", "target": "room", "n": 1, "coin": 25, "item": "verse_lectern", "say": "A town needs one more lit room. Build it."},
+   {"kind": "beat", "target": "glasschoir", "n": 1, "coin": 25, "say": "A Glasschoir hums off key. End the song."},
+   {"kind": "bring", "target": "canopy_minnow", "n": 2, "coin": 18, "item": "mossel_ribbon", "say": "Canopy minnows, for a still-life verse."}
+  ],
+  "wortstill": [
+   {"kind": "bring", "target": "rimefin", "n": 2, "coin": 18, "item": "rimefleck_scarf", "say": "Rimefin chills the still's coil."},
+   {"kind": "mine", "target": "ember_ore", "n": 5, "coin": 15, "item": "wort_still", "say": "Five ember ore to fire the copper."},
+   {"kind": "beat", "target": "cinderhide", "n": 2, "coin": 18, "say": "Cinderhides keep tipping my barrels."}
+  ],
+  "latchwright": [
+   {"kind": "mine", "target": "ember_ore", "n": 6, "coin": 18, "say": "Six ember ore for springs and pins."},
+   {"kind": "build", "target": "room", "n": 1, "coin": 25, "item": "latch_clock", "say": "Build a room I can fit a lock to."},
+   {"kind": "beat", "target": "keywarden", "n": 1, "coin": 30, "item": "lodegrub", "item_n": 3, "say": "A Keywarden copies my keys. Stop it."}
+  ]
+ },
+ "daily": {
+  "fish": ["ashfin", "canopy_minnow", "rimefin", "gloamscale", "ice_gill", "sootscale", "pale_blind"],
+  "n": 1, "coin": 12, "item": "lodegrub", "item_n": 1
+ }
+}

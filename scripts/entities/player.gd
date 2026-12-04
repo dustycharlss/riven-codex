@@ -449,6 +449,8 @@ func finish_mine(target: Vector2i) -> void:
 	var was_ice := world.get_tile(target) == WorldGen.ICE
 	var natural := not world.built.has(target) and not world.temp_tiles.has(target)
 	var item := world.break_tile(target)
+	if natural and item != "":
+		Quests.note_mined(world, item)
 	# Keeper's Satchel: 15 % chance of one bonus drop from a harvested (natural) tile or tree cell, seeded per world
 	if natural and item != "" and Gear.bonus_drop(harvest_rng, g("bonus_drop")):
 		world.spawn_drop(item, World.cell_center(target), 1)

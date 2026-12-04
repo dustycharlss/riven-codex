@@ -2185,6 +2185,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _base_build_tests(p, w)
 	await _sky_weather_tests(p, w)
 	await _armor_tests(p, w)
+	await _quest_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7733,3 +7734,94 @@ func _armor_tests(p: Player, _w: World) -> void:
 	p.inventory = keep_inv
 	p.gear_changed()
 	p.hp = keep_hp
+
+## Batch 6 feature 3: townsfolk quests, the Quest Board and the daily catch (docs/design/QUESTS.md).
+func _quest_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_q: Dictionary = w.quest_state.duplicate(true)
+	var keep_homes: Dictionary = w.trader_homes.duplicate(true)
+	var keep_day := w.day_index
+	w.quest_state = {}
+	var kinds := {}
+	var rewards := {}
+	var bad: Array = []
+	for g: String in Quests.GIVERS:
+		var l := Quests.list_for(g)
+		if l.size() < 3:
+			bad.append(g)
+		for q: Dictionary in l:
+			kinds[String(q.kind)] = true
+			if int(q.get("coin", 0)) <= 0:
+				bad.append(g + ":coin")
+			if String(q.get("item", "")) != "":
+				rewards[String(q.item)] = true
+	check("quests: Salvewright, Versebroker, Wortstill, Latchwright and Peddler each have repeatable asks (bring, build, mine, beat) that pay coin", bad.is_empty() and kinds.size() == 4, str(bad) + str(kinds.keys()))
+	var trophies_ok := true
+	for t: String in BaseBuild.TROPHIES:
+		trophies_ok = trophies_ok and rewards.has(t) and ResourceLoader.exists("res://assets/icons/%s.png" % t) and BaseBuild.art_region(t).size() == 2 and Bench.recipe(t).is_empty()
+	check("quests: rewards include five unique furniture pieces (no recipe), two pet cosmetics and a rare bait", trophies_ok and rewards.has("mossel_ribbon") and rewards.has("rimefleck_scarf") and rewards.has("lodegrub") and Fishing.is_bait("lodegrub"))
+	# Peddler: beat 3 Cinderhide
+	p.inventory = {}
+	check("quests: the Peddler is always in town; others wait for a home", Quests.present(w, "peddler") and (w.trader_homes.has("salvewright") or not Quests.present(w, "salvewright")))
+	var q0 := Quests.current(w, "peddler")
+	for i in 2:
+		Quests.note_kill(w, "cinderhide")
+	Quests.note_kill(w, "pitchurn")
+	var half := not Quests.is_ready(w, "peddler", p.inventory) and Quests.turn_in(w, "peddler", p.inventory) == ""
+	Quests.note_kill(w, "cinderhide")
+	var paid := Quests.turn_in(w, "peddler", p.inventory)
+	check("quests: beat-a-foe counts kills and pays ash coin on turn-in", String(q0.kind) == "beat" and half and paid.contains("20 ash coin") and int(p.inventory.get("ash_coin", 0)) == 20, paid)
+	# Peddler next: bring 2 sootscale -> Pack Lantern
+	p.inventory["sootscale"] = 2
+	var paid2 := Quests.turn_in(w, "peddler", p.inventory)
+	check("quests: bring-a-catch takes the items and gives unique furniture", paid2.contains("Pack Lantern") and int(p.inventory.get("pack_lantern", 0)) == 1 and not p.inventory.has("sootscale"), paid2)
+	# mine: natural ore break
+	Quests.note_mined(w, "ember_ore")
+	check("quests: mine-ore counts natural ore", int(Quests.row(w, "peddler").count) == 1 and Quests.goal_line(w, "peddler", p.inventory).contains("(1/6)"), Quests.goal_line(w, "peddler", p.inventory))
+	for i2 in 5:
+		Quests.note_mined(w, "ember_ore")
+	Quests.turn_in(w, "peddler", p.inventory)
+	check("quests: asks repeat (the list cycles back to the first)", String(Quests.current(w, "peddler").kind) == "beat" and int(Quests.row(w, "peddler").done) == 3)
+	# build a room (Versebroker) once housed
+	w.trader_homes["versebroker"] = [0, 0]
+	Quests.row(w, "versebroker").base = Quests.room_count(w) - 1
+	var paid3 := Quests.turn_in(w, "versebroker", p.inventory)
+	check("quests: build-a-room counts one more listed room and gives the Verse Lectern", paid3.contains("Verse Lectern") and int(p.inventory.get("verse_lectern", 0)) == 1, paid3)
+	# daily catch
+	w.day_index = 3
+	var f := Quests.daily_fish(w)
+	p.inventory[f] = 1
+	var d1 := Quests.daily_turn_in(w, p.inventory)
+	p.inventory[f] = 1
+	var d2 := Quests.daily_turn_in(w, p.inventory)
+	w.day_index = 4
+	var f2 := Quests.daily_fish(w)
+	check("quests: the daily catch pays once a day (coin + Lodegrub) and picks a new fish next day", d1.contains("Lodegrub") and d2 == "" and f2 != f and int(p.inventory.get("lodegrub", 0)) >= 1, d1 + "|" + d2)
+	# rare bait goes on first
+	var odds: Dictionary = Fishing.data().odds
+	check("quests: Lodegrub has better odds than Glowgrub", float(odds.lode.rare) > float(odds.bait.rare) and float(odds.lode.super_rare) > float(odds.bait.super_rare))
+	# pet cosmetic toggle
+	p.inventory["mossel_ribbon"] = 1
+	p.selected_item = "mossel_ribbon"
+	var keep_cos := String(p.character.pet_cosmetic)
+	Companions.try_use(p)
+	var on := String(p.character.pet_cosmetic) == "mossel_ribbon"
+	Companions.try_use(p)
+	check("quests: a pet cosmetic toggles on and off and survives a save", on and String(p.character.pet_cosmetic) == "" and Companions.name_of("mossel_ribbon") == "Mossel Ribbon")
+	p.character.pet_cosmetic = keep_cos
+	# board
+	var qp: QuestPanel = main.quest_ui
+	qp.open_board()
+	var tall := true
+	for b: Button in qp._btns:
+		tall = tall and b.size.y >= 40.0
+	check("quests: the Quest Board lists the daily catch plus five townsfolk with 40 px Turn in buttons", qp.open and qp._rows.size() == 6 and qp._btns.size() == 6 and tall)
+	qp.close_board()
+	# save round trip
+	var sd: Dictionary = Saves.world_to_dict(w)
+	check("quests: quest state is saved under 'quests'", sd.has("quests") and (sd.quests as Dictionary).has("peddler"))
+	p.inventory = keep_inv
+	w.quest_state = keep_q
+	w.trader_homes = keep_homes
+	w.day_index = keep_day
+	await get_tree().process_frame

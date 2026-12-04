@@ -11,9 +11,17 @@ const NAMES := {
 	"rise_step": "Rise Step",
 	"trace_frame": "Trace Frame",
 	"haven_beacon": "Haven Beacon",
+	"salve_shelf": "Salve Shelf",
+	"verse_lectern": "Verse Lectern",
+	"wort_still": "Wort Still",
+	"latch_clock": "Latch Clock",
+	"pack_lantern": "Pack Lantern",
 }
+## Quest-reward furniture (docs/design/QUESTS.md): no recipe; only the townsfolk give these. Packs back to itself.
+const TROPHY_SHEET := "res://assets/house/quest_32.png"
+const TROPHIES := ["salve_shelf", "verse_lectern", "wort_still", "latch_clock", "pack_lantern"]
 const FIXTURES := ["spanboard", "rise_step"]
-const DEVICE_IDS := ["haven_beacon"]
+const DEVICE_IDS := ["haven_beacon", "salve_shelf", "verse_lectern", "wort_still", "latch_clock", "pack_lantern"]
 const TOOL_IDS := ["trace_frame"]
 
 static func is_fixture(id: String) -> bool:
@@ -35,9 +43,15 @@ static func name_of(id: String) -> String:
 	return String(NAMES.get(id, id))
 
 static func size_for(id: String) -> Vector2i:
-	return Vector2i(1, 2) if id == "haven_beacon" else Vector2i(1, 1)
+	return Vector2i(1, 2) if id == "haven_beacon" or id in TROPHIES else Vector2i(1, 1)
+
+static func is_trophy(id: String) -> bool:
+	return id in TROPHIES
 
 static func art_region(id: String, facing := 1) -> Array:
+	if id in TROPHIES:
+		var tt: Texture2D = RaidPiece.strip(TROPHY_SHEET)
+		return [] if tt == null else [tt, Rect2(TROPHIES.find(id) * World.TILE, 0, World.TILE, World.TILE * 2)]
 	var t: Texture2D = RaidPiece.strip(SHEET)
 	if t == null:
 		return []
@@ -199,7 +213,7 @@ static func try_use(p, c: Vector2i) -> String:
 		if rd == null:
 			return "Nothing to place"
 		var why := rd.place_kit(id, c, p.inventory)
-		if why == "" and p.has_method("pack"):
+		if why == "" and id == "haven_beacon" and p.has_method("pack"):
 			p.spawn_point = _beacon_spawn(rd, c)
 		return why
 	if is_fixture(id):

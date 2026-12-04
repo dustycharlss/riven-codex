@@ -208,6 +208,16 @@
         "#2a323c"
       ],
       "stat": "A still-water catch only during a storm"
+    },
+    "lodegrub": {
+      "name": "Lodegrub",
+      "kind": "bait",
+      "station": "quest",
+      "stat": "Rare bait: rare and deep finds are much more likely (quest reward)",
+      "icon": [
+        "#c89a4a",
+        "#5a3a1e"
+      ]
     }
   },
   "tables": {
@@ -248,6 +258,13 @@
       "rare": 0.08,
       "uncommon": 0.32,
       "super_rare": 0.005
+    },
+    "lode": {
+      "nothing": 0.02,
+      "rare": 0.16,
+      "uncommon": 0.36,
+      "super_rare": 0.012
     }
-  }
+  },
+  "rare_bait": "lodegrub"
 }
