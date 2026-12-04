@@ -21,3 +21,9 @@ Rain, snow (rain in frost columns), storms; forecast on the biome line ("Rain", 
 - Official stress with an active storm 28.0% (mobile 17.26 / low 13.48; housed 5, blight 34, enemies 11, Wake + both buffs) — under the ~30% trim line, no trim
 
 Committing and publishing next.
+
+## 3:54 PM CST — Feature 1 live
+
+LIVE OK `0ab54ea` at 3:54 PM CST. APK 74,163,262 bytes uploaded 3:54 PM CST to `v0.2.0-beta-android`.
+
+Starting Feature 2 (Armor sets).
