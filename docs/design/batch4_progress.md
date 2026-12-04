@@ -7,7 +7,7 @@ Update this file after every sub-step.
 ## Status
 
 - Stress perf scenario: live (1c48008) with APK
-- Feature 1 Fishing: shipping
+- Feature 1 Fishing: live (87c00a8) with APK
 - Feature 2 Grappling hook and wings: not started
 - Feature 3 Boss summons and a second boss: not started
 - Features 4–6: deferred until the next resume
