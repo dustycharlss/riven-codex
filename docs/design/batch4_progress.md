@@ -9,7 +9,7 @@ Update this file after every sub-step.
 - Stress perf scenario: live (1c48008) with APK
 - Feature 1 Fishing: live (87c00a8) with APK
 - Feature 2 Grappling hook and wings: live (c748ebf) with APK
-- Feature 3 Boss summons and a second boss: gates green, shipping (ship32)
+- Feature 3 Boss summons and a second boss: live (c55765f) with APK
 - Features 4–6: deferred until the next resume
 
 ## Log
@@ -58,3 +58,4 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
   - walk: 23.5% (mobile 10.20 / low 8.26 ms)
   - stress: 17.1% (mobile 11.70 / low 9.99 ms), housed 5, blight 34, wake + both buffs on
   Tests 636 green twice. check.sh PASS (HUD cover 18,520). Highlights OK. Next: commit, push, ship32.
+- 11:24 CST: ship32 LIVE OK c55765f. APK uploaded to v0.2.0-beta-android. Features 1–3 are live. Features 4–6 (minimap, hammer, pets/mounts) wait for the next resume.
