@@ -1,5 +1,5 @@
 {
-  "_doc": "Wearables + trinkets (Chaz milestone 2026-11-30). slot: head | body | feet | trinket. station: hand | bench | anvil (tier 2, the Tinker's Anvil). trader: the recipe is sold by the Peddler (2 seeded each dawn) and must be learned first. requires: an item you must own (kept, not used up). fx: effect keys read by Player / Deck / HUD (Gear.fx). overlay: Squid's wearables layers [layer, variant] (assets/player/layers; boots / cape replace the creator piece, pack after top, headwear after hair). palette: Squid's 4x1 item swatch (assets/player/palettes/gear). icon: fallback colours [fill, rim] where no 32 px icon exists.",
+  "_doc": "Wearables + trinkets (Chaz milestone 2026-11-30). slot: head | body | feet | trinket. station: hand | bench | anvil (tier 2, the Tinker's Anvil). trader: the recipe is sold by the Peddler (2 seeded each dawn) and must be learned first. requires: an item you must own (kept, not used up). fx: effect keys read by Player / Deck / HUD (Gear.fx). overlay: Squid's wearables layers [layer, variant] (assets/player/layers; boots / cape replace the creator piece, pack after top, headwear after hair). palette: Squid's 4x1 item swatch (assets/player/palettes/gear). icon: fallback colours [fill, rim] where no 32 px icon exists. Armor sets (batch 6): items with \"set\" (helm / body / legs; legs wear in the feet slot) give flat \"armor\" per hit; wearing all three adds the set's bonus fx (\"sets\").",
   "trinket_slots": 2,
   "trinket_slots_after_boss": 3,
   "recipe_price": {
@@ -418,6 +418,297 @@
         "#a8c4d0",
         "#2a3844"
       ]
+    },
+    "ashiron_helm": {
+      "name": "Ashiron Helm",
+      "slot": "head",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "cutstone": 6,
+        "wood": 2
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#8a8478",
+        "#3a3630"
+      ],
+      "set": "ashiron"
+    },
+    "ashiron_body": {
+      "name": "Ashiron Hauberk",
+      "slot": "body",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "cutstone": 10,
+        "wood": 4
+      },
+      "fx": {
+        "armor": 2
+      },
+      "stat": "+2 armor",
+      "icon": [
+        "#8a8478",
+        "#3a3630"
+      ],
+      "set": "ashiron"
+    },
+    "ashiron_legs": {
+      "name": "Ashiron Greaves",
+      "slot": "feet",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "cutstone": 8,
+        "wood": 2
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#8a8478",
+        "#3a3630"
+      ],
+      "set": "ashiron"
+    },
+    "emberlock_helm": {
+      "name": "Emberlock Helm",
+      "slot": "head",
+      "tier": 2,
+      "station": "kiln",
+      "craft": {
+        "ember_bar": 3,
+        "cutstone": 2
+      },
+      "fx": {
+        "armor": 2
+      },
+      "stat": "+2 armor",
+      "icon": [
+        "#b0583a",
+        "#3a1e16"
+      ],
+      "set": "emberlock"
+    },
+    "emberlock_body": {
+      "name": "Emberlock Hauberk",
+      "slot": "body",
+      "tier": 2,
+      "station": "kiln",
+      "craft": {
+        "ember_bar": 5,
+        "cutstone": 4
+      },
+      "fx": {
+        "armor": 3
+      },
+      "stat": "+3 armor",
+      "icon": [
+        "#b0583a",
+        "#3a1e16"
+      ],
+      "set": "emberlock"
+    },
+    "emberlock_legs": {
+      "name": "Emberlock Greaves",
+      "slot": "feet",
+      "tier": 2,
+      "station": "kiln",
+      "craft": {
+        "ember_bar": 4,
+        "cutstone": 3
+      },
+      "fx": {
+        "armor": 2
+      },
+      "stat": "+2 armor",
+      "icon": [
+        "#b0583a",
+        "#3a1e16"
+      ],
+      "set": "emberlock"
+    },
+    "cantor_helm": {
+      "name": "Cantor Crown",
+      "slot": "head",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "ember_bar": 4,
+        "ember_resin": 2,
+        "ash_coin": 20
+      },
+      "fx": {
+        "armor": 2
+      },
+      "stat": "+2 armor",
+      "icon": [
+        "#c29a4a",
+        "#3a2a14"
+      ],
+      "set": "cantor",
+      "requires": "cantor_pick"
+    },
+    "cantor_body": {
+      "name": "Cantor Mantle",
+      "slot": "body",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "ember_bar": 6,
+        "ember_resin": 3,
+        "ash_coin": 30
+      },
+      "fx": {
+        "armor": 4
+      },
+      "stat": "+4 armor",
+      "icon": [
+        "#c29a4a",
+        "#3a2a14"
+      ],
+      "set": "cantor",
+      "requires": "cantor_pick"
+    },
+    "cantor_legs": {
+      "name": "Cantor Greaves",
+      "slot": "feet",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "ember_bar": 5,
+        "ember_resin": 2,
+        "ash_coin": 25
+      },
+      "fx": {
+        "armor": 3
+      },
+      "stat": "+3 armor",
+      "icon": [
+        "#c29a4a",
+        "#3a2a14"
+      ],
+      "set": "cantor",
+      "requires": "cantor_pick"
+    },
+    "stillplate_helm": {
+      "name": "Stillplate Visor",
+      "slot": "head",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "stillplate": 2,
+        "rime_shard": 3
+      },
+      "fx": {
+        "armor": 3
+      },
+      "stat": "+3 armor",
+      "icon": [
+        "#a8b8c4",
+        "#34404a"
+      ],
+      "set": "stillplate"
+    },
+    "stillplate_body": {
+      "name": "Stillplate Cuirass",
+      "slot": "body",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "stillplate": 4,
+        "rime_shard": 4
+      },
+      "fx": {
+        "armor": 4
+      },
+      "stat": "+4 armor",
+      "icon": [
+        "#a8b8c4",
+        "#34404a"
+      ],
+      "set": "stillplate"
+    },
+    "stillplate_legs": {
+      "name": "Stillplate Greaves",
+      "slot": "feet",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "stillplate": 3,
+        "rime_shard": 3
+      },
+      "fx": {
+        "armor": 3
+      },
+      "stat": "+3 armor",
+      "icon": [
+        "#a8b8c4",
+        "#34404a"
+      ],
+      "set": "stillplate"
+    },
+    "rillwader_helm": {
+      "name": "Rillwader Hood",
+      "slot": "head",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "ashfin": 3,
+        "wood": 2
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#6a8a7a",
+        "#24342c"
+      ],
+      "set": "rillwader"
+    },
+    "rillwader_body": {
+      "name": "Rillwader Smock",
+      "slot": "body",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "ashfin": 5,
+        "wood": 4
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#6a8a7a",
+        "#24342c"
+      ],
+      "set": "rillwader"
+    },
+    "rillwader_legs": {
+      "name": "Rillwader Waders",
+      "slot": "feet",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "ashfin": 4,
+        "wood": 3
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#6a8a7a",
+        "#24342c"
+      ],
+      "set": "rillwader"
     }
   },
   "materials": {
@@ -444,6 +735,75 @@
         "#c8d8e4",
         "#3a4650"
       ]
+    }
+  },
+  "sets": {
+    "ashiron": {
+      "name": "Ashiron",
+      "pieces": [
+        "ashiron_helm",
+        "ashiron_body",
+        "ashiron_legs"
+      ],
+      "bonus": "Bulwark",
+      "fx": {
+        "armor": 2,
+        "mine_speed": 0.15
+      },
+      "stat": "+2 armor · +15% mining speed"
+    },
+    "emberlock": {
+      "name": "Emberlock",
+      "pieces": [
+        "emberlock_helm",
+        "emberlock_body",
+        "emberlock_legs"
+      ],
+      "bonus": "Kindled",
+      "fx": {
+        "thorns": 4.0
+      },
+      "stat": "attackers that hit you take 4 damage"
+    },
+    "cantor": {
+      "name": "Cantor",
+      "pieces": [
+        "cantor_helm",
+        "cantor_body",
+        "cantor_legs"
+      ],
+      "bonus": "Choirward",
+      "fx": {
+        "charge_gain": 0.2
+      },
+      "stat": "+20% Charge gain"
+    },
+    "stillplate": {
+      "name": "Stillplate",
+      "pieces": [
+        "stillplate_helm",
+        "stillplate_body",
+        "stillplate_legs"
+      ],
+      "bonus": "Rimeward",
+      "fx": {
+        "ice_grip": true,
+        "safe_fall_tiles": 30.0
+      },
+      "stat": "no slipping on ice · no fall damage up to 30 tiles"
+    },
+    "rillwader": {
+      "name": "Rillwader",
+      "pieces": [
+        "rillwader_helm",
+        "rillwader_body",
+        "rillwader_legs"
+      ],
+      "bonus": "Still Line",
+      "fx": {
+        "fish_luck": 0.08
+      },
+      "stat": "better odds of uncommon and rare catches"
     }
   }
 }

@@ -268,7 +268,7 @@ static func in_reach(p, c: Vector2i) -> bool:
 	return (World.cell_center(c) - p.global_position).length() <= reach
 
 ## Seeded roll. Returns an item id, or "" for a miss.
-static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenerator) -> String:
+static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenerator, luck := 0.0) -> String:
 	var table := String(table_of(w, c))
 	var t: Dictionary = data().get("tables", {}).get(table, {})
 	var odds: Dictionary = data().get("odds", {}).get("bait" if used_bait else "plain", {})
@@ -289,13 +289,13 @@ static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenera
 		var sid := String(t.get("super_rare", ""))
 		return sid if sid != "" else String(t.get("common", ""))
 	u -= sr
-	if u < float(odds.get("rare", 0.01)):
+	if u < float(odds.get("rare", 0.01)) + luck * 0.25:
 		var rares: Array = data().get("rares", [])
 		if rares.is_empty():
 			return String(t.get("common", ""))
 		return String(rares[rng.randi_range(0, rares.size() - 1)])
-	u -= float(odds.get("rare", 0.01))
-	if u < float(odds.get("uncommon", 0.25)):
+	u -= float(odds.get("rare", 0.01)) + luck * 0.25
+	if u < float(odds.get("uncommon", 0.25)) + luck:
 		return String(t.get("uncommon", t.get("common", "")))
 	return String(t.get("common", ""))
 
@@ -342,7 +342,7 @@ static func tick(p, delta: float) -> void:
 	var rng := _rng(p, p.fish_cell)
 	# consume the wait roll already used in try_start by reseeding the same and skipping one float
 	rng.randf()
-	var got := roll(p.world, p.fish_cell, bool(p.fish_used_bait), rng)
+	var got := roll(p.world, p.fish_cell, bool(p.fish_used_bait), rng, p.g("fish_luck"))
 	if got == "":
 		_end(p, "Nothing this time.", false)
 		return

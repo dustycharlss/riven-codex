@@ -764,6 +764,8 @@ func take_damage(amount: float, knock: Vector2) -> void:
 	amount = soaked
 	if status.has("shell"):
 		amount = amount * StatusSet.SHELL_MULT
+	if g("armor") > 0.0:
+		amount = maxf(1.0, amount - g("armor"))   # armor sets: flat soak per hit, never below 1
 	Sfx.play("player_hurt")
 	hp = maxf(hp - amount, 0.0)
 	stats.hits_taken += 1

@@ -31,7 +31,39 @@ static func name_of(id: String) -> String:
 	return String(m.get("name", id.capitalize()))
 
 static func stat_line(id: String) -> String:
-	return String(def(id).get("stat", ""))
+	var s := String(def(id).get("stat", ""))
+	var st := set_text(id)
+	return s + ("  ·  " + st if st != "" else "")
+
+# --- armor sets (batch 6) ---------------------------------------------------------------------------------------
+static func sets() -> Dictionary:
+	return GameData.gear.get("sets", {})
+
+static func set_of(id: String) -> String:
+	return String(def(id).get("set", ""))
+
+## Tooltip line for a set piece: "Ashiron set (3 pieces): Bulwark — +2 armor · +15% mining speed".
+static func set_text(id: String) -> String:
+	var sid := set_of(id)
+	if sid == "" or not sets().has(sid):
+		return ""
+	var s: Dictionary = sets()[sid]
+	return "%s set (%d pieces): %s — %s" % [String(s.name), (s.pieces as Array).size(), String(s.bonus), String(s.stat)]
+
+static func set_active(ch: CharacterData, sid: String) -> bool:
+	if ch == null or not sets().has(sid):
+		return false
+	for pid: String in sets()[sid].pieces:
+		if not is_worn(ch, pid):
+			return false
+	return true
+
+static func active_sets(ch: CharacterData) -> Array:
+	var out: Array = []
+	for sid: String in sets():
+		if set_active(ch, sid):
+			out.append(sid)
+	return out
 
 static func slot_kind(slot: String) -> String:
 	return "trinket" if slot.begins_with("trinket") else slot
@@ -78,6 +110,13 @@ static func fx(ch: CharacterData) -> Dictionary:
 				out[k] = bool(out.get(k, false)) or bool(f[k])
 			else:
 				out[k] = float(out.get(k, 0.0)) + float(f[k])
+	for sid: String in active_sets(ch):
+		var sf: Dictionary = sets()[sid].get("fx", {})
+		for k2: String in sf:
+			if typeof(sf[k2]) == TYPE_BOOL:
+				out[k2] = bool(out.get(k2, false)) or bool(sf[k2])
+			else:
+				out[k2] = float(out.get(k2, 0.0)) + float(sf[k2])
 	return out
 
 ## Put `id` from the pack on. Wearables swap with what is in their slot (it goes back to the pack); a trinket takes the
@@ -156,7 +195,7 @@ static func recipes_at(st: String) -> Array:
 	var out: Array = []
 	for id: String in items():
 		var s := station(id)
-		if (st == "anvil" and s == "anvil") or (st == "bench" and s in ["hand", "bench"]) or (st == "hand" and s == "hand"):
+		if (st == "anvil" and s == "anvil") or (st == "kiln" and s == "kiln") or (st == "bench" and s in ["hand", "bench"]) or (st == "hand" and s == "hand"):
 			out.append(id)
 	return out
 
@@ -174,7 +213,7 @@ static func why_not(main: Node, id: String, st: String) -> String:
 	if main.raids and main.raids.state == "active":
 		return "Not during a raid"
 	if not recipes_at(st).has(id):
-		return "Needs the Tinker's Anvil" if station(id) == "anvil" else "Needs a bench"
+		return "Needs the Tinker's Anvil" if station(id) == "anvil" else ("Needs the Emberkiln" if station(id) == "kiln" else "Needs a bench")
 	var p: Player = main.player
 	if not known(p.character, id):
 		return "Recipe unknown (the Peddler sells it)"

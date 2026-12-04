@@ -27,3 +27,18 @@ Committing and publishing next.
 LIVE OK `0ab54ea` at 3:54 PM CST. APK 74,163,262 bytes uploaded 3:54 PM CST to `v0.2.0-beta-android`.
 
 Starting Feature 2 (Armor sets).
+
+## 4:11 PM CST — Feature 2 (Armor sets) tests and shot passed; gates running
+
+Ashiron (bench), Emberlock (Emberkiln), Cantor (anvil, needs the Cantor Pick), Stillplate (anvil), Rillwader (bench, fishing). Helm, body, legs each; flat armor per hit; full-set bonus in the tooltip and bench row. Design docs/design/ARMOR_SETS.md.
+
+- Tests 752/752 twice
+- Shot: docs/shots/render/batch6/armor.png (192,599); max channel 246
+
+## 4:22 PM CST — Feature 2 official gates passed
+
+- HUD cover 21,884; highlights OK
+- Official walk 23.0% (mobile 11.39 / low 9.26 ms)
+- Official stress (with storm) 28.8% (mobile 15.79 / low 12.26; housed 5, blight 34, enemies 11, Wake + both buffs) — under ~30%, no trim
+
+Committing and publishing next.

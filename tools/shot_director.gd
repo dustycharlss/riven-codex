@@ -838,6 +838,38 @@ func _physics_process(_d: float) -> void:
 						e.queue_free()
 			if frame == 90:
 				_save()
+		"armor":   # batch 6: armor sets at the bench, the full-set bonus in the row and tooltip text
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				p.inventory.merge({"cutstone": 40, "wood": 20, "ashfin": 12}, true)
+				for pid: String in ["ashiron_helm", "ashiron_body"]:
+					p.inventory[pid] = 1
+					Gear.equip(p, pid)
+				p.gear_changed()
+				var rd2: RaidDirector = main.raids
+				p.global_position = World.cell_center(Vector2i(Vector2i(rd2.house.bench).x + 1, int(rd2.house.floor) - 2))
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 30:
+				main.bench_ui.open_bench()
+			if frame == 36:
+				main.bench_ui.select_tab("gear")
+			if frame == 42:
+				main.bench_ui.select("ashiron_legs")
+				var rs: Array = main.bench_ui.rows()
+				var idx := 0
+				for i in rs.size():
+					if String(rs[i].id) == "ashiron_helm":
+						idx = i
+				set_meta("armor_idx", idx)
+			if frame == 50:
+				var sc: ScrollContainer = main.bench_ui.get("_scroll")
+				if sc:
+					sc.scroll_vertical = int(get_meta("armor_idx", 0)) * 44
+			if frame == 60:
+				_save()
 		"rain", "snow", "storm":   # batch 6 sky weather: slow sparse fall, storm has no lightning
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

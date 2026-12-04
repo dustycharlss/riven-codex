@@ -2184,6 +2184,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _wiring_tests(p, w)
 	await _base_build_tests(p, w)
 	await _sky_weather_tests(p, w)
+	await _armor_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -5434,6 +5435,8 @@ func _step7_gear(p: Player) -> void:
 	var bad: Array = []
 	for id: String in Gear.items():
 		var d := Gear.def(id)
+		if d.has("set"):
+			continue   # batch 6 armor sets are checked in _armor_tests
 		if String(d.get("station", "")) == "found":
 			if String(d.get("stat", "")) == "" or not String(d.slot) in ["head", "body", "feet", "trinket"]:
 				bad.append(id)
@@ -7665,3 +7668,68 @@ func _sky_weather_tests(p: Player, w: World) -> void:
 		c.queue_free()
 	p.global_position = keep_pos
 	p.velocity = Vector2.ZERO
+
+func _armor_tests(p: Player, _w: World) -> void:
+	var ch: CharacterData = p.character
+	var keep_gear: Dictionary = ch.gear.duplicate()
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_hp := p.hp
+	var sets: Dictionary = Gear.sets()
+	var ok_data := sets.size() == 5
+	var bad: Array = []
+	for sid: String in sets:
+		var s: Dictionary = sets[sid]
+		var pcs: Array = s.pieces
+		var slots: Array = pcs.map(func(id): return String(Gear.def(id).slot))
+		if pcs.size() != 3 or slots != ["head", "body", "feet"] or String(s.get("bonus", "")) == "" or (s.get("fx", {}) as Dictionary).is_empty():
+			bad.append(sid)
+		for pid: String in pcs:
+			if not String(Gear.station(pid)) in ["bench", "anvil", "kiln"] or not ResourceLoader.exists("res://assets/icons/%s.png" % pid):
+				bad.append(pid)
+	check("armor: five original sets (Ashiron, Emberlock, Cantor, Stillplate, Rillwader), each a helm, body and legs with a themed bonus", ok_data and bad.is_empty() and sets.has("ashiron") and sets.has("emberlock") and sets.has("cantor") and sets.has("stillplate") and sets.has("rillwader"), str(bad))
+	check("armor: recipes sit at the existing stations (bench, Emberkiln, Tinker's Anvil)", Gear.recipes_at("bench").has("ashiron_helm") and Gear.recipes_at("kiln").has("emberlock_body") and Gear.recipes_at("anvil").has("stillplate_legs") and Gear.recipes_at("anvil").has("cantor_helm") and Gear.recipes_at("bench").has("rillwader_legs") and not Gear.recipes_at("bench").has("emberlock_body"))
+	var tip := Gear.stat_line("ashiron_body")
+	check("armor: the tooltip shows the full-set bonus", tip.contains("Ashiron set (3 pieces)") and tip.contains("Bulwark") and tip.contains("+15% mining speed"), tip)
+	ch.gear = Gear.empty()
+	p.inventory = {"cutstone": 40, "wood": 20}
+	var cw := ""
+	for pid2: String in ["ashiron_helm", "ashiron_body", "ashiron_legs"]:
+		var why := Gear.craft(main, pid2, "bench")
+		if why != "":
+			cw += pid2 + ":" + why + " "
+	check("armor: an Ashiron set crafts at the bench", cw == "" and int(p.inventory.get("ashiron_helm", 0)) == 1, cw)
+	Gear.equip(p, "ashiron_helm")
+	Gear.equip(p, "ashiron_body")
+	p.gear_changed()
+	var part_armor := p.g("armor")
+	var part_mine := p.g("mine_speed")
+	Gear.equip(p, "ashiron_legs")
+	p.gear_changed()
+	check("armor: two pieces give only their armor; the third adds the set bonus", is_equal_approx(part_armor, 3.0) and is_equal_approx(part_mine, 0.0) and is_equal_approx(p.g("armor"), 6.0) and is_equal_approx(p.g("mine_speed"), 0.15) and Gear.active_sets(ch) == ["ashiron"], "%.1f %.2f -> %.1f %.2f" % [part_armor, part_mine, p.g("armor"), p.g("mine_speed")])
+	p.hp = p.max_hp
+	p.mercy = 0.0
+	var h0 := p.hp
+	p.take_damage(10.0, Vector2.ZERO)
+	check("armor: armor soaks a flat amount per hit (never below 1)", is_equal_approx(h0 - p.hp, 4.0), "took %.1f" % (h0 - p.hp))
+	p.hp = p.max_hp
+	p.mercy = 0.0
+	p.take_damage(2.0, Vector2.ZERO)
+	check("armor: a small hit still lands for 1", is_equal_approx(p.max_hp - p.hp, 1.0))
+	ch.gear = Gear.empty()
+	p.inventory = {"rillwader_helm": 1, "rillwader_body": 1, "rillwader_legs": 1, "stillplate_helm": 1, "stillplate_body": 1, "stillplate_legs": 1}
+	for pid3: String in ["rillwader_helm", "rillwader_body", "rillwader_legs"]:
+		Gear.equip(p, pid3)
+	p.gear_changed()
+	var luck := p.g("fish_luck")
+	for pid4: String in ["stillplate_helm", "stillplate_body", "stillplate_legs"]:
+		Gear.equip(p, pid4)
+	p.gear_changed()
+	check("armor: Rillwader adds fishing luck; Stillplate gives ice grip and a safe 30-tile fall", luck > 0.05 and p.has_fx("ice_grip") and is_equal_approx(p.g("safe_fall_tiles"), 30.0) and not p.has_fx("fish_luck"))
+	p.inventory = {"ember_bar": 30, "ember_resin": 10, "ash_coin": 100}
+	ch.gear = Gear.empty()
+	var no_pick := Gear.why_not(main, "cantor_helm", "anvil")
+	check("armor: the Cantor set needs the Cantor Pick", no_pick.begins_with("Needs"), no_pick)
+	ch.gear = keep_gear
+	p.inventory = keep_inv
+	p.gear_changed()
+	p.hp = keep_hp
