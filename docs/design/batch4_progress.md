@@ -13,7 +13,7 @@ Update this file after every sub-step.
 - Feature 4 Minimap and full map: live (7ea788e) with APK
 - Super-rare fishing catches: live (f6a3ac5) with APK
 - Feature 5 Hammer: live (8258110) with APK
-- Feature 6 Pets and mounts: ready to ship (official gates passed)
+- Feature 6 Pets and mounts: live (9857e0d) with APK
 
 ## Log
 
@@ -87,3 +87,5 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
 - 13:41 CST: feature 6 implemented. Tests 691/691 twice. check.sh PASS (HUD cover 21,884). Highlights OK. Shots docs/shots/render/batch4/pets.png (181,618) and mount.png (166,440), max channel 246. Official walk+stress running, then ship37.
 
 - 13:49 CST: ship37 pets and mounts official perf passed. Walk 16.4% (mobile 11.27 / low 9.68 ms; low under 16.7). Stress 22.4% (mobile 15.65 / low 12.79; housed 5, blight 34, enemies 11, Wake + both buffs). Tests 691/691 twice. HUD cover 21,884. Highlights OK. Shots docs/shots/render/batch4/pets.png (181,618) and mount.png (166,440). Mount speed capped at 150 px/s; camera follow 150, zoom 1, no shake. Committing and publishing next.
+
+- 13:52 CST: ship37 pets and mounts is live. LIVE OK 9857e0d at https://dustycharlss.github.io/riven-codex/index.html. APK 74,037,994 bytes uploaded 1:52 PM CST (19:52:00Z) to v0.2.0-beta-android. Official walk 16.4% (mobile 11.27 / low 9.68 ms). Stress 22.4% (mobile 15.65 / low 12.79; housed 5, blight 34, enemies 11). Shots docs/shots/render/batch4/pets.png (181,618) and mount.png (166,440). Features 5 and 6 are live.
