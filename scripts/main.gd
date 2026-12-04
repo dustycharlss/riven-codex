@@ -279,7 +279,10 @@ func _after_world_ready(ms: int) -> void:
 	clock.clock_s = world.clock_s if world.clock_s >= 0.0 else 120.0
 	clock.day_index = world.day_index
 	HollowWake.resume(self)
+	weather.world = world
 	weather.setup(player.character.difficulty if player.character else "standard", st.seed_value)
+	if not world.weather_save.is_empty():
+		weather.from_dict(world.weather_save)
 	var home := world.gen.find_structure("house")
 	var hb: Variant = player.character.house if player.character else null
 	var rebind := hb == null or (hb is Dictionary and ((hb as Dictionary).is_empty() or String((hb as Dictionary).get("world_id", "")) == st.world_id))
@@ -500,6 +503,8 @@ func save_all(quiet := false) -> void:
 		world.raid_state = raids.to_dict()
 	world.clock_s = clock.clock_s
 	world.day_index = clock.day_index
+	if weather:
+		world.weather_save = weather.to_dict()
 	print("[save] world -> ", Saves.save_world(world))
 	if arena and arena.sealed:
 		arena.seal_gates()   # saving restores arena tiles; put the gates back
@@ -782,7 +787,13 @@ func _maintain_enemies() -> void:
 	var x := clampi(pc + side * randi_range(11, 16), 2, world.gen.width - 3)
 	if is_quiet(x):
 		return
-	spawn_enemy_at(x, pick_kind(world.gen.biome_at(x), randf()))
+	var kind := pick_kind(world.gen.biome_at(x), randf())
+	if weather and Settings.weather_enabled:
+		var wx := weather.kind_at(world, Vector2i(x, world.surface_y(x)))
+		var foe := Weather.foe_id(wx)
+		if foe != "" and randf() < 0.22:
+			kind = foe
+	spawn_enemy_at(x, kind)
 
 ## Quiet rules (BIOMES_WORLDGEN §4, in 16 px tiles: spawn 6, house door 12, trader door 8, nave door 20) —
 ## halved at 32 px so the quiet zones keep their pixel size.

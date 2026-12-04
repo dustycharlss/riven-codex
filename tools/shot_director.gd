@@ -838,6 +838,37 @@ func _physics_process(_d: float) -> void:
 						e.queue_free()
 			if frame == 90:
 				_save()
+		"rain", "snow", "storm":   # batch 6 sky weather: slow sparse fall, storm has no lightning
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				Settings.weather_enabled = true
+				Settings.weather_visuals = true
+				Settings.reduce_motion = false
+				var wh: World = main.world
+				main.weather.world = wh
+				if shot == "snow":
+					var fx := wh.gen.spawn_cell.x
+					for x in range(8, wh.gen.width - 8):
+						if wh.gen.biome_at(x) == WorldGen.Biome.FROST:
+							fx = x
+							break
+					var sy := wh.surface_y(fx)
+					p.global_position = Vector2((fx + 0.5) * World.TILE, sy * World.TILE - 8)
+					p.velocity = Vector2.ZERO
+					wh.update_streaming(p.global_position, true)
+					main.camera.snap_to_target()
+				main.weather.setup(p.character.difficulty if p.character else "standard", 7)
+				main.weather.world = wh
+				main.weather.set_sky("storm" if shot == "storm" else "rain", true)
+				if main.has_method("settle_light"):
+					main.settle_light()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 90:
+				_save()
 		"weather_overcast", "weather_haze":   # Relentless only: calm sheets / veil + <=8 motes
 			if frame == 2:
 				main.weather.setup("relentless", 7)

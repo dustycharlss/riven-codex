@@ -1,0 +1,23 @@
+# Batch 6 progress
+
+User picks (via Chaz): weather, armor sets, townsfolk quests. Same comfort and ship gates as batch 5. All names original. GEN_VERSION stays 10 unless worldgen output changes.
+
+## 3:32 PM CST — Batch 6 started
+
+Starting Feature 1 (Weather): rain, snow in the frost biome, and storms, with a forecast hint, weather-only fishing and critters/foes, a settings toggle to turn weather off, and a storm in the official stress scenario. Particles stay slow and few. Storms have no lightning flash and no shake. Darkening ramps over 2 s or more, brightness cap 246. Relentless overcast / ash haze stays as it is.
+
+## 3:43 PM CST — Feature 1 (Weather) tests and shots passed; official perf running
+
+Rain, snow (rain in frost columns), storms; forecast on the biome line ("Rain", "Snow", "Storm", or "… due" within 45 s). Weather-only catches Dripfin / Stillwhisk / Squallscale. Weather-only critters Puddleskip / Stillmoth (harmless) and foes Rillskulk / Rimegnat / Galescour. Comfort → "Weather (rain, snow, storms)" toggle (default on). Fades 2.5 s; tints only darken; no lightning, no flash, no shake. The official stress scenario now runs a full storm. Design docs/design/WEATHER.md.
+
+- Tests 743/743 twice
+- HUD cover 21,884
+- Highlights OK
+- Shots: docs/shots/render/batch6/rain.png (183,269), snow.png (67,449), storm.png (182,397); max channel 246
+
+## 3:51 PM CST — Feature 1 official gates passed
+
+- Official walk 24.4% (mobile 12.58 / low 10.11 ms)
+- Official stress with an active storm 28.0% (mobile 17.26 / low 13.48; housed 5, blight 34, enemies 11, Wake + both buffs) — under the ~30% trim line, no trim
+
+Committing and publishing next.

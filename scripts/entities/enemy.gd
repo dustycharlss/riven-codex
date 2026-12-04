@@ -567,6 +567,7 @@ func _draw() -> void:
 		"urn": top = _draw_urn(body, glow)
 		"husk": top = _draw_husk(body, glow)
 		"moth": top = _draw_moth(body, glow)
+		"mite": top = _draw_mite(body, glow)
 		_: top = _draw_quadruped(body, glow)
 	_draw_glyphs(glow, top)
 	_draw_status()
@@ -697,6 +698,15 @@ func _draw_glyphs(glow: Color, top: float) -> void:
 		else:
 			draw_rect(lr, Color(1, 0.9, 0.6, 0.35))
 			draw_rect(lr, Color(1, 0.95, 0.8, 0.9), false, 1.0)
+
+func _draw_mite(hide: Color, glow: Color) -> float:
+	var w := SIZE.x * 0.5
+	var h := SIZE.y * 0.5
+	draw_rect(Rect2(-w + 1, -h + 2, SIZE.x - 2, SIZE.y - 3), hide)
+	draw_rect(Rect2(-2, -h, 4, 3), glow)
+	draw_rect(Rect2(-w, h - 3, 3, 3), hide.darkened(0.2))
+	draw_rect(Rect2(w - 3, h - 3, 3, 3), hide.darkened(0.2))
+	return -h
 
 func _draw_quadruped(hide: Color, glow: Color) -> float:   # Cinderhide Stalker
 	var f := float(facing)

@@ -2,7 +2,7 @@
 ## frame times recorded in _process, written as JSON, then quit.
 ## Scenarios: walk (default) = day surface past ten steady lights, enemies cleared, clock frozen.
 ##            stress = High Cinderblight world, Hollow Wake night with roaming spawns, Gloamsee +
-##            Veinlight on, 4+ townsfolk housed, walk toward the blight crater.
+##            Veinlight on, 4+ townsfolk housed, an active storm, walk toward the blight crater.
 ## Tiers: full / mobile = every new feature on (Bloom forced to 100 % as the worst case, haze on,
 ## LUT, sun, normals where art exists); low = the phone fallback (no normal maps, bloom or LUT).
 extends Node
@@ -101,7 +101,14 @@ func _setup_stress() -> void:
 	w.update_streaming(p.global_position, true)
 	if main.camera:
 		main.camera.snap_to_target()
-	print("[perf-stress] housed=%d blight=%d enemies=%d wake=%s crater_x=%d start_x=%d" % [_housed, _blight, _enemies, str(HollowWake.is_active(w)), blight_x, start_x])
+	# Official stress includes an active storm (fully on, so the walk measures particle + tint cost).
+	if main.weather:
+		main.weather.world = w
+		Settings.weather_enabled = true
+		Settings.weather_visuals = true
+		Settings.reduce_motion = false
+		main.weather.set_sky("storm", true)
+	print("[perf-stress] housed=%d blight=%d enemies=%d wake=%s crater_x=%d start_x=%d weather=%s" % [_housed, _blight, _enemies, str(HollowWake.is_active(w)), blight_x, start_x, main.weather.precip() if main.weather else "off"])
 
 ## Four (or more) valid rooms along the east approach, with the Peddler plus three town NPCs housed.
 func _house_townsfolk() -> int:

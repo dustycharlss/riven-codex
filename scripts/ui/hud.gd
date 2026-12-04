@@ -232,7 +232,7 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 	out.append(Rect2(9, 21, int(player.deck.charge_max) * 12, 11))
 	out.append(line.call(Vector2(76, 29), "CHARGE", true))
 	if world:
-		var bl := world.biome_name_at(player.global_position)
+		var bl := biome_line()
 		out.append(line.call(Vector2(8, 46 if legacy else UNDER_HOT), "%s  ·  seed %s" % [bl, seed_text] if legacy else bl, true))
 	var d := player.deck
 	var n := d.hand.size()
@@ -293,7 +293,7 @@ func _hud_stamp() -> String:
 	var d: Deck = player.deck
 	var charge := snappedf(d.charge, 0.05) if d else 0.0
 	var hand := ",".join(d.hand) if d else ""
-	var biome := world.biome_name_at(player.global_position) if world else ""
+	var biome := biome_line()
 	var hint := snappedf(hint_alpha(), 0.05)
 	var st := ""
 	if not player.status.fx.is_empty():
@@ -318,6 +318,17 @@ func _chart_stamp() -> String:
 		return ""
 	var c := World.to_cell(player.global_position)
 	return "%d,%d|%d|%d" % [c.x, c.y, world.chart_rev, world.waymarks.size()]
+
+func biome_line() -> String:
+	var bl := world.biome_name_at(player.global_position) if world and player else ""
+	var tree := get_tree()
+	if tree:
+		var m := tree.get_first_node_in_group("main")
+		if m and m.get("weather"):
+			var fc := String(m.weather.forecast_text())
+			if fc != "":
+				return "%s  ·  %s" % [bl, fc]
+	return bl
 
 func note_biome() -> void:
 	if player == null or world == null or world.gen == null or player.character == null:
@@ -359,7 +370,7 @@ func trinket_icon_rects() -> Array:
 	var out: Array = []
 	if player == null or player.character == null or world == null:
 		return out
-	var x := 8.0 + _font.get_string_size(world.biome_name_at(player.global_position), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8.0
+	var x := 8.0 + _font.get_string_size(biome_line(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8.0
 	for slot: String in ["trinket_1", "trinket_2", "trinket_3"]:
 		var id := String(player.character.gear.get(slot, ""))
 		if id != "":
@@ -510,7 +521,7 @@ func _draw() -> void:
 		_text(Vector2(box.position.x + 10, 21), room_text, 9, Color("#c9f5c4") if ok else Color("#ffd8a8"))
 	# biome / seed
 	if world:
-		_text(Vector2(8, UNDER_HOT), world.biome_name_at(player.global_position), 8, Color(0.85, 0.85, 0.9))   # seed + tier: pause menu title
+		_text(Vector2(8, UNDER_HOT), biome_line(), 8, Color(0.85, 0.85, 0.9))   # seed + tier: pause menu title; forecast sits here
 	_draw_trinkets()
 	_draw_compass(vs)
 	# hand of 3 cards, bottom centre

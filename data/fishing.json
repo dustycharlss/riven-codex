@@ -175,6 +175,39 @@
         "#a85a38",
         "#2a1810"
       ]
+    },
+    "dripfin": {
+      "name": "Dripfin",
+      "weather": "rain",
+      "rarity": "weather",
+      "sell": 4,
+      "icon": [
+        "#6a8a82",
+        "#2a3a36"
+      ],
+      "stat": "A still-water catch only while it rains"
+    },
+    "stillwhisk": {
+      "name": "Stillwhisk",
+      "weather": "snow",
+      "rarity": "weather",
+      "sell": 5,
+      "icon": [
+        "#9aa8b6",
+        "#3a4652"
+      ],
+      "stat": "A still-water catch only in frost snow"
+    },
+    "squallscale": {
+      "name": "Squallscale",
+      "weather": "storm",
+      "rarity": "weather",
+      "sell": 6,
+      "icon": [
+        "#5a6a7a",
+        "#2a323c"
+      ],
+      "stat": "A still-water catch only during a storm"
     }
   },
   "tables": {

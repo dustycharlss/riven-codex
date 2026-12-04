@@ -46,7 +46,24 @@ static func is_super_rare(id: String) -> bool:
 static func super_rare_of(table: String) -> String:
 	return String(data().get("tables", {}).get(table, {}).get("super_rare", ""))
 
+static func weather_catch(kind: String) -> String:
+	match kind:
+		"rain":
+			return "dripfin"
+		"snow":
+			return "stillwhisk"
+		"storm":
+			return "squallscale"
+		_:
+			return ""
+
+static func is_weather_catch(id: String) -> bool:
+	return id in ["dripfin", "stillwhisk", "squallscale"]
+
 static func source_line(id: String) -> String:
+	if is_weather_catch(id):
+		var wx := String(def(id).get("weather", ""))
+		return "Caught in %s" % (Weather.name_of(wx) if wx != "" else "weather")
 	if not is_super_rare(id):
 		return ""
 	var places := {
@@ -259,6 +276,14 @@ static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenera
 	if u < float(odds.get("nothing", 0.08)):
 		return ""
 	u -= float(odds.get("nothing", 0.08))
+	var wx := String(w.sky_weather) if w != null else "clear"
+	if wx == "rain" and w != null and w.gen != null and w.gen.biome_at(c.x) == WorldGen.Biome.FROST:
+		wx = "snow"
+	var wid := weather_catch(wx)
+	if wid != "" and u < 0.22:
+		return wid
+	if wid != "":
+		u -= 0.22
 	var sr := float(odds.get("super_rare", 0.0))
 	if u < sr:
 		var sid := String(t.get("super_rare", ""))

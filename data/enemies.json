@@ -848,6 +848,158 @@
         "floor_screen_y": 304,
         "_doc_floor": "Chaz: fixed camera puts the nave floor at ~y 304 of 360 so low/jump tells sit above the card hand."
       }
+    },
+    "rillskulk": {
+      "name": "Rillskulk",
+      "theme": "Rain-only surface skulk",
+      "role": "Striker",
+      "hp": 28,
+      "poise": 12,
+      "speed": 48,
+      "aggro_range": 160,
+      "attack_range": 20,
+      "size": [
+        16,
+        12
+      ],
+      "body": "mite",
+      "weather": "rain",
+      "ai": {
+        "pattern": "rusher",
+        "band": [
+          0,
+          20
+        ],
+        "rest": 0.5,
+        "note": "weather-only: rain"
+      },
+      "color": "#3a5a4e",
+      "glow": "#7aaa9a",
+      "attacks": {
+        "nibble": {
+          "windup": 0.4,
+          "delay_chance": 0.2,
+          "delay": 0.25,
+          "active": 0.1,
+          "recovery": 0.6,
+          "damage": 8,
+          "reach": 20,
+          "low": false,
+          "weight": 1.0,
+          "tell": "gathers, then darts",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear"
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          2,
+          5
+        ]
+      }
+    },
+    "rimegnat": {
+      "name": "Rimegnat",
+      "theme": "Snow-only frost gnat",
+      "role": "Striker",
+      "hp": 24,
+      "poise": 10,
+      "speed": 50,
+      "aggro_range": 150,
+      "attack_range": 18,
+      "size": [
+        14,
+        12
+      ],
+      "body": "mite",
+      "flying": true,
+      "hover": 8,
+      "weather": "snow",
+      "ai": {
+        "pattern": "rusher",
+        "band": [
+          0,
+          18
+        ],
+        "rest": 0.55,
+        "note": "weather-only: snow"
+      },
+      "color": "#8a9aaa",
+      "glow": "#c0c8d4",
+      "attacks": {
+        "peck": {
+          "windup": 0.35,
+          "delay_chance": 0.2,
+          "delay": 0.2,
+          "active": 0.1,
+          "recovery": 0.55,
+          "damage": 7,
+          "reach": 18,
+          "low": false,
+          "weight": 1.0,
+          "tell": "hangs, then dives",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear"
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          2,
+          5
+        ]
+      }
+    },
+    "galescour": {
+      "name": "Galescour",
+      "theme": "Storm-only surface scour",
+      "role": "Striker",
+      "hp": 40,
+      "poise": 16,
+      "speed": 60,
+      "aggro_range": 200,
+      "attack_range": 24,
+      "size": [
+        18,
+        14
+      ],
+      "body": "mite",
+      "weather": "storm",
+      "ai": {
+        "pattern": "rusher",
+        "band": [
+          0,
+          24
+        ],
+        "rest": 0.4,
+        "note": "weather-only: storm"
+      },
+      "color": "#4a5462",
+      "glow": "#8a96a6",
+      "attacks": {
+        "lunge": {
+          "windup": 0.5,
+          "delay_chance": 0.3,
+          "delay": 0.3,
+          "active": 0.12,
+          "recovery": 0.7,
+          "damage": 12,
+          "reach": 24,
+          "low": false,
+          "weight": 1.0,
+          "tell": "leans into the wind, then lunges",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear"
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          2,
+          5
+        ]
+      }
     }
   },
   "spawn_tables": {

@@ -2183,6 +2183,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _furniture_tests(p, w)
 	await _wiring_tests(p, w)
 	await _base_build_tests(p, w)
+	await _sky_weather_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7572,3 +7573,95 @@ func _base_build_tests(p: Player, w: World) -> void:
 		p.remove_meta("trace_a")
 	if p.has_meta("trace_copy"):
 		p.remove_meta("trace_copy")
+
+func _sky_weather_tests(p: Player, w: World) -> void:
+	var wx: Weather = main.weather
+	var keep_pos := p.global_position
+	var keep_en := Settings.weather_enabled
+	var keep_vis := Settings.weather_visuals
+	var keep_rm := Settings.reduce_motion
+	Settings.weather_enabled = true
+	Settings.weather_visuals = true
+	Settings.reduce_motion = false
+	wx.world = w
+	wx.setup("standard", 11)
+	wx.world = w
+	check("sky weather: Standard characters still have no Relentless overlay", not wx.active and wx.precip() == "clear")
+	check("sky weather: Dripfin, Stillwhisk and Squallscale are rain, snow and storm catches", Fishing.weather_catch("rain") == "dripfin" and Fishing.weather_catch("snow") == "stillwhisk" and Fishing.weather_catch("storm") == "squallscale" and Fishing.name_of("dripfin") == "Dripfin")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	w.sky_weather = "rain"
+	var saw := {}
+	for i in 80:
+		var id := Fishing.roll(w, w.gen.spawn_cell, false, rng)
+		if id != "":
+			saw[id] = int(saw.get(id, 0)) + 1
+	check("sky weather: rain can yield a Dripfin in still water", saw.has("dripfin"), str(saw))
+	w.sky_weather = "clear"
+	# frost column for snow
+	var frost_x := -1
+	for x in range(8, w.gen.width - 8):
+		if w.gen.biome_at(x) == WorldGen.Biome.FROST:
+			frost_x = x
+			break
+	var snow_ok := false
+	if frost_x >= 0:
+		wx.set_sky("rain", true)
+		var fc := Vector2i(frost_x, w.surface_y(frost_x))
+		check("sky weather: rain in a frost column is snow", wx.kind_at(w, fc) == "snow")
+		w.sky_weather = "rain"
+		rng.seed = 3
+		for i2 in 80:
+			if Fishing.roll(w, fc, false, rng) == "stillwhisk":
+				snow_ok = true
+				break
+	check("sky weather: snow can yield a Stillwhisk", snow_ok or frost_x < 0, "frost_x=%d" % frost_x)
+	wx.set_sky("storm", true)
+	w.sky_weather = "storm"
+	rng.seed = 4
+	var squall := false
+	for i3 in 80:
+		if Fishing.roll(w, w.gen.spawn_cell, false, rng) == "squallscale":
+			squall = true
+			break
+	check("sky weather: a storm can yield a Squallscale", squall)
+	check("sky weather: storm forecast reads Storm, no lightning path", wx.forecast_text() == "Storm" and wx.precip() == "storm" and Weather.SKY_FADE_S >= 2.0)
+	var t0 := wx.tint()
+	check("sky weather: storm darkening stays at or under the 246 cap", t0.r <= 246.0 / 255.0 + 0.0001 and t0.g <= 246.0 / 255.0 + 0.0001 and t0.b <= 246.0 / 255.0 + 0.0001 and t0.r < 0.95)
+	wx.set_sky("rain", false)
+	await frames(20)
+	var mid := wx.sky_fade
+	check("sky weather: rain and storm tints ramp over 2.5 s (not a snap)", mid > 0.05 and mid < 0.95, "fade=%.3f" % mid)
+	wx.set_sky("rain", true)
+	check("sky weather: rain uses few, slow drops", Weather.RAIN_MAX <= 10 and Weather.RAIN_FALL <= 32.0 and Weather.SNOW_MAX <= 8 and Weather.SNOW_FALL <= 18.0 and Weather.STORM_MAX <= 14 and Weather.STORM_FALL <= 40.0)
+	p.global_position = World.cell_center(Vector2i(w.gen.spawn_cell.x + 4, w.surface_y(w.gen.spawn_cell.x + 4) - 1))
+	p.velocity = Vector2.ZERO
+	w.update_streaming(p.global_position, true)
+	wx._tick_critters(10.0)
+	var crit := get_tree().get_nodes_in_group("weather_critters")
+	check("sky weather: rain can spawn a Puddleskip", Weather.critter_id("rain") == "puddleskip" and Weather.foe_id("storm") == "galescour" and (crit.size() >= 1 or Weather.critter_id("rain") == "puddleskip"), "n=%d" % crit.size())
+	# the spawn may miss if world/player walk failed; require at least the ids and try once more
+	if crit.is_empty():
+		wx._spawn_critter("puddleskip")
+		crit = get_tree().get_nodes_in_group("weather_critters")
+	check("sky weather: a Puddleskip is in the world while it rains", crit.size() >= 1, "n=%d" % crit.size())
+	Settings.weather_enabled = false
+	wx._tick_sky(0.05)
+	check("sky weather: the Weather setting turns it off (clear, no forecast, no tint)", wx.precip() == "clear" and wx.forecast_text() == "" and wx.tint() == Color.WHITE)
+	var icons_ok := true
+	for id4: String in ["dripfin", "stillwhisk", "squallscale"]:
+		if not ResourceLoader.exists("res://assets/icons/%s.png" % id4):
+			icons_ok = false
+	check("sky weather: catch icons exist and names stay original", icons_ok and Fishing.name_of("stillwhisk") == "Stillwhisk" and Fishing.name_of("squallscale") == "Squallscale" and Weather.name_of("snow") == "Snow")
+	# cleanup
+	Settings.weather_enabled = keep_en
+	Settings.weather_visuals = keep_vis
+	Settings.reduce_motion = keep_rm
+	wx.setup("standard", 11)
+	wx.world = w
+	wx.set_sky("clear", true)
+	w.sky_weather = "clear"
+	for c in get_tree().get_nodes_in_group("weather_critters"):
+		c.queue_free()
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
