@@ -16,6 +16,8 @@ var walk_to := Vector2.INF        # raid assist target / way home
 var walk_queue: Array = []        # further points (e.g. crate drop, then home)
 var raid_mode := ""               # "" | "warning" | "active"
 var camp_key := ""
+var kind := "peddler"
+var is_town := false
 var tier := 0
 var home := Vector2.ZERO
 var camp_pos := Vector2.ZERO      # the camp stall (home until he moves into a player room — Housing)
@@ -28,7 +30,12 @@ const WALK_SPEED := 46.0
 const TALK_RANGE := 28.0
 
 func _ready() -> void:
-	art = CreatureArt.for_kind("trader")
+	if kind == "":
+		kind = "peddler"
+	var art_id := "trader"
+	if kind in ["salvewright", "versebroker", "wortstill"]:
+		art_id = kind
+	art = CreatureArt.for_kind(art_id)
 	z_index = 3
 	add_to_group("traders")
 	if home == Vector2.ZERO:
@@ -94,6 +101,11 @@ func move_home(p: Vector2) -> void:
 	walk_to = Vector2.INF
 	walk_queue.clear()
 	_play("idle")
+
+## Town NPC eviction: they have no camp, so they leave the map.
+func leave_town() -> void:
+	_close_shop_now()
+	queue_free()
 
 ## Only a raider's attack rectangle overlapping him calls this. Cannot die: downed at 0.
 func take_raider_hit(dmg: float) -> void:

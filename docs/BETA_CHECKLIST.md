@@ -113,3 +113,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Emberkiln (1x1 house kit) smelts Ember bars (3 ember ore) and crafts the Emberlock Pick
 - [x] PACK recipe browser (Recipes toggle, then tap a stack): what makes it and what it makes; 40 px; works on touch
 - [x] Art capped at 246; old saves unchanged (new furniture is crafted)
+
+## Town NPC roster (batch 2 STEP 3, 2026-12-04)
+- [x] Four original townsfolk: Ashpack Peddler (existing camp trader), Salvewright, Versebroker, Wortstill
+- [x] Move-in at dawn into a queued room: Salvewright after half HP, Versebroker after nearing the nave, Wortstill after holding ember ore
+- [x] Neighbour happiness is a small price bonus only (90 % buy / 110 % sell); a lone Peddler keeps base / 3x prices
+- [x] Salvewright mends wounds for Gulth; Versebroker sells pages; Wortstill trades reagents
+- [x] Art is an original palette on the Peddler rig, colours capped at 246; plaques name who lives there

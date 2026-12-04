@@ -3110,6 +3110,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
 	await _station_guide_tests(p, w)
+	await _town_npc_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3232,6 +3233,121 @@ func _station_guide_tests(p: Player, w: World) -> void:
 	check("stations: Emberkiln and Ember bar art stay at or under 246", hot == 0, "hot=%d" % hot)
 
 ## Mining tiers (batch 2 STEP 1): pick_power vs min_pick, the steady "Needs a stronger pick." note, recipes, and speed.
+
+func _valid_town_room(w: World, rd: RaidDirector, cx: int) -> Dictionary:
+	var top: int = w.surface_y(cx) - 14
+	if top < 2:
+		top = 2
+	for x in range(cx - 1, cx + 6):
+		for y in range(top, top + 5):
+			var edge := x == cx - 1 or x == cx + 5 or y == top or y == top + 4
+			w.set_tile(Vector2i(x, y), WorldGen.PLANK if edge else WorldGen.AIR)
+	w.set_tile(Vector2i(cx + 5, top + 3), WorldGen.AIR)
+	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.AIR)
+	var why_d := rd.place_room_piece("plank_door", Vector2i(cx + 5, top + 3))
+	var why_l := rd.place_room_piece("wall_lantern", Vector2i(cx + 2, top + 1))
+	for x in range(cx, cx + 5):
+		for y in range(top + 1, top + 4):
+			w.place_back_wall(Vector2i(x, y), "wood")
+	var inside := Vector2i(cx + 2, top + 3)
+	var r := Housing.check(w, inside)
+	return {"inside": inside, "stand": r.stand, "ok": bool(r.ok), "reason": String(r.reason), "door_why": why_d, "lamp_why": why_l, "cx": cx, "top": top}
+
+
+func _town_npc_tests(p: Player, w: World) -> void:
+	var ch: CharacterData = p.character
+	var keep_flags: Dictionary = ch.play_stats.duplicate(true)
+	for k: String in ["needed_mend", "heard_nave", "held_ember"]:
+		ch.play_stats.erase(k)
+	check("town roster: Salvewright / Versebroker / Wortstill are locked until their flags trip", TownNpcs.next_eligible(main, w, []) == "" and not TownNpcs.unlocked(main, "salvewright") and not TownNpcs.unlocked(main, "versebroker") and not TownNpcs.unlocked(main, "wortstill"))
+	TownNpcs.set_flag(main, "needed_mend")
+	check("town roster: half-HP flag unlocks the Salvewright first", TownNpcs.unlocked(main, "salvewright") and TownNpcs.next_eligible(main, w, []) == "salvewright", TownNpcs.next_eligible(main, w, []))
+	# house every camp trader so a queued room goes to a town NPC
+	var sc := Housing.starter_cell(w)
+	var rs := Housing.check(w, sc)
+	var camps: Array = []
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and not (t as TraderNPC).is_town:
+			camps.append(t)
+	if bool(rs.ok) and camps.size() > 0 and not w.trader_homes.has((camps[0] as TraderNPC).camp_key):
+		var st0: Vector2i = rs.stand
+		w.trader_homes[(camps[0] as TraderNPC).camp_key] = [st0.x, st0.y]
+		(camps[0] as TraderNPC).move_home(Housing.stand_px(st0))
+	# extra camp traders get their own valid rooms far to the west so they do not steal the nearby lot
+	var rd: RaidDirector = main.raids
+	var extra_cx := w.gen.spawn_cell.x - 80
+	for i in range(1, camps.size()):
+		var room_e: Dictionary = _valid_town_room(w, rd, extra_cx - i * 16)
+		if bool(room_e.ok):
+			var st_e: Vector2i = room_e.stand
+			w.trader_homes[(camps[i] as TraderNPC).camp_key] = [st_e.x, st_e.y]
+			(camps[i] as TraderNPC).move_home(Housing.stand_px(st_e))
+	var ped: TraderNPC = camps[0] if camps.size() > 0 else null
+	# a room next to the starter house (within 40 tiles) for the Salvewright
+	var hx := sc.x if sc.x >= 0 else w.gen.spawn_cell.x
+	var near: Dictionary = _valid_town_room(w, rd, hx + 12)
+	check("town roster: can build a valid room beside the starter house", bool(near.ok), String(near.reason))
+	w.housing_pending.clear()
+	w.housing_pending.append([int(Vector2i(near.stand).x), int(Vector2i(near.stand).y)])
+	var dmsg: String = main.housing_dawn()
+	var sw: TraderNPC = null
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and (t as TraderNPC).kind == "salvewright":
+			sw = t
+			break
+	check("town roster: at dawn the Salvewright moves into the queued room", sw != null and w.trader_homes.has("salvewright") and sw.position.distance_to(Housing.stand_px(Vector2i(near.stand))) < 1.0, dmsg)
+	check("town roster: the plaque names the Salvewright", Housing.inspect_text(w, Vector2i(near.inside)).contains("Salvewright lives here"))
+	var plaques := 0
+	for m: Node in get_tree().get_nodes_in_group("room_markers"):
+		if (m as RoomMarker).text == "Salvewright's room":
+			plaques += 1
+	check("town roster: a Salvewright's room plaque hangs in the room", plaques == 1, str(plaques))
+	var ped_key := ped.camp_key if ped else ""
+	var close_enough := ped != null and absi(TownNpcs.stand_of(w, ped_key).x - TownNpcs.stand_of(w, "salvewright").x) <= TownNpcs.NEIGHBOUR_TILES
+	check("town roster: Peddler and Salvewright within 40 tiles are at ease (ember ore 12 G -> 11 G); a lone price is unchanged", close_enough and TownNpcs.happy(w, ped_key) and TownNpcs.happy(w, "salvewright") and Shop.ask_buy(main, ped_key, "ember_ore") == 11 and Shop.ask_buy(main, ped_key, "stone") == 3 and Shop.buy_price("ember_ore") == 12, "%s happy=%s dist" % [close_enough, TownNpcs.happy(w, ped_key)])
+	# Mend
+	p.hp = p.max_hp * 0.4
+	p.inventory["ash_coin"] = int(p.inventory.get("ash_coin", 0)) + 40
+	var coins0 := int(p.inventory.ash_coin)
+	var cost := TownNpcs.mend_cost(p, TownNpcs.happy(w, "salvewright"))
+	var mend := Shop.buy(main, "salvewright", TownNpcs.MEND, 1)
+	check("town roster: Mend wounds heals to full for Gulth", mend == "" and is_equal_approx(p.hp, p.max_hp) and int(p.inventory.ash_coin) == coins0 - cost and cost >= 2, "%s cost=%d" % [mend, cost])
+	# Versebroker + Wortstill, far from each other: no happiness
+	TownNpcs.set_flag(main, "heard_nave")
+	TownNpcs.set_flag(main, "held_ember")
+	var far_a: Dictionary = _valid_town_room(w, rd, w.gen.spawn_cell.x + 90)
+	var far_b: Dictionary = _valid_town_room(w, rd, w.gen.spawn_cell.x + 160)
+	check("town roster: two far rooms are valid", bool(far_a.ok) and bool(far_b.ok), "%s | %s" % [far_a.reason, far_b.reason])
+	w.housing_pending.clear()
+	w.housing_pending.append([int(Vector2i(far_a.stand).x), int(Vector2i(far_a.stand).y)])
+	main.housing_dawn()
+	w.housing_pending.append([int(Vector2i(far_b.stand).x), int(Vector2i(far_b.stand).y)])
+	main.housing_dawn()
+	check("town roster: Versebroker then Wortstill move into the next queued rooms", w.trader_homes.has("versebroker") and w.trader_homes.has("wortstill") and not TownNpcs.happy(w, "versebroker") and not TownNpcs.happy(w, "wortstill"), str(w.trader_homes.keys()))
+	# eviction: break the Salvewright's door, dawn -> leaves the map
+	var door_cell := Vector2i(int(near.cx) + 5, int(near.top) + 3)
+	for pc: RaidPiece in rd.room_pieces:
+		if pc.is_door() and pc.cell == door_cell:
+			pc.hp = 0.0
+			break
+	main.housing_dawn()
+	var still := false
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and (t as TraderNPC).kind == "salvewright" and not t.is_queued_for_deletion():
+			still = true
+	check("town roster: a broken room sends the Salvewright away (no camp)", not w.trader_homes.has("salvewright") and not still)
+	# save lists town homes
+	var saved := false
+	for td: Dictionary in Saves.world_to_dict(w).traders:
+		if String(td.get("camp_key", "")) == "versebroker" and bool(td.get("town", false)) and (td.home as Array).size() == 2:
+			saved = true
+	check("town roster: town homes save on the world", saved)
+	# restore flags; leave later townsfolk (later tests do not assume a clean trader list)
+	ch.play_stats = keep_flags
+	await frames(1)
+
+
+
 func _mining_tier_tests(p: Player, w: World) -> void:
 	var keep := p.inventory.duplicate()
 	var keep_boss: Array = p.character.bosses_beaten.duplicate() if p.character else []

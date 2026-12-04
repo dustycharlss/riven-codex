@@ -347,7 +347,9 @@
    "war_hymn": 48,
    "ice": 6,
    "rime_shard": 18,
-   "ember_resin": 18
+   "ember_resin": 18,
+   "torch": 3,
+   "candle": 6
   },
   "sell_rate": 0.33,
   "sell_round": "down",
@@ -504,7 +506,9 @@
    "ember_ore": 4,
    "ice": 2,
    "rime_shard": 6,
-   "ember_resin": 6
+   "ember_resin": 6,
+   "torch": 1,
+   "candle": 2
   },
   "markup": 3
  }

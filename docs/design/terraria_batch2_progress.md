@@ -7,7 +7,7 @@ Started 2026-12-04 07:26 CST. Work in resumable chunks. Ship once per step (test
 - STEP 0 audit: done (one designed gap finished: Custom preset label). Shipping as this commit.
 - STEP 1 mining tiers: SHIPPED eb6c451, LIVE OK, APK uploaded 07:56 CST
 - STEP 2 crafting stations: SHIPPED 6905d72, LIVE OK, APK uploaded 08:07 CST
-- STEP 3 town NPC roster: not started
+- STEP 3 town NPC roster: gates passed, shipping as ship24
 - STEP 4 buff potions: not started
 - STEP 5 rare night event: not started
 
@@ -47,4 +47,5 @@ Open BETA_CHECKLIST items that are not these systems: real-phone run, character 
 - 08:10 CST: STEP 2 tests 565/0 twice. Shipping next (shots under docs/shots/render/stations/).
 - 08:05 CST: STEP 2 gates: check.sh PASS (HUD cover 18519), HIGHLIGHTS OK, perf 12.9%. Committing then ship23.
 - 08:07 CST: STEP 2 LIVE OK 6905d72, APK uploaded (73430215 bytes, APK_EXIT 0). STEPS 3–5 still pending.
-
+- 08:07 CST: Started STEP 3 (town NPC roster). Design in docs/design/TOWN_NPCS.md.
+- 08:24 CST: STEP 3 tests 577/0 twice. check.sh PASS (HUD 18519), HIGHLIGHTS OK, perf 18.2%. Shots under docs/shots/render/town/. Committing then ship24.

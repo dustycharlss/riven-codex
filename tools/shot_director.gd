@@ -85,6 +85,28 @@ func _physics_process(_d: float) -> void:
 						break
 			if frame == 50:
 				_save()
+		"salvewright":   # STEP 3: Salvewright shop, Mend wounds, at ease if the Peddler is next door
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				_shot_town_setup(p, true)
+			if frame == 28:
+				for t: Node in get_tree().get_nodes_in_group("traders"):
+					if t is TraderNPC and (t as TraderNPC).kind == "salvewright":
+						p.global_position = t.global_position + Vector2(24, 0)
+						p.hp = p.max_hp * 0.45
+						p.inventory["ash_coin"] = int(p.inventory.get("ash_coin", 0)) + 40
+						main.shop.open_for(t)
+						break
+			if frame == 50:
+				_save()
+		"town_rooms":   # STEP 3: Peddler and Salvewright in neighbouring rooms, plaques visible
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				_shot_town_setup(p, false)
+			if frame == 40:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
@@ -1100,3 +1122,56 @@ func _save() -> void:
 	ListPanel.clear_cache()
 	Saves.sweep_scratch(3600, true)   # shots never leave saves behind
 	get_tree().quit(0 if err == OK else 1)
+
+## STEP 3 shots: put the Peddler in the starter house and the Salvewright in a valid room beside it.
+func _shot_town_setup(p: Player, _open_later: bool) -> void:
+	var w: World = main.world
+	var ch: CharacterData = p.character
+	if ch:
+		ch.play_stats["needed_mend"] = true
+	var sc := Housing.starter_cell(w)
+	var rs := Housing.check(w, sc)
+	var ped: TraderNPC = null
+	for t: Node in get_tree().get_nodes_in_group("traders"):
+		if t is TraderNPC and not (t as TraderNPC).is_town:
+			ped = t
+			break
+	var ped_stand: Vector2i = rs.stand if bool(rs.ok) else Vector2i.ZERO
+	if ped and bool(rs.ok):
+		w.trader_homes[ped.camp_key] = [ped_stand.x, ped_stand.y]
+		ped.move_home(Housing.stand_px(ped_stand))
+	var house: Dictionary = w.gen.find_structure("house")
+	var hx := sc.x if sc.x >= 0 else World.to_cell(p.global_position).x
+	var floor_y := int(house.floor) if not house.is_empty() else w.surface_y(hx)
+	var cx := int(house.x0) + 10 if not house.is_empty() else hx + 10
+	var top: int = floor_y - 4
+	if top < 2:
+		top = 2
+	for x in range(cx - 1, cx + 6):
+		for y in range(top, top + 5):
+			var edge := x == cx - 1 or x == cx + 5 or y == top or y == top + 4
+			w.set_tile(Vector2i(x, y), WorldGen.PLANK if edge else WorldGen.AIR)
+	w.set_tile(Vector2i(cx + 5, top + 3), WorldGen.AIR)
+	w.set_tile(Vector2i(cx + 5, top + 2), WorldGen.AIR)
+	main.raids.place_room_piece("plank_door", Vector2i(cx + 5, top + 3))
+	main.raids.place_room_piece("wall_lantern", Vector2i(cx + 2, top + 1))
+	for x in range(cx, cx + 5):
+		for y in range(top + 1, top + 4):
+			w.place_back_wall(Vector2i(x, y), "wood")
+	var r := Housing.check(w, Vector2i(cx + 2, top + 3))
+	if bool(r.ok):
+		var st2: Vector2i = r.stand
+		w.housing_pending.clear()
+		# any other camp traders: leave them; pending room goes to the Salvewright if they are all housed
+		for t: Node in get_tree().get_nodes_in_group("traders"):
+			if t is TraderNPC and not (t as TraderNPC).is_town and not w.trader_homes.has((t as TraderNPC).camp_key):
+				w.trader_homes[(t as TraderNPC).camp_key] = [ped_stand.x, ped_stand.y] if ped and ped_stand != Vector2i.ZERO else [st2.x, st2.y]
+		w.housing_pending.append([st2.x, st2.y])
+		main.housing_dawn()
+		var mid := Housing.stand_px(st2)
+		if ped:
+			mid = (ped.global_position + Housing.stand_px(st2)) * 0.5
+		p.global_position = mid
+	main.refresh_room_markers()
+	p.velocity = Vector2.ZERO
+

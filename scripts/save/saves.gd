@@ -184,6 +184,9 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 			houses.append({"id": "starter", "cell": [s.cell.x, s.cell.y], "door": [s.door.x, s.door.y], "bed": [s.bed.x, s.bed.y], "owner": ""})
 		elif s.type == "nave":
 			nave = {"door": [s.door.x, s.door.y], "x0": s.x0, "x1": s.x1, "boss": "embercantor", "defeated": bool(s.get("defeated", false))}
+	for k: String in w.trader_homes.keys():
+		if TownNpcs.is_town_key(k):
+			traders.append({"cell": w.trader_homes[k], "trader": k, "camp_key": k, "home": w.trader_homes[k], "town": true})
 	var d := {
 		"save_version": WORLD_SAVE_VERSION,
 		"tile_px": World.TILE,

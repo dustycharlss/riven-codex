@@ -34,6 +34,8 @@ static func sell_price(item: String) -> int:
 	return int(floor(b / float(cfg().get("markup", 3))))
 
 static func display_name(item: String) -> String:
+	if item == TownNpcs.MEND:
+		return "Mend wounds"
 	if item in PAGES:
 		return "%s page" % String(GameData.cards.get(item, {}).get("name", item))
 	if item == "stone_door_kit":
@@ -44,7 +46,24 @@ static func display_name(item: String) -> String:
 		return Gulth.NAME
 	return item.capitalize()
 
-static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData) -> Dictionary:
+static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData, kind := "peddler") -> Dictionary:
+	if kind == "versebroker":
+		var out := {}
+		var pool: Array = []
+		for pg: String in PAGES:
+			if character and character.collection.has(pg):
+				continue
+			pool.append(pg)
+		for i in range(pool.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var tmp = pool[i]
+			pool[i] = pool[j]
+			pool[j] = tmp
+		for i in mini(2, pool.size()):
+			out[String(pool[i])] = 1
+		return out
+	if TownNpcs.is_town_key(kind):
+		return TownNpcs.roll_stock(kind, tier, rng, character)
 	var t: Dictionary = cfg().get("stock_" + RaidDirector.tier_key(tier), {})
 	var out := {}
 	for k: String in t.keys():
@@ -61,21 +80,22 @@ static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData
 		out["recipe_" + id] = 1                         # older shelves keep their exact seeded counts)
 	return out
 
-static func ensure_stock(w: World, key: String, tier: int, p_seed: int, character: CharacterData) -> void:
+static func ensure_stock(w: World, key: String, tier: int, p_seed: int, character: CharacterData, kind := "peddler") -> void:
 	if w.shop_state.has(key):
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = p_seed * 7919 + key.hash()
-	w.shop_state[key] = {"stock": roll(tier, rng, character), "restocks": 0}
+	w.shop_state[key] = {"stock": roll(tier, rng, character, kind), "restocks": 0, "kind": kind}
 
 ## Dawn restock: materials rise to max(current, new roll); a page / kit slot only refills if it is empty.
-static func restock(w: World, key: String, tier: int, p_seed: int, character: CharacterData) -> void:
-	ensure_stock(w, key, tier, p_seed, character)
+static func restock(w: World, key: String, tier: int, p_seed: int, character: CharacterData, kind := "peddler") -> void:
+	ensure_stock(w, key, tier, p_seed, character, kind)
 	var st: Dictionary = w.shop_state[key]
 	st.restocks = int(st.get("restocks", 0)) + 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = p_seed * 7919 + key.hash() + int(st.restocks) * 104729
-	var fresh := roll(tier, rng, character)
+	var stock_kind := String(st.get("kind", kind))
+	var fresh := roll(tier, rng, character, stock_kind)
 	var stock: Dictionary = st.stock
 	for k: String in stock.keys():
 		if is_recipe(k):
@@ -92,10 +112,33 @@ static func restock(w: World, key: String, tier: int, p_seed: int, character: Ch
 static func stock_of(w: World, key: String) -> Dictionary:
 	return (w.shop_state.get(key, {}) as Dictionary).get("stock", {})
 
+static func ask_buy(main: Node, key: String, item: String) -> int:
+	if item == TownNpcs.MEND:
+		return TownNpcs.mend_cost(main.player, TownNpcs.happy(main.world, key))
+	return TownNpcs.eased_buy(buy_price(item), TownNpcs.happy(main.world, key))
+
+static func ask_sell(main: Node, key: String, item: String) -> int:
+	if not TownNpcs.will_buy(key, item):
+		return -1
+	return TownNpcs.eased_sell(sell_price(item), TownNpcs.happy(main.world, key))
+
 static func buy(main: Node, key: String, item: String, qty: int) -> String:
 	var p: Player = main.player
 	var stock := stock_of(main.world, key)
-	var price := buy_price(item)
+	var is_happy := TownNpcs.happy(main.world, key)
+	if item == TownNpcs.MEND:
+		if p.hp >= p.max_hp:
+			return "Already mended"
+		var cost := TownNpcs.mend_cost(p, is_happy)
+		if int(p.inventory.get("ash_coin", 0)) < cost:
+			return "Need %d %s" % [cost, Gulth.NAME]
+		p.inventory["ash_coin"] = int(p.inventory["ash_coin"]) - cost
+		p.hp = p.max_hp
+		p.hp_changed.emit(p.hp, p.max_hp)
+		if Sfx.play("shop_buy") < 0:
+			Sfx.play("ui_click")
+		return ""
+	var price := TownNpcs.eased_buy(buy_price(item), is_happy)
 	if price < 0 or int(stock.get(item, 0)) < qty or qty <= 0:
 		return "Out of stock"
 	if item in PAGES or is_recipe(item):
@@ -121,9 +164,11 @@ static func buy(main: Node, key: String, item: String, qty: int) -> String:
 
 static func sell(main: Node, key: String, item: String, qty: int) -> String:
 	var p: Player = main.player
-	var price := sell_price(item)
+	if not TownNpcs.will_buy(key, item):
+		return "The %s won't buy that" % TownNpcs.short_name(key)
+	var price := TownNpcs.eased_sell(sell_price(item), TownNpcs.happy(main.world, key))
 	if price <= 0:
-		return "The Peddler won't buy that"
+		return "The %s won't buy that" % TownNpcs.short_name(key)
 	if int(p.inventory.get(item, 0)) < qty or qty <= 0:
 		return "You don't have that many"
 	p.inventory[item] = int(p.inventory[item]) - qty

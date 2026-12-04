@@ -19,6 +19,7 @@ var raids: RaidDirector
 var clock: WorldClock
 var weather: Weather
 var shop: ShopPanel
+var _town_poll := 0.0
 var bench_ui: BenchPanel
 var anvil_ui: AnvilPanel
 var kiln_ui: KilnPanel
@@ -271,7 +272,11 @@ func _after_world_ready(ms: int) -> void:
 				tn.home = Housing.stand_px(Vector2i(int(world.trader_homes[tn.camp_key][0]), int(world.trader_homes[tn.camp_key][1])))
 				tn.position = tn.home
 			add_child(tn)
-			Shop.ensure_stock(world, tn.camp_key, st.tier, st.seed_value, player.character)
+			Shop.ensure_stock(world, tn.camp_key, st.tier, st.seed_value, player.character, "peddler")
+	TownNpcs.spawn_housed(self)
+	for t2: Node in get_tree().get_nodes_in_group("traders"):
+		if t2 is TraderNPC and (t2 as TraderNPC).is_town:
+			Shop.ensure_stock(world, t2.camp_key, t2.tier, st.seed_value, player.character, t2.kind)
 	var nv := world.gen.find_structure("nave")
 	if not nv.is_empty():
 		arena = NaveArena.new()
@@ -289,7 +294,8 @@ func _on_day_began(_a = null) -> void:
 		return
 	for t: Node in get_tree().get_nodes_in_group("traders"):
 		if t is TraderNPC:
-			Shop.restock(world, t.camp_key, t.tier, world.gen.settings.seed_value, player.character if player else null)
+			var tn := t as TraderNPC
+			Shop.restock(world, tn.camp_key, tn.tier, world.gen.settings.seed_value, player.character if player else null, tn.kind)
 	housing_dawn()
 
 ## Inspect the room the player stands in (I, the bench, pause "Check room"): a valid room is queued for the next
@@ -326,6 +332,7 @@ func refresh_room_markers() -> void:
 		var hc: Array = world.trader_homes[k]
 		var rm := RoomMarker.new()
 		rm.camp_key = k
+		rm.text = TownNpcs.plaque(k)
 		rm.position = RoomMarker.spot(world, Vector2i(int(hc[0]), int(hc[1])))
 		add_child(rm)
 
@@ -337,7 +344,12 @@ func housing_dawn() -> String:
 	for t: Node in get_tree().get_nodes_in_group("traders"):
 		if t is TraderNPC and not t.is_queued_for_deletion():
 			ts.append(t)
-	var m := Housing.dawn(world, ts)
+	TownNpcs.poll(self)
+	var m := Housing.dawn(world, ts, self)
+	for t3: Node in get_tree().get_nodes_in_group("traders"):
+		if t3 is TraderNPC:
+			var tn3 := t3 as TraderNPC
+			Shop.ensure_stock(world, tn3.camp_key, tn3.tier, world.gen.settings.seed_value, player.character if player else null, tn3.kind)
 	refresh_room_markers()
 	if m != "" and hud and hud.has_method("quiet"):
 		hud.quiet(m)
@@ -481,6 +493,10 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
 	_tick_autosave(delta)
+	_town_poll += delta
+	if _town_poll >= 0.5:
+		_town_poll = 0.0
+		TownNpcs.poll(self)
 	if Input.is_action_just_pressed("new_world"):
 		var why := travel_new(randi() % 1000000)
 		if why != "":

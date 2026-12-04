@@ -124,7 +124,7 @@ static func inspect_text(w: World, cell: Vector2i) -> String:
 	if not bool(r.ok):
 		return String(r.reason)
 	if occupant(w, r.cells) != "":
-		return "Valid room · a trader lives here"
+		return "Valid room · the %s lives here" % TownNpcs.short_name(occupant(w, r.cells))
 	for pc: Array in w.housing_pending:
 		if r.cells.has(Vector2i(int(pc[0]), int(pc[1]))):
 			return "Valid room · a trader moves in at dawn"
@@ -152,9 +152,10 @@ static func query(w: World, cell: Vector2i) -> String:
 	w.housing_pending.append([st.x, st.y])
 	return "Valid room. A trader will move in at dawn."
 
-## Dawn: re-check homes (broken -> back to camp), then move one camp trader into the first pending room.
-## Returns a short message for the HUD ("" if nothing happened).
-static func dawn(w: World, traders: Array) -> String:
+## Dawn: re-check homes (broken -> back to camp, or a town NPC leaves), then move one
+## homeless camp trader — or, if none, the next eligible town NPC — into the first pending room.
+## The starter house still only takes a camp trader (the Peddler, day 1). Returns a HUD message.
+static func dawn(w: World, traders: Array, main: Node = null) -> String:
 	var msg := ""
 	for k: String in w.trader_homes.keys():
 		var hc: Array = w.trader_homes[k]
@@ -162,8 +163,12 @@ static func dawn(w: World, traders: Array) -> String:
 			w.trader_homes.erase(k)
 			for t: TraderNPC in traders:
 				if t.camp_key == k:
-					t.move_home(t.camp_pos)
-			msg = _add(msg, "The Ashpack Peddler went back to camp (the room broke).")
+					if t.is_town:
+						t.leave_town()
+						msg = _add(msg, TownNpcs.leave_message(k))
+					else:
+						t.move_home(t.camp_pos)
+						msg = _add(msg, "The Ashpack Peddler went back to camp (the room broke).")
 	var keep: Array = []
 	for pc: Array in w.housing_pending:
 		var c := Vector2i(int(pc[0]), int(pc[1]))
@@ -172,16 +177,22 @@ static func dawn(w: World, traders: Array) -> String:
 			continue
 		var mover: TraderNPC = null
 		for t: TraderNPC in traders:
-			if not w.trader_homes.has(t.camp_key):
+			if not t.is_town and not w.trader_homes.has(t.camp_key):
 				mover = t
 				break
+		if mover == null and main != null:
+			var nk := TownNpcs.next_eligible(main, w, traders)
+			if nk != "":
+				var st0: Vector2i = r.stand
+				mover = TownNpcs.spawn(main, nk, st0)
+				traders.append(mover)
 		if mover == null:
 			keep.append(pc)
 			continue
 		var st: Vector2i = r.stand
 		w.trader_homes[mover.camp_key] = [st.x, st.y]
 		mover.move_home(stand_px(st))
-		msg = _add(msg, "The Ashpack Peddler moved into your room.")
+		msg = _add(msg, TownNpcs.moved_message(mover.camp_key))
 	w.housing_pending = keep
 	# the starter house is a valid room from day 1: the first homeless camp trader (the Peddler) moves in
 	var sc := starter_cell(w)
@@ -189,11 +200,11 @@ static func dawn(w: World, traders: Array) -> String:
 		var rs := check(w, sc)
 		if bool(rs.ok) and occupant(w, rs.cells) == "":
 			for t: TraderNPC in traders:
-				if not w.trader_homes.has(t.camp_key):
+				if not t.is_town and not w.trader_homes.has(t.camp_key):
 					var st2: Vector2i = rs.stand
 					w.trader_homes[t.camp_key] = [st2.x, st2.y]
 					t.move_home(stand_px(st2))
-					msg = _add(msg, "The Ashpack Peddler moved into your house.")
+					msg = _add(msg, TownNpcs.moved_message(t.camp_key, true))
 					break
 	return msg
 
