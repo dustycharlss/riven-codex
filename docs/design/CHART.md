@@ -23,3 +23,7 @@ On the full Waychart, a tap or click on a discovered cell places a waymark, or r
 ## Cost
 
 Reveal and image stamps run only on a cell change or a tile edit of an already-discovered cell. The minimap blits a 56×56 window from the persistent image; it does not rescan the world.
+
+## Cost (trim, 12:07 CST)
+
+Reveal on a walk only stamps the new fringe (the cells in the current square that were not in the last one). The HUD minimap is a 56×56 texture blitted from the CPU image when the player cell changes; the full-world texture is uploaded only when the Waychart panel opens. Visually identical: same colours, same discovered window, same waymarks.

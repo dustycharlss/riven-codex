@@ -472,6 +472,7 @@ func _ui(n: String) -> Texture2D:
 func _draw() -> void:
 	if player == null:
 		return
+	var _hud_t0 := Time.get_ticks_usec() if Chart.prof_on else 0
 	var vs := get_viewport_rect().size
 	# HP
 	draw_texture(_ui("hud_hp_frame_104x8"), Vector2(8, 8))   # Squid step 4
@@ -568,6 +569,9 @@ func _draw() -> void:
 		_text(Vector2(8, HINT_Y), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
 		_text(Vector2(8, HINT_Y + 10), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
 	_draw_chart(vs)
+	if Chart.prof_on:
+		Chart.prof_hud_draws += 1
+		Chart.prof_hud_us += Time.get_ticks_usec() - _hud_t0
 
 const HOT_RING := Color(0.07, 0.05, 0.08, 0.85)
 const HOT_RING_IN := Color(0.79, 0.65, 0.42, 0.35)
@@ -617,22 +621,21 @@ func _open_chart() -> void:
 func _draw_chart(vs: Vector2) -> void:
 	if world == null or player == null:
 		return
-	Chart.ensure(world)
+	var t0 := Time.get_ticks_usec() if Chart.prof_on else 0
+	Chart.sync_mini(world, player.global_position)
 	var r := Chart.mini_rect(vs)
 	draw_rect(r.grow(1.0), Chart.COL_FRAME)
 	draw_rect(r, Color(0.05, 0.06, 0.08, 0.92))
-	var pc := World.to_cell(player.global_position)
 	var half := Chart.MINI / 2
-	if world.chart_tex:
-		var src := Rect2(pc.x - half, pc.y - half, Chart.MINI, Chart.MINI)
-		var clip := src.intersection(Rect2(0, 0, world.gen.width, world.gen.height))
-		if clip.size.x > 0.0 and clip.size.y > 0.0:
-			var dest := Rect2(r.position + (clip.position - src.position), clip.size)
-			draw_texture_rect_region(world.chart_tex, dest, clip)
+	if world.chart_mini_tex:
+		draw_texture(world.chart_mini_tex, r.position)
 	draw_rect(Rect2(r.position + Vector2(half, half), Vector2.ONE), Chart.COL_PLAYER)
+	var pc := World.to_cell(player.global_position)
 	for m: Vector2i in world.waymarks:
 		var mx := m.x - pc.x + half
 		var my := m.y - pc.y + half
 		if mx < 0 or my < 0 or mx >= Chart.MINI or my >= Chart.MINI:
 			continue
 		draw_rect(Rect2(r.position + Vector2(mx, my), Vector2.ONE), Chart.COL_MARK)
+	if Chart.prof_on:
+		Chart.prof_draw_us += Time.get_ticks_usec() - t0

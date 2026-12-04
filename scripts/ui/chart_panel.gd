@@ -47,6 +47,8 @@ func open_chart() -> void:
 		return
 	open = true
 	visible = true
+	if main and main.world:
+		Chart.sync_full(main.world)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_pan = Vector2.ZERO
 	if main and main.get("player") and not main.player.input_locked:
@@ -165,6 +167,7 @@ func _draw() -> void:
 		return
 	var w: World = main.world
 	Chart.ensure(w)
+	Chart.sync_full(w)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), Color(0.05, 0.05, 0.07, 0.82))
 	draw_rect(Rect2(VIEW_AT - Vector2(2, 2), VIEW + Vector2(4, 4)), Color("#2a2c32"))
 	var s := _scale(w)

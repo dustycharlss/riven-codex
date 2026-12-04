@@ -210,6 +210,8 @@ func _write() -> void:
 		"p95_ms": snappedf(float(s[int(n * 0.95)]) if n > 0 else 0.0, 0.01), "max_ms": snappedf(float(s[n - 1]) if n > 0 else 0.0, 0.01),
 		"halos": get_tree().get_nodes_in_group("bloom_halos").size(), "graded": main.world.grade != null,
 		"renderer": RenderingServer.get_video_adapter_name()}
+	if Chart.prof_on:
+		res["chart"] = Chart.prof_dict()
 	if scenario == "stress":
 		res["housed"] = _housed
 		res["blight_cells"] = _blight

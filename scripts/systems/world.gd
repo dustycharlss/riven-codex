@@ -54,6 +54,10 @@ func setup_with(st: WorldSettings) -> void:
 	chart_dirty = false
 	chart_last = Vector2i(-999999, -999999)
 	chart_rev = 0
+	chart_mini = null
+	chart_mini_tex = null
+	chart_mini_at = Vector2i(-999999, -999999)
+	chart_mini_dirty = false
 	waymarks = []
 	built = {}
 	holes = {}
@@ -216,6 +220,10 @@ var chart_tex: ImageTexture
 var chart_dirty := false
 var chart_last := Vector2i(-999999, -999999)
 var chart_rev := 0
+var chart_mini: Image
+var chart_mini_tex: ImageTexture
+var chart_mini_at := Vector2i(-999999, -999999)
+var chart_mini_dirty := false
 var waymarks: Array = []   # Vector2i pins on the Waychart
 # Still-water overlay cache: rebuilt when the view cell or the tiles/back walls change.
 var _fish_water_stamp := 0

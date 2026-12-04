@@ -10,9 +10,9 @@ Update this file after every sub-step.
 - Feature 1 Fishing: live (87c00a8) with APK
 - Feature 2 Grappling hook and wings: live (c748ebf) with APK
 - Feature 3 Boss summons and a second boss: live (c55765f) with APK
-- Feature 4 Minimap and full map: in progress
-- Super-rare fishing catches: queued after feature 4, before the hammer
-- Feature 5 Hammer: not started
+- Feature 4 Minimap and full map: live (7ea788e) with APK
+- Super-rare fishing catches: live (f6a3ac5) with APK
+- Feature 5 Hammer: not started (blocked on a stress-perf trim first)
 - Feature 6 Pets and mounts: not started
 
 ## Log
@@ -68,3 +68,6 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
 - 11:45 CST: ship33 Waychart is live. LIVE OK 7ea788e at https://dustycharlss.github.io/riven-codex/index.html. APK 74,011,027 bytes uploaded 11:45 AM CST (17:45:18Z) to v0.2.0-beta-android. Official walk 25.2% (mobile 9.83 / low 7.85 ms). Stress 26.4% (mobile 13.23 / low 10.47; housed 5, blight 34, enemies 11). Shots docs/shots/render/batch4/chart.png and chart_full.png. Starting the super-rare fishing mid-ship (ship34).
 - 12:04 CST: ship34 super-rare fishing ready. Tests 661/661 twice. HUD cover 21,884. Highlights OK. Official walk 23.8% (mobile 10.05 / low 8.12 ms). Stress 29.9% (mobile 12.38 / low 9.53; housed 5, blight 34, enemies 11). Shot docs/shots/render/batch4/stilliron_catch.png (182,257). Stilliron Pick power 100, Palewick Charm, Rimecoil Charm, Sootlash. Committing and publishing next. Features 5 (hammer) and 6 (pets/mounts) not started this resume.
 - 12:06 CST: ship34 super-rare fishing is live. LIVE OK f6a3ac5 at https://dustycharlss.github.io/riven-codex/index.html. APK 74,015,975 bytes uploaded 12:06 PM CST (18:06:50Z) to v0.2.0-beta-android. Official walk 23.8% (mobile 10.05 / low 8.12 ms). Stress 29.9% (mobile 12.38 / low 9.53). Shot docs/shots/render/batch4/stilliron_catch.png. Features 5 (hammer) and 6 (pets/mounts) were not started this resume and still need to ship next.
+- 12:07 CST: before the hammer, profile and trim the stress climb after the Waychart (17% at Rimelock → 26.4% after Waychart → 29.9% after super-rare fishing). Goal: no visible change, ideally back near 20% or less. Then ship the hammer and pets/mounts.
+- 12:16 CST: Waychart stress profile (mobile, instrumented). Super-rare fishing adds no per-frame work. Waychart itself is not the 17%→26–30% ratio climb: a skip-chart A/B was 11.51 vs 11.51 ms avg (same p95). Over a stress run, reveal was ~53 ms total (12 work frames / 991 calls), full-texture commits ~0.8 ms (19 uploads of the 500×130 image), minimap draw ~0.9 ms, whole HUD ~44 ms. The ratio move is mostly host pairing of mobile vs low on llvmpipe. Trim anyway, no visible change: stamp only the new fringe, HUD uses a 56×56 mini texture, full-world texture uploads only when the Waychart opens. Chart and chart_full shots are pixel-identical to the pre-trim shots (0 px). Tests 661 twice. Official perf running.
+- 12:25 CST: ship35 Waychart trim official perf passed. Walk 24.7% (mobile 10.72 / low 8.60 ms). Stress 23.4% (mobile 12.22 / low 9.90; housed 5, blight 34, enemies 11) — down from 29.9% after super-rare fishing and 26.4% after the Waychart. Chart shots pixel-identical. Committing and publishing, then the hammer.

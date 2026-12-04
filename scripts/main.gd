@@ -176,6 +176,8 @@ func _ready() -> void:
 		pd.main = self
 		pd.tier = String(args.perf)
 		pd.scenario = String(args.get("perf-scenario", "walk"))
+		Chart.prof_on = true
+		Chart.prof_reset()
 		pd.out_path = String(args.get("out", "user://perf.json"))
 		add_child(pd)
 
