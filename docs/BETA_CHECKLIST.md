@@ -43,7 +43,7 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] CanvasTexture normal maps when `_n.png` exists, flat fallback; soft top-left DirectionalLight2D.
 - [x] Per-biome LUT grade shader on the world tile layers, identity by default.
 - [x] Bloom = steady emissive halos only, still off by default; Haze toggle (far parallax only).
-- [x] Tiers + Low graphics toggle + phone watchdog; `tools/perf_render.sh` perf check.
+- [x] Tiers + Low graphics toggle + phone watchdog; `tools/perf_render.sh` official walk + stress scenario (High Cinderblight, Hollow Wake night, Gloamsee + Veinlight, 4+ housed), both under 35 % overhead.
 - [x] Squid's refine step 2 (tiles): variant rows, `_n` normal maps, `_e` emissive layer, painted parallax, LUTs
   (+ caves), mining cursor, sun 0.8 + highlight cap 246 (`tools/check_highlights.sh`).
 - [x] Auto-tiling with Squid's edge / corner pieces: rounded canopy, cliff side lips, leaves edge_s_b, snow_dirt fill_c.

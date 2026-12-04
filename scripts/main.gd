@@ -1,5 +1,5 @@
 ## Game root: builds the world, player, camera, HUD, touch controls and keeps a few enemies nearby.
-## User args (after `--`): --seed=N  --touch  --shot=NAME --out=PATH  (see tools/shot_director.gd)  --perf=TIER (tools/perf_render.sh)
+## User args (after `--`): --seed=N  --touch  --shot=NAME --out=PATH  (see tools/shot_director.gd)  --perf=TIER [--perf-scenario=walk|stress] (tools/perf_render.sh)
 class_name Main
 extends Node2D
 
@@ -41,6 +41,10 @@ func _ready() -> void:
 		Session.world_settings = WorldSettings.make(world_seed, String(args.get("size", "Medium")), String(args.get("preset", "Classic")))
 	else:
 		world_seed = Session.world_settings.seed_value
+	if String(args.get("perf-scenario", "walk")) == "stress":
+		# High Cinderblight + Hollow Wake on, set before start_world so gen places the crater.
+		Session.world_settings.cinderblight = 3
+		Session.world_settings.hollow_wake = true
 	if Session.character == null:
 		Session.character = CharacterData.from_origin(String(args.get("origin", "emberborn")), "Wanderer")
 
@@ -166,6 +170,7 @@ func _ready() -> void:
 		var pd: Node = (load("res://tools/perf_director.gd") as GDScript).new()
 		pd.main = self
 		pd.tier = String(args.perf)
+		pd.scenario = String(args.get("perf-scenario", "walk"))
 		pd.out_path = String(args.get("out", "user://perf.json"))
 		add_child(pd)
 

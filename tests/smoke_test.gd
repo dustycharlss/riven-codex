@@ -3157,6 +3157,9 @@ func _render_pass(p: Player, w: World) -> void:
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
 	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
 	check("perf: tools/perf_render.sh record — mobile tier (all features, Bloom 100 %) within 35 % of the low fallback and under 16.7 ms", perf_ok, str(pj))
+	var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/stress_perf.json")) if FileAccess.file_exists("res://docs/perf/stress_perf.json") else null
+	var stress_ok := typeof(sj) == TYPE_DICTIONARY and float(sj.mobile_overhead_vs_low) <= 0.35 and String(sj.get("scenario", "stress")) == "stress" and int(sj.get("housed", 0)) >= 4 and bool(sj.get("wake", false)) and bool(sj.mobile.graded) and not bool(sj.low.graded)
+	check("perf: tools/perf_render.sh stress record — High Cinderblight Hollow Wake walk, 4+ housed, Gloamsee + Veinlight, mobile within 35 % of low", stress_ok, str(sj))
 	# Beans' final frost_cave_loop (60 s seamless): loops, on the Ambience bus via the cross-fade
 	var fcl: AudioStream = load("res://assets/ambience/frost_cave_loop.ogg")
 	check("frost_cave_loop: Beans' final 60 s take, Loop on, still the Frost cave bed", fcl is AudioStreamOggVorbis and (fcl as AudioStreamOggVorbis).loop and absf(fcl.get_length() - 60.0) < 1.5 and Sfx.has_loop("frost_cave_loop") and main.ambience_for(WorldGen.Biome.FROST, 0.5, false) == "frost_cave_loop", "%f" % (fcl.get_length() if fcl else -1.0))

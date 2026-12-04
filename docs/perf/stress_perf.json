@@ -1,0 +1,111 @@
+{
+ "scenario": "stress",
+ "full": {
+  "avg_ms": 11.88,
+  "blight_cells": 34,
+  "enemies": 10,
+  "features": {
+   "bloom": true,
+   "cap": true,
+   "emissive": true,
+   "lut": true,
+   "normals": true,
+   "sun": true,
+   "tier": "full"
+  },
+  "frames": 1264,
+  "gloamsee": true,
+  "graded": true,
+  "halos": 4,
+  "housed": 5,
+  "max_ms": 49.76,
+  "p95_ms": 13.95,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "stress",
+  "tier": "full",
+  "veinlight": true,
+  "wake": true,
+  "runs_avg_ms": [
+   11.95,
+   11.76,
+   11.81,
+   11.88,
+   12.89
+  ]
+ },
+ "mobile": {
+  "avg_ms": 11.57,
+  "blight_cells": 34,
+  "enemies": 10,
+  "features": {
+   "bloom": true,
+   "cap": true,
+   "emissive": true,
+   "lut": true,
+   "normals": true,
+   "sun": true,
+   "tier": "mobile"
+  },
+  "frames": 1297,
+  "gloamsee": true,
+  "graded": true,
+  "halos": 4,
+  "housed": 5,
+  "max_ms": 34.59,
+  "p95_ms": 13.45,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "stress",
+  "tier": "mobile",
+  "veinlight": true,
+  "wake": true,
+  "runs_avg_ms": [
+   12.32,
+   11.46,
+   11.69,
+   11.57,
+   11.17
+  ]
+ },
+ "low": {
+  "avg_ms": 10.16,
+  "blight_cells": 34,
+  "enemies": 10,
+  "features": {
+   "bloom": false,
+   "cap": false,
+   "emissive": false,
+   "lut": false,
+   "normals": false,
+   "sun": false,
+   "tier": "low"
+  },
+  "frames": 1477,
+  "gloamsee": true,
+  "graded": false,
+  "halos": 4,
+  "housed": 5,
+  "max_ms": 33.27,
+  "p95_ms": 12.25,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "stress",
+  "tier": "low",
+  "veinlight": true,
+  "wake": true,
+  "runs_avg_ms": [
+   9.51,
+   10.16,
+   9.99,
+   10.33,
+   10.8
+  ]
+ },
+ "mobile_overhead_vs_low": 0.139,
+ "budget_ms": 16.7,
+ "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement",
+ "housed": 5,
+ "blight_cells": 34,
+ "enemies": 10,
+ "wake": true,
+ "veinlight": true,
+ "gloamsee": true
+}

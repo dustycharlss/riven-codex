@@ -1,0 +1,51 @@
+{
+  "runs": 5,
+  "scenario": "stress",
+  "by_tier": {
+    "full": {
+      "runs_avg_ms": [
+        12.69,
+        13.55,
+        12.5,
+        11.7,
+        11.53
+      ],
+      "median_avg_ms": 12.5,
+      "min_avg_ms": 11.53,
+      "max_avg_ms": 13.55
+    },
+    "mobile": {
+      "runs_avg_ms": [
+        11.45,
+        12.1,
+        11.82,
+        11.96,
+        11.92
+      ],
+      "median_avg_ms": 11.92,
+      "min_avg_ms": 11.45,
+      "max_avg_ms": 12.1
+    },
+    "low": {
+      "runs_avg_ms": [
+        10.83,
+        10.41,
+        10.27,
+        10.28,
+        10.23
+      ],
+      "median_avg_ms": 10.28,
+      "min_avg_ms": 10.23,
+      "max_avg_ms": 10.83
+    }
+  },
+  "median_overhead_vs_low": 0.1595,
+  "setup": {
+    "housed": 5,
+    "blight_cells": 34,
+    "enemies": 10,
+    "wake": true,
+    "veinlight": true,
+    "gloamsee": true
+  }
+}
