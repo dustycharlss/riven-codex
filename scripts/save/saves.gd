@@ -202,6 +202,9 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"day_index": w.day_index,
 		"hollow_wake_active": w.hollow_wake_active,
 		"hollow_wake_noted": w.hollow_wake_noted,
+		"blight": w.blight.keys(),
+		"latchwright_freed": w.latchwright_freed,
+		"gen9_note_shown": w.gen9_note_shown,
 		"shop": w.shop_state,
 		"chests_opened": w.opened_chests.keys(),
 		"herbs_taken": w.herbs_taken.keys(),
@@ -307,6 +310,11 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	w.day_index = int(d.get("day_index", 0))
 	w.hollow_wake_active = bool(d.get("hollow_wake_active", false))
 	w.hollow_wake_noted = bool(d.get("hollow_wake_noted", false))
+	w.latchwright_freed = bool(d.get("latchwright_freed", false))
+	w.gen9_note_shown = bool(d.get("gen9_note_shown", false))
+	w.blight = {}
+	for bk: Variant in d.get("blight", []):
+		w.blight[String(bk)] = true
 	w.shop_state = (d.get("shop", {}) as Dictionary).duplicate(true)
 	w.set_opened_chests(d.get("chests_opened", []))
 	w.set_herbs_taken(d.get("herbs_taken", []))

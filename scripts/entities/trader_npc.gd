@@ -33,7 +33,7 @@ func _ready() -> void:
 	if kind == "":
 		kind = "peddler"
 	var art_id := "trader"
-	if kind in ["salvewright", "versebroker", "wortstill"]:
+	if kind in ["salvewright", "versebroker", "wortstill", "latchwright"]:
 		art_id = kind
 	art = CreatureArt.for_kind(art_id)
 	z_index = 3

@@ -100,6 +100,8 @@ const GLIDE_FALL := MAX_FALL / 3.0 # Glasswing Cloak: fall speed capped at 1/3 w
 const GRAPPLE_SPEED := 220.0       # Grapple Vine: moderate pull (px/s), straight line, normal camera follow
 const CLING_SLIDE := 60.0          # Frostgrip Spikes: slide speed once the 1.5 s cling runs out
 var air_jumps := 0
+var gloam_amt := 0.0
+const GLOAM_FADE := 2.5
 var fall_peak_y := 0.0
 var _prev_pos := Vector2.ZERO
 var last_fall_tiles := 0.0         # tests: the last landing's fall height (tiles)
@@ -396,6 +398,8 @@ func _physics_process(delta: float) -> void:
 
 	var was_air := not on_floor
 	move_and_slide()
+	var gloam_want := 1.0 if status.has("gloamsee") else 0.0
+	gloam_amt = move_toward(gloam_amt, gloam_want, delta / GLOAM_FADE)
 	_track_fall(was_air)
 	_ice_foley(delta, dir)
 	_inject_press.clear()
@@ -417,7 +421,7 @@ func _track_fall(was_air: bool) -> void:
 		var tiles := (global_position.y - fall_peak_y) / World.TILE
 		last_fall_tiles = tiles
 		var safe := maxf(float(FALL_SAFE_TILES), g("safe_fall_tiles"))
-		if tiles > safe + 0.01 and state != S.DEAD and Settings.fall_damage:   # Comfort toggle (on by default)
+		if tiles > safe + 0.01 and state != S.DEAD and Settings.fall_damage and not status.has("mossstep"):
 			var dmg := ceilf((tiles - safe) * FALL_DMG_PER_TILE)
 			hp = maxf(hp - dmg, 1.0)
 			hp_changed.emit(hp, max_hp)

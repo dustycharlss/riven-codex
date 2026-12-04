@@ -3,9 +3,10 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 8   # 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 9   # 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
 const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
 const CHEST_VERSION := 8    # first gen_version with worldgen chests (older worlds keep their terrain and get none)
+const NINE_VERSION := 9     # first-cave Scarce vein + Cinderblight crater (older worlds keep their terrain)
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
@@ -34,6 +35,9 @@ var pool := {}                      # Vector2i -> "top" | "body" | "sheet_e" | "
 var pool_join := {}                 # cave wall cell beside a pool row -> "l" | "l_low" | "r" | "r_low"
 var frost_props := {}               # air cell -> "icicles_small" | "icicles_large" | "shrub" | "rime_rock" (decor, passable)
 var herb_props := {}                # air cell -> ashsprig | rimefrond | cinderspore (gatherable, passable)
+var blight_cells := {}              # surface cells marked Cinderblight at gen (overlay; spread is saved on the world)
+var latchwright_cell := Vector2i(-1, -1)  # bound Latchwright air cell (prop, no tile write)
+var starter_vein: Array = []        # four ember-ore cells of the guaranteed Scarce/Harsh vein (tests / shots)
 var chests: Array = []              # [{"cell", "kind": ruin|cave|deep, "biome", "loot": {gulth, items, recipe, card}}]
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
@@ -95,6 +99,13 @@ func generate_with(st: WorldSettings) -> void:
 		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
 	herb_props.clear()
 	_place_herbs(_rng("herbs"))           # own stream, air props only: tiles and checksum stay unchanged
+	starter_vein.clear()
+	blight_cells.clear()
+	latchwright_cell = Vector2i(-1, -1)
+	if settings.gen_version >= NINE_VERSION:
+		_place_starter_vein(_rng("starter_vein"))
+		_place_cinderblight(_rng("cinderblight"))
+	_place_latchwright(_rng("latchwright"))   # air prop only: tiles and checksum stay unchanged
 
 func _rng(stream: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -1020,3 +1031,147 @@ func _place_herbs(rng: RandomNumberGenerator) -> void:
 					y += 1
 			else:
 				y += 1
+
+## Scarce / Harsh (ore_abundance <= 0.6): a guaranteed 4-tile ember vein in the first cave within 80 tiles of spawn.
+func _place_starter_vein(rng: RandomNumberGenerator) -> void:
+	starter_vein.clear()
+	if settings.ore_abundance > 0.6001:
+		return
+	var sx := spawn_cell.x
+	var best := Vector2i(-1, -1)
+	var best_d := 9999
+	var x0 := maxi(3, sx - 80)
+	var x1 := mini(width - 3, sx + 80)
+	for x in range(x0, x1 + 1):
+		if ice_clear(x):
+			continue
+		var s := int(surface[x])
+		var y := s + 5
+		while y < height - 4:
+			if get_t(x, y) == AIR and GameData.is_solid(get_t(x, y + 1)):
+				var d := absi(x - sx)
+				if d < best_d:
+					best_d = d
+					best = Vector2i(x, y + 1)
+				break
+			y += 1
+	if best.x < 0:
+		return
+	var acc: Array = []
+	var q: Array = [best]
+	var seen := {}
+	while not q.is_empty() and acc.size() < 4:
+		var c: Vector2i = q.pop_front()
+		if seen.has(c):
+			continue
+		seen[c] = true
+		var t := get_t(c.x, c.y)
+		if t in [BEDROCK, CUTSTONE, AIR, PLANK, ICE]:
+			continue
+		if not GameData.is_solid(t):
+			continue
+		if ice_clear(c.x):
+			continue
+		set_t(c.x, c.y, EMBER_ORE)
+		acc.append(c)
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			q.append(c + d)
+	starter_vein = acc
+
+## Cinderblight crater + blighted surface seed. No-op when density is Off. Never eats spawn / house / traders / nave / bedrock / cutstone / ore.
+func _place_cinderblight(rng: RandomNumberGenerator) -> void:
+	blight_cells.clear()
+	var dens := clampi(int(settings.get("cinderblight")), 0, 3)
+	if dens <= 0:
+		return
+	var sx := spawn_cell.x
+	var rad: int = [0, 6, 8, 11][dens]
+	var seed_n: int = [0, 6, 8, 12][dens]
+	var candidates: Array = []
+	for x in range(maxi(rad + 2, sx + 40), mini(width - rad - 2, sx + 80) + 1):
+		if _blight_reserved(x):
+			continue
+		if biome[x] == Biome.ASHWOOD:
+			candidates.append(x)
+	if candidates.is_empty():
+		for x in range(maxi(rad + 2, sx - 80), mini(width - rad - 2, sx - 40) + 1):
+			if _blight_reserved(x):
+				continue
+			if biome[x] == Biome.ASHWOOD:
+				candidates.append(x)
+	if candidates.is_empty():
+		for x in range(maxi(rad + 2, sx + 40), mini(width - rad - 2, sx + 80) + 1):
+			if not _blight_reserved(x):
+				candidates.append(x)
+	if candidates.is_empty():
+		return
+	var cx: int = candidates[rng.randi_range(0, candidates.size() - 1)]
+	# shallow crater: shave the crust, leave a bowl of air
+	for x in range(cx - rad, cx + rad + 1):
+		if _blight_reserved(x):
+			continue
+		var u := 1.0 - absf(float(x - cx)) / float(maxi(rad, 1))
+		var dip := int(round(u * (2 + dens)))
+		var s := int(surface[x])
+		for i in dip:
+			var y := s - i
+			if y < 2:
+				break
+			var t := get_t(x, y)
+			if t in [BEDROCK, CUTSTONE, EMBER_ORE, PLANK]:
+				continue
+			set_t(x, y, AIR)
+		var floor := s + 1
+		if floor < height - 2 and GameData.is_solid(get_t(x, floor)) and get_t(x, floor) not in [BEDROCK, CUTSTONE, EMBER_ORE, PLANK]:
+			if get_t(x, floor) != STONE:
+				set_t(x, floor, ASH_SOIL)
+			blight_cells[Vector2i(x, floor)] = true
+			var top := Vector2i(x, floor - 1)
+			if get_t(x, floor - 1) in [ASH_GRASS, DIRT, ASH_SOIL, LEAVES, TRUNK]:
+				blight_cells[top] = true
+	# extra seed along the surface near the crater
+	var added := 0
+	var x = cx
+	var dir := 1
+	var step := 0
+	while added < seed_n and step < rad * 4:
+		var xx := cx + dir * ((step / 2) + 1)
+		step += 1
+		dir *= -1
+		if xx < 2 or xx >= width - 2 or _blight_reserved(xx):
+			continue
+		var s2 := int(surface[xx])
+		var c2 := Vector2i(xx, s2)
+		if get_t(xx, s2) in [ASH_GRASS, ASH_SOIL, DIRT, LEAVES, TRUNK]:
+			blight_cells[c2] = true
+			added += 1
+		elif GameData.is_solid(get_t(xx, s2)):
+			blight_cells[c2] = true
+			added += 1
+
+func _blight_reserved(x: int) -> bool:
+	if ice_clear(x):
+		return true
+	if absi(x - spawn_cell.x) <= 12:
+		return true
+	return false
+
+## One bound Latchwright in a cave (air prop, never writes tiles).
+func _place_latchwright(rng: RandomNumberGenerator) -> void:
+	latchwright_cell = Vector2i(-1, -1)
+	var sx := spawn_cell.x
+	var picks: Array = []
+	for x in range(maxi(4, sx - 140), mini(width - 4, sx + 140) + 1):
+		if ice_clear(x) or absi(x - sx) < 24:
+			continue
+		var s := int(surface[x])
+		var y := s + 6
+		while y < height - 4:
+			if get_t(x, y) == AIR and GameData.is_solid(get_t(x, y + 1)) and not frost_props.has(Vector2i(x, y)) and not pool.has(Vector2i(x, y)):
+				if absi(x - sx) >= 28:
+					picks.append(Vector2i(x, y))
+				break
+			y += 1
+	if picks.is_empty():
+		return
+	latchwright_cell = picks[rng.randi_range(0, picks.size() - 1)]

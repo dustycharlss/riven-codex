@@ -318,6 +318,28 @@
    }
   },
   {
+   "id": "mossstep",
+   "tab": "house",
+   "name": "Mossstep Draught",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "rimefrond": 2,
+    "ashsprig": 1
+   }
+  },
+  {
+   "id": "gloamsee",
+   "tab": "house",
+   "name": "Gloamsee Tincture",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "cinderspore": 2,
+    "rimefrond": 1
+   }
+  },
+  {
    "id": "wall_lantern",
    "tab": "house",
    "craft": {
@@ -426,7 +448,9 @@
    "rime_shard": 18,
    "ember_resin": 18,
    "torch": 3,
-   "candle": 6
+   "candle": 6,
+   "ember_bar": 18,
+   "tinker_anvil": 45
   },
   "sell_rate": 0.33,
   "sell_round": "down",
@@ -585,7 +609,9 @@
    "rime_shard": 6,
    "ember_resin": 6,
    "torch": 1,
-   "candle": 2
+   "candle": 2,
+   "ember_bar": 6,
+   "tinker_anvil": 15
   },
   "markup": 3
  }

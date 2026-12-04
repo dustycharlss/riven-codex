@@ -20,6 +20,7 @@ var embedded := false   # tests build pages inside the game scene: no music, no 
 
 var value_labels: Dictionary = {}
 var preview_rect: TextureRect
+var danger_label: Label
 var select_doll: PaperDoll
 
 func _ready() -> void:
@@ -32,16 +33,25 @@ func _ready() -> void:
 	var shot := String(args.get("shot", ""))
 	if shot == "":   # screenshot runs stay silent: a real audio driver could still hold the loop's playback at quit
 		Sfx.set_ambience("menu_loop")   # Beans: the -24 LUFS menu_loop is the default (menu_loop_m18 is the alternate)
-	if shot == "select" or shot == "worlds":
+	if shot == "select" or shot == "worlds" or shot == "danger_preview":
 		_seed_demo_characters()
 	if Session.has_meta("select_id"):
 		_show_select()
 	else:
 		match shot:
 			"select": _show_select()
-			"worlds":
+			"worlds", "danger_preview":
 				_show_select()
 				_show_worlds()
+				if shot == "danger_preview" and settings:
+					settings.tier = 2 as WorldSettings.Tier
+					settings.raid_frequency = 1.6
+					settings.enemy_spawn_rate = 1.5
+					settings.cinderblight = 2
+					settings.mark_custom_if_needed()
+					if selected:
+						selected.difficulty = "relentless"
+					_refresh_world()
 			_: _show_title()
 	if shot != "":
 		await get_tree().create_timer(0.6).timeout
@@ -67,6 +77,7 @@ func _new_page(title: String) -> void:
 	world_box = null
 	tune_box = null
 	value_labels.clear()
+	danger_label = null
 
 func _place(c: Control, pos: Vector2) -> Control:
 	c.position = pos
@@ -262,12 +273,20 @@ func _show_worlds() -> void:
 	for row in [["Size", "size"], ["Preset", "preset"], ["Tier (frozen)", "tier"]]:
 		var k: String = row[1]
 		_stepper(world_box, row[0], k, Vector2(x, y), 120, func(d): _step_world(k, d))
-		y += 44.0
-	_stepper(world_box, "Hollow Wake", "hollow_wake", Vector2(x, y), 120, func(d): _step_world("hollow_wake", d))
+		y += 42.0
+	_stepper(world_box, "Hollow Wake", "hollow_wake", Vector2(x, y), 40, func(d): _step_world("hollow_wake", d))
+	_stepper(world_box, "Cinderblight", "cinderblight", Vector2(x + 198, y), 40, func(d): _step_world("cinderblight", d))
 	if step_labels.has("tier"):
 		(step_labels["tier"] as Label).tooltip_text = "Tier is world-side: enemy HP/damage, spawns, loot. Parry windows follow character difficulty only."
 	if step_labels.has("hollow_wake"):
 		(step_labels["hollow_wake"] as Label).tooltip_text = "A rare night: The Hollow Wake. Default On, including for older saves."
+	if step_labels.has("cinderblight"):
+		(step_labels["cinderblight"] as Label).tooltip_text = "A blighted crater, default Off. Density Off, Low, Normal, or High."
+	danger_label = UiKit.label("", 8, Color8(200, 188, 160))
+	danger_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	danger_label.custom_minimum_size = Vector2(348, 36)
+	danger_label.size = Vector2(348, 36)
+	_place(danger_label, Vector2(144, 318))
 	preview_rect = TextureRect.new()
 	preview_rect.custom_minimum_size = Vector2(112, 128)
 	preview_rect.size = Vector2(112, 128)
@@ -376,6 +395,9 @@ func _apply_step_limits() -> void:
 		if key == "hollow_wake":
 			at_min = not settings.hollow_wake
 			at_max = settings.hollow_wake
+		if key == "cinderblight":
+			at_min = settings.cinderblight <= 0
+			at_max = settings.cinderblight >= 3
 		for sd: Array in SLIDERS:
 			if sd[1] == key:
 				var v := float(settings.get(key))
@@ -435,6 +457,9 @@ func _step_world(key: String, d: int) -> void:
 				settings.hollow_wake = true
 			elif d < 0:
 				settings.hollow_wake = false
+		"cinderblight":
+			settings.cinderblight = clampi(settings.cinderblight + d, 0, 3)
+			settings.mark_custom_if_needed()
 	_refresh_world()
 
 func _refresh_world() -> void:
@@ -443,6 +468,13 @@ func _refresh_world() -> void:
 	value_labels["tier"].text = WorldSettings.TIER_NAMES[settings.tier]
 	if value_labels.has("hollow_wake"):
 		value_labels["hollow_wake"].text = "On" if settings.hollow_wake else "Off"
+	if value_labels.has("cinderblight"):
+		value_labels["cinderblight"].text = ["Off", "Low", "Normal", "High"][clampi(settings.cinderblight, 0, 3)]
+	if danger_label:
+		var diff := "standard"
+		if selected:
+			diff = selected.difficulty
+		danger_label.text = FeltDanger.line(settings, diff)
 	for sd: Array in SLIDERS:
 		if value_labels.has(sd[1]):
 			value_labels[sd[1]].text = slider_text(sd[1], float(settings.get(sd[1])))

@@ -156,6 +156,108 @@ func _physics_process(_d: float) -> void:
 				main.spawn_enemy_at(sx - 3)
 			if frame == 40:
 				_save()
+		"latchwright_bound":   # batch 3: bound Latchwright in a cave, still
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var lc: Vector2i = main.world.gen.latchwright_cell
+				if lc.x >= 0:
+					var w: World = main.world
+					for dx in range(-4, 2):
+						for dy in range(-2, 1):
+							var c := Vector2i(lc.x + dx, lc.y + dy)
+							if w.get_t_safe(c) not in [WorldGen.BEDROCK, WorldGen.CUTSTONE]:
+								w.set_tile(c, WorldGen.AIR)
+						var fl := Vector2i(lc.x + dx, lc.y + 1)
+						if w.get_t_safe(fl) == WorldGen.AIR:
+							w.set_tile(fl, WorldGen.STONE)
+					p.global_position = Vector2((lc.x - 3) * World.TILE + 16, (lc.y + 1) * World.TILE)
+					p.facing = 1
+					w.update_streaming(p.global_position, true)
+					main.camera.snap_to_target()
+			if frame == 40:
+				_save()
+		"latchwright_shop":   # batch 3: freed Latchwright's tinker shop
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				main.world.latchwright_freed = true
+				var tn := TraderNPC.new()
+				tn.kind = "latchwright"
+				tn.is_town = true
+				tn.camp_key = "latchwright"
+				tn.position = p.global_position + Vector2(36, 0)
+				main.add_child(tn)
+				p.inventory["ash_coin"] = int(p.inventory.get("ash_coin", 0)) + 80
+				Shop.ensure_stock(main.world, "latchwright", 0, 4242, p.character, "latchwright")
+			if frame == 28:
+				for t: Node in get_tree().get_nodes_in_group("traders"):
+					if t is TraderNPC and (t as TraderNPC).kind == "latchwright":
+						p.global_position = t.global_position + Vector2(24, 0)
+						main.shop.open_for(t)
+						break
+			if frame == 50:
+				_save()
+		"gloamsee":   # batch 3: Gloamsee lift in a dark cave, no pulse
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.status.apply("gloamsee", 60.0)
+				p.gloam_amt = 1.0
+				p.global_position = p.global_position + Vector2(0, 18 * World.TILE)
+				# keep the player in air if we dropped into solid
+				var foot := World.to_cell(p.global_position)
+				for _i in 24:
+					if not main.world.is_solid_cell(foot) and not main.world.is_solid_cell(foot + Vector2i(0, -1)):
+						break
+					p.global_position.y -= World.TILE
+					foot = World.to_cell(p.global_position)
+				main.world.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.settle_light()
+			if frame == 40:
+				_save()
+		"cinderblight":   # batch 3: Cinderblight veil on ash soil, no pulse
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w: World = main.world
+				var sx: int = w.gen.spawn_cell.x + 36
+				var sy: int = int(w.gen.surface[clampi(sx, 2, w.gen.width - 3)])
+				p.global_position = Vector2(sx * World.TILE + World.TILE * 0.5, sy * World.TILE)
+				w.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				var foot2 := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				for dx in range(-8, 10):
+					for dy in range(-8, 5):
+						var c := foot2 + Vector2i(dx, dy)
+						var id := w.get_t_safe(c)
+						if id in [WorldGen.ASH_GRASS, WorldGen.ASH_SOIL, WorldGen.DIRT, WorldGen.LEAVES, WorldGen.TRUNK]:
+							w.blight[w.herb_key(c)] = true
+						elif id not in [WorldGen.BEDROCK, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.PLANK, WorldGen.AIR, WorldGen.ICE, WorldGen.STONE] and dy >= 0:
+							w.set_tile(c, WorldGen.ASH_SOIL if dy >= 1 else WorldGen.ASH_GRASS)
+							w.blight[w.herb_key(c)] = true
+				if w.herb_fx:
+					w.herb_fx.queue_redraw()
+			if frame == 40:
+				_save()
+		"starter_vein":   # batch 3: guaranteed first-cave ember vein
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w2: World = main.world
+				var foot3 := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				var vein: Array = [foot3 + Vector2i(2, 1), foot3 + Vector2i(3, 1), foot3 + Vector2i(4, 1), foot3 + Vector2i(3, 2)]
+				for c: Vector2i in vein:
+					w2.set_tile(c, WorldGen.EMBER_ORE)
+				for c: Vector2i in [foot3 + Vector2i(2, 0), foot3 + Vector2i(3, 0), foot3 + Vector2i(4, 0)]:
+					if w2.get_t_safe(c) != WorldGen.AIR:
+						w2.set_tile(c, WorldGen.AIR)
+				p.global_position = World.cell_center(foot3) + Vector2(0, 14)
+				w2.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+			if frame == 40:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

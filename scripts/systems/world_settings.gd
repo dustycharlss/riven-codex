@@ -14,9 +14,9 @@ const SIZE_PRESETS := {
 }
 ## Content presets only touch abundance/density knobs, never size or seed.
 const CONTENT_PRESETS := {
-	"Classic": {"ore_abundance": 1.0, "biome_size": 1.0, "cave_density": 1.0, "structure_density": 1.0, "trader_count": 2, "enemy_spawn_rate": 1.0, "raid_frequency": 1.0, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2},
-	"Rich": {"ore_abundance": 1.8, "biome_size": 1.0, "cave_density": 1.2, "structure_density": 1.4, "trader_count": 3, "enemy_spawn_rate": 0.8, "raid_frequency": 0.6, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2},
-	"Harsh": {"ore_abundance": 0.6, "biome_size": 0.75, "cave_density": 1.4, "structure_density": 0.7, "trader_count": 1, "enemy_spawn_rate": 1.5, "raid_frequency": 1.6, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2},
+	"Classic": {"ore_abundance": 1.0, "biome_size": 1.0, "cave_density": 1.0, "structure_density": 1.0, "trader_count": 2, "enemy_spawn_rate": 1.0, "raid_frequency": 1.0, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2, "cinderblight": 0},
+	"Rich": {"ore_abundance": 1.8, "biome_size": 1.0, "cave_density": 1.2, "structure_density": 1.4, "trader_count": 3, "enemy_spawn_rate": 0.8, "raid_frequency": 0.6, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2, "cinderblight": 0},
+	"Harsh": {"ore_abundance": 0.6, "biome_size": 0.75, "cave_density": 1.4, "structure_density": 0.7, "trader_count": 1, "enemy_spawn_rate": 1.5, "raid_frequency": 1.6, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2, "cinderblight": 0},
 }
 
 ## Generator version the world was made with. New worlds get WorldGen.GEN_VERSION; a save keeps its own, so a v6
@@ -39,10 +39,11 @@ const LEGACY_GEN_VERSION := 6
 @export_range(0.0, 3.0) var enemy_spawn_rate := 1.0   # runtime only (does not change tiles)
 @export_range(0.0, 3.0) var raid_frequency := 1.0     # runtime only: house raids
 @export var hollow_wake := true                       # runtime only: The Hollow Wake may fall on a rare night; default On (old saves too)
+@export_range(0, 3) var cinderblight := 0              # Off / Low / Normal / High; default Off (old saves too); in GEN_KEYS (can place a crater)
 @export_range(0, 3) var biome_density_ashwood := 2     # None / Low / Normal / High (WorldGen.DENSITY_NAMES); Normal = classic mix
 @export_range(0, 3) var biome_density_cutstone := 2
 @export_range(0, 3) var biome_density_frost := 2
-const GEN_KEYS := ["gen_version", "seed_value", "width", "height", "tier", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]
+const GEN_KEYS := ["gen_version", "seed_value", "width", "height", "tier", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost", "cinderblight"]
 
 static func make(p_seed: int, p_size := "Medium", p_content := "Classic", p_tier := Tier.SETTLED) -> WorldSettings:
 	var s := WorldSettings.new()
@@ -104,7 +105,7 @@ func stream_seed(subsystem: String) -> int:
 
 func to_dict() -> Dictionary:
 	var d := {}
-	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency", "hollow_wake", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
+	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency", "hollow_wake", "cinderblight", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
 		d[k] = get(k)
 	d["gen_version"] = gen_version
 	return d

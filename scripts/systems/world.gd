@@ -40,6 +40,10 @@ func setup_with(st: WorldSettings) -> void:
 	day_index = 0
 	hollow_wake_active = false
 	hollow_wake_noted = false
+	blight = {}
+	blight_t = 10.0
+	latchwright_freed = false
+	gen9_note_shown = false
 	built = {}
 	holes = {}
 	lintels = {}
@@ -180,6 +184,10 @@ var herbs_taken: Dictionary = {}     # "x,y" -> true: gathered herb props (gen.h
 var day_index := 0                  # mirrors WorldClock.day_index (rarity of The Hollow Wake)
 var hollow_wake_active := false
 var hollow_wake_noted := false      # begin-note already shown for this activation
+var blight: Dictionary = {}         # "x,y" -> true, Cinderblight (gen seed + spread)
+var blight_t := 10.0
+var latchwright_freed := false
+var gen9_note_shown := false
 func set_opened_chests(keys: Variant) -> void:
 	opened_chests = {}
 	if keys is Array:
@@ -873,6 +881,29 @@ func _draw_herbs() -> void:
 			herb_fx.draw_texture(tex, at)
 		else:
 			herb_fx.draw_rect(Rect2(at + Vector2(12, 20), Vector2(8, 12)), Draughts.COL.get(id, Color(0.6, 0.7, 0.4)))
+	# Cinderblight: steady rust veil, no pulse
+	for k: Variant in blight.keys():
+		var p2 := String(k).split(",")
+		if p2.size() < 2:
+			continue
+		var bc := Vector2i(int(p2[0]), int(p2[1]))
+		var atb := Vector2(bc * TILE)
+		if origin != Vector2.ZERO and atb.distance_to(origin) > TILE * 32.0:
+			continue
+		var rb := Rect2(atb, Vector2(TILE, TILE))
+		var tint := Color8(110, 62, 44)
+		herb_fx.draw_rect(rb, Color(tint, 0.50))
+		herb_fx.draw_rect(rb, tint, false, 1.0)
+	# Bound Latchwright (still, no animation)
+	if gen and not latchwright_freed and gen.latchwright_cell.x >= 0:
+		var lc: Vector2i = gen.latchwright_cell
+		var atL := Vector2(lc * TILE) + Vector2(-24, TILE - 72)
+		if origin == Vector2.ZERO or atL.distance_to(origin) <= TILE * 30.0:
+			var texL := cursor_tex_icon("latchwright_bound")
+			if texL == null:
+				texL = load("res://assets/npc/latchwright/bound.png") if ResourceLoader.exists("res://assets/npc/latchwright/bound.png") else null
+			if texL:
+				herb_fx.draw_texture(texL, atL)
 	# Veinlight: steady outline + soft fill on ember ore and unopened chests in range
 	if p == null or not p.status.has("veinlight"):
 		return
@@ -898,6 +929,27 @@ func _draw_herbs() -> void:
 		var r2 := Rect2(Vector2(wc.cell * TILE), Vector2(TILE, TILE))
 		herb_fx.draw_rect(r2, fill)
 		herb_fx.draw_rect(r2, col, false, 1.0)
+
+func latchwright_at() -> Vector2i:
+	if gen == null or latchwright_freed:
+		return Vector2i(-1, -1)
+	return gen.latchwright_cell
+
+func free_latchwright() -> bool:
+	if latchwright_freed or gen == null or gen.latchwright_cell.x < 0:
+		return false
+	latchwright_freed = true
+	if herb_fx:
+		herb_fx.queue_redraw()
+	return true
+
+func seed_blight_from_gen() -> void:
+	if gen == null:
+		return
+	for c: Vector2i in gen.blight_cells.keys():
+		blight[herb_key(c)] = true
+	if herb_fx:
+		herb_fx.queue_redraw()
 
 func get_t_safe(c: Vector2i) -> int:
 	if gen == null or c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:

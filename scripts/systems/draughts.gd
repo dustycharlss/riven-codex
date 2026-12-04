@@ -10,6 +10,8 @@ const DEFS := {
 	"mendwort": {"name": "Mendwort Tea", "buff": "regen", "duration": 20.0},
 	"veinlight": {"name": "Veinlight Tincture", "buff": "veinlight", "duration": 45.0},
 	"hymnbrew": {"name": "Hymnbrew", "buff": "empower", "duration": 20.0},
+	"mossstep": {"name": "Mossstep Draught", "buff": "mossstep", "duration": 45.0},
+	"gloamsee": {"name": "Gloamsee Tincture", "buff": "gloamsee", "duration": 60.0},
 }
 const HERB_NAMES := {
 	"ashsprig": "Ashsprig",

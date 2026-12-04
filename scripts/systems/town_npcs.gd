@@ -9,7 +9,7 @@ const MEND := "mend_wounds"
 const HAPPY_BUY := 0.9
 const HAPPY_SELL := 1.1
 const NEIGHBOUR_TILES := 40
-const TOWN_ORDER := ["salvewright", "versebroker", "wortstill"]
+const TOWN_ORDER := ["salvewright", "versebroker", "wortstill", "latchwright"]
 
 const ROSTER := {
 	"peddler": {
@@ -48,6 +48,16 @@ const ROSTER := {
 		"arrive": "The Wortstill would take a vacant room at dawn.",
 		"moved": "The Wortstill moved into your room.",
 		"left": "The Wortstill left (the room broke).",
+	},
+	"latchwright": {
+		"name": "Latchwright",
+		"short": "Latchwright",
+		"art": "latchwright",
+		"need": "latchwright_freed",
+		"likes": "peddler",
+		"arrive": "The Latchwright would take a vacant room at dawn.",
+		"moved": "The Latchwright moved into your room.",
+		"left": "The Latchwright left (the room broke).",
 	},
 }
 
@@ -99,6 +109,8 @@ static func unlocked(main: Node, kind: String) -> bool:
 	if bool(d.get("camp", false)):
 		return true
 	var need := String(d.get("need", ""))
+	if need == "latchwright_freed":
+		return main != null and main.world != null and bool(main.world.latchwright_freed)
 	if need == "" or main == null or main.player == null:
 		return need == ""
 	return flag(main.player.character, need)
@@ -169,6 +181,8 @@ static func will_buy(kind: String, item: String) -> bool:
 		return true
 	if k == "wortstill":
 		return item in ["ember_ore", "ember_resin", "rime_shard", "ice"]
+	if k == "latchwright":
+		return item in ["ember_bar", "ember_ore", "wood", "cutstone"]
 	return false
 
 static func roll_stock(kind: String, _tier: int, rng: RandomNumberGenerator, character: CharacterData) -> Dictionary:
@@ -185,6 +199,12 @@ static func roll_stock(kind: String, _tier: int, rng: RandomNumberGenerator, cha
 		out["rime_shard"] = rng.randi_range(1, 3)
 		out["ice"] = rng.randi_range(4, 8)
 		out["candle"] = rng.randi_range(2, 4)
+		return out
+	if k == "latchwright":
+		out["ember_bar"] = rng.randi_range(1, 3)
+		out["tinker_anvil"] = 1
+		out["recipe_ironbark_pick_charm"] = 1
+		out["recipe_deepreach_gloves"] = 1
 		return out
 	return out
 

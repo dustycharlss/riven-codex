@@ -1621,7 +1621,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests), seed (stream) version 5", WorldGen.GEN_VERSION == 8 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight), seed (stream) version 5", WorldGen.GEN_VERSION == 9 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -2210,7 +2210,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 8, gold_msg)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 9, gold_msg)
 	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost"] and WorldGen.Biome.FROST == 2 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
@@ -2584,14 +2584,14 @@ func _beta_pass2(p: Player, w: World) -> void:
 				targets.append(r)
 		report[tab] = [small, spill, overlap, scrolls, targets.size()]
 	var steppers: Dictionary = fe.get("steppers")
-	var st_ok := steppers.size() == 14
+	var st_ok := steppers.size() == 15
 	for k in steppers.keys():
 		for b: TextureButton in steppers[k]:
 			st_ok = st_ok and b.size.x >= 40.0 and b.size.y >= 40.0 and b.stretch_mode == TextureButton.STRETCH_KEEP_CENTERED and b.texture_normal.resource_path.contains("_40x40_normal") and b.texture_hover == b.texture_normal and b.texture_pressed.resource_path.contains("_40x40_pressed") and b.texture_disabled.resource_path.contains("_40x40_disabled") and b.self_modulate == Color.WHITE and b.modulate == Color.WHITE and b.has_node("FocusRing")
 	var ok_layout := true
 	for tab in report.keys():
 		ok_layout = ok_layout and (report[tab][0] as Array).is_empty() and (report[tab][1] as Array).is_empty() and (report[tab][2] as Array).is_empty() and int(report[tab][3]) == 0 and int(report[tab][4]) >= 10
-	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier / Hollow Wake + all ten world sliders), no overlaps", st_ok and ok_layout, str(report))
+	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier / Hollow Wake / Cinderblight + all ten world sliders), no overlaps", st_ok and ok_layout, str(report))
 	check("World Creation: nothing scrolls or spills past the 640x360 view on either tab (World / Tuning)", ok_layout, str(report))
 	var ws: WorldSettings = fe.get("settings")
 	var vls: Dictionary = fe.get("value_labels")
@@ -3113,6 +3113,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _town_npc_tests(p, w)
 	await _draught_tests(p, w)
 	await _hollow_wake_tests(p, w)
+	await _batch3_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3357,8 +3358,8 @@ func _draught_tests(p: Player, w: World) -> void:
 	var keep_hp := p.hp
 	var keep_max := p.max_hp
 	var keep_state = p.state
-	check("potions: GEN_VERSION stays 8 (herb props use their own stream, no tile writes)", WorldGen.GEN_VERSION == 8)
-	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the five draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
+	check("potions: herb props still use their own stream (GEN_VERSION is 9 for the vein and Cinderblight crater)", WorldGen.GEN_VERSION == 9)
+	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and Bench.station("mossstep") == "alembic" and Bench.station("gloamsee") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
 	# herbs are props, not tiles; the stream leaves the checksum alone
 	var n_ash := 0
 	var n_rime := 0
@@ -3446,9 +3447,9 @@ func _draught_tests(p: Player, w: World) -> void:
 	var a_small: Array = _small_targets(main.alembic_ui, "alembic") if has_method("_small_targets") else []
 	main.alembic_ui.close_panel()
 	await frames(1)
-	check("potions: the Wortalembic panel lists stillflasks and the five draughts; stations() sees alembic in reach; every target is at least 40 px", why_place == "" and st.has("alembic") and a_ids.has("stillflask") and a_ids.has("reedpace") and a_ids.has("shellbrew") and a_ids.has("mendwort") and a_ids.has("veinlight") and a_ids.has("hymnbrew") and a_small.is_empty(), "place=%s st=%s ids=%s small=%s" % [why_place, st, a_ids, a_small])
+	check("potions: the Wortalembic panel lists stillflasks and the draughts; stations() sees alembic in reach; every target is at least 40 px", why_place == "" and st.has("alembic") and a_ids.has("stillflask") and a_ids.has("reedpace") and a_ids.has("shellbrew") and a_ids.has("mendwort") and a_ids.has("veinlight") and a_ids.has("hymnbrew") and a_ids.has("mossstep") and a_ids.has("gloamsee") and a_small.is_empty(), "place=%s st=%s ids=%s small=%s" % [why_place, st, a_ids, a_small])
 	var hot := 0
-	for path: String in ["res://assets/house/wortalembic_32.png", "res://assets/icons/wortalembic.png", "res://assets/icons/ashsprig.png", "res://assets/icons/rimefrond.png", "res://assets/icons/cinderspore.png", "res://assets/icons/stillflask.png", "res://assets/icons/reedpace.png", "res://assets/icons/shellbrew.png", "res://assets/icons/mendwort.png", "res://assets/icons/veinlight.png", "res://assets/icons/hymnbrew.png"]:
+	for path: String in ["res://assets/house/wortalembic_32.png", "res://assets/icons/wortalembic.png", "res://assets/icons/ashsprig.png", "res://assets/icons/rimefrond.png", "res://assets/icons/cinderspore.png", "res://assets/icons/stillflask.png", "res://assets/icons/reedpace.png", "res://assets/icons/shellbrew.png", "res://assets/icons/mendwort.png", "res://assets/icons/veinlight.png", "res://assets/icons/hymnbrew.png", "res://assets/icons/mossstep.png", "res://assets/icons/gloamsee.png"]:
 		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
 		if im == null:
 			hot += 1000
@@ -3467,7 +3468,7 @@ func _draught_tests(p: Player, w: World) -> void:
 
 ## The Hollow Wake (batch 2 STEP 5): rare night event, toggle, extra spawns, Wakeshard.
 func _hollow_wake_tests(p: Player, w: World) -> void:
-	check("wake: GEN_VERSION stays 8; the toggle defaults On, including a save with no hollow_wake key", WorldGen.GEN_VERSION == 8 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
+	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 9 for the vein and Cinderblight", WorldGen.GEN_VERSION == 9 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
 	# seeded rarity: same day always agrees; across many days some nights are due and some are not
 	w.gen.settings.hollow_wake = true
 	var a := HollowWake.due(w, 3)
@@ -4221,9 +4222,9 @@ func _step5_canopies(w: World) -> void:
 	var nst := WorldSettings.make(5)
 	var legacy := WorldSettings.from_dict({"seed_value": 5})
 	var rt := WorldSettings.from_dict(nst.to_dict())
-	check("canopies: world version bumped to 7 (stream version stays 5), then 8 for Gulth chests; new worlds are v8, saves keep theirs, a save without gen_version loads as v6",
-		WorldGen.GEN_VERSION == 8 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 8 and rt.gen_version == 8 and legacy.gen_version == 6
-		and w.gen.settings.gen_version == 8)
+	check("canopies: world version bumped to 7 (stream stays 5), 8 for chests, 9 for the first-cave vein and Cinderblight; new worlds are v9, saves keep theirs, a save without gen_version loads as v6",
+		WorldGen.GEN_VERSION == 9 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 9 and rt.gen_version == 9 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 9)
 	# --- shape, headroom, house, determinism on three seeds
 	var shape_ok := true
 	var head_ok := true
@@ -6335,3 +6336,190 @@ func _pad_parry_tests(p: Player) -> void:
 	p.deck.charge = charge_keep
 	check("parry held: no card cast from keys 1-6, touch CAST or pad LB (and with parry up, key 1 casts as normal)",
 		int(res.key) == 0 and int(res.touch) == 0 and int(res.pad) == 0 and int(res.control) == 1, str(res))
+
+## Batch 3: Latchwright, Mossstep, Gloamsee, Cinderblight, first-cave vein, felt-danger preview.
+func _batch3_tests(p: Player, w: World) -> void:
+	var keep_hp := p.hp
+	var keep_pos := p.global_position
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	# --- GEN 9: Classic Off blight keeps v8 tiles; Scarce/Harsh gets a 4-tile vein; blight On carves a crater
+	var st_c := WorldSettings.make(4242, "Medium", "Classic", 0)
+	var st_c8 := WorldSettings.from_dict(st_c.to_dict())
+	st_c8.gen_version = 8
+	var g8 := WorldGen.new()
+	g8.generate_with(st_c8)
+	var g9 := WorldGen.new()
+	g9.generate_with(st_c)
+	var st_h := WorldSettings.make(4242, "Medium", "Harsh", 0)
+	var st_h8 := WorldSettings.from_dict(st_h.to_dict())
+	st_h8.gen_version = 8
+	var gh8 := WorldGen.new()
+	gh8.generate_with(st_h8)
+	var gh9 := WorldGen.new()
+	gh9.generate_with(st_h)
+	var vein_ok := gh9.starter_vein.size() == 4
+	var vein_ore := true
+	var vein_span := true
+	for c: Vector2i in gh9.starter_vein:
+		vein_ore = vein_ore and gh9.get_t(c.x, c.y) == WorldGen.EMBER_ORE
+		vein_span = vein_span and absi(c.x - gh9.spawn_cell.x) <= 80
+	var linked := true
+	if vein_ok:
+		var seen := {}
+		var q: Array = [gh9.starter_vein[0]]
+		seen[gh9.starter_vein[0]] = true
+		while not q.is_empty():
+			var cur: Vector2i = q.pop_front()
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n := cur + d
+				if n in gh9.starter_vein and not seen.has(n):
+					seen[n] = true
+					q.append(n)
+		linked = seen.size() == 4
+	check("batch3: Classic Off-blight v9 tiles match v8; Harsh/Scarce v9 places a connected 4-tile ember vein within 80 of spawn (v8 Harsh does not)", g8.checksum() == g9.checksum() and g9.starter_vein.is_empty() and gh8.checksum() != gh9.checksum() and vein_ok and vein_ore and vein_span and linked and st_h.ore_abundance <= 0.6, "%s %s vein=%s" % [g8.checksum(), gh9.starter_vein, gh9.checksum()])
+	var st_b := WorldSettings.make(4242, "Medium", "Classic", 0)
+	st_b.cinderblight = 2
+	var gb := WorldGen.new()
+	gb.generate_with(st_b)
+	var blight_far := true
+	for c2: Vector2i in gb.blight_cells.keys():
+		if absi(c2.x - gb.spawn_cell.x) <= Cinderblight.BUFFER:
+			blight_far = false
+	check("batch3: Cinderblight defaults Off (old saves too); Normal seeds a crater that changes tiles and stays outside the spawn buffer", WorldSettings.new().cinderblight == 0 and WorldSettings.from_dict({}).cinderblight == 0 and int(WorldSettings.CONTENT_PRESETS["Classic"]["cinderblight"]) == 0 and int(WorldSettings.CONTENT_PRESETS["Harsh"]["cinderblight"]) == 0 and gb.checksum() != g9.checksum() and not gb.blight_cells.is_empty() and blight_far, "cells=%d hash=%s" % [gb.blight_cells.size(), gb.checksum()])
+	# --- Latchwright: bound in a cave, freed on interact, shop + neighbour liking
+	check("batch3: a bound Latchwright is placed as an air prop (no tile write); they stay locked until freed", w.gen.latchwright_cell.x >= 0 and not w.latchwright_freed and not TownNpcs.unlocked(main, "latchwright") and TownNpcs.def("latchwright").likes == "peddler" and ResourceLoader.exists("res://assets/npc/latchwright/bound.png") and ResourceLoader.exists("res://assets/npc/latchwright/latchwright.json"))
+	var lc: Vector2i = w.gen.latchwright_cell
+	p.global_position = Vector2(lc * World.TILE) + Vector2(World.TILE * 0.5, World.TILE)
+	w.update_streaming(p.global_position, true)
+	check("batch3: interacting next to the bound Latchwright frees them for a dawn room", main.latchwright_near() and w.free_latchwright() and TownNpcs.unlocked(main, "latchwright") and not main.latchwright_near())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var stock: Dictionary = TownNpcs.roll_stock("latchwright", 0, rng, p.character)
+	check("batch3: the Latchwright sells ember bars, a Tinker's Anvil and pick-charm / deepreach recipes, and buys bars, ore, wood and cutstone", stock.has("ember_bar") and stock.has("tinker_anvil") and stock.has("recipe_ironbark_pick_charm") and stock.has("recipe_deepreach_gloves") and TownNpcs.will_buy("latchwright", "ember_bar") and TownNpcs.will_buy("latchwright", "ember_ore") and TownNpcs.will_buy("latchwright", "wood") and TownNpcs.will_buy("latchwright", "cutstone") and not TownNpcs.will_buy("latchwright", "ice") and Shop.buy_price("ember_bar") == 18 and Shop.buy_price("tinker_anvil") == 45)
+	# --- Mossstep: no fall damage while the draught is up
+	Settings.fall_damage = true
+	p.status.clear("mossstep")
+	p.status.clear("gloamsee")
+	p.hp = p.max_hp
+	p.fall_peak_y = p.global_position.y - 15.0 * World.TILE
+	p.status.apply("mossstep", 45.0)
+	p.call("_track_fall", true)
+	var moss_hp := p.hp
+	p.status.clear("mossstep")
+	p.status.clear("gloamsee")
+	p.hp = p.max_hp
+	p.fall_peak_y = p.global_position.y - 15.0 * World.TILE
+	p.call("_track_fall", true)
+	var bare_hit := p.max_hp - p.hp
+	check("batch3: Mossstep Draught skips fall damage while it is active; a bare fall still hurts", p.status.has("mossstep") == false and is_equal_approx(moss_hp, p.max_hp) and bare_hit > 0.0, "moss=%s hit=%s" % [moss_hp, bare_hit])
+	# --- Gloamsee: gentle lift of dark areas, cap 246, fade not a snap
+	p.status.clear("mossstep")
+	p.status.clear("gloamsee")
+	p.gloam_amt = 0.0
+	p.hp = p.max_hp
+	p.global_position = keep_pos + Vector2(0, 16.0 * World.TILE)
+	w.update_streaming(p.global_position, true)
+	p.status.apply("gloamsee", 60.0)
+	await frames(20)
+	var mid_amt := p.gloam_amt
+	p.gloam_amt = 0.0
+	var dark: Color = main.light_want()
+	p.gloam_amt = 1.0
+	var lifted: Color = main.light_want()
+	var cap := 246.0 / 255.0
+	var under := lifted.r <= cap + 0.0001 and lifted.g <= cap + 0.0001 and lifted.b <= cap + 0.0001
+	var lum0 := dark.r * 0.3 + dark.g * 0.59 + dark.b * 0.11
+	var lum1 := lifted.r * 0.3 + lifted.g * 0.59 + lifted.b * 0.11
+	check("batch3: Gloamsee fades in over a few seconds and lifts only dark areas, never above 246, with no snap", mid_amt > 0.05 and mid_amt < 0.95 and under and lum1 + 0.0001 >= lum0, "mid=%s dark=%s lift=%s" % [mid_amt, dark, lifted])
+	p.status.clear("mossstep")
+	p.status.clear("gloamsee")
+	p.gloam_amt = 0.0
+	# --- Cinderblight spread (one neighbour, on-screen, respects buffer)
+	var dirt_a := Vector2i(-1, -1)
+	var dirt_b := Vector2i(-1, -1)
+	var x0 := w.gen.spawn_cell.x + 20
+	for x in range(x0, mini(w.gen.width - 5, x0 + 200)):
+		var y := int(w.gen.surface[x])
+		var a := Vector2i(x, y)
+		var b := Vector2i(x + 1, y)
+		w.set_tile(a, WorldGen.DIRT)
+		w.set_tile(b, WorldGen.DIRT)
+		if Cinderblight.can_blight(w, a) and Cinderblight.can_blight(w, b):
+			dirt_a = a
+			dirt_b = b
+			break
+	w.blight.clear()
+	w.blight[w.herb_key(dirt_a)] = true
+	w.gen.settings.cinderblight = 2
+	w.blight_t = 0.0
+	var grew: bool = dirt_a.x >= 0 and Cinderblight.tick(w, Vector2(dirt_a * World.TILE), 1.0)
+	check("batch3: Cinderblight spreads one neighbouring dirt tile on a slow tick and will not mark a buffered column", grew and w.blight.has(w.herb_key(dirt_b)) and not Cinderblight.can_blight(w, Vector2i(w.gen.spawn_cell.x, dirt_a.y)), "a=%s b=%s grew=%s" % [dirt_a, dirt_b, grew])
+	w.gen.settings.cinderblight = 0
+	w.blight.clear()
+	# --- Felt danger line + World Create stepper
+	var st_d := WorldSettings.make(1, "Medium", "Classic", 0)
+	var line_base := FeltDanger.line(st_d, "standard")
+	st_d.tier = 2 as WorldSettings.Tier
+	var line_riven := FeltDanger.line(st_d, "relentless")
+	st_d.raid_frequency = 0.0
+	st_d.enemy_spawn_rate = 0.0
+	st_d.cinderblight = 1
+	var line_soft := FeltDanger.line(st_d, "standard")
+	check("batch3: the World Create danger line is plain, steady text that follows difficulty, tier, raids, roaming and Cinderblight", line_base.contains("Standard") and line_base.contains("hits land at their base") and line_riven.contains("Relentless") and line_riven.contains("2.7") and line_soft.contains("Raids are off") and line_soft.contains("Roaming foes are off") and line_soft.contains("Cinderblight is seeded"))
+	var fe: Control = load("res://scripts/frontend/frontend.gd").new()
+	fe.set("embedded", true)
+	add_child(fe)
+	fe.position = Vector2.ZERO
+	fe.size = Vector2(640, 360)
+	fe.set("args", {"shot": "test"})
+	fe.call("_show_worlds")
+	await frames(2)
+	fe.call("_set_create_tab", "world")
+	await frames(1)
+	var ws: WorldSettings = fe.get("settings")
+	var vls: Dictionary = fe.get("value_labels")
+	var dlab: Label = fe.get("danger_label")
+	var off0 := ws.cinderblight == 0 and String((vls.cinderblight as Label).text) == "Off"
+	fe.call("_step_world", "cinderblight", 1)
+	var now_low := ws.cinderblight == 1 and String((vls.cinderblight as Label).text) == "Low" and ws.content_preset == "Custom"
+	var danger_ok := dlab != null and dlab.text != "" and dlab.text == FeltDanger.line(ws, "standard" if fe.get("selected") == null else (fe.get("selected") as CharacterData).difficulty)
+	var view := Rect2(0, 0, 640, 360)
+	var no_spill := dlab != null and view.encloses(dlab.get_global_rect())
+	fe.queue_free()
+	await frames(1)
+	check("batch3: World Creation has a 40 px Cinderblight Off/Low/Normal/High stepper (default Off, marks Custom) and a one-line danger preview on the page", off0 and now_low and danger_ok and no_spill, "off=%s low=%s danger='%s'" % [off0, now_low, "" if dlab == null else dlab.text])
+	# --- old worlds: one-time gen9 note, after the chest note if both are due
+	var keep_v := w.gen.settings.gen_version
+	var keep_g9 := w.gen9_note_shown
+	var keep_ch := w.chest_note_shown
+	w.gen.settings.gen_version = 7
+	w.gen9_note_shown = false
+	w.chest_note_shown = false
+	var skipped: bool = not main.old_world_gen9_note() and not w.gen9_note_shown
+	w.chest_note_shown = true
+	w.gen.settings.gen_version = 8
+	var shown: bool = main.old_world_gen9_note() and w.gen9_note_shown and main.hud.note_text == main.GEN9_NOTE
+	w.gen.settings.gen_version = keep_v
+	w.gen9_note_shown = keep_g9
+	w.chest_note_shown = keep_ch
+	check("batch3: an older world shows a one-time note about the first-cave vein and Cinderblight; a v7 world still waiting on the chest note defers it", skipped and shown, "skip=%s shown=%s note=%s" % [skipped, shown, main.hud.note_text])
+	# art cap
+	var hot := 0
+	for path: String in ["res://assets/icons/mossstep.png", "res://assets/icons/gloamsee.png", "res://assets/icons/latchwright.png", "res://assets/icons/latchwright_bound.png", "res://assets/npc/latchwright/bound.png", "res://assets/npc/latchwright/idle.png", "res://assets/npc/latchwright/idle_e.png"]:
+		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("batch3: Latchwright, bound, Mossstep and Gloamsee colour art stays at or under 246", hot == 0, "hot=%d" % hot)
+	p.global_position = keep_pos
+	p.hp = keep_hp
+	p.inventory = keep_inv
+	p.status.clear("mossstep")
+	p.status.clear("gloamsee")
+	p.gloam_amt = 0.0
+	w.update_streaming(p.global_position, true)

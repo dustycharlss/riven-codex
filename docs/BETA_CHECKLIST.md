@@ -136,3 +136,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] World Creation World-tab On/Off stepper, 40 px; default On for new worlds and for old saves with no key
 - [x] A modest steady indigo veil lerps with dusk / dawn; colours capped at 246; GEN_VERSION stays 8
 
+## Batch 3 (Latchwright, draughts, Cinderblight, first-cave vein, danger preview, 2026-12-04)
+- [x] Latchwright: bound in a cave, freed on interact, moves into a valid room at dawn; tinker shop and likes the Peddler
+- [x] Mossstep Draught: no fall damage while active; Gloamsee Tincture: gentle, steady lift of dark areas, fades over a few seconds, never flashes or pulses, colours capped at 246
+- [x] Cinderblight: density Off/Low/Normal/High on World Creation, default Off (old saves too), crater + slow spread, 12-tile buffer, never eats ore
+- [x] Guaranteed 4-tile ember vein in the first cave within 80 tiles of spawn, Scarce/Harsh only (`ore_abundance <= 0.6`)
+- [x] One-line, steady danger preview on World Create (difficulty × tier, raids, roaming, Cinderblight)
+- [x] GEN_VERSION 9 for the vein and blight crater; Classic Off-blight tiles match v8; old worlds get a one-time note (after the chest note if both are due)

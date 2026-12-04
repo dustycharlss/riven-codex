@@ -267,7 +267,9 @@ func _after_world_ready(ms: int) -> void:
 	if auto_spawn:
 		spawn_enemy_at(world.gen.spawn_cell.x + 7)
 	spawn_world_chests()
+	world.seed_blight_from_gen()
 	old_world_chest_note()
+	old_world_gen9_note()
 	for stc in world.gen.structures:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
@@ -330,6 +332,8 @@ func can_interact() -> bool:
 	if chest_near() != null:
 		return true
 	if herb_near().x >= 0:
+		return true
+	if latchwright_near():
 		return true
 	if raids and raids._piece_near(player) != null:
 		return true
@@ -526,13 +530,20 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("inspect_room") and not player.input_locked:
 		inspect_room()
 	if Input.is_action_just_pressed("interact") and not player.input_locked:
-		var hc := herb_near()
-		if hc.x >= 0:
-			gather_herb(hc)
+		if latchwright_near() and world.free_latchwright():
+			var msg := "You freed the Latchwright. They will look for a room at dawn."
+			if hud and hud.has_method("quiet"):
+				hud.quiet(msg)
+			else:
+				spawn_float(msg, Color("#e0d4b8"), player.global_position + Vector2(0, -30))
 		else:
-			var wc := chest_near()
-			if wc:
-				open_world_chest(wc)
+			var hc := herb_near()
+			if hc.x >= 0:
+				gather_herb(hc)
+			else:
+				var wc := chest_near()
+				if wc:
+					open_world_chest(wc)
 	if Input.is_action_just_pressed("inventory") and not player.input_locked:
 		open_inventory()
 	if Input.is_action_just_pressed("hand_craft") and not player.input_locked:
@@ -545,6 +556,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_touch"):
 		Settings.show_touch_controls = not Settings.show_touch_controls
 		touch.visible = Settings.show_touch_controls
+	Cinderblight.tick(world, player.global_position, delta)
 	_update_light(delta)
 	perf_watch(delta)
 	if auto_spawn:
@@ -694,7 +706,18 @@ func light_want() -> Color:
 	if RenderFX.sun_energy() > RenderFX.SUN_ENERGY_FLAT + 0.01:   # the lit sun carries the day: a cooler, lower ambient
 		surf *= Color.WHITE.lerp(RenderFX.SUN_AMBIENT, clampf(sun_want() / RenderFX.sun_energy(), 0.0, 1.0))
 	var cave := Color(0.92, 0.86, 0.84).lerp(cave_floor_color(cx), depth * (1.0 - CAVE_OPEN_LIFT * cave_open))
-	return Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
+	var c := Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
+	if player.gloam_amt > 0.001:
+		var floor_c := Color8(88, 92, 112)
+		var a := player.gloam_amt
+		c.r = lerpf(c.r, maxf(c.r, floor_c.r), a)
+		c.g = lerpf(c.g, maxf(c.g, floor_c.g), a)
+		c.b = lerpf(c.b, maxf(c.b, floor_c.b), a)
+		var cap := 246.0 / 255.0
+		c.r = minf(c.r, cap)
+		c.g = minf(c.g, cap)
+		c.b = minf(c.b, cap)
+	return c
 
 func _maintain_enemies() -> void:
 	var near := 0
@@ -752,6 +775,26 @@ func old_world_chest_note() -> bool:
 	world.chest_note_shown = true
 	if hud:
 		hud.show_note(CHEST_NOTE, 6.0)
+	return true
+
+func latchwright_near() -> bool:
+	if player == null or world == null:
+		return false
+	var c := world.latchwright_at()
+	if c.x < 0:
+		return false
+	var at := Vector2(c * World.TILE) + Vector2(World.TILE * 0.5, World.TILE)
+	return at.distance_to(player.global_position) <= 48.0
+
+const GEN9_NOTE := "New worlds may have a first-cave ember vein and Cinderblight."
+func old_world_gen9_note() -> bool:
+	if world == null or world.gen == null or world.gen9_note_shown or world.gen.settings.gen_version >= WorldGen.NINE_VERSION:
+		return false
+	if world.gen.settings.gen_version < WorldGen.CHEST_VERSION and not world.chest_note_shown:
+		return false
+	world.gen9_note_shown = true
+	if hud:
+		hud.show_note(GEN9_NOTE, 6.0)
 	return true
 
 func spawn_world_chests() -> void:

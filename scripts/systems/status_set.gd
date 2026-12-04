@@ -16,6 +16,8 @@ const DEFS := {
 	"regen": {"max": 3, "color": "#8fd98a", "glyph": "R", "buff": true},
 	"shell": {"max": 1, "color": "#b8a890", "glyph": "C", "buff": true},
 	"veinlight": {"max": 1, "color": "#c8b46a", "glyph": "L", "buff": true},
+	"mossstep": {"max": 1, "color": "#8faf84", "glyph": "M", "buff": true},
+	"gloamsee": {"max": 1, "color": "#7a86b0", "glyph": "G", "buff": true},
 	"slow": {"max": 1, "color": "#8fc4f0", "glyph": "S"},
 	"weaken": {"max": 1, "color": "#b89ad8", "glyph": "W"},
 	"vulnerable": {"max": 2, "color": "#f08a7a", "glyph": "V"},
