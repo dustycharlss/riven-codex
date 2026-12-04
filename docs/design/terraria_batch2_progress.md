@@ -5,7 +5,7 @@ Started 2026-12-04 07:26 CST. Work in resumable chunks. Ship once per step (test
 ## Status
 
 - STEP 0 audit: done (one designed gap finished: Custom preset label). Shipping as this commit.
-- STEP 1 mining tiers: not started
+- STEP 1 mining tiers: implemented, shipping
 - STEP 2 crafting stations: not started
 - STEP 3 town NPC roster: not started
 - STEP 4 buff potions: not started
@@ -40,3 +40,7 @@ Open BETA_CHECKLIST items that are not these systems: real-phone run, character 
 
 - 07:26 CST: started STEP 0 audit.
 - 07:40 CST: audit complete; implemented Custom preset; shipping STEP 0 next.
+- 07:40 CST (user): leave the three proposals unbuilt; do all five steps; put JAVA_HOME/bin on PATH; ship STEP 1 then STEP 2.
+- 07:41 CST: started STEP 1 (mining tiers). Design choices in docs/design/MINING_TIERS.md as they land.
+- 08:00 CST: STEP 1 tests 559/0 twice. JAVA_HOME/bin is on PATH in build_android.sh. Shipping STEP 1 next (shots under docs/shots/render/mining/).
+

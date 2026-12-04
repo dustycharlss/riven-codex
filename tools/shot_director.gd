@@ -29,6 +29,33 @@ func _physics_process(_d: float) -> void:
 				p.inject_hold("jump", false)
 			if frame == 150:
 				_save()
+		"pick_need":   # STEP 1: bare hands on stone, steady "Needs a stronger pick." note
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.inventory = {}
+				p.use_mouse_aim = false
+				var below := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(0, 1)
+				main.world.set_tile(below, WorldGen.STONE)
+				main.world.built.erase(below)
+				p._pick_note_cell = Vector2i(-999, -999)
+				p.inject_hold("move_down", true)
+				p.inject_hold("mine", true)
+			if frame == 50:
+				_save()
+		"pick_ok":   # STEP 1: Splinter Pick mid-swing on stone
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.inventory = {"splinter_pick": 1}
+				p.use_mouse_aim = false
+				var below := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(0, 1)
+				main.world.set_tile(below, WorldGen.STONE)
+				main.world.built.erase(below)
+				p.inject_hold("move_down", true)
+				p.inject_hold("mine", true)
+			if frame == 25:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

@@ -8,6 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export JAVA_HOME=${JAVA_HOME:-/workspace/jdk/current}
+export PATH="$JAVA_HOME/bin:$PATH"
 export ANDROID_HOME=${ANDROID_HOME:-/workspace/android-sdk}
 KS=${DEBUG_KEYSTORE:-/workspace/android-keys/debug.keystore}
 BT="$ANDROID_HOME/build-tools/35.0.1"

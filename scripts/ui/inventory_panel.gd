@@ -344,7 +344,7 @@ func accept_event_on(c: Control) -> void:
 func _name(id: String) -> String:
 	if id == Gulth.ID:
 		return Gulth.NAME
-	if Gear.is_gear(id) or id in Gear.MATERIALS:
+	if Gear.is_gear(id) or id in Gear.MATERIALS or MinePicks.is_pick(id):
 		return Gear.name_of(id)
 	return Bench.name_of(id) if not Bench.recipe(id).is_empty() else id.replace("_", " ").capitalize()
 
@@ -601,6 +601,10 @@ func craftable() -> Array:
 			if not seen.has(gid) and Gear.why_not(main, gid, s) == "":
 				seen[gid] = true
 				out.append({"id": gid, "kind": "gear", "station": s})
+		for tid: String in MinePicks.recipes_at(s):
+			if not seen.has(tid) and MinePicks.why_not(main, tid, s) == "":
+				seen[tid] = true
+				out.append({"id": tid, "kind": "tool", "station": s})
 	return out
 
 func craft_row(r: int) -> void:
@@ -609,7 +613,14 @@ func craft_row(r: int) -> void:
 	if k >= list.size():
 		return
 	var e: Dictionary = list[k]
-	var why := Gear.craft(main, String(e.id), String(e.station)) if e.kind == "gear" else Bench.craft(main, String(e.id), 1)
+	var why := ""
+	match String(e.kind):
+		"gear":
+			why = Gear.craft(main, String(e.id), String(e.station))
+		"tool":
+			why = MinePicks.craft(main, String(e.id), String(e.station))
+		_:
+			why = Bench.craft(main, String(e.id), 1)
 	if why == "":
 		msg = "Made %s" % _name(String(e.id))
 	else:
@@ -624,7 +635,7 @@ func page(d: int) -> void:
 
 # --- paint -----------------------------------------------------------------------------------------------------
 func _describe(id: String) -> String:
-	return "%s%s" % [_name(id), ("  ·  " + Gear.stat_line(id) + "  ·  double-tap to wear") if Gear.is_gear(id) else ""]
+	return "%s%s" % [_name(id), ("  ·  " + Gear.stat_line(id) + "  ·  double-tap to wear") if Gear.is_gear(id) else (("  ·  " + MinePicks.stat_line(id)) if MinePicks.is_pick(id) else "")]
 
 func refresh() -> void:
 	if main == null or main.player == null:
@@ -664,10 +675,10 @@ func refresh() -> void:
 		if cb.visible:
 			var e: Dictionary = list[k]
 			var id2 := String(e.id)
-			var cost := Gear.cost_text(id2) if e.kind == "gear" else Bench.cost_text(Bench.recipe(id2))
+			var cost := Gear.cost_text(id2) if e.kind == "gear" else (MinePicks.cost_text(id2) if e.kind == "tool" else Bench.cost_text(Bench.recipe(id2)))
 			cb.text = "%s\n%s" % [_name(id2), cost]
 			cb.icon = ListPanel.icon_tex(id2)
-			cb.tooltip_text = (Gear.stat_line(id2) if e.kind == "gear" else _name(id2)) + "  ·  " + cost
+			cb.tooltip_text = (Gear.stat_line(id2) if e.kind == "gear" else (MinePicks.stat_line(id2) if e.kind == "tool" else _name(id2))) + "  ·  " + cost
 	_page_lbl.text = "%d / %d" % [craft_page + 1, pages] if list.size() > 0 else "nothing yet"
 	up_btn.disabled = craft_page <= 0
 	down_btn.disabled = craft_page >= pages - 1

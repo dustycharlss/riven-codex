@@ -384,6 +384,9 @@ func _run() -> void:
 	# --- mining / drops / placing ---
 	p.use_mouse_aim = false
 	var below := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(0, 1)
+	# this check is about the mine action, not pick tiers: use a soft tile (min_pick 0)
+	if int(GameData.block(w.get_tile(below)).get("min_pick", 0)) > 0:
+		w.set_tile(below, WorldGen.DIRT)
 	var before_id := w.get_tile(below)
 	p.inject_hold("move_down", true)
 	p.inject_hold("mine", true)
@@ -2262,7 +2265,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var hand_ids: Array = (main.bench_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
 	main.bench_ui.close_panel()
 	await frames(1)
-	check("hand crafting (C / pause Craft, no bench): torch + wood back wall only; candle + stone back wall need the bench", hand_why == "" and hand_ids.filter(func(i): return not Gear.is_gear(i)) == ["torch", "backwall_wood"] and hand_ids.filter(func(i): return Gear.is_gear(i)) == Gear.recipes_at("hand") and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
+	check("hand crafting (C / pause Craft, no bench): torch + wood back wall only; candle + stone back wall need the bench", hand_why == "" and hand_ids.filter(func(i): return not Gear.is_gear(i) and not MinePicks.is_pick(i)) == ["torch", "backwall_wood"] and hand_ids.filter(func(i): return Gear.is_gear(i)) == Gear.recipes_at("hand") and hand_ids.has("splinter_pick") and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
 	# --- a test room off the lot: torches, candle, back walls ---
 	var rx := w.gen.spawn_cell.x + 40
 	var ry := w.surface_y(rx) - 12
@@ -3105,6 +3108,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _refine_step2(p, w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
+	_mining_tier_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3163,6 +3167,113 @@ func _non_flat(img: Image) -> int:
 			if _cdist(img.get_pixel(x, y), TilesetBuilder.FLAT_NORMAL) > 0.04:
 				n += 1
 	return n
+
+## Mining tiers (batch 2 STEP 1): pick_power vs min_pick, the steady "Needs a stronger pick." note, recipes, and speed.
+func _mining_tier_tests(p: Player, w: World) -> void:
+	var keep := p.inventory.duplicate()
+	var keep_boss: Array = p.character.bosses_beaten.duplicate() if p.character else []
+	var keep_coll: Dictionary = p.character.collection.duplicate() if p.character else {}
+	p.inventory = {}
+	check("mining tiers: Splinter 35, Ashiron 55, Emberlock 80, Cantor 110; stone / cutstone / ember ore need 35 / 55 / 80; dirt is bare-hands", MinePicks.power_of("splinter_pick") == 35 and MinePicks.power_of("ashiron_pick") == 55 and MinePicks.power_of("emberlock_pick") == 80 and MinePicks.power_of("cantor_pick") == 110 and int(GameData.block(WorldGen.STONE).get("min_pick", 0)) == 35 and int(GameData.block(WorldGen.CUTSTONE).get("min_pick", 0)) == 55 and int(GameData.block(WorldGen.EMBER_ORE).get("min_pick", 0)) == 80 and int(GameData.block(WorldGen.DIRT).get("min_pick", 0)) == 0 and MinePicks.why_not_mine(WorldGen.DIRT, 0) == "" and MinePicks.why_not_mine(WorldGen.STONE, 0) == MinePicks.NEED_MSG and MinePicks.why_not_mine(WorldGen.STONE, 35) == "" and MinePicks.why_not_mine(WorldGen.CUTSTONE, 35) == MinePicks.NEED_MSG and MinePicks.why_not_mine(WorldGen.CUTSTONE, 55) == "" and MinePicks.why_not_mine(WorldGen.EMBER_ORE, 55) == MinePicks.NEED_MSG and MinePicks.why_not_mine(WorldGen.EMBER_ORE, 80) == "" and MinePicks.why_not_mine(WorldGen.BEDROCK, 110) == "Unbreakable")
+	check("mining tiers: the best pick in the pack is used; picks stack to 1", MinePicks.best_power({}) == 0 and MinePicks.best_power({"splinter_pick": 1, "ashiron_pick": 1}) == 55 and Pack.cap("splinter_pick") == 1)
+	var st_hand := MinePicks.why_not(main, "splinter_pick", "hand")
+	p.inventory = {"wood": 8, "stone": 4}
+	var st_ok := MinePicks.craft(main, "splinter_pick", "hand")
+	check("mining tiers: Splinter Pick is a hand recipe (8 wood, 4 stone)", st_hand.begins_with("Need ") and st_ok == "" and int(p.inventory.get("splinter_pick", 0)) == 1 and not p.inventory.has("wood"))
+	p.inventory = {"cutstone": 8, "wood": 4}
+	if p.character:
+		p.character.bosses_beaten = []
+		p.character.collection.erase("downbeat")
+	var ash_hand := MinePicks.why_not(main, "ashiron_pick", "hand")
+	var ash_ok := MinePicks.craft(main, "ashiron_pick", "bench")
+	var emb_why := MinePicks.why_not(main, "emberlock_pick", "bench")
+	var can_why := MinePicks.why_not(main, "cantor_pick", "anvil")
+	check("mining tiers: Ashiron Pick needs a bench; Emberlock needs 8 ember ore; Cantor needs the Embercantor and the Tinker's Anvil", ash_hand == "Needs a bench" and ash_ok == "" and emb_why.begins_with("Need ") and can_why == "Needs the Embercantor beaten", "%s | %s | %s | %s" % [ash_hand, ash_ok, emb_why, can_why])
+	p.character.bosses_beaten = ["embercantor"]
+	p.inventory = {"ember_ore": 12, "cutstone": 8, "ember_resin": 2}
+	var can_ok := MinePicks.craft(main, "cantor_pick", "anvil")
+	check("mining tiers: Cantor Pick crafts at the Tinker's Anvil after the Embercantor", can_ok == "" and int(p.inventory.get("cantor_pick", 0)) == 1 and MinePicks.best_power(p.inventory) == 110)
+	# in-world: aim down at the tile under the feet (same path as the earlier mine test)
+	p.use_mouse_aim = false
+	var hud: Node = main.hud if main.get("hud") != null else get_tree().get_first_node_in_group("hud")
+	var below := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(0, 1)
+	w.set_tile(below, WorldGen.STONE)
+	w.built.erase(below)
+	p.inventory = {}
+	p._pick_note_cell = Vector2i(-999, -999)
+	p.mine_cell = Vector2i(-1, -1)
+	p.mine_t = 0.0
+	p.inject_hold("move_down", true)
+	p.inject_hold("mine", true)
+	var noted := false
+	var still := true
+	for i in 40:
+		await frames(1)
+		if hud and String(hud.get("note_text")) == MinePicks.NEED_MSG:
+			noted = true
+		if w.get_tile(below) != WorldGen.STONE:
+			still = false
+			break
+	p.inject_hold("mine", false)
+	check("mining tiers: bare hands on stone show a steady 'Needs a stronger pick.' note and leave the tile", noted and still and w.get_tile(below) == WorldGen.STONE, "noted=%s still=%s tile=%d note=%s" % [noted, still, w.get_tile(below), hud.get("note_text") if hud else "?"])
+	p.inventory = {"splinter_pick": 1}
+	p.mine_t = 0.0
+	p.mine_cell = Vector2i(-1, -1)
+	p.inject_hold("mine", true)
+	var broke := false
+	for i in 90:
+		await frames(1)
+		if w.get_tile(below) == WorldGen.AIR:
+			broke = true
+			break
+	p.inject_hold("mine", false)
+	check("mining tiers: a Splinter Pick breaks stone at the old hardness timing (power 35 = 1.0x)", broke, "tile=%d t=%.2f" % [w.get_tile(below), p.mine_t])
+	# Cantor is faster than Splinter on dirt under the feet
+	var t_sp := 0
+	w.set_tile(below, WorldGen.DIRT)
+	w.built.erase(below)
+	p.inventory = {"splinter_pick": 1}
+	p.mine_t = 0.0
+	p.mine_cell = Vector2i(-1, -1)
+	p.inject_hold("mine", true)
+	for i in 90:
+		await frames(1)
+		t_sp += 1
+		if w.get_tile(below) == WorldGen.AIR:
+			break
+	p.inject_hold("mine", false)
+	var t_ca := 0
+	w.set_tile(below, WorldGen.DIRT)
+	w.built.erase(below)
+	p.inventory = {"cantor_pick": 1}
+	p.mine_t = 0.0
+	p.mine_cell = Vector2i(-1, -1)
+	p.inject_hold("mine", true)
+	for i in 90:
+		await frames(1)
+		t_ca += 1
+		if w.get_tile(below) == WorldGen.AIR:
+			break
+	p.inject_hold("mine", false)
+	p.inject_hold("move_down", false)
+	check("mining tiers: a Cantor Pick mines a soft tile faster than a Splinter Pick", t_sp < 90 and t_ca < 90 and t_ca < t_sp, "splinter %d cantor %d" % [t_sp, t_ca])
+	var hot := 0
+	for id: String in ["splinter_pick", "ashiron_pick", "emberlock_pick", "cantor_pick"]:
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/icons/%s.png" % id))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("mining tiers: pick icons exist at 32 px and stay at or under 246", hot == 0, "hot=%d" % hot)
+	p.inventory = keep
+	if p.character:
+		p.character.bosses_beaten = keep_boss
+		p.character.collection = keep_coll
+	p.inject_hold("mine", false)
 
 ## The user's repainted terrain (13:05): forest rows 0-2 and cave rows 3-5 replaced in place, tan ruin cobble appended
 ## as rows 37-39 and drawn (visual only) on Cutstone-biome surface cutstone.
@@ -4868,7 +4979,7 @@ func _step7_gear(p: Player) -> void:
 	var a_small := _small_targets(main.anvil_ui, "anvil")
 	main.anvil_ui.close_panel()
 	await frames(1)
-	check("Tinker's Anvil: its panel lists the tier-2 gear only, every target >= 40 px", a_ids == Gear.recipes_at("anvil") and a_small.is_empty(), str(a_small))
+	check("Tinker's Anvil: its panel lists the tier-2 gear only, every target >= 40 px", a_ids == Gear.recipes_at("anvil") + MinePicks.recipes_at("anvil") and a_small.is_empty(), str(a_ids) + " " + str(a_small))
 	# --- materials: natural ice drops a rime shard; Ashwood trunks give ember resin 1 in 3 (seeded)
 	var cc := World.to_cell(p.global_position) + Vector2i(3, -1)
 	main.world.set_tile(cc, WorldGen.ICE)

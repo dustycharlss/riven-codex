@@ -50,6 +50,12 @@ func gear_rows() -> Array:
 			info = why
 		out.append({"id": id, "name": Gear.name_of(id) + (" (have %d)" % have if have > 0 else ""), "info": info,
 			"price": Gear.cost_text(id), "enabled": why == "", "color": String((Gear.def(id).get("icon", ["#6b5a48"]) as Array)[0])})
+	for id2: String in MinePicks.recipes_at(gear_station()):
+		var why2 := MinePicks.why_not(main, id2, gear_station())
+		var have2 := int(main.player.inventory.get(id2, 0))
+		var info2 := MinePicks.stat_line(id2) if why2 == "" or why2.begins_with("Need ") else why2
+		out.append({"id": id2, "name": MinePicks.name_of(id2) + (" (have %d)" % have2 if have2 > 0 else ""), "info": info2,
+			"price": MinePicks.cost_text(id2), "enabled": why2 == "", "color": String((MinePicks.def(id2).get("icon", ["#6b5a48"]) as Array)[0])})
 	return out
 
 func rows() -> Array:
@@ -68,7 +74,7 @@ func rows() -> Array:
 	return out
 
 func _max_qty(id: String) -> int:
-	if id == "" or Gear.is_gear(id) or Bench.recipe(id).has("unlocks"):
+	if id == "" or Gear.is_gear(id) or MinePicks.is_pick(id) or Bench.recipe(id).has("unlocks"):
 		return 1
 	var n := 1
 	while n < 20 and Bench.why_not(main, id, n + 1) == "":
@@ -76,6 +82,8 @@ func _max_qty(id: String) -> int:
 	return n
 
 func do_confirm(_t: String, id: String, q: int) -> String:
+	if MinePicks.is_pick(id):
+		return MinePicks.craft(main, id, gear_station())
 	if Gear.is_gear(id):
 		var eg := Gear.craft(main, id, gear_station())
 		return eg if eg != "" else "Made %s — wear it from the Inventory (V / PACK)." % Gear.name_of(id)

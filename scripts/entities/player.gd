@@ -86,6 +86,7 @@ var cast_cue_pressed := false
 var cast_cue_hit := false
 var mine_cell := Vector2i(-1, -1)
 var mine_t := 0.0
+var _pick_note_cell := Vector2i(-999, -999)   # debounce the steady "Needs a stronger pick." note (once per target per hold)
 var use_mouse_aim := false
 var last_result := ""
 var stats := {"parries": 0, "dodges": 0, "jumps": 0, "hits_taken": 0, "casts": 0, "cues": 0, "blocks_mined": 0, "blocks_placed": 0}
@@ -138,6 +139,20 @@ func has_fx(key: String) -> bool:
 	return gfx.has(key) and (typeof(gfx[key]) != TYPE_BOOL or bool(gfx[key]))
 
 ## Mining / placing reach in tiles (Deepreach Gloves +2).
+## Best pickaxe in the pack (0 = bare hands). The mine button uses this automatically.
+func pick_power() -> int:
+	return MinePicks.best_power(inventory)
+
+func _note_need(c: Vector2i) -> void:
+	if c == _pick_note_cell:
+		return
+	_pick_note_cell = c
+	if not is_inside_tree():
+		return
+	var h := get_tree().get_first_node_in_group("hud")
+	if h and h.has_method("show_note"):
+		h.show_note(MinePicks.NEED_MSG, 4.0)
+
 func mine_reach() -> float:
 	return MINE_REACH + g("reach_tiles")
 
@@ -839,20 +854,27 @@ func _handle_building(delta: float) -> void:
 			return
 	back_t = 0.0
 	if mining and ok:
-		var hard := float(GameData.block(world.get_tile(target)).get("hardness", 0.5))
-		if hard < 0.0:
+		var tid := world.get_tile(target)
+		var hard := float(GameData.block(tid).get("hardness", 0.5))
+		var why := MinePicks.why_not_mine(tid, pick_power())
+		if hard < 0.0 or why != "":
 			ok = false
+			mine_t = 0.0
+			if why == MinePicks.NEED_MSG:
+				_note_need(target)
 		else:
 			var before := mine_t
-			mine_t += delta / maxf(hard, 0.05) * (1.0 + g("mine_speed"))   # Ironbark Pick Charm +30 %
+			var rate := MinePicks.rate(pick_power(), int(GameData.block(tid).get("min_pick", 0)))
+			mine_t += delta / maxf(hard, 0.05) * (1.0 + g("mine_speed")) * rate   # Ironbark Pick Charm +30 %; pick power speeds up from Splinter
 			if int(before * 3.0) != int(mine_t * 3.0) or before == 0.0:   # ~3 pick strikes per block
-				var tid := world.get_tile(target)
 				Sfx.play("pickaxe_stone" if tid in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
 			if mine_t >= 1.0:
 				finish_mine(target)
 				mine_t = 0.0
 	else:
 		mine_t = 0.0
+		if not mining:
+			_pick_note_cell = Vector2i(-999, -999)
 	if _pressed("place"):
 		try_place(place_target())
 	world.set_highlight(target if target.x >= 0 else place_target(), ok, mine_t)

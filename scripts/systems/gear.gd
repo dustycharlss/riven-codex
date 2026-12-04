@@ -25,6 +25,8 @@ static func name_of(id: String) -> String:
 		return String(def(id).name)
 	if id.begins_with("recipe_") and is_gear(id.trim_prefix("recipe_")):
 		return "%s recipe" % name_of(id.trim_prefix("recipe_"))
+	if MinePicks.is_pick(id):
+		return MinePicks.name_of(id)
 	var m: Dictionary = GameData.gear.get("materials", {}).get(id, {})
 	return String(m.get("name", id.capitalize()))
 

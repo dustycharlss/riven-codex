@@ -1,0 +1,42 @@
+{
+  "_doc": "Mining tools (Terraria batch 2, STEP 1). Original names: Splinter / Ashiron / Emberlock / Cantor Pick. pick_power is the tool's strength; a block's min_pick (data/blocks.json) is the lowest power that can break it. The best pick in the pack is used automatically (the mine button is its own action). Station: hand / bench / anvil. Cantor Pick is the Embercantor-tier tool (requires the boss beaten, Tinker's Anvil).",
+  "items": {
+    "splinter_pick": {
+      "name": "Splinter Pick",
+      "power": 35,
+      "tier": 1,
+      "station": "hand",
+      "craft": {"wood": 8, "stone": 4},
+      "stat": "Pick power 35 · mines stone",
+      "icon": ["#8a6a48", "#3a2a22"]
+    },
+    "ashiron_pick": {
+      "name": "Ashiron Pick",
+      "power": 55,
+      "tier": 2,
+      "station": "bench",
+      "craft": {"cutstone": 8, "wood": 4},
+      "stat": "Pick power 55 · mines cutstone",
+      "icon": ["#8a8173", "#3a3430"]
+    },
+    "emberlock_pick": {
+      "name": "Emberlock Pick",
+      "power": 80,
+      "tier": 3,
+      "station": "bench",
+      "craft": {"ember_ore": 8, "cutstone": 6},
+      "stat": "Pick power 80 · mines ember ore",
+      "icon": ["#c2552b", "#4a2a14"]
+    },
+    "cantor_pick": {
+      "name": "Cantor Pick",
+      "power": 110,
+      "tier": 4,
+      "station": "anvil",
+      "requires_boss": "embercantor",
+      "craft": {"ember_ore": 12, "cutstone": 8, "ember_resin": 2},
+      "stat": "Pick power 110 · Embercantor tier",
+      "icon": ["#d6c496", "#4a3850"]
+    }
+  }
+}

@@ -100,3 +100,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Parry held blocks every card cast (keys 1-6, touch CAST, pad LB): `Player.try_cast` gate
 - [x] v7-and-older worlds: a one-time steady "Chests appear in new worlds." note, remembered per world
 - [x] The user's own pickaxe Use / Mine touch button (12:27): byte-identical in single/ + atlas, same size / place, <= 246; Squid's kept in squid_fallback/
+
+## Mining tiers (batch 2 STEP 1, 2026-12-04)
+- [x] Four original picks (Splinter 35, Ashiron 55, Emberlock 80, Cantor 110) with recipes at hand / bench / Tinker's Anvil
+- [x] Stone / cutstone / ember ore need min_pick 35 / 55 / 80; bare hands still mine dirt and wood; bedrock stays unbreakable
+- [x] The best pick in the pack is used automatically; a too-strong tile shows a steady "Needs a stronger pick." note
+- [x] Cantor Pick is the Embercantor-tier tool (boss beaten, Tinker's Anvil); first Emberlock uses Peddler / chest / drop ore
+- [x] 32 px icons capped at 246; no new world tiles; old saves unchanged

@@ -13,6 +13,7 @@ var origins: Dictionary = {}
 var difficulties: Dictionary = {}
 var defences: Dictionary = {}
 var gear: Dictionary = {}     # data/gear.json: wearables + trinkets (Gear)
+var tools: Dictionary = {}    # data/tools.json: mining picks (Tools)
 var slice: Dictionary = {}     # data/slice.json: SLICE_GAPS.md blocks (clock, weather, breach, pack-up, bench, shop, trader)   # data/defences.json: raid rules + structures + the three defences (HOUSE_RAIDS.md)
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func reload() -> void:
 	defences = _load_json("res://data/defences.json")
 	slice = _load_json("res://data/slice.json")
 	gear = _load_json("res://data/gear.json")
+	tools = _load_json("res://data/tools.json")
 
 func block(id: int) -> Dictionary:
 	if id >= 0 and id < blocks.size():
