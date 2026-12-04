@@ -514,6 +514,11 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
+	_cull_lights()
+	var vl := player.status.has("veinlight")
+	if vl != _veinlight_on:
+		_veinlight_on = vl
+		world._herb_fx_maybe_redraw(player.global_position, true)
 	_tick_autosave(delta)
 	_town_poll += delta
 	if _town_poll >= 0.5:
@@ -648,6 +653,7 @@ func _update_light(delta: float) -> void:
 var sun: DirectionalLight2D
 var highlight_cap: ColorRect
 var render_tier := ""
+var _veinlight_on := false
 func apply_render_tier() -> void:
 	var f := RenderFX.features()
 	render_tier = String(f.tier)
@@ -670,6 +676,14 @@ func sun_want() -> float:
 	return RenderFX.sun_energy() * day * open
 
 ## Snap the ambient tint and the sun to where they are easing (scripted shots, travel): no lerp-in.
+
+func _cull_lights() -> void:
+	var vp := get_viewport()
+	if vp == null or player == null:
+		return
+	var half := vp.get_visible_rect().size * 0.5
+	Lights.cull(get_tree(), player.global_position, half)
+
 func settle_light() -> void:
 	if arena and arena.tint_on:
 		return

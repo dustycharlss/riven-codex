@@ -1,0 +1,93 @@
+[
+  {
+    "shot": "forest",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "frost_cave",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "torch_room",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "lineup",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "lineup_night",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "chars_cave",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "overview",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "veinlight",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "cinderblight",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "gloamsee",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "latchwright_bound",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "starter_vein",
+    "status": "OK",
+    "changed_px": 0,
+    "note": "",
+    "total": 230400
+  },
+  {
+    "shot": "danger_preview",
+    "status": "OK-title-name",
+    "changed_px": 690,
+    "note": "title character-name only; below title 0 px",
+    "total": 230400
+  }
+]

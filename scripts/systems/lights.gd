@@ -58,3 +58,23 @@ static func refresh(tree: SceneTree) -> void:
 		(l as PointLight2D).energy = energy_for(String(l.get_meta("kind", "")))
 	for h: Node in tree.get_nodes_in_group("bloom_halos"):
 		RenderFX.apply_halo(h as Sprite2D)
+
+## Turn off PointLight2Ds whose texture cannot reach the view. Conservative: a light whose mask still
+## overlaps the screen stays on, so on-screen pixels do not change. Halos are smaller than the light mask.
+static func cull(tree: SceneTree, center: Vector2, half: Vector2) -> void:
+	if tree == null:
+		return
+	for n: Node in tree.get_nodes_in_group(GROUP):
+		var l := n as PointLight2D
+		if l == null:
+			continue
+		var tex: Texture2D = l.texture
+		var rad := 256.0 * maxf(l.texture_scale, 1.0)
+		if tex:
+			rad = 0.5 * maxf(float(tex.get_width()), float(tex.get_height())) * maxf(l.texture_scale, 0.01)
+		rad += 32.0
+		var p := l.global_position
+		var away := p.x + rad < center.x - half.x or p.x - rad > center.x + half.x or p.y + rad < center.y - half.y or p.y - rad > center.y + half.y
+		if l.enabled == away:
+			l.enabled = not away
+

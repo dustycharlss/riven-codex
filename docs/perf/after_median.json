@@ -1,0 +1,42 @@
+{
+  "runs": 5,
+  "by_tier": {
+    "full": {
+      "runs_avg_ms": [
+        8.35,
+        9.85,
+        9.23,
+        9.52,
+        8.94
+      ],
+      "median_avg_ms": 9.23,
+      "min_avg_ms": 8.35,
+      "max_avg_ms": 9.85
+    },
+    "mobile": {
+      "runs_avg_ms": [
+        9.97,
+        9.31,
+        8.86,
+        9.09,
+        9.06
+      ],
+      "median_avg_ms": 9.09,
+      "min_avg_ms": 8.86,
+      "max_avg_ms": 9.97
+    },
+    "low": {
+      "runs_avg_ms": [
+        8.06,
+        7.85,
+        7.99,
+        7.79,
+        8.03
+      ],
+      "median_avg_ms": 7.99,
+      "min_avg_ms": 7.79,
+      "max_avg_ms": 8.06
+    }
+  },
+  "median_overhead_vs_low": 0.1377
+}

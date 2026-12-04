@@ -41,6 +41,7 @@ var note_text := ""           # one steady plate note (e.g. the old-world chest 
 var note_t := 0.0
 const NOTE_Y := 124.0
 var saved_t := 0.0           # autosave note: a steady "Saved" in the bottom-right corner while > 0 (no fade, no blink)
+var _draw_stamp := ""
 
 ## Show the inspect check for the room at `cell`. It stays on, steady (no blink, no fade), while the player is in
 ## that room, and re-checks every 0.5 s so it updates as walls / doors / lights go in. Leaving the room hides it.
@@ -112,7 +113,10 @@ func _process(d: float) -> void:
 				room_cells.clear()
 				for c: Vector2i in r.cells:
 					room_cells[c] = true
-	queue_redraw()
+	var stamp := _hud_stamp()
+	if stamp != _draw_stamp:
+		_draw_stamp = stamp
+		queue_redraw()
 
 const OUTLINE_PX := 2   # outline_size: 1 px of dark edge each side
 func _text(pos: Vector2, s: String, size := 8, col := Color.WHITE, fade := 1.0) -> void:
@@ -257,6 +261,32 @@ func world_key() -> String:
 	return String(world.gen.settings.world_id) if world and world.gen and world.gen.settings else ""
 
 ## Mark the biome under the hero as visited (once per biome per world; cheap: one int compare most frames).
+func _hud_stamp() -> String:
+	if player == null:
+		return ""
+	var d: Deck = player.deck
+	var charge := snappedf(d.charge, 0.05) if d else 0.0
+	var hand := ",".join(d.hand) if d else ""
+	var biome := world.biome_name_at(player.global_position) if world else ""
+	var hint := snappedf(hint_alpha(), 0.05)
+	var st := ""
+	if not player.status.fx.is_empty():
+		for id: String in player.status.fx.keys():
+			var rec: Dictionary = player.status.fx[id]
+			st += id + str(int(float(rec.get("t", 0.0)) * 4.0))
+	var compass := ""
+	var cp := compass_pos()
+	if cp != Vector2.INF:
+		compass = "%d,%d" % [int(round(cp.x)), int(round(cp.y))]
+	var coins := int(player.inventory.get("ash_coin", 0)) if player.inventory else 0
+	var sel := String(player.selected_item)
+	var casting := 0.0
+	if player.state == Player.S.CAST:
+		casting = snappedf(player.state_t, 0.05)
+	return "%d|%.2f|%s|%s|%s|%s|%.2f|%.1f|%s|%s|%d|%s|%.2f|%d|%s" % [
+		int(round(player.hp)), charge, hand, biome, room_text, note_text, saved_t, hint, st, compass,
+		coins, sel, casting, touch_sel, seed_text]
+
 func note_biome() -> void:
 	if player == null or world == null or world.gen == null or player.character == null:
 		return

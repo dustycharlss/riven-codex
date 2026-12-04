@@ -37,10 +37,18 @@ void fragment() {
 	vec4 bm = texture(biome_map, vec2(clamp(world_pos.x / world_px_width, 0.0, 1.0), 0.5));
 	vec3 w = bm.rgb;
 	float sum = max(w.r + w.g + w.b, 0.0001);
-	vec3 graded = (lut(col.rgb, 0.0) * w.r + lut(col.rgb, 1.0) * w.g + lut(col.rgb, 2.0) * w.b) / sum;
+	// Skip LUT fetches for biomes that have no weight here, and the caves LUT when we are on the surface.
+	// Zero-weight mixes were already a no-op; this is the same colour, fewer samples (most of a surface walk).
+	vec3 graded = vec3(0.0);
+	if (w.r > 0.0) graded += lut(col.rgb, 0.0) * w.r;
+	if (w.g > 0.0) graded += lut(col.rgb, 1.0) * w.g;
+	if (w.b > 0.0) graded += lut(col.rgb, 2.0) * w.b;
+	graded /= sum;
 	float surf_px = bm.a * 255.0 * tile_px;
 	float cave_w = smoothstep(surf_px + cave_from * tile_px, surf_px + cave_full * tile_px, world_pos.y);
-	graded = mix(graded, mix(col.rgb, lut(col.rgb, 3.0), cave_strength), cave_w);
+	if (cave_w > 0.0) {
+		graded = mix(graded, mix(col.rgb, lut(col.rgb, 3.0), cave_strength), cave_w);
+	}
 	COLOR = vec4(mix(col.rgb, graded, strength), col.a);
 #ifdef EMISSIVE_MASK
 	COLOR.a *= SPECULAR_SHININESS.r;   // the emissive layer: only Squid's _e pixels show

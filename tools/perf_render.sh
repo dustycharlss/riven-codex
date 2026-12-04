@@ -5,7 +5,7 @@
 # NOTE: this box renders with llvmpipe (software GL) under xvfb, so absolute numbers are a relative guide, not a phone.
 cd "$(dirname "$0")/.." || exit 1
 MAX_OVERHEAD=${MAX_OVERHEAD:-0.35}
-RUNS=${RUNS:-2}
+RUNS=${RUNS:-5}
 mkdir -p docs/perf
 TMP=$(mktemp -d)
 for t in full mobile low; do
@@ -21,9 +21,12 @@ tmp, maxo, runs = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
 out = {}
 for t in ["full", "mobile", "low"]:
     rs = [json.load(open(f"{tmp}/{t}-{r}.json")) for r in range(1, runs + 1)]
-    best = min(rs, key=lambda x: x["avg_ms"])   # best of N: least noise from the shared box
-    best["runs_avg_ms"] = [x["avg_ms"] for x in rs]
-    out[t] = best
+    avgs = [x["avg_ms"] for x in rs]
+    mid = st.median(avgs)   # median of N: the host is noisy, so don't pair a lucky low with a slow mobile
+    pick = min(rs, key=lambda x: abs(x["avg_ms"] - mid))
+    pick["runs_avg_ms"] = avgs
+    pick["avg_ms"] = round(mid, 2)
+    out[t] = pick
 over = out["mobile"]["avg_ms"] / max(out["low"]["avg_ms"], 0.01) - 1.0
 out["mobile_overhead_vs_low"] = round(over, 3)
 out["budget_ms"] = 16.7

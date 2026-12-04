@@ -20,6 +20,9 @@ var edits: Dictionary = {}             # Vector2i -> id : player/spell edits vs 
 var drop_scene_script: Script = preload("res://scripts/entities/drop.gd")
 var overlay: Node2D
 var herb_fx: Node2D
+var _herb_fx_cell := Vector2i(-99999, -99999)
+var _stream_fc := Vector2i(-99999, -99999)
+var _stream_pending := false
 var highlight_cell := Vector2i(-1, -1)
 var highlight_ok := false
 var mine_progress := 0.0
@@ -118,16 +121,26 @@ func _new_em_layer(name: String) -> TileMapLayer:
 	return em
 
 func _add_em(c: Dictionary) -> void:
+	if c.get("em") != null:
+		return
 	var fg: TileMapLayer = c.fg
 	var em := _new_em_layer(String(fg.name).replace("Chunk", "Emissive"))
-	fg.set_meta("em", em)
-	add_child(em)
-	c["em"] = em
+	var any := false
 	for uc: Vector2i in fg.get_used_cells():
 		var sid := fg.get_cell_source_id(uc)
 		var ac := fg.get_cell_atlas_coords(uc)
 		if TilesetBuilder.is_emissive(sid, ac):
 			em.set_cell(uc, sid, ac)
+			any = true
+	if not any:
+		em.free()
+		c["em"] = null
+		if fg.has_meta("em"):
+			fg.remove_meta("em")
+		return
+	fg.set_meta("em", em)
+	add_child(em)
+	c["em"] = em
 
 func em_material() -> Material:
 	if grade_em != null:
@@ -446,9 +459,11 @@ func _process(delta: float) -> void:
 
 # --- streaming -------------------------------------------------------------
 func update_streaming(focus: Vector2, force_all := false) -> void:
-	if herb_fx:
-		herb_fx.queue_redraw()
+	_herb_fx_maybe_redraw(focus, force_all)
 	var fc := Vector2i(floori(focus.x / (TILE * CHUNK)), floori(focus.y / (TILE * CHUNK)))
+	if not force_all and fc == _stream_fc and not _stream_pending:
+		return
+	_stream_fc = fc
 	var max_c := Vector2i(ceili(float(gen.width) / CHUNK), ceili(float(gen.height) / CHUNK))
 	var loads := 0
 	# nearest first so the player never stands in an unloaded chunk
@@ -466,6 +481,7 @@ func update_streaming(focus: Vector2, force_all := false) -> void:
 			break
 		_load_chunk(k)
 		loads += 1
+	_stream_pending = (not force_all) and loads >= MAX_LOADS_PER_FRAME and wanted.size() > loads
 	for k in chunks.keys():
 		if absi(k.x - fc.x) > UNLOAD_RADIUS.x or absi(k.y - fc.y) > UNLOAD_RADIUS.y:
 			_free_chunk(chunks[k])
@@ -506,10 +522,6 @@ func _load_chunk(k: Vector2i) -> void:
 	var fg := TileMapLayer.new()
 	fg.tile_set = tileset
 	fg.name = "Chunk_%d_%d" % [k.x, k.y]
-	var em: TileMapLayer = null
-	if RenderFX.features().emissive:
-		em = _new_em_layer("Emissive_%d_%d" % [k.x, k.y])
-		fg.set_meta("em", em)
 	var x0 := k.x * CHUNK
 	var y0 := k.y * CHUNK
 	for y in range(y0, mini(y0 + CHUNK, gen.height)):
@@ -527,9 +539,9 @@ func _load_chunk(k: Vector2i) -> void:
 	add_child(bg)
 	add_child(bw)
 	add_child(fg)
-	if em:
-		add_child(em)
-	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": em}
+	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": null}
+	if RenderFX.features().emissive:
+		_add_em(chunks[k])
 
 ## Surface ruins (user 13:05): Cutstone-biome cutstone at the surface (the ruined-street crust, ruin walls and pillars)
 ## draws in the user's tan cobble. Visual only: the tile id, terrain, checksum and saves are unchanged; the nave arena
@@ -594,11 +606,14 @@ func open_hole(cells: Array, mat: String, roles: Array = []) -> void:
 
 func _paint_cell(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 	_paint_cell_art(layer, c, id)
-	var em: TileMapLayer = layer.get_meta("em", null)
+	var em: TileMapLayer = layer.get_meta("em") if layer.has_meta("em") else null
+	var sid := layer.get_cell_source_id(c)
+	var ac := layer.get_cell_atlas_coords(c)
+	var wants := sid >= 0 and TilesetBuilder.is_emissive(sid, ac)
+	if em == null and wants and RenderFX.features().emissive:
+		em = _ensure_chunk_em(c)
 	if em != null:   # Squid's emissive pixels (ore glints) on the unshaded layer above, steady
-		var sid := layer.get_cell_source_id(c)
-		var ac := layer.get_cell_atlas_coords(c)
-		if sid >= 0 and TilesetBuilder.is_emissive(sid, ac):
+		if wants:
 			em.set_cell(c, sid, ac)
 		else:
 			em.erase_cell(c)
@@ -872,7 +887,7 @@ func _draw_herbs() -> void:
 		if id == "":
 			continue
 		var at := Vector2(c * TILE)
-		if origin != Vector2.ZERO and at.distance_to(origin) > TILE * 28.0:
+		if origin != Vector2.ZERO and at.distance_squared_to(origin) > (TILE * 28.0) * (TILE * 28.0):
 			continue
 		var tex := cursor_tex_icon(id + "_world") 
 		if tex == null:
@@ -882,17 +897,19 @@ func _draw_herbs() -> void:
 		else:
 			herb_fx.draw_rect(Rect2(at + Vector2(12, 20), Vector2(8, 12)), Draughts.COL.get(id, Color(0.6, 0.7, 0.4)))
 	# Cinderblight: steady rust veil, no pulse
+	var tint := Color8(110, 62, 44)
+	var fill_b := Color(tint, 0.50)
+	var blight_r2 := (TILE * 32.0) * (TILE * 32.0)
 	for k: Variant in blight.keys():
 		var p2 := String(k).split(",")
 		if p2.size() < 2:
 			continue
 		var bc := Vector2i(int(p2[0]), int(p2[1]))
 		var atb := Vector2(bc * TILE)
-		if origin != Vector2.ZERO and atb.distance_to(origin) > TILE * 32.0:
+		if origin != Vector2.ZERO and atb.distance_squared_to(origin) > blight_r2:
 			continue
 		var rb := Rect2(atb, Vector2(TILE, TILE))
-		var tint := Color8(110, 62, 44)
-		herb_fx.draw_rect(rb, Color(tint, 0.50))
+		herb_fx.draw_rect(rb, fill_b)
 		herb_fx.draw_rect(rb, tint, false, 1.0)
 	# Bound Latchwright (still, no animation)
 	if gen and not latchwright_freed and gen.latchwright_cell.x >= 0:
@@ -929,6 +946,24 @@ func _draw_herbs() -> void:
 		var r2 := Rect2(Vector2(wc.cell * TILE), Vector2(TILE, TILE))
 		herb_fx.draw_rect(r2, fill)
 		herb_fx.draw_rect(r2, col, false, 1.0)
+
+
+func _herb_fx_maybe_redraw(focus: Vector2, force := false) -> void:
+	var cell := to_cell(focus)
+	if not force and cell == _herb_fx_cell:
+		return
+	_herb_fx_cell = cell
+	if herb_fx:
+		herb_fx.queue_redraw()
+
+func _ensure_chunk_em(c: Vector2i) -> TileMapLayer:
+	var k := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
+	if not chunks.has(k):
+		return null
+	var ch: Dictionary = chunks[k]
+	if ch.get("em") == null:
+		_add_em(ch)
+	return ch.get("em") as TileMapLayer
 
 func latchwright_at() -> Vector2i:
 	if gen == null or latchwright_freed:
