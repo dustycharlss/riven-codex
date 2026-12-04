@@ -12,7 +12,7 @@ Update this file after every sub-step.
 - Feature 3 Boss summons and a second boss: live (c55765f) with APK
 - Feature 4 Minimap and full map: live (7ea788e) with APK
 - Super-rare fishing catches: live (f6a3ac5) with APK
-- Feature 5 Hammer: ready to ship (Bevel Mallet; official gates passed)
+- Feature 5 Hammer: live (8258110) with APK
 - Feature 6 Pets and mounts: not started
 
 ## Log
@@ -79,3 +79,5 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
 - 13:04 CST: hammer gates after the compile fix (typed get_tile in Hammer.try_shape) and the cutstone-reach test fix. Tests 675/675 twice. check.sh PASS (HUD cover 21,884). Highlights OK. Shot docs/shots/render/batch4/hammer.png (164,889, max channel 246). Official walk+stress 5-run rerunning after a noisy first pass (walk 37.3% fail from host load; stress 29.8% passed but times were high). Then commit and ship36.
 
 - 13:30 CST: ship36 hammer official perf passed after host-noise reruns (walk 19.2% on the first quiet walk; stress 27.1% on a later 5-run). Walk 19.2% (mobile 13.84 / low 11.61 ms; low under 16.7). Stress 27.1% (mobile 13.98 / low 11.00; housed 5, blight 34, enemies 11, Wake + both buffs). Shot docs/shots/render/batch4/hammer.png (164,889). Tests 675/675 twice. HUD cover 21,884. Highlights OK. Committing and publishing next, then feature 6 (pets and mounts).
+
+- 13:35 CST: ship36 Bevel Mallet is live. LIVE OK 8258110 at https://dustycharlss.github.io/riven-codex/index.html. APK 74,028,638 bytes uploaded 1:31 PM CST (19:31:47Z) to v0.2.0-beta-android. Official walk 19.2% (mobile 13.84 / low 11.61 ms). Stress 27.1% (mobile 13.98 / low 11.00; housed 5, blight 34, enemies 11). Shot docs/shots/render/batch4/hammer.png (164,889). Starting feature 6 (pets and mounts).
