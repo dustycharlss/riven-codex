@@ -6,11 +6,11 @@ Combined ships are allowed. Update this file after every sub-step.
 
 ## Status
 
-- 1) Rescued tinkerer NPC (Latchwright): implemented, tests green
-- 2) Two new Wortalembic draughts (Mossstep, Gloamsee): implemented, tests green
-- 3) Cinderblight biome: implemented, tests green
-- 4) Guaranteed small ore vein near spawn: implemented, tests green
-- 5) One-line danger preview on World Create: implemented, tests green
+- 1) Rescued tinkerer NPC (Latchwright): SHIPPED
+- 2) Two new Wortalembic draughts (Mossstep, Gloamsee): SHIPPED
+- 3) Cinderblight biome: SHIPPED
+- 4) Guaranteed small ore vein near spawn: SHIPPED
+- 5) One-line danger preview on World Create: SHIPPED
 
 ## Design calls
 
@@ -27,3 +27,4 @@ Combined ships are allowed. Update this file after every sub-step.
 - 09:20 CST: Latchwright art and bound sprite, Mossstep and Gloamsee icons, FeltDanger and Cinderblight scripts, WorldSettings slider, WorldGen GEN_VERSION 9 plus vein / blight / Latchwright passes.
 - 10:15 CST: Wired World, Saves, TownNpcs, TraderNPC, shop prices, draughts, StatusSet, Player (fall-safe + gloam fade), main (interact, light lift, blight tick, gen9 note), and World Create (Cinderblight stepper beside Hollow Wake, felt-danger line). Tests and shots written, not yet run.
 - 12:06 CST: Tests green twice (605 passed). check.sh PASS, HUD cover 18,519 <= 22,141. Highlights 0 px above 246 (8 HUD-on shots). Perf OK, mobile overhead 33.9 % (limit 35 %). Shots in docs/shots/render/batch3/. Shipping as ship27.
+- 12:28 CST: ship27 LIVE OK 6047b8b at https://dustycharlss.github.io/riven-codex/index.html. APK built, signed, and uploaded to v0.2.0-beta-android. All five extras are live.
