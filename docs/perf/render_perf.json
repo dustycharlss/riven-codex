@@ -1,6 +1,6 @@
 {
  "full": {
-  "avg_ms": 13.66,
+  "avg_ms": 9.8,
   "features": {
    "bloom": true,
    "cap": true,
@@ -10,20 +10,20 @@
    "sun": true,
    "tier": "full"
   },
-  "frames": 733,
+  "frames": 1022,
   "graded": true,
   "halos": 10,
-  "max_ms": 32.53,
-  "p95_ms": 17.03,
+  "max_ms": 19.27,
+  "p95_ms": 11.66,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "tier": "full",
   "runs_avg_ms": [
-   13.66,
-   14.18
+   9.8,
+   9.97
   ]
  },
  "mobile": {
-  "avg_ms": 9.2,
+  "avg_ms": 9.1,
   "features": {
    "bloom": true,
    "cap": true,
@@ -33,20 +33,20 @@
    "sun": true,
    "tier": "mobile"
   },
-  "frames": 1087,
+  "frames": 1100,
   "graded": true,
   "halos": 10,
-  "max_ms": 25.96,
-  "p95_ms": 10.64,
+  "max_ms": 16.72,
+  "p95_ms": 10.5,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "tier": "mobile",
   "runs_avg_ms": [
-   10.48,
-   9.2
+   9.1,
+   9.4
   ]
  },
  "low": {
-  "avg_ms": 8.3,
+  "avg_ms": 7.98,
   "features": {
    "bloom": false,
    "cap": false,
@@ -56,19 +56,19 @@
    "sun": false,
    "tier": "low"
   },
-  "frames": 1204,
+  "frames": 1252,
   "graded": false,
   "halos": 10,
-  "max_ms": 23.43,
-  "p95_ms": 10.14,
+  "max_ms": 25.92,
+  "p95_ms": 9.51,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "tier": "low",
   "runs_avg_ms": [
-   8.3,
-   8.58
+   8.03,
+   7.98
   ]
  },
- "mobile_overhead_vs_low": 0.108,
+ "mobile_overhead_vs_low": 0.14,
  "budget_ms": 16.7,
  "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement"
 }

@@ -523,6 +523,9 @@ func _die() -> void:
 			var rs := 1 if world.biome_name_at(global_position) == "Frost reach" else rng.randi_range(0, 1)
 			if rs > 0:
 				world.spawn_drop("rime_shard", global_position, rs)
+		var shard := HollowWake.roll_drop(world, rng, raider, self is Boss)
+		if shard != "":
+			world.spawn_drop(shard, global_position, 1)
 
 # --- placeholder pixel art, one branch per body; glyphs are shared ------------
 func pose() -> String:

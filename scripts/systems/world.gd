@@ -37,6 +37,9 @@ func setup_with(st: WorldSettings) -> void:
 	clock_s = -1.0
 	shop_state = {}
 	herbs_taken = {}
+	day_index = 0
+	hollow_wake_active = false
+	hollow_wake_noted = false
 	built = {}
 	holes = {}
 	lintels = {}
@@ -174,6 +177,9 @@ var built: Dictionary = {}         # cells the player placed (walls a raid may b
 var chest_note_shown := false     # v7-and-older world: the one-time "Chests appear in new worlds." note was shown
 var opened_chests: Dictionary = {}   # "x,y" -> true: worldgen chests already opened (each opens once per world)
 var herbs_taken: Dictionary = {}     # "x,y" -> true: gathered herb props (gen.herb_props stays seeded)
+var day_index := 0                  # mirrors WorldClock.day_index (rarity of The Hollow Wake)
+var hollow_wake_active := false
+var hollow_wake_noted := false      # begin-note already shown for this activation
 func set_opened_chests(keys: Variant) -> void:
 	opened_chests = {}
 	if keys is Array:

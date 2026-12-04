@@ -129,3 +129,10 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Veinlight marks ember ore and unopened chests in 24 tiles with a steady #c8b46a outline, no flash or pulse
 - [x] Art and highlight colours capped at 246; old saves unchanged (new furniture and herbs)
 
+## The Hollow Wake (batch 2 STEP 5, 2026-12-04)
+- [x] Rare original night event, The Hollow Wake, rolled 1 in 7 dusks when the world toggle is On
+- [x] Announced in steady HUD text: "The Hollow Wake has begun." / "The Hollow Wake fades." (no fade, no flash, no pulse)
+- [x] Extra roam spawns and a unique Wakeshard drop (ordinary foes only) while it is active
+- [x] World Creation World-tab On/Off stepper, 40 px; default On for new worlds and for old saves with no key
+- [x] A modest steady indigo veil lerps with dusk / dawn; colours capped at 246; GEN_VERSION stays 8
+

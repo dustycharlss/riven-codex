@@ -263,10 +263,11 @@ func _show_worlds() -> void:
 		var k: String = row[1]
 		_stepper(world_box, row[0], k, Vector2(x, y), 120, func(d): _step_world(k, d))
 		y += 44.0
-	var tier_note := UiKit.label("Tier is world-side: enemy HP/damage, spawns, loot. Parry windows follow character difficulty only.", 8, Color(0.75, 0.75, 0.8))
-	tier_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tier_note.custom_minimum_size = Vector2(278, 0)
-	_put(world_box, tier_note, Vector2(x, y - 2))
+	_stepper(world_box, "Hollow Wake", "hollow_wake", Vector2(x, y), 120, func(d): _step_world("hollow_wake", d))
+	if step_labels.has("tier"):
+		(step_labels["tier"] as Label).tooltip_text = "Tier is world-side: enemy HP/damage, spawns, loot. Parry windows follow character difficulty only."
+	if step_labels.has("hollow_wake"):
+		(step_labels["hollow_wake"] as Label).tooltip_text = "A rare night: The Hollow Wake. Default On, including for older saves."
 	preview_rect = TextureRect.new()
 	preview_rect.custom_minimum_size = Vector2(112, 128)
 	preview_rect.size = Vector2(112, 128)
@@ -372,6 +373,9 @@ func _apply_step_limits() -> void:
 		var lock := locked_keys.has(key)
 		var at_min := false
 		var at_max := false
+		if key == "hollow_wake":
+			at_min = not settings.hollow_wake
+			at_max = settings.hollow_wake
 		for sd: Array in SLIDERS:
 			if sd[1] == key:
 				var v := float(settings.get(key))
@@ -426,12 +430,19 @@ func _step_world(key: String, d: int) -> void:
 			settings.apply_content(keys[posmod(keys.find(settings.content_preset) + d, keys.size())])
 		"tier":
 			settings.tier = posmod(settings.tier + d, 3) as WorldSettings.Tier
+		"hollow_wake":
+			if d > 0:
+				settings.hollow_wake = true
+			elif d < 0:
+				settings.hollow_wake = false
 	_refresh_world()
 
 func _refresh_world() -> void:
 	value_labels["size"].text = "%s %dx%d" % [settings.size_preset, settings.width, settings.height]
 	value_labels["preset"].text = settings.content_preset
 	value_labels["tier"].text = WorldSettings.TIER_NAMES[settings.tier]
+	if value_labels.has("hollow_wake"):
+		value_labels["hollow_wake"].text = "On" if settings.hollow_wake else "Off"
 	for sd: Array in SLIDERS:
 		if value_labels.has(sd[1]):
 			value_labels[sd[1]].text = slider_text(sd[1], float(settings.get(sd[1])))

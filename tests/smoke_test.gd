@@ -2584,14 +2584,14 @@ func _beta_pass2(p: Player, w: World) -> void:
 				targets.append(r)
 		report[tab] = [small, spill, overlap, scrolls, targets.size()]
 	var steppers: Dictionary = fe.get("steppers")
-	var st_ok := steppers.size() == 13
+	var st_ok := steppers.size() == 14
 	for k in steppers.keys():
 		for b: TextureButton in steppers[k]:
 			st_ok = st_ok and b.size.x >= 40.0 and b.size.y >= 40.0 and b.stretch_mode == TextureButton.STRETCH_KEEP_CENTERED and b.texture_normal.resource_path.contains("_40x40_normal") and b.texture_hover == b.texture_normal and b.texture_pressed.resource_path.contains("_40x40_pressed") and b.texture_disabled.resource_path.contains("_40x40_disabled") and b.self_modulate == Color.WHITE and b.modulate == Color.WHITE and b.has_node("FocusRing")
 	var ok_layout := true
 	for tab in report.keys():
 		ok_layout = ok_layout and (report[tab][0] as Array).is_empty() and (report[tab][1] as Array).is_empty() and (report[tab][2] as Array).is_empty() and int(report[tab][3]) == 0 and int(report[tab][4]) >= 10
-	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier + all ten world sliders), no overlaps", st_ok and ok_layout, str(report))
+	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier / Hollow Wake + all ten world sliders), no overlaps", st_ok and ok_layout, str(report))
 	check("World Creation: nothing scrolls or spills past the 640x360 view on either tab (World / Tuning)", ok_layout, str(report))
 	var ws: WorldSettings = fe.get("settings")
 	var vls: Dictionary = fe.get("value_labels")
@@ -3112,6 +3112,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _station_guide_tests(p, w)
 	await _town_npc_tests(p, w)
 	await _draught_tests(p, w)
+	await _hollow_wake_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3462,6 +3463,87 @@ func _draught_tests(p: Player, w: World) -> void:
 	p.pack()
 	# leave the placed alembic: later tests do not assume a clean furniture list
 	await frames(1)
+
+
+## The Hollow Wake (batch 2 STEP 5): rare night event, toggle, extra spawns, Wakeshard.
+func _hollow_wake_tests(p: Player, w: World) -> void:
+	check("wake: GEN_VERSION stays 8; the toggle defaults On, including a save with no hollow_wake key", WorldGen.GEN_VERSION == 8 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
+	# seeded rarity: same day always agrees; across many days some nights are due and some are not
+	w.gen.settings.hollow_wake = true
+	var a := HollowWake.due(w, 3)
+	var b := HollowWake.due(w, 3)
+	var due_n := 0
+	for d in 21:
+		if HollowWake.due(w, d):
+			due_n += 1
+	w.gen.settings.hollow_wake = false
+	var off := HollowWake.due(w, 3)
+	w.gen.settings.hollow_wake = true
+	check("wake: 1-in-7 nights are seeded (stable for a day, some due and some not); Off never rolls", a == b and due_n >= 1 and due_n <= 8 and not off, "a=%s due_n=%d off=%s" % [a, due_n, off])
+	# begin / announce / spawn boost / dawn
+	var keep_active := w.hollow_wake_active
+	var keep_noted := w.hollow_wake_noted
+	w.hollow_wake_noted = false
+	w.hollow_wake_active = false
+	var started := HollowWake.begin(main, true)
+	var hits := 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	for i in 40:
+		if HollowWake.roll_drop(w, rng, false, false) == HollowWake.DROP_ID:
+			hits += 1
+	var raid_miss := HollowWake.roll_drop(w, rng, true, false) == ""
+	var boss_miss := HollowWake.roll_drop(w, rng, false, true) == ""
+	var tint_c := HollowWake.tint(Color(1, 1, 1), 1.0, w)
+	check("wake: begin announces in the steady HUD note and boosts roam spawns; Wakeshard drops only from ordinary foes; tint is capped at 246", started and w.hollow_wake_active and main.hud.note_text == HollowWake.BEGIN_NOTE and is_equal_approx(HollowWake.spawn_boost(w), 1.75) and hits >= 1 and hits <= 30 and raid_miss and boss_miss and tint_c.r <= 246.0 / 255.0 + 0.0001, "hits=%d note=%s" % [hits, main.hud.note_text])
+	HollowWake.on_dawn(main)
+	var idle_rng := RandomNumberGenerator.new()
+	idle_rng.seed = 4242
+	check("wake: dawn clears the event and posts a steady fade note; no drop and no veil when idle", not w.hollow_wake_active and main.hud.note_text == HollowWake.END_NOTE and HollowWake.spawn_boost(w) == 1.0 and HollowWake.roll_drop(w, idle_rng, false, false) == "" and HollowWake.tint(Color(0.5, 0.5, 0.6), 1.0, w) == Color(0.5, 0.5, 0.6))
+	# persistence
+	w.day_index = 4
+	w.hollow_wake_active = true
+	w.hollow_wake_noted = true
+	var wd: Dictionary = Saves.world_to_dict(w)
+	check("wake: day_index and the active flag persist on the world; a missing hollow_wake key on settings stays On", int(wd.get("day_index", -1)) == 4 and bool(wd.get("hollow_wake_active", false)) and bool(wd.settings.get("hollow_wake", false)))
+	w.day_index = 0
+	w.hollow_wake_active = keep_active
+	w.hollow_wake_noted = keep_noted
+	# World Creation stepper
+	var fe: Control = load("res://scripts/frontend/frontend.gd").new()
+	fe.set("embedded", true)
+	add_child(fe)
+	fe.position = Vector2.ZERO
+	fe.size = Vector2(640, 360)
+	fe.set("args", {"shot": "test"})
+	fe.call("_show_worlds")
+	await frames(2)
+	fe.call("_set_create_tab", "world")
+	await frames(1)
+	var ws: WorldSettings = fe.get("settings")
+	var vls: Dictionary = fe.get("value_labels")
+	var default_on := ws.hollow_wake and String((vls.hollow_wake as Label).text) == "On"
+	fe.call("_step_world", "hollow_wake", -1)
+	var now_off := (not ws.hollow_wake) and String((vls.hollow_wake as Label).text) == "Off"
+	var steps: Dictionary = fe.get("steppers")
+	var btn: BaseButton = steps.hollow_wake[0]
+	var sz_ok := btn.size.x >= 40.0 and btn.size.y >= 40.0
+	var view := Rect2(0, 0, 640, 360)
+	var spill := not view.encloses(Rect2(btn.global_position, btn.size))
+	fe.queue_free()
+	await frames(1)
+	var hot := 0
+	var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/icons/wakeshard.png"))
+	if im == null:
+		hot = 1000
+	else:
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("wake: World Creation has a 40 px Hollow Wake On/Off stepper (default On); Wakeshard art stays at or under 246", default_on and now_off and sz_ok and not spill and hot == 0 and ResourceLoader.exists("res://assets/icons/wakeshard.png"), "on=%s off=%s sz=%s spill=%s hot=%d" % [default_on, now_off, sz_ok, spill, hot])
+	w.gen.settings.hollow_wake = true
 
 func _mining_tier_tests(p: Player, w: World) -> void:
 	var keep := p.inventory.duplicate()

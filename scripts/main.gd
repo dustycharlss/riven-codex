@@ -65,6 +65,7 @@ func _ready() -> void:
 	clock.name = "Clock"
 	add_child(clock)
 	clock.day_began.connect(_on_day_began)
+	clock.dusk_began.connect(_on_dusk_began)
 	var cap_layer := CanvasLayer.new()   # highlight cap over world + backdrop, under the weather sheets and the UI
 	cap_layer.layer = 3
 	cap_layer.name = "HighlightCap"
@@ -251,6 +252,8 @@ func _after_world_ready(ms: int) -> void:
 	if player.character and not (st.world_name in player.character.worlds_visited):
 		player.character.worlds_visited.append(st.world_name)
 	clock.clock_s = world.clock_s if world.clock_s >= 0.0 else 120.0
+	clock.day_index = world.day_index
+	HollowWake.resume(self)
 	weather.setup(player.character.difficulty if player.character else "standard", st.seed_value)
 	var home := world.gen.find_structure("house")
 	var hb: Variant = player.character.house if player.character else null
@@ -296,6 +299,8 @@ func _after_world_ready(ms: int) -> void:
 func _on_day_began(_a = null) -> void:
 	if world == null or world.gen == null:
 		return
+	world.day_index = clock.day_index
+	HollowWake.on_dawn(self)
 	for t: Node in get_tree().get_nodes_in_group("traders"):
 		if t is TraderNPC:
 			var tn := t as TraderNPC
@@ -304,6 +309,12 @@ func _on_day_began(_a = null) -> void:
 
 ## Inspect the room the player stands in (I, the bench, pause "Check room"): a valid room is queued for the next
 ## dawn; the HUD shows the steady check line ("Valid room" / "Missing: door / light / ...") while they stay inside.
+func _on_dusk_began(_a = null) -> void:
+	if world == null or world.gen == null or clock == null:
+		return
+	world.day_index = clock.day_index
+	HollowWake.on_dusk(self, true)
+
 func inspect_room() -> String:
 	var c := World.to_cell(player.global_position + Vector2(0, -8))
 	Housing.query(world, c)
@@ -451,6 +462,7 @@ func save_all(quiet := false) -> void:
 	if raids:
 		world.raid_state = raids.to_dict()
 	world.clock_s = clock.clock_s
+	world.day_index = clock.day_index
 	print("[save] world -> ", Saves.save_world(world))
 	if arena and arena.sealed:
 		arena.seal_gates()   # saving restores arena tiles; put the gates back
@@ -541,6 +553,7 @@ func _physics_process(delta: float) -> void:
 			spawn_timer = 6.0 / maxf(world.gen.settings.enemy_spawn_rate, 0.05)
 			if WorldClock.is_night(clock.clock_s):   # mild night bump (SLICE_GAPS §3.2): x1.20, no stat change
 				spawn_timer /= float(WorldClock.cfg().get("night_roam_pack_mult", 1.2))
+			spawn_timer /= HollowWake.spawn_boost(world)
 			_maintain_enemies()
 
 ## Cave dark (comfort-safe lighting pass): a cooler, slightly lifted floor in frost reaches (Squid's mock ambient is
@@ -677,7 +690,7 @@ func perf_watch(delta: float) -> void:
 func light_want() -> Color:
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
-	var surf := WorldClock.surface_color(clock.clock_s) * weather.tint()
+	var surf := HollowWake.tint(WorldClock.surface_color(clock.clock_s) * weather.tint(), WorldClock.night_amount(clock.clock_s), world)
 	if RenderFX.sun_energy() > RenderFX.SUN_ENERGY_FLAT + 0.01:   # the lit sun carries the day: a cooler, lower ambient
 		surf *= Color.WHITE.lerp(RenderFX.SUN_AMBIENT, clampf(sun_want() / RenderFX.sun_energy(), 0.0, 1.0))
 	var cave := Color(0.92, 0.86, 0.84).lerp(cave_floor_color(cx), depth * (1.0 - CAVE_OPEN_LIFT * cave_open))

@@ -38,6 +38,7 @@ const LEGACY_GEN_VERSION := 6
 @export_range(0, 6) var trader_count := 2             # trader camps placed on the surface
 @export_range(0.0, 3.0) var enemy_spawn_rate := 1.0   # runtime only (does not change tiles)
 @export_range(0.0, 3.0) var raid_frequency := 1.0     # runtime only: house raids
+@export var hollow_wake := true                       # runtime only: The Hollow Wake may fall on a rare night; default On (old saves too)
 @export_range(0, 3) var biome_density_ashwood := 2     # None / Low / Normal / High (WorldGen.DENSITY_NAMES); Normal = classic mix
 @export_range(0, 3) var biome_density_cutstone := 2
 @export_range(0, 3) var biome_density_frost := 2
@@ -103,7 +104,7 @@ func stream_seed(subsystem: String) -> int:
 
 func to_dict() -> Dictionary:
 	var d := {}
-	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
+	for k in ["world_id", "world_name", "seed_value", "size_preset", "width", "height", "tier", "content_preset", "ore_abundance", "biome_size", "cave_density", "structure_density", "trader_count", "enemy_spawn_rate", "raid_frequency", "hollow_wake", "biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
 		d[k] = get(k)
 	d["gen_version"] = gen_version
 	return d
@@ -119,6 +120,8 @@ static func from_dict(d: Dictionary) -> WorldSettings:
 				v = int(v)
 			elif typeof(cur) == TYPE_FLOAT:
 				v = float(v)
+			elif typeof(cur) == TYPE_BOOL:
+				v = bool(v)
 			s.set(k, v)
 	return s
 

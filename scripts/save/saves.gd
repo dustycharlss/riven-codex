@@ -199,6 +199,9 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"traders": extra.get("traders", traders), # trader camps + who moved in
 		"raids": extra.get("raids", w.raid_state if not w.raid_state.is_empty() else {"enabled": w.gen.settings.raids_enabled(), "next_raid_in_s": (900.0 / w.gen.settings.raid_frequency) if w.gen.settings.raids_enabled() else -1.0}),
 		"clock_s": w.clock_s,                     # day / night clock (SLICE_GAPS §3)
+		"day_index": w.day_index,
+		"hollow_wake_active": w.hollow_wake_active,
+		"hollow_wake_noted": w.hollow_wake_noted,
 		"shop": w.shop_state,
 		"chests_opened": w.opened_chests.keys(),
 		"herbs_taken": w.herbs_taken.keys(),
@@ -301,6 +304,9 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 		w.set_tile(Vector2i(idx % st.width, idx / st.width), int(ids[i]))
 	w.raid_state = (d.get("raids", {}) as Dictionary).duplicate(true)
 	w.clock_s = float(d.get("clock_s", -1.0))
+	w.day_index = int(d.get("day_index", 0))
+	w.hollow_wake_active = bool(d.get("hollow_wake_active", false))
+	w.hollow_wake_noted = bool(d.get("hollow_wake_noted", false))
 	w.shop_state = (d.get("shop", {}) as Dictionary).duplicate(true)
 	w.set_opened_chests(d.get("chests_opened", []))
 	w.set_herbs_taken(d.get("herbs_taken", []))

@@ -142,6 +142,20 @@ func _physics_process(_d: float) -> void:
 				main.world.herbs_taken.erase(main.world.herb_key(air))
 			if frame == 30:
 				_save()
+		"hollow_wake":   # STEP 5: The Hollow Wake, steady announcement, extra foes, no flashing sky
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				main.clock.clock_s = 800.0   # night, well after dusk
+				main.world.gen.settings.hollow_wake = true
+				main.world.hollow_wake_noted = false
+				HollowWake.begin(main, true)
+				var sx: int = main.world.gen.spawn_cell.x
+				main.spawn_enemy_at(sx + 3)
+				main.spawn_enemy_at(sx + 5)
+				main.spawn_enemy_at(sx - 3)
+			if frame == 40:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

@@ -7,6 +7,7 @@ var day_index := 0
 var dusk_rung_day := -1
 var dusk_rings := 0
 signal day_began   # crossing from night into day (Peddler restock)
+signal dusk_began  # first crossing of dusk in a day (The Hollow Wake rolls here)
 
 var clock_s := 120.0   # new worlds start mid-morning
 
@@ -87,6 +88,7 @@ func advance(delta: float) -> void:
 		dusk_rung_day = day_index   # once per dusk: setting the clock back and re-crossing 660 never re-rings
 		dusk_rings += 1
 		Sfx.play("clock_dusk")   # Beans' soft dusk bell at clock_s 660 (one-shot, UI bus; never at dawn)
+		dusk_began.emit()
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
