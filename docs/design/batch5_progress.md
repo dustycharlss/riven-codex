@@ -41,3 +41,10 @@ Wiring (Filament Spool, Giltstrand, Latch, Tread Plate, Tock Relay, Plank Hatch,
 - Shots: docs/shots/render/batch5/wiring.png (167,990), traps.png (164,903)
 
 Committing and publishing next.
+
+## 2:38 PM CST — Feature 2 live
+
+LIVE OK `09fa6f6` at 2:38 PM CST. APK 74,120,129 bytes uploaded 2:38 PM CST to `v0.2.0-beta-android`.
+Site https://dustycharlss.github.io/riven-codex/index.html.
+
+Features 1 and 2 are live. Feature 3 (base building) is next.
