@@ -118,6 +118,100 @@ static func is_fishable(w: World, c: Vector2i) -> bool:
 		return true
 	return _has_ceiling(w, c)
 
+## Pixel-identical still-water overlay for herb_fx. Caches by view cell + tile/back-wall stamp;
+## walks each basin span once instead of calling is_fishable on every window cell.
+static func paint_still_water(w: World, canvas: CanvasItem, origin: Vector2) -> void:
+	if w == null or canvas == null or w.gen == null:
+		return
+	var oc := w.to_cell(origin)
+	if oc != w._fish_water_cell or w._fish_water_stamp_at != w._fish_water_stamp:
+		_rebuild_still_water(w, oc)
+	for rec: Dictionary in w._fish_water_cache:
+		var wc: Vector2i = rec.cell
+		var r := Rect2(Vector2(wc * World.TILE), Vector2(World.TILE, World.TILE))
+		canvas.draw_rect(r, rec.col)
+		if rec.lip:
+			canvas.draw_rect(Rect2(r.position, Vector2(World.TILE, 1)), rec.lip_col)
+
+static func _still_water_colors(kind: String) -> Array:
+	if kind == "cave":
+		return [Color8(48, 56, 72, 220), Color8(80, 90, 104)]
+	if kind == "cinderblight":
+		return [Color8(88, 52, 40, 210), Color8(120, 80, 64)]
+	if kind == "frost":
+		return [Color8(72, 96, 112, 210), Color8(110, 130, 140)]
+	return [Color8(58, 78, 88, 210), Color8(90, 110, 120)]
+
+static func _basin_open(w: World, c: Vector2i) -> bool:
+	# Same rule as is_fishable for a non-pool basin cell, assuming the row span is already known to be >= 3.
+	if _open_sky(w, c):
+		return true
+	return _has_ceiling(w, c)
+
+static func _rebuild_still_water(w: World, oc: Vector2i) -> void:
+	var cache: Array = []
+	var x0 := oc.x - 16
+	var x1 := oc.x + 16
+	var y0 := oc.y - 10
+	var y1 := oc.y + 8
+	for y in range(y0, y1):
+		var x := x0
+		while x < x1:
+			var wc := Vector2i(x, y)
+			if not _column_basin(w, wc):
+				x += 1
+				continue
+			if _pool_water(w, wc):
+				x += 1
+				continue
+			var span := _span(w, wc)
+			# Walk to the right edge of this span so the next iteration starts past it.
+			var run_end := x
+			while run_end < x1 and _column_basin(w, Vector2i(run_end, y)) and not _pool_water(w, Vector2i(run_end, y)):
+				run_end += 1
+			if span >= 3:
+				for xx in range(x, run_end):
+					var c2 := Vector2i(xx, y)
+					if not _basin_open(w, c2):
+						continue
+					var cols: Array = _still_water_colors(table_of(w, c2))
+					var above := c2 + Vector2i(0, -1)
+					# Same lip rule as before: a 1 px surface lip when the cell above is not fishable.
+					var lip := not is_fishable(w, above)
+					cache.append({"cell": c2, "col": cols[0], "lip": lip, "lip_col": cols[1]})
+			x = run_end if run_end > x else x + 1
+	w._fish_water_cache = cache
+	w._fish_water_cell = oc
+	w._fish_water_stamp_at = w._fish_water_stamp
+
+## The pre-cache window scan, kept so tests can prove the painter is pixel-identical.
+static func naive_still_water(w: World, oc: Vector2i) -> Array:
+	var cache: Array = []
+	if w == null or w.gen == null:
+		return cache
+	for y in range(oc.y - 10, oc.y + 8):
+		for x in range(oc.x - 16, oc.x + 16):
+			var wc := Vector2i(x, y)
+			if not is_fishable(w, wc) or _pool_water(w, wc):
+				continue
+			var cols: Array = _still_water_colors(table_of(w, wc))
+			var lip := not is_fishable(w, wc + Vector2i(0, -1))
+			cache.append({"cell": wc, "col": cols[0], "lip": lip, "lip_col": cols[1]})
+	return cache
+
+static func still_water_matches_naive(w: World, oc: Vector2i) -> bool:
+	_rebuild_still_water(w, oc)
+	var a: Array = w._fish_water_cache
+	var b: Array = naive_still_water(w, oc)
+	if a.size() != b.size():
+		return false
+	for i in a.size():
+		var x: Dictionary = a[i]
+		var y: Dictionary = b[i]
+		if x.cell != y.cell or x.lip != y.lip or x.col != y.col or x.lip_col != y.lip_col:
+			return false
+	return true
+
 ## The aimed cell, or a neighbouring fishable tile if the player is on the shore.
 static func target_at(w: World, c: Vector2i) -> Vector2i:
 	if is_fishable(w, c):

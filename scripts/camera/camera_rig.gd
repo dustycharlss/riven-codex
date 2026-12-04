@@ -9,6 +9,7 @@ var look_ahead := 0.0
 const LOOK_AHEAD_PX := 40.0
 const LOOK_BLEND := 0.9        # per-second blend toward look-ahead (long)
 const VERTICAL_DEADZONE := 28.0
+const MAX_FOLLOW_SPEED := 150.0  # never faster than a run (Player.RUN_SPEED)
 var _shake := 0.0
 ## Fixed framing (boss arena): the camera eases to a fixed point and stops following. No zoom, ever —
 ## the arena is sized in tiles to fit the internal resolution instead.
@@ -89,7 +90,15 @@ func _physics_process(delta: float) -> void:
 	var dy := goal.y - cur.y
 	if grounded or absf(dy) > VERTICAL_DEADZONE:
 		ny = settle(cur.y, lerpf(cur.y, goal.y, k * 0.7), goal.y)   # vertical re-centres slower; settles in the last px
-	_place(Vector2(nx, ny))
+	# High-speed cap: the follow never outruns a run, so a Grapple Vine pull or a dodge does not yank the frame.
+	# The exponential ease already stays slow; this is the hard ceiling.
+	var next := Vector2(nx, ny)
+	var step := next - cur
+	var max_step := MAX_FOLLOW_SPEED * delta
+	if step.length() > max_step and max_step > 0.0:
+		next = cur + step.normalized() * max_step
+	_place(next)
+	zoom = Vector2.ONE
 	if _shake > 0.0:
 		offset = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 3.0).round()
 		_shake = maxf(_shake - delta * 2.0, 0.0)

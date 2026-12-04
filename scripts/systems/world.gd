@@ -201,6 +201,11 @@ var blight: Dictionary = {}         # "x,y" -> true, Cinderblight (gen seed + sp
 var blight_t := 10.0
 var latchwright_freed := false
 var gen9_note_shown := false
+# Still-water overlay cache: rebuilt when the view cell or the tiles/back walls change.
+var _fish_water_stamp := 0
+var _fish_water_stamp_at := -1
+var _fish_water_cell := Vector2i(-999999, -999999)
+var _fish_water_cache: Array = []   # {cell, col, lip, lip_col}
 func set_opened_chests(keys: Variant) -> void:
 	opened_chests = {}
 	if keys is Array:
@@ -248,6 +253,7 @@ func set_tile(c: Vector2i, id: int) -> void:
 	if old == id:
 		return
 	gen.set_t(c.x, c.y, id)
+	_fish_water_stamp += 1
 	temp_tiles.erase(c)
 	if id != WorldGen.ICE:
 		edits[c] = id
@@ -289,6 +295,7 @@ func place_back_wall(c: Vector2i, mat: String) -> String:
 	if is_solid_cell(c):
 		return "Blocked"
 	back_walls[c] = mat
+	_fish_water_stamp += 1
 	_repaint(c)
 	return ""
 
@@ -298,6 +305,7 @@ func remove_back_wall(c: Vector2i) -> String:
 		return ""
 	var mat := String(back_walls[c])
 	back_walls.erase(c)
+	_fish_water_stamp += 1
 	_repaint(c)
 	return mat
 
@@ -922,30 +930,9 @@ func _draw_herbs() -> void:
 			if texL:
 				herb_fx.draw_texture(texL, atL)
 	# Still water in fishable basins that have no frost-pool art (no waves, no pulse).
+	# Cached and span-scanned (Fishing.paint_still_water): same pixels, less work on each herb redraw.
 	if p:
-		var oc := to_cell(origin)
-		for y in range(oc.y - 10, oc.y + 8):
-			for x in range(oc.x - 16, oc.x + 16):
-				var wc := Vector2i(x, y)
-				if not Fishing.is_fishable(self, wc) or Fishing._pool_water(self, wc):
-					continue
-				var kind := Fishing.table_of(self, wc)
-				var col := Color8(58, 78, 88, 210)
-				var lip := Color8(90, 110, 120)
-				if kind == "cave":
-					col = Color8(48, 56, 72, 220)
-					lip = Color8(80, 90, 104)
-				elif kind == "cinderblight":
-					col = Color8(88, 52, 40, 210)
-					lip = Color8(120, 80, 64)
-				elif kind == "frost":
-					col = Color8(72, 96, 112, 210)
-					lip = Color8(110, 130, 140)
-				var r := Rect2(Vector2(wc * TILE), Vector2(TILE, TILE))
-				herb_fx.draw_rect(r, col)
-				# a still 1 px surface lip, no bounce
-				if not Fishing.is_fishable(self, wc + Vector2i(0, -1)):
-					herb_fx.draw_rect(Rect2(r.position, Vector2(TILE, 1)), lip)
+		Fishing.paint_still_water(self, herb_fx, origin)
 	# Veinlight: steady outline + soft fill on ember ore and unopened chests in range
 	if p == null or not p.status.has("veinlight"):
 		return

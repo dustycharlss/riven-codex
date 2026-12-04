@@ -3283,6 +3283,9 @@ func _fishing_tests(p: Player, w: World) -> void:
 	var sc := Housing.starter_cell(w)
 	var house_fished := sc.x >= 0 and Fishing.is_fishable(w, sc)
 	check("fishing: the starter house is not a basin", not house_fished)
+	# overlay trim is pixel-identical to the original window scan (forest, cave, and a frost-pool view)
+	var match_ok := Fishing.still_water_matches_naive(w, water) and Fishing.still_water_matches_naive(w, cave) and Fishing.still_water_matches_naive(w, frost)
+	check("fishing: the still-water overlay matches the original scan", match_ok)
 	# seeded roll is stable; bait can produce a rare
 	var rng_a := RandomNumberGenerator.new()
 	var rng_b := RandomNumberGenerator.new()
@@ -5547,6 +5550,23 @@ func _step7_gear(p: Player) -> void:
 			break
 	var reach := (World.cell_center(in8) - p.global_position).length()
 	check("Grapple Vine: a tile 8 tiles away can be grappled, 9 can't; the hero is pulled up to it at a moderate speed; the camera never zooms", far_ok and near_ok and g_ok and reach < World.TILE * 1.6 and vmax_g <= Player.GRAPPLE_SPEED + 1.0 and zoom_same, "k8=%d reach %.0f px, v %.0f" % [k8, reach, vmax_g])
+	# batch 4: the camera follow never outruns a run, even mid-pull
+	var cam_spd := 0.0
+	var cam_z := true
+	if p.start_grapple(in8):
+		var c0: Vector2 = main.camera.exact
+		for i in 20:
+			await frames(1)
+			var dt := 1.0 / 60.0
+			var d: float = main.camera.exact.distance_to(c0)
+			cam_spd = maxf(cam_spd, d / dt)
+			c0 = main.camera.exact
+			if main.camera.zoom != Vector2.ONE:
+				cam_z = false
+			if not p.grapple_on:
+				break
+	p.end_grapple()
+	check("camera: follow stays at or under a run during a Grapple Vine pull; zoom stays 1", cam_spd <= CameraRig.MAX_FOLLOW_SPEED + 8.0 and cam_z, "cam %.0f cap %.0f zoom=%s" % [cam_spd, CameraRig.MAX_FOLLOW_SPEED, cam_z])
 	main.world.set_tile(in8, WorldGen.AIR)
 	p.end_grapple()
 	await _land(p)

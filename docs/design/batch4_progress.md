@@ -8,7 +8,7 @@ Update this file after every sub-step.
 
 - Stress perf scenario: live (1c48008) with APK
 - Feature 1 Fishing: live (87c00a8) with APK
-- Feature 2 Grappling hook and wings: not started
+- Feature 2 Grappling hook and wings: gates green, shipping (ship31)
 - Feature 3 Boss summons and a second boss: not started
 - Features 4–6: deferred until the next resume
 
@@ -44,3 +44,11 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
 - 10:20 CST: ship29 LIVE OK 1c48008. APK uploaded to v0.2.0-beta-android.
 - Next was feature 1 (Fishing).
 - 10:22–10:35 CST: Fishing implemented (Rillrod, Glowgrub, biome tables, still wait, still water overlay). Tests 622 green twice. check.sh PASS (HUD cover 18520). Highlights OK. Official perf: walk 23.9%, stress 14.3% (both under 35%). Shots in docs/shots/render/batch4/fishing.png and fishing_catch.png (~134 KB, 0 px above 246). Next: commit, push, ship30, then feature 2.
+
+- 10:48 CST: resumed. Feature 2 camera cap is in the tree (MAX_FOLLOW_SPEED 150 px/s, zoom forced to 1, shake unchanged). Tests already 623 green twice (camera 103 px/s under the cap). Next: confirm the camera change against comfort, rerun a 5-run walk median to check the 23.9% vs 4.8% jump, then ship feature 2 and build feature 3.
+- 10:50 CST: comfort check on the uncommitted camera_rig change: MAX_FOLLOW_SPEED 150 (Player.RUN_SPEED) caps the follow after the exponential ease; zoom is forced to (1,1) on the follow path; shake is untouched (default 0, no add_shake). The existing test already measured 103 px/s under the cap with zoom staying 1. Overlay trim landed (cached, span-scanned still-water painter, same colours and lip rule) while a fresh 5-run official-walk median runs to /tmp (does not overwrite the committed record).
+- 10:52 CST: fresh 5-run official-walk median (overlay trim in the tree, record written only to /tmp/walk_rerun_median.json): 17.0% (mobile 9.15 / low 7.82 ms). Mobile runs 8.66–10.79, still spread. The fishing-era 23.9% (mobile 10.51 / low 8.48) does not reliably reproduce; that record sat on a high-mobile snapshot. The 4.8% stress-gate walk paired a similar mobile (8.93) with a slower low (8.52), so the ratio jump was partly host noise. The still-water overlay was still a real per-cell is_fishable cost, now cached and span-scanned; a smoke check proves the painter matches the original window scan. Next: tests, check, highlights, official perf, ship31.
+- 11:02 CST: official tools/perf_render.sh PERF OK both scenarios (after the overlay trim and the camera cap):
+  - walk: 23.4% (mobile 9.49 / low 7.69 ms). Low is quieter than the fishing-era 8.48 ms, which keeps the ratio in the low-to-mid 20s; mobile itself is a little faster than the fishing 10.51 ms and close to the 8.93 ms of the 4.8% record. Under the 35% budget. A dedicated /tmp 5-run earlier the same hour landed at 17.0% — the walk ratio is noisy on this host, not a confirmed 5× regression.
+  - stress: 16.5% (mobile 11.21 / low 9.62 ms), housed 5, blight 34, wake + both buffs on.
+- 11:02 CST: tests 624 green twice (overlay identity + camera cap). check.sh PASS (HUD cover 18,520). Highlights OK (0 px above 246). Shots docs/shots/render/batch4/grapple.png (122,545 bytes) and glide.png (61,279 bytes). Comfort: follow capped at 150 px/s, zoom forced to 1, shake unchanged. Next: commit, push, ship31, then feature 3.
