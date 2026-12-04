@@ -1,7 +1,7 @@
 {
  "scenario": "stress",
  "full": {
-  "avg_ms": 12.06,
+  "avg_ms": 11.69,
   "blight_cells": 34,
   "enemies": 11,
   "features": {
@@ -13,28 +13,28 @@
    "sun": true,
    "tier": "full"
   },
-  "frames": 1244,
+  "frames": 1282,
   "gloamsee": true,
   "graded": true,
   "halos": 4,
   "housed": 5,
-  "max_ms": 32.73,
-  "p95_ms": 14.23,
+  "max_ms": 42.23,
+  "p95_ms": 13.59,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "stress",
   "tier": "full",
   "veinlight": true,
   "wake": true,
   "runs_avg_ms": [
-   11.7,
-   12.23,
-   13.2,
-   11.77,
-   12.06
+   11.64,
+   11.74,
+   11.47,
+   11.69,
+   12.38
   ]
  },
  "mobile": {
-  "avg_ms": 13.23,
+  "avg_ms": 12.38,
   "blight_cells": 34,
   "enemies": 11,
   "features": {
@@ -46,28 +46,28 @@
    "sun": true,
    "tier": "mobile"
   },
-  "frames": 1135,
+  "frames": 1212,
   "gloamsee": true,
   "graded": true,
   "halos": 4,
   "housed": 5,
-  "max_ms": 69.31,
-  "p95_ms": 16.0,
+  "max_ms": 33.76,
+  "p95_ms": 14.64,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "stress",
   "tier": "mobile",
   "veinlight": true,
   "wake": true,
   "runs_avg_ms": [
-   13.52,
-   13.11,
-   13.27,
-   12.65,
-   13.23
+   13.45,
+   13.1,
+   12.32,
+   12.38,
+   12.06
   ]
  },
  "low": {
-  "avg_ms": 10.47,
+  "avg_ms": 9.53,
   "blight_cells": 34,
   "enemies": 11,
   "features": {
@@ -79,27 +79,27 @@
    "sun": false,
    "tier": "low"
   },
-  "frames": 1431,
+  "frames": 1572,
   "gloamsee": true,
   "graded": false,
   "halos": 4,
   "housed": 5,
-  "max_ms": 55.85,
-  "p95_ms": 12.43,
+  "max_ms": 28.3,
+  "p95_ms": 11.4,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "stress",
   "tier": "low",
   "veinlight": true,
   "wake": true,
   "runs_avg_ms": [
-   10.88,
-   10.99,
-   10.16,
-   10.47,
-   10.14
+   9.53,
+   9.39,
+   9.61,
+   9.66,
+   9.44
   ]
  },
- "mobile_overhead_vs_low": 0.264,
+ "mobile_overhead_vs_low": 0.299,
  "budget_ms": 16.7,
  "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement",
  "housed": 5,

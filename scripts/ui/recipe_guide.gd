@@ -47,6 +47,10 @@ func rows() -> Array:
 	if src.is_empty():
 		out.append({"id": "", "name": "Not crafted", "info": "Found, dropped, or gathered", "price": "", "enabled": false, "color": "#8a6a4a"})
 	for r: Dictionary in src:
+		if String(r.get("station", "")) == "found":
+			out.append({"id": "", "name": String(r.get("info", "Found (super rare)")),
+				"info": "Not crafted", "price": "", "enabled": false, "color": "#c8a070"})
+			continue
 		out.append({"id": String(r.id), "name": "Made at %s" % RecipeBook.station_name(String(r.station)),
 			"info": RecipeBook.display_name(String(r.id)), "price": _cost(r), "enabled": false, "color": "#c8a070"})
 		for k: String in (r.craft as Dictionary).keys():

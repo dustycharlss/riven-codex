@@ -317,6 +317,39 @@ func _physics_process(_d: float) -> void:
 				p.feedback.emit("Ashfin", Color("#8a7a52"), p.global_position + Vector2(0, -26))
 			if frame == 30:
 				_save()
+		"stilliron_catch":   # batch 4: super-rare Stilliron Pick catch, steady Super rare note, no flash
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w4: World = main.world
+				var cx4: int = w4.gen.spawn_cell.x + 24
+				var fy4: int = w4.surface_y(cx4) - 1
+				if fy4 < 4:
+					fy4 = 4
+				for x in range(cx4, cx4 + 6):
+					w4.set_tile(Vector2i(x, fy4 + 1), WorldGen.DIRT)
+					w4.set_tile(Vector2i(x, fy4), WorldGen.AIR)
+					w4.set_tile(Vector2i(x, fy4 - 1), WorldGen.AIR)
+					for y in range(maxi(1, fy4 - 10), fy4):
+						if w4.is_solid_cell(Vector2i(x, y)):
+							w4.set_tile(Vector2i(x, y), WorldGen.AIR)
+				var water4 := Vector2i(cx4 + 2, fy4)
+				p.inventory["rillrod"] = 1
+				p.inventory["stilliron_pick"] = 1
+				p.selected_item = "stilliron_pick"
+				p.global_position = World.cell_center(water4 + Vector2i(-2, -1))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				p.pack()
+				w4.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				w4._herb_fx_maybe_redraw(p.global_position, true)
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.show_note(Fishing.catch_note("stilliron_pick"), 6.0)
+				p.feedback.emit(Fishing.name_of("stilliron_pick"), Color("#a8b4bc"), p.global_position + Vector2(0, -26))
+			if frame == 30:
+				_save()
 		"cistern":   # batch 4: frost cistern hall, Rimelock on its plinth, not yet sealed
 			if frame == 5:
 				for e in get_tree().get_nodes_in_group("enemies"):

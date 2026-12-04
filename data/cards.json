@@ -28,6 +28,20 @@
       "cue": "Refund 1 Charge",
       "element": "fire"
     },
+    "sootlash": {
+      "name": "Sootlash",
+      "tag": "Ignite",
+      "cost": 2,
+      "kind": "lunge_burst",
+      "damage": 12,
+      "detonate_per_stack": 6,
+      "cue_refund": 1,
+      "color": "#f08a38",
+      "desc": "A short sooty lash that detonates Ignite.",
+      "cue": "Refund 1 Charge",
+      "element": "fire",
+      "from": "still Cinderblight water (super rare)"
+    },
     "red_hour": {
       "name": "Red Hour",
       "tag": "Ignite",

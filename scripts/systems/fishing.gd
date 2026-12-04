@@ -40,6 +40,29 @@ static func bait_id() -> String:
 static func name_of(id: String) -> String:
 	return String(def(id).get("name", id.replace("_", " ").capitalize()))
 
+static func is_super_rare(id: String) -> bool:
+	return String(def(id).get("rarity", "")) == "super_rare"
+
+static func super_rare_of(table: String) -> String:
+	return String(data().get("tables", {}).get(table, {}).get("super_rare", ""))
+
+static func source_line(id: String) -> String:
+	if not is_super_rare(id):
+		return ""
+	var places := {
+		"forest": "still forest water",
+		"cave": "still cave water",
+		"frost": "still frost water",
+		"cinderblight": "still Cinderblight water",
+	}
+	var place := String(places.get(String(def(id).get("table", "")), "still water"))
+	return "Found in %s (super rare)" % place
+
+static func catch_note(id: String) -> String:
+	if is_super_rare(id):
+		return "Super rare: %s." % name_of(id)
+	return name_of(id) + "."
+
 static func icon_colors(id: String) -> Array:
 	return def(id).get("icon", ["#6b5a48", "#c9a66b"])
 
@@ -236,6 +259,11 @@ static func roll(w: World, c: Vector2i, used_bait: bool, rng: RandomNumberGenera
 	if u < float(odds.get("nothing", 0.08)):
 		return ""
 	u -= float(odds.get("nothing", 0.08))
+	var sr := float(odds.get("super_rare", 0.0))
+	if u < sr:
+		var sid := String(t.get("super_rare", ""))
+		return sid if sid != "" else String(t.get("common", ""))
+	u -= sr
 	if u < float(odds.get("rare", 0.01)):
 		var rares: Array = data().get("rares", [])
 		if rares.is_empty():
@@ -293,13 +321,17 @@ static func tick(p, delta: float) -> void:
 	if got == "":
 		_end(p, "Nothing this time.", false)
 		return
-	p.add_item(got, 1)
+	if GameData.cards.has(got):
+		if p.character:
+			p.character.grant_card(got, 1)
+	else:
+		p.add_item(got, 1)
 	p.pack()
 	var col := Color(String(icon_colors(got)[0])) if icon_colors(got).size() > 0 else Color("#c8b46a")
 	p.feedback.emit(name_of(got), col, p.global_position + Vector2(0, -26))
 	if Sfx.play("pack_pickup") < 0:
 		Sfx.play("ui_click")
-	_end(p, name_of(got) + ".", true)
+	_end(p, catch_note(got), true)
 
 static func _should_cancel(p) -> bool:
 	if p.state != p.S.FREE:

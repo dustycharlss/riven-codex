@@ -1,5 +1,5 @@
 {
-  "_doc": "Fishing (batch 4). Original names. Colours cap 246. Rod and bait are crafted; catch tables follow the basin.",
+  "_doc": "Fishing (batch 4). Original names. Colours cap 246. Rod and bait are crafted; catch tables follow the basin. Super-rare finds (about 1 in 250 without bait, 1 in 200 with): Stilliron Pick, Palewick Charm, Rimecoil Charm, Sootlash.",
   "rod": "rillrod",
   "bait": "glowgrub",
   "reach_tiles": 3,
@@ -10,39 +10,211 @@
       "name": "Rillrod",
       "kind": "rod",
       "station": "bench",
-      "craft": {"wood": 8, "stone": 2},
+      "craft": {
+        "wood": 8,
+        "stone": 2
+      },
       "stat": "Fish in still water",
-      "icon": ["#7a6a48", "#3a3228"]
+      "icon": [
+        "#7a6a48",
+        "#3a3228"
+      ]
     },
     "glowgrub": {
       "name": "Glowgrub",
       "kind": "bait",
       "station": "hand",
-      "craft": {"wood": 2},
+      "craft": {
+        "wood": 2
+      },
       "yield": 3,
       "stat": "Bait: rare finds are more likely",
-      "icon": ["#8a9a4a", "#3a4a22"]
+      "icon": [
+        "#8a9a4a",
+        "#3a4a22"
+      ]
     },
-    "ashfin": {"name": "Ashfin", "table": "forest", "rarity": "common", "sell": 3, "icon": ["#8a7a52", "#3a3228"]},
-    "canopy_minnow": {"name": "Canopy Minnow", "table": "forest", "rarity": "uncommon", "sell": 5, "icon": ["#5a7a48", "#2a3220"]},
-    "gloamscale": {"name": "Gloamscale", "table": "cave", "rarity": "common", "sell": 4, "icon": ["#5a6278", "#2a2838"]},
-    "pale_blind": {"name": "Pale Blind", "table": "cave", "rarity": "uncommon", "sell": 6, "icon": ["#9aa0a8", "#3a3e48"]},
-    "rimefin": {"name": "Rimefin", "table": "frost", "rarity": "common", "sell": 4, "icon": ["#7a92a8", "#2a3848"]},
-    "ice_gill": {"name": "Ice-gill", "table": "frost", "rarity": "uncommon", "sell": 7, "icon": ["#a8c0c8", "#3a4a52"]},
-    "sootscale": {"name": "Sootscale", "table": "cinderblight", "rarity": "common", "sell": 4, "icon": ["#7a4a38", "#3a2218"]},
-    "cinder_eel": {"name": "Cinder Eel", "table": "cinderblight", "rarity": "uncommon", "sell": 8, "icon": ["#a8623a", "#3a2418"]},
-    "naveshimmer_pearl": {"name": "Naveshimmer Pearl", "rarity": "rare", "sell": 25, "icon": ["#c8c0b0", "#5a5648"]},
-    "wakebone_lure": {"name": "Wakebone Lure", "rarity": "rare", "sell": 18, "icon": ["#c8b898", "#4a4030"]}
+    "ashfin": {
+      "name": "Ashfin",
+      "table": "forest",
+      "rarity": "common",
+      "sell": 3,
+      "icon": [
+        "#8a7a52",
+        "#3a3228"
+      ]
+    },
+    "canopy_minnow": {
+      "name": "Canopy Minnow",
+      "table": "forest",
+      "rarity": "uncommon",
+      "sell": 5,
+      "icon": [
+        "#5a7a48",
+        "#2a3220"
+      ]
+    },
+    "gloamscale": {
+      "name": "Gloamscale",
+      "table": "cave",
+      "rarity": "common",
+      "sell": 4,
+      "icon": [
+        "#5a6278",
+        "#2a2838"
+      ]
+    },
+    "pale_blind": {
+      "name": "Pale Blind",
+      "table": "cave",
+      "rarity": "uncommon",
+      "sell": 6,
+      "icon": [
+        "#9aa0a8",
+        "#3a3e48"
+      ]
+    },
+    "rimefin": {
+      "name": "Rimefin",
+      "table": "frost",
+      "rarity": "common",
+      "sell": 4,
+      "icon": [
+        "#7a92a8",
+        "#2a3848"
+      ]
+    },
+    "ice_gill": {
+      "name": "Ice-gill",
+      "table": "frost",
+      "rarity": "uncommon",
+      "sell": 7,
+      "icon": [
+        "#a8c0c8",
+        "#3a4a52"
+      ]
+    },
+    "sootscale": {
+      "name": "Sootscale",
+      "table": "cinderblight",
+      "rarity": "common",
+      "sell": 4,
+      "icon": [
+        "#7a4a38",
+        "#3a2218"
+      ]
+    },
+    "cinder_eel": {
+      "name": "Cinder Eel",
+      "table": "cinderblight",
+      "rarity": "uncommon",
+      "sell": 8,
+      "icon": [
+        "#a8623a",
+        "#3a2418"
+      ]
+    },
+    "naveshimmer_pearl": {
+      "name": "Naveshimmer Pearl",
+      "rarity": "rare",
+      "sell": 25,
+      "icon": [
+        "#c8c0b0",
+        "#5a5648"
+      ]
+    },
+    "wakebone_lure": {
+      "name": "Wakebone Lure",
+      "rarity": "rare",
+      "sell": 18,
+      "icon": [
+        "#c8b898",
+        "#4a4030"
+      ]
+    },
+    "stilliron_pick": {
+      "name": "Stilliron Pick",
+      "kind": "super_rare",
+      "table": "forest",
+      "rarity": "super_rare",
+      "sell": 0,
+      "icon": [
+        "#a8b4bc",
+        "#2a3038"
+      ]
+    },
+    "palewick_charm": {
+      "name": "Palewick Charm",
+      "kind": "super_rare",
+      "table": "cave",
+      "rarity": "super_rare",
+      "sell": 0,
+      "icon": [
+        "#d0c090",
+        "#3a3420"
+      ]
+    },
+    "rimecoil_charm": {
+      "name": "Rimecoil Charm",
+      "kind": "super_rare",
+      "table": "frost",
+      "rarity": "super_rare",
+      "sell": 0,
+      "icon": [
+        "#a8c4d0",
+        "#2a3844"
+      ]
+    },
+    "sootlash": {
+      "name": "Sootlash",
+      "kind": "super_rare",
+      "table": "cinderblight",
+      "rarity": "super_rare",
+      "sell": 0,
+      "icon": [
+        "#a85a38",
+        "#2a1810"
+      ]
+    }
   },
   "tables": {
-    "forest": {"common": "ashfin", "uncommon": "canopy_minnow"},
-    "cave": {"common": "gloamscale", "uncommon": "pale_blind"},
-    "frost": {"common": "rimefin", "uncommon": "ice_gill"},
-    "cinderblight": {"common": "sootscale", "uncommon": "cinder_eel"}
+    "forest": {
+      "common": "ashfin",
+      "uncommon": "canopy_minnow",
+      "super_rare": "stilliron_pick"
+    },
+    "cave": {
+      "common": "gloamscale",
+      "uncommon": "pale_blind",
+      "super_rare": "palewick_charm"
+    },
+    "frost": {
+      "common": "rimefin",
+      "uncommon": "ice_gill",
+      "super_rare": "rimecoil_charm"
+    },
+    "cinderblight": {
+      "common": "sootscale",
+      "uncommon": "cinder_eel",
+      "super_rare": "sootlash"
+    }
   },
-  "rares": ["naveshimmer_pearl", "wakebone_lure"],
+  "rares": [
+    "naveshimmer_pearl",
+    "wakebone_lure"
+  ],
   "odds": {
-    "plain": {"nothing": 0.08, "rare": 0.01, "uncommon": 0.25},
-    "bait": {"nothing": 0.04, "rare": 0.08, "uncommon": 0.32}
+    "plain": {
+      "nothing": 0.08,
+      "rare": 0.01,
+      "uncommon": 0.25,
+      "super_rare": 0.004
+    },
+    "bait": {
+      "nothing": 0.04,
+      "rare": 0.08,
+      "uncommon": 0.32,
+      "super_rare": 0.005
+    }
   }
 }

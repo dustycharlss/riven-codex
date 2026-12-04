@@ -1,4 +1,4 @@
-## Mining tools (data/tools.json). Four original picks, Splinter through Cantor, with a pick_power value.
+## Mining tools (data/tools.json). Five original picks, Splinter through Cantor, plus the found Stilliron Pick (power 100).
 ## The best pick in the pack is used when you mine; a block with min_pick above that power is refused
 ## (steady "Needs a stronger pick." note). Recipes use the same stations as gear (hand / bench / anvil).
 class_name MinePicks

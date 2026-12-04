@@ -21,15 +21,19 @@ static func all_recipes() -> Array:
 	for id: String in Gear.items():
 		if seen.has(id):
 			continue
-		seen[id] = true
 		var d: Dictionary = Gear.def(id)
+		if String(d.get("station", "")) == "found" or (d.get("craft", {}) as Dictionary).is_empty():
+			continue
+		seen[id] = true
 		out.append({"id": id, "name": Gear.name_of(id), "station": Gear.station(id),
 			"craft": d.get("craft", {}), "yield": 1, "kind": "gear"})
 	for id2: String in MinePicks.items():
 		if seen.has(id2):
 			continue
-		seen[id2] = true
 		var d2: Dictionary = MinePicks.def(id2)
+		if String(d2.get("station", "")) == "found" or (d2.get("craft", {}) as Dictionary).is_empty():
+			continue
+		seen[id2] = true
 		out.append({"id": id2, "name": MinePicks.name_of(id2), "station": MinePicks.station(id2),
 			"craft": d2.get("craft", {}), "yield": 1, "kind": "tool"})
 	return out
@@ -46,10 +50,14 @@ static func display_name(id: String) -> String:
 	var r := recipe(id)
 	if not r.is_empty():
 		return String(r.name)
+	if Fishing.is_item(id):
+		return Fishing.name_of(id)
 	if Gear.is_gear(id) or id in Gear.MATERIALS:
 		return Gear.name_of(id)
 	if MinePicks.is_pick(id):
 		return MinePicks.name_of(id)
+	if GameData.cards.has(id):
+		return String(GameData.cards[id].get("name", id))
 	return Bench.name_of(id) if not Bench.recipe(id).is_empty() else id.replace("_", " ").capitalize()
 
 ## Recipes that produce `id`.
@@ -58,6 +66,9 @@ static func sources(id: String) -> Array:
 	for r: Dictionary in all_recipes():
 		if String(r.id) == id:
 			out.append(r)
+	if Fishing.is_super_rare(id):
+		out.append({"id": id, "name": Fishing.name_of(id), "station": "found", "craft": {},
+			"yield": 1, "kind": "find", "info": Fishing.source_line(id)})
 	return out
 
 ## Recipes that consume `id`.

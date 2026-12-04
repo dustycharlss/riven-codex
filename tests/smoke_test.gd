@@ -3333,6 +3333,58 @@ func _fishing_tests(p: Player, w: World) -> void:
 	if Fishing.LINE_COL.r * 255.0 > 246.5 or Fishing.LINE_COL.g * 255.0 > 246.5 or Fishing.LINE_COL.b * 255.0 > 246.5:
 		hot += 1
 	check("fishing: item icons and the line stay at or under 246", hot == 0, "hot=%d" % hot)
+	# super-rare finds (one per basin, about 1 in 250 / 1 in 200)
+	var odds_p: Dictionary = Fishing.data().get("odds", {}).get("plain", {})
+	var odds_b: Dictionary = Fishing.data().get("odds", {}).get("bait", {})
+	var p_sr := float(odds_p.get("super_rare", 0.0))
+	var b_sr := float(odds_b.get("super_rare", 0.0))
+	check("fishing: super-rare odds sit around 1 in 250 plain and 1 in 200 with bait", p_sr >= 0.0033 and p_sr <= 0.005 and b_sr >= 0.0033 and b_sr <= 0.005 and b_sr >= p_sr, "plain=%s bait=%s" % [p_sr, b_sr])
+	check("fishing: each basin has its own named super-rare find", Fishing.super_rare_of("forest") == "stilliron_pick" and Fishing.super_rare_of("cave") == "palewick_charm" and Fishing.super_rare_of("frost") == "rimecoil_charm" and Fishing.super_rare_of("cinderblight") == "sootlash")
+	check("fishing: Stilliron Pick sits between Emberlock and Cantor", MinePicks.power_of("stilliron_pick") == 100 and MinePicks.power_of("emberlock_pick") == 80 and MinePicks.power_of("cantor_pick") == 110)
+	check("fishing: Stilliron mines ember ore, faster than Emberlock, and stays below a Cantor-only tier", MinePicks.why_not_mine(WorldGen.EMBER_ORE, 100) == "" and MinePicks.rate(100, 80) > MinePicks.rate(80, 80) and 100 < 110)
+	check("fishing: Stilliron is not a bench or kiln recipe", not MinePicks.recipes_at("bench").has("stilliron_pick") and not MinePicks.recipes_at("kiln").has("stilliron_pick") and MinePicks.station("stilliron_pick") == "found")
+	check("fishing: Palewick and Rimecoil are useful found trinkets, not crafted", Gear.is_gear("palewick_charm") and int(Gear.def("palewick_charm").get("fx", {}).get("lamp_tiles", 0)) == 6 and bool(Gear.def("rimecoil_charm").get("fx", {}).get("ice_grip", false)) and Gear.station("palewick_charm") == "found" and not Gear.recipes_at("bench").has("palewick_charm") and not Gear.recipes_at("anvil").has("rimecoil_charm"))
+	check("fishing: Sootlash is a mid Ignite card, not endgame", GameData.cards.has("sootlash") and int(GameData.cards["sootlash"].get("cost", 0)) == 2 and int(GameData.cards["sootlash"].get("damage", 0)) == 12 and int(GameData.cards["sootlash"].get("damage", 0)) < 20)
+	check("fishing: a super-rare catch shows a steady Super rare note, with no flash", Fishing.catch_note("stilliron_pick") == "Super rare: Stilliron Pick." and Fishing.catch_note("ashfin") == "Ashfin.")
+	var src := RecipeBook.sources("stilliron_pick")
+	var src_line := ""
+	for r: Dictionary in src:
+		if String(r.get("station", "")) == "found":
+			src_line = String(r.get("info", ""))
+	check("fishing: the recipe browser lists each find in its basin (super rare)", src_line == "Found in still forest water (super rare)" and RecipeBook.sources("palewick_charm").size() > 0 and String(RecipeBook.sources("palewick_charm")[0].get("info", "")).contains("cave") and String(RecipeBook.sources("rimecoil_charm")[0].get("info", "")).contains("frost") and String(RecipeBook.sources("sootlash")[0].get("info", "")).contains("Cinderblight"))
+	# a seeded roll can actually land each super-rare (plain odds ~1/250)
+	var landed := {}
+	var rng_s := RandomNumberGenerator.new()
+	var sites: Array = [[water, "forest", "stilliron_pick"], [cave, "cave", "palewick_charm"], [frost, "frost", "rimecoil_charm"]]
+	for site: Array in sites:
+		var cell: Vector2i = site[0]
+		var expect := String(site[2])
+		var hit := ""
+		for i in 25000:
+			rng_s.seed = 91011 + i * 17 + site[1].hash()
+			var got := Fishing.roll(w, cell, false, rng_s)
+			if got == expect:
+				hit = got
+				break
+		landed[String(site[1])] = hit
+	w.blight[w.herb_key(water)] = true
+	var hit_b := ""
+	for i in 25000:
+		rng_s.seed = 91011 + i * 19
+		var got_b := Fishing.roll(w, water, false, rng_s)
+		if got_b == "sootlash":
+			hit_b = got_b
+			break
+	landed["cinderblight"] = hit_b
+	w.blight.erase(w.herb_key(water))
+	check("fishing: a plain roll can land each biome's super-rare find", landed.get("forest", "") == "stilliron_pick" and landed.get("cave", "") == "palewick_charm" and landed.get("frost", "") == "rimecoil_charm" and landed.get("cinderblight", "") == "sootlash", str(landed))
+	# Sootlash goes to the collection, the pick goes in the pack
+	var before_col := int(p.character.collection.get("sootlash", 0)) if p.character else 0
+	if p.character:
+		p.character.grant_card("sootlash", 1)
+	p.add_item("stilliron_pick", 1)
+	p.pack()
+	check("fishing: the pick stacks to one and Sootlash is grantable", int(p.inventory.get("stilliron_pick", 0)) == 1 and Pack.cap("stilliron_pick") == 1 and (p.character == null or int(p.character.collection.get("sootlash", 0)) == before_col + 1))
 	p.inventory = keep_inv
 	p.selected_item = keep_sel
 	p.global_position = keep_pos
@@ -5372,15 +5424,21 @@ func _step7_gear(p: Player) -> void:
 	p.gear_changed()
 	# --- data: 16 items, 3 wearable + 3 trinket slots, every recipe 2-4 existing / new materials, every stat line
 	var known_mats := ["wood", "stone", "cutstone", "ember_ore", "ash_coin", "rime_shard", "ember_resin"]
-	var data_ok := Gear.items().size() == 16
+	var crafted := 0
 	var bad: Array = []
 	for id: String in Gear.items():
 		var d := Gear.def(id)
+		if String(d.get("station", "")) == "found":
+			if String(d.get("stat", "")) == "" or not String(d.slot) in ["head", "body", "feet", "trinket"]:
+				bad.append(id)
+			continue
+		crafted += 1
 		var c: Dictionary = d.get("craft", {})
 		var mats_ok := c.size() >= 2 and c.size() <= 4 and c.keys().all(func(k): return k in known_mats)
 		if not mats_ok or String(d.get("stat", "")) == "" or not String(d.slot) in ["head", "body", "feet", "trinket"] or not String(d.station) in ["hand", "bench", "anvil"]:
 			bad.append(id)
-	check("gear: 16 original items, 2-4 ingredients each from existing materials (+ rime shard, ember resin), each with a stat line", data_ok and bad.is_empty(), str(bad))
+	var data_ok := crafted == 16
+	check("gear: 16 original items, 2-4 ingredients each from existing materials (+ rime shard, ember resin), each with a stat line", data_ok and bad.is_empty(), str(bad) + " crafted=%d" % crafted)
 	check("gear: slots head / body / feet + trinket 1-2 (3rd locked until the first boss)", Gear.SLOTS == ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3"] and Gear.trinket_slots(ch) == 2 and not Gear.slot_open(ch, "trinket_3"))
 	# --- equip / unequip
 	p.inventory = {"cinderstep_boots": 1, "frostgrip_spikes": 1, "updraft_charm": 2, "raidbell": 1, "deepreach_gloves": 1, "glasswing_cloak": 1, "miners_lamp_cap": 1, "keepers_satchel": 1}

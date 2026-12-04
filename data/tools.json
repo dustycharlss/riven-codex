@@ -1,5 +1,5 @@
 {
-  "_doc": "Mining tools (Terraria batch 2, STEP 1). Original names: Splinter / Ashiron / Emberlock / Cantor Pick. pick_power is the tool's strength; a block's min_pick (data/blocks.json) is the lowest power that can break it. The best pick in the pack is used automatically (the mine button is its own action). Station: hand / bench / anvil. Cantor Pick is the Embercantor-tier tool (requires the boss beaten, Tinker's Anvil).",
+  "_doc": "Mining tools (Terraria batch 2, STEP 1). Original names: Splinter / Ashiron / Emberlock / Stilliron / Cantor Pick. Stilliron Pick (power 100) is a super-rare forest catch, not crafted. pick_power is the tool's strength; a block's min_pick (data/blocks.json) is the lowest power that can break it. The best pick in the pack is used automatically (the mine button is its own action). Station: hand / bench / anvil. Cantor Pick is the Embercantor-tier tool (requires the boss beaten, Tinker's Anvil).",
   "items": {
     "splinter_pick": {
       "name": "Splinter Pick",
@@ -10,7 +10,7 @@
         "wood": 8,
         "stone": 4
       },
-      "stat": "Pick power 35 \u00b7 mines stone",
+      "stat": "Pick power 35 · mines stone",
       "icon": [
         "#8a6a48",
         "#3a2a22"
@@ -25,7 +25,7 @@
         "cutstone": 8,
         "wood": 4
       },
-      "stat": "Pick power 55 \u00b7 mines cutstone",
+      "stat": "Pick power 55 · mines cutstone",
       "icon": [
         "#8a8173",
         "#3a3430"
@@ -40,11 +40,23 @@
         "ember_ore": 8,
         "cutstone": 6
       },
-      "stat": "Pick power 80 \u00b7 mines ember ore \u00b7 Emberkiln",
+      "stat": "Pick power 80 · mines ember ore · Emberkiln",
       "icon": [
         "#c2552b",
         "#4a2a14"
       ]
+    },
+    "stilliron_pick": {
+      "name": "Stilliron Pick",
+      "power": 100,
+      "tier": 4,
+      "station": "found",
+      "stat": "Pick power 100 · found in still forest water (super rare)",
+      "icon": [
+        "#a8b4bc",
+        "#2a3038"
+      ],
+      "from": "still forest water (super rare)"
     },
     "cantor_pick": {
       "name": "Cantor Pick",
@@ -57,7 +69,7 @@
         "cutstone": 8,
         "ember_resin": 2
       },
-      "stat": "Pick power 110 \u00b7 Embercantor tier",
+      "stat": "Pick power 110 · Embercantor tier",
       "icon": [
         "#d6c496",
         "#4a3850"

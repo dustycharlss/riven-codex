@@ -388,6 +388,36 @@
         "#ffe08a",
         "#4a3a20"
       ]
+    },
+    "palewick_charm": {
+      "name": "Palewick Charm",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "found",
+      "fx": {
+        "lamp_tiles": 6
+      },
+      "stat": "Steady light, 6-tile radius · found in still cave water (super rare)",
+      "from": "still cave water (super rare)",
+      "icon": [
+        "#d0c090",
+        "#3a3420"
+      ]
+    },
+    "rimecoil_charm": {
+      "name": "Rimecoil Charm",
+      "slot": "trinket",
+      "tier": 1,
+      "station": "found",
+      "fx": {
+        "ice_grip": true
+      },
+      "stat": "No slipping on ice · found in still frost water (super rare)",
+      "from": "still frost water (super rare)",
+      "icon": [
+        "#a8c4d0",
+        "#2a3844"
+      ]
     }
   },
   "materials": {
