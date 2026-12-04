@@ -6,7 +6,7 @@ Update this file after every sub-step.
 
 ## Status
 
-- Stress perf scenario: done, shipping
+- Stress perf scenario: live (1c48008) with APK
 - Feature 1 Fishing: not started
 - Feature 2 Grappling hook and wings: not started
 - Feature 3 Boss summons and a second boss: not started
@@ -40,4 +40,6 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
 - 10:17 CST: official tools/perf_render.sh PERF OK both scenarios:
   - walk: 4.8% (mobile 8.93 / low 8.52 ms)
   - stress: 13.9% (mobile 11.57 / low 10.16 ms), housed 5, blight 34, wake + both buffs on
-- Next: commit, push, ship29 publish+APK, then start feature 1 (Fishing).
+- 10:17 CST: committed and pushed 1c48008.
+- 10:20 CST: ship29 LIVE OK 1c48008. APK uploaded to v0.2.0-beta-android.
+- Next: feature 1 (Fishing).
