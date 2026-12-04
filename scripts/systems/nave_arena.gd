@@ -76,6 +76,32 @@ func framing_point() -> Vector2:
 	var v := ArenaSpec.view_px()
 	return Vector2(center_px().x, floor_y * World.TILE - (fsy - v.y * 0.5))
 
+
+func player_inside() -> bool:
+	var p: Player = main.player
+	if p == null:
+		return false
+	var r := interior_rect()
+	var px := p.global_position.x
+	return px > r.position.x + 3 * World.TILE and px < r.end.x - 3 * World.TILE and p.global_position.y > r.position.y and p.global_position.y < r.end.y + World.TILE
+
+## "" if the chime armed (or rearmed) the Embercantor, else why not.
+func summon_from_chime() -> String:
+	if not player_inside():
+		return "Not in the nave"
+	if sealed and boss and not boss.is_dead():
+		return "Already in a fight"
+	if won or boss == null or boss.is_dead():
+		if boss and is_instance_valid(boss):
+			boss.queue_free()
+			boss = null
+		won = false
+		nave["defeated"] = false
+		_spawn_boss()
+	seal()
+	banner("THE NAVE SEALS", 2.5)
+	return ""
+
 func _process(delta: float) -> void:
 	banner_t = maxf(banner_t - delta, 0.0)
 	var p: Player = main.player

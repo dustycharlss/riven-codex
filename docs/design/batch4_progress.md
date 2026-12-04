@@ -9,7 +9,7 @@ Update this file after every sub-step.
 - Stress perf scenario: live (1c48008) with APK
 - Feature 1 Fishing: live (87c00a8) with APK
 - Feature 2 Grappling hook and wings: live (c748ebf) with APK
-- Feature 3 Boss summons and a second boss: not started
+- Feature 3 Boss summons and a second boss: gates green, shipping (ship32)
 - Features 4–6: deferred until the next resume
 
 ## Log
@@ -53,3 +53,8 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
   - stress: 16.5% (mobile 11.21 / low 9.62 ms), housed 5, blight 34, wake + both buffs on.
 - 11:02 CST: tests 624 green twice (overlay identity + camera cap). check.sh PASS (HUD cover 18,520). Highlights OK (0 px above 246). Shots docs/shots/render/batch4/grapple.png (122,545 bytes) and glide.png (61,279 bytes). Comfort: follow capped at 150 px/s, zoom forced to 1, shake unchanged. Next: commit, push, ship31, then feature 3.
 - 11:04 CST: ship31 LIVE OK c748ebf. APK uploaded to v0.2.0-beta-android. Next: feature 3 (The Rimelock, frost cistern, Navechime and Cistern Chime).
+- 11:11 CST: feature 3 implemented. The Rimelock in a reserved frost cistern (GEN_VERSION 10; old worlds keep their terrain and get a one-time note). Navechime and Cistern Chime are bench-crafted summons. Tests 636 green twice (seal, zoom 1, no shake, Stillplate drops, rematch, Navechime, colour cap). Shots docs/shots/render/batch4/cistern.png (153,957 bytes) and rimelock.png (67,864 bytes), 0 px above 246. Classic Off-blight v9 gold stays; v10 Medium Classic 4242 is 62ad30adb35bddc094d4c6d6acd76c82. Next: check, highlights, official perf, ship32.
+- 11:20 CST: official tools/perf_render.sh PERF OK both scenarios:
+  - walk: 23.5% (mobile 10.20 / low 8.26 ms)
+  - stress: 17.1% (mobile 11.70 / low 9.99 ms), housed 5, blight 34, wake + both buffs on
+  Tests 636 green twice. check.sh PASS (HUD cover 18,520). Highlights OK. Next: commit, push, ship32.

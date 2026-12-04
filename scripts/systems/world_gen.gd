@@ -3,10 +3,11 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 9   # 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 10  # 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
 const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
 const CHEST_VERSION := 8    # first gen_version with worldgen chests (older worlds keep their terrain and get none)
 const NINE_VERSION := 9     # first-cave Scarce vein + Cinderblight crater (older worlds keep their terrain)
+const TEN_VERSION := 10     # frost cistern for the Rimelock (older worlds keep their terrain)
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
@@ -94,6 +95,10 @@ func generate_with(st: WorldSettings) -> void:
 		_prune_canopies()               # structures cleared their lots: drop crowns left over them / cut off from a trunk
 	if ice_pass:
 		_place_ice(_rng("ice"))           # post-pass, own stream: adds ice only, never reshuffles the terrain above
+	if settings.gen_version >= TEN_VERSION:
+		_place_cistern(_rng("cistern"))    # mandatory frost cistern, own stream; older worlds keep their terrain
+		if settings.gen_version >= CANOPY_VERSION:
+			_prune_canopies()              # the cistern lot may have cut a crown the earlier prune missed
 	chests.clear()
 	if settings.gen_version >= CHEST_VERSION:
 		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
@@ -389,6 +394,72 @@ func _place_nave(rng: RandomNumberGenerator) -> void:
 			for dy in 2:
 				set_t(x0 + px + dx, floor_y - ptop + dy, CUTSTONE)
 	structures.append({"type": "nave", "cell": Vector2i(x0 + int(span / 2.0), floor_y - 1),
+		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
+		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
+
+
+## Frost cistern for the Rimelock (BOSS_02.md): prefers a frost reach, always placed on gen 10+.
+## Same reserved-hall family as the nave (ArenaSpec clear / inner / gates), ice floor and ceiling, own stream.
+func _place_cistern(rng: RandomNumberGenerator) -> void:
+	var sp := ArenaSpec.for_tile(World.TILE)
+	var inner := int(sp.inner_w)
+	var clear := int(sp.clear)
+	var span := inner + 2
+	var cx := int(width / 2.0)
+	# Location is independent of the ice post-pass (so ice-on and ice-off worlds keep the same hall).
+	# Prefer a band west of spawn (the nave is +X); never on the spawn, house, nave, or a camp.
+	var west: Array = []
+	var east: Array = []
+	var x := 3
+	while x < width - span - 3:
+		var blocked := false
+		for k in span:
+			if ice_clear(x + k):
+				blocked = true
+				break
+		if not blocked:
+			var mid := x + int(span / 2.0)
+			if mid < cx - 8:
+				west.append(x)
+			elif mid > cx + 8:
+				east.append(x)
+		x += 2
+	var pool: Array = west if not west.is_empty() else east
+	if pool.is_empty():
+		# last resort: just east of the nave's margin, still clamped on the map
+		var nv := find_structure("nave")
+		var fb := 3
+		if not nv.is_empty():
+			fb = clampi(int(nv.x1) + 6, 3, width - span - 3)
+		pool = [fb]
+	var x0: int = int(pool[rng.randi_range(0, pool.size() - 1)])
+	var acc := 0
+	for k in span:
+		acc += surface[x0 + k]
+	var floor_y := clampi(int(round(acc / float(span))), clear + 2, height - 15)
+	for k in span:
+		var xx := x0 + k
+		for y in range(floor_y - clear - 2, floor_y):
+			set_t(xx, y, AIR)
+		for y in range(floor_y, floor_y + 2):
+			set_t(xx, y, ICE)
+		var y2 := floor_y + 2
+		while y2 < height and get_t(xx, y2) == AIR and y2 < floor_y + 15:
+			set_t(xx, y2, STONE)
+			y2 += 1
+		surface[xx] = floor_y
+		set_t(xx, floor_y - clear - 1, ICE)   # ceiling
+	var gate_h := int(sp.gate_h)
+	for wx: int in [x0, x0 + span - 1]:
+		for y in range(floor_y - clear - 1, floor_y - gate_h):
+			set_t(wx, y, ICE)
+	var pw := int(sp.platform_w)
+	var ptop := int(sp.platform_top)
+	for px: int in sp.platform_x:
+		for dx in pw:
+			for dy in 2:
+				set_t(x0 + px + dx, floor_y - ptop + dy, ICE)
+	structures.append({"type": "cistern", "cell": Vector2i(x0 + int(span / 2.0), floor_y - 1),
 		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
 		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
 
@@ -733,6 +804,8 @@ func ice_clear(x: int) -> bool:
 		return true
 	if _near(x, "nave", nave_half_w() + 3):
 		return true
+	if _near(x, "cistern", nave_half_w() + 3):
+		return true
 	for st: Dictionary in structures:
 		if st.type == "trader_camp" and absi(x - int(st.center_x)) <= 6:
 			return true
@@ -924,8 +997,8 @@ func _place_chests(rng: RandomNumberGenerator) -> void:
 	var avoid: Array = [[spawn_cell.x, 10]]
 	for st: Dictionary in structures:
 		var t := String(st.type)
-		if t in ["house", "nave", "trader_camp"]:
-			avoid.append([int((st.cell as Vector2i).x), {"house": 10, "nave": 22, "trader_camp": 8}[t]])
+		if t in ["house", "nave", "cistern", "trader_camp"]:
+			avoid.append([int((st.cell as Vector2i).x), {"house": 10, "nave": 22, "cistern": 22, "trader_camp": 8}[t]])
 	var x := rng.randi_range(8, 24)
 	while x < width - 8:
 		var x1 := mini(x + rng.randi_range(60, 80), width - 8)

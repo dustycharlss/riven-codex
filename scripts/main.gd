@@ -15,6 +15,7 @@ var touch: CanvasLayer
 var backdrop: Node2D
 var light_tint: CanvasModulate
 var arena: NaveArena
+var cistern: CisternArena
 var raids: RaidDirector
 var clock: WorldClock
 var weather: Weather
@@ -240,6 +241,10 @@ func _clear_world_entities() -> void:
 	if arena:
 		arena.queue_free()
 		arena = null
+	if cistern:
+		cistern.queue_free()
+		cistern = null
+		cistern = null
 	if raids:
 		raids.cleanup()
 		raids.queue_free()
@@ -274,7 +279,8 @@ func _after_world_ready(ms: int) -> void:
 	spawn_world_chests()
 	world.seed_blight_from_gen()
 	old_world_chest_note()
-	old_world_gen9_note()
+	if not old_world_gen9_note():
+		old_world_gen10_note()
 	for stc in world.gen.structures:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
@@ -296,6 +302,11 @@ func _after_world_ready(ms: int) -> void:
 		arena = NaveArena.new()
 		add_child(arena)
 		arena.setup(self, world, nv)
+	var cs := world.gen.find_structure("cistern")
+	if not cs.is_empty():
+		cistern = CisternArena.new()
+		add_child(cistern)
+		cistern.setup(self, world, cs)
 	if not home.is_empty():
 		raids = RaidDirector.new()
 		add_child(raids)
@@ -814,6 +825,18 @@ func old_world_gen9_note() -> bool:
 	world.gen9_note_shown = true
 	if hud:
 		hud.show_note(GEN9_NOTE, 6.0)
+	return true
+
+
+const GEN10_NOTE := "New worlds may have a frost cistern for the Rimelock."
+func old_world_gen10_note() -> bool:
+	if world == null or world.gen == null or world.gen10_note_shown or world.gen.settings.gen_version >= WorldGen.TEN_VERSION:
+		return false
+	if world.gen.settings.gen_version < WorldGen.NINE_VERSION and not world.gen9_note_shown:
+		return false
+	world.gen10_note_shown = true
+	if hud:
+		hud.show_note(GEN10_NOTE, 6.0)
 	return true
 
 func spawn_world_chests() -> void:

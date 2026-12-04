@@ -1064,6 +1064,8 @@ func _try_gather_herb() -> bool:
 func try_place(c: Vector2i) -> bool:
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)
+	if BossSummons.is_chime(selected_item):
+		return BossSummons.try_use(self)
 	if Draughts.is_draught(selected_item):
 		var drink_name := Draughts.name_of(selected_item)
 		var why := Draughts.drink(self)

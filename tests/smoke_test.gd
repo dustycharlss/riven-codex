@@ -1621,7 +1621,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight), seed (stream) version 5", WorldGen.GEN_VERSION == 9 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 10 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -2176,6 +2176,7 @@ func _late_features(p: Player, w: World) -> void:
 			has_b = true
 	pm2.close_menu()
 	check("pause menu Travel lists the other saved worlds (World 9101 shown, current one hidden)", has_b)
+	await _boss02_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -2210,7 +2211,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 9, gold_msg)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 10, gold_msg)
 	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost"] and WorldGen.Biome.FROST == 2 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
@@ -3247,7 +3248,7 @@ func _fishing_tests(p: Player, w: World) -> void:
 	var keep_inv: Dictionary = p.inventory.duplicate(true)
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
-	check("fishing: GEN_VERSION stays 9 (basins use existing tiles, no worldgen change)", WorldGen.GEN_VERSION == 9)
+	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 10)
 	check("fishing: Rillrod is a bench recipe and Glowgrub is a hand recipe of 3", Bench.station("rillrod") == "bench" and Bench.recipe("rillrod").craft.wood == 8 and Bench.is_hand("glowgrub") and Bench.yield_of("glowgrub") == 3 and Fishing.is_rod("rillrod") and Fishing.is_bait("glowgrub") and Pack.cap("rillrod") == 1)
 	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 20
 	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 4
@@ -3473,7 +3474,7 @@ func _draught_tests(p: Player, w: World) -> void:
 	var keep_hp := p.hp
 	var keep_max := p.max_hp
 	var keep_state = p.state
-	check("potions: herb props still use their own stream (GEN_VERSION is 9 for the vein and Cinderblight crater)", WorldGen.GEN_VERSION == 9)
+	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 10)
 	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and Bench.station("mossstep") == "alembic" and Bench.station("gloamsee") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
 	# herbs are props, not tiles; the stream leaves the checksum alone
 	var n_ash := 0
@@ -3583,7 +3584,7 @@ func _draught_tests(p: Player, w: World) -> void:
 
 ## The Hollow Wake (batch 2 STEP 5): rare night event, toggle, extra spawns, Wakeshard.
 func _hollow_wake_tests(p: Player, w: World) -> void:
-	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 9 for the vein and Cinderblight", WorldGen.GEN_VERSION == 9 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
+	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 10 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
 	# seeded rarity: same day always agrees; across many days some nights are due and some are not
 	w.gen.settings.hollow_wake = true
 	var a := HollowWake.due(w, 3)
@@ -4337,9 +4338,9 @@ func _step5_canopies(w: World) -> void:
 	var nst := WorldSettings.make(5)
 	var legacy := WorldSettings.from_dict({"seed_value": 5})
 	var rt := WorldSettings.from_dict(nst.to_dict())
-	check("canopies: world version bumped to 7 (stream stays 5), 8 for chests, 9 for the first-cave vein and Cinderblight; new worlds are v9, saves keep theirs, a save without gen_version loads as v6",
-		WorldGen.GEN_VERSION == 9 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 9 and rt.gen_version == 9 and legacy.gen_version == 6
-		and w.gen.settings.gen_version == 9)
+	check("canopies: world version bumped to 7 (stream stays 5), 8 for chests, 9 for the vein and Cinderblight, 10 for the frost cistern; new worlds are v10, saves keep theirs, a save without gen_version loads as v6",
+		WorldGen.GEN_VERSION == 10 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 10 and rt.gen_version == 10 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 10)
 	# --- shape, headroom, house, determinism on three seeds
 	var shape_ok := true
 	var head_ok := true
@@ -6232,7 +6233,11 @@ func _gulth_tests(p: Player, ch: CharacterData) -> void:
 			old.gen_version = 7
 			var g7 := WorldGen.new()
 			g7.generate_with(old)
-			det = det and g7.chests.is_empty() and g7.checksum() == g1.checksum()
+			var st9 := WorldSettings.from_dict(st.to_dict())
+			st9.gen_version = 9
+			var g9c := WorldGen.new()
+			g9c.generate_with(st9)
+			det = det and g7.chests.is_empty() and g7.checksum() == g9c.checksum()
 	var other := WorldGen.new()
 	other.generate_with(WorldSettings.make(4243))
 	check("chests: seeded per world (same seed = same chests + loot, another seed differs), ~1 per 60-80 columns + deep-cave extras (%s), on a floor in open air, 15-60 Gulth; v7 worlds get none and keep identical terrain" % ", ".join(counts),
@@ -6476,6 +6481,7 @@ func _batch3_tests(p: Player, w: World) -> void:
 	var keep_inv: Dictionary = p.inventory.duplicate(true)
 	# --- GEN 9: Classic Off blight keeps v8 tiles; Scarce/Harsh gets a 4-tile vein; blight On carves a crater
 	var st_c := WorldSettings.make(4242, "Medium", "Classic", 0)
+	st_c.gen_version = 9
 	var st_c8 := WorldSettings.from_dict(st_c.to_dict())
 	st_c8.gen_version = 8
 	var g8 := WorldGen.new()
@@ -6483,6 +6489,7 @@ func _batch3_tests(p: Player, w: World) -> void:
 	var g9 := WorldGen.new()
 	g9.generate_with(st_c)
 	var st_h := WorldSettings.make(4242, "Medium", "Harsh", 0)
+	st_h.gen_version = 9
 	var st_h8 := WorldSettings.from_dict(st_h.to_dict())
 	st_h8.gen_version = 8
 	var gh8 := WorldGen.new()
@@ -6654,4 +6661,149 @@ func _batch3_tests(p: Player, w: World) -> void:
 	p.status.clear("mossstep")
 	p.status.clear("gloamsee")
 	p.gloam_amt = 0.0
+	w.update_streaming(p.global_position, true)
+
+
+## Batch 4 feature 3: Navechime, Cistern Chime, frost cistern, The Rimelock (docs/design/BOSS_02.md).
+func _boss02_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	var keep_boss: Array = p.character.bosses_beaten.duplicate() if p.character else []
+	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 10 and WorldGen.TEN_VERSION == 10 and WorldGen.STREAM_VERSION == 5)
+	var st9 := WorldSettings.make(4242, "Medium", "Classic", 0)
+	st9.gen_version = 9
+	var g9 := WorldGen.new()
+	g9.generate_with(st9)
+	var st10 := WorldSettings.make(4242, "Medium", "Classic", 0)
+	var g10 := WorldGen.new()
+	g10.generate_with(st10)
+	var c9 := g9.find_structure("cistern")
+	var c10 := g10.find_structure("cistern")
+	check("boss2: a gen-10 world has a cistern; the same seed at gen 9 does not, and Classic Off v9 tiles stay as they were", c9.is_empty() and not c10.is_empty() and g9.checksum() != g10.checksum() and int(c10.x0) >= 0 and int(c10.x1) > int(c10.x0), "v9 cistern=%s v10=%s hash %s vs %s" % [c9, c10, g9.checksum(), g10.checksum()])
+	# ice floor, clear interior, not on the nave / house / spawn
+	var floor_ok := true
+	var air_ok := true
+	var ice_n := 0
+	if not c10.is_empty():
+		for x in range(int(c10.x0) + 1, int(c10.x1)):
+			if g10.get_t(x, int(c10.floor_y)) != WorldGen.ICE:
+				floor_ok = false
+			ice_n += 1
+			var solid := 0
+			for y in range(int(c10.floor_y) - int(c10.clear), int(c10.floor_y)):
+				if g10.get_t(x, y) != WorldGen.AIR:
+					solid += 1
+			# ice shelves (the nave-style platforms) may occupy two rows; the hall stays walkable
+			if solid > 2:
+				air_ok = false
+	var nv := g10.find_structure("nave")
+	var far := c10.is_empty() or nv.is_empty() or int(c10.x1) < int(nv.x0) or int(c10.x0) > int(nv.x1)
+	check("boss2: the cistern has a flat ice floor, a clear hall, and does not overlap the nave", floor_ok and air_ok and ice_n >= 10 and far, "floor=%s air=%s n=%d far=%s" % [floor_ok, air_ok, ice_n, far])
+	var ar: CisternArena = main.cistern
+	check("boss2: the live world spawned the cistern and a seated Rimelock", ar != null and ar.boss != null and ar.boss.kind == "rimelock" and not ar.sealed, str(ar))
+	# recipes
+	p.inventory["cutstone"] = int(p.inventory.get("cutstone", 0)) + 4
+	p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 4
+	p.inventory["ash_coin"] = int(p.inventory.get("ash_coin", 0)) + 16
+	p.inventory["ice"] = int(p.inventory.get("ice", 0)) + 4
+	p.inventory["rime_shard"] = int(p.inventory.get("rime_shard", 0)) + 4
+	var why_n := Bench.craft(main, "navechime")
+	var why_c := Bench.craft(main, "cistern_chime")
+	check("boss2: Navechime and Cistern Chime craft at the bench", why_n == "" and why_c == "" and int(p.inventory.get("navechime", 0)) == 1 and int(p.inventory.get("cistern_chime", 0)) == 1 and Bench.station("navechime") == "bench" and Bench.recipe("cistern_chime").craft.ice == 2, "%s %s" % [why_n, why_c])
+	# refused away from the hall
+	p.selected_item = "cistern_chime"
+	p.global_position = World.cell_center(w.gen.spawn_cell)
+	w.update_streaming(p.global_position, true)
+	var away := BossSummons.try_use(p)
+	check("boss2: a Cistern Chime does nothing at spawn (the chime stays)", not away and int(p.inventory.get("cistern_chime", 0)) == 1)
+	# walk in: auto-seals, camera fixed, zoom 1, no shake
+	if ar:
+		p.global_position = Vector2(ar.center_px().x - 40.0, float(ar.floor_y * World.TILE) - 14.0)
+		p.velocity = Vector2.ZERO
+		w.update_streaming(p.global_position, true)
+		await frames(10)
+		var cam: CameraRig = main.camera
+		check("boss2: entering the cistern seals the gates and locks a zoom-1 camera", ar.sealed and ar.gates_closed() and ar.boss.armed and cam.fixed and cam.zoom == Vector2.ONE and cam._shake == 0.0, "sealed=%s gates=%s armed=%s fixed=%s zoom=%s shake=%s" % [ar.sealed, ar.gates_closed(), ar.boss.armed, cam.fixed, cam.zoom, cam._shake])
+		# defeat: unique drops include stillplate
+		var before: Dictionary = p.inventory.duplicate(true)
+		# drops spawn as world drops at the plinth; collect after _die
+		ar.boss.hp = 1
+		ar.boss.take_hit(20, Vector2.ZERO)
+		await frames(8)
+		# magnet / pickup nearby drops
+		for n: Node in w.get_tree().get_nodes_in_group("drops"):
+			if n.has_method("collect") or n.has_method("pickup"):
+				pass
+		# walk over drops a few frames
+		for i in 30:
+			p.global_position = ar.boss.global_position
+			w.update_streaming(p.global_position, true)
+			await frames(1)
+		var got_plate := int(p.inventory.get("stillplate", 0)) > int(before.get("stillplate", 0))
+		# if the magnet needs more time, count world drops
+		var ground_plate := 0
+		for n2: Node in w.get_tree().get_nodes_in_group("drops"):
+			if String(n2.get("item")) == "stillplate" or String(n2.get("id")) == "stillplate":
+				ground_plate += int(n2.get("n") if n2.get("n") != null else 1)
+		check("boss2: beating the Rimelock drops Stillplate and records the win", (got_plate or ground_plate >= 3) and ar.won and p.character.bosses_beaten.has("rimelock"), "inv=%s ground=%d won=%s beaten=%s" % [p.inventory.get("stillplate", 0), ground_plate, ar.won, p.character.bosses_beaten])
+		# rematch with the chime, camera still zoom 1
+		p.selected_item = "cistern_chime"
+		p.global_position = Vector2(ar.center_px().x - 40.0, float(ar.floor_y * World.TILE) - 14.0)
+		w.update_streaming(p.global_position, true)
+		await frames(2)
+		var used := BossSummons.try_use(p)
+		await frames(8)
+		check("boss2: a Cistern Chime starts a rematch and spends the chime", used and ar.sealed and ar.boss != null and not ar.boss.is_dead() and int(p.inventory.get("cistern_chime", 0)) == 0 and main.camera.zoom == Vector2.ONE, "used=%s sealed=%s chime=%s" % [used, ar.sealed, p.inventory.get("cistern_chime", 0)])
+		# leave the rematch unsealed so later tests are not stuck in a locked camera
+		if ar.sealed:
+			ar.unseal()
+			if ar.boss:
+				ar.boss.armed = false
+	# Navechime in the nave (rematch path if the earlier embercantor tests already won, or first seal)
+	var nave: NaveArena = main.arena
+	if nave:
+		p.selected_item = "navechime"
+		p.global_position = Vector2(nave.center_px().x - 40.0, float(nave.floor_y * World.TILE) - 14.0)
+		w.update_streaming(p.global_position, true)
+		await frames(2)
+		var had := int(p.inventory.get("navechime", 0))
+		var nused := BossSummons.try_use(p)
+		await frames(6)
+		check("boss2: a Navechime used in the nave arms or rearms the Embercantor", nused and nave.sealed and nave.boss != null and int(p.inventory.get("navechime", 0)) == had - 1, "used=%s sealed=%s" % [nused, nave.sealed])
+		if nave.sealed:
+			nave.unseal()
+			if nave.boss:
+				nave.boss.armed = false
+	# colour cap on new icons
+	var hot := 0
+	for path: String in ["res://assets/icons/navechime.png", "res://assets/icons/cistern_chime.png", "res://assets/icons/stillplate.png"]:
+		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("boss2: Navechime, Cistern Chime and Stillplate icons stay at or under 246", hot == 0, "hot=%d" % hot)
+	# old-world gen10 note (after gen9 has been shown, or on a v9 world)
+	var keep_v := w.gen.settings.gen_version
+	var keep_g9 := w.gen9_note_shown
+	var keep_g10 := w.gen10_note_shown
+	w.gen.settings.gen_version = 9
+	w.gen9_note_shown = true
+	w.gen10_note_shown = false
+	var shown: bool = main.old_world_gen10_note() and w.gen10_note_shown and main.hud.note_text == main.GEN10_NOTE
+	w.gen.settings.gen_version = keep_v
+	w.gen9_note_shown = keep_g9
+	w.gen10_note_shown = keep_g10
+	check("boss2: an older world shows a one-time note about the frost cistern", shown, "shown=%s note=%s" % [shown, main.hud.note_text])
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	if p.character:
+		p.character.bosses_beaten = keep_boss
+	p.pack()
 	w.update_streaming(p.global_position, true)

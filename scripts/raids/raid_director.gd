@@ -416,7 +416,7 @@ func house_wall_cells() -> Array:
 func eligible() -> bool:
 	if not enabled or not world.gen.settings.raids_enabled():
 		return false
-	if main.arena and main.arena.sealed:
+	if (main.arena and main.arena.sealed) or (main.cistern and main.cistern.sealed):
 		return false   # never during the Embercantor fight (BOSS_01)
 	if house_age_s < float(rules.get("interval_seconds", {}).get("grace_first_house_s", 600)):
 		return false
@@ -442,7 +442,7 @@ func _physics_process(delta: float) -> void:
 	_tick_hold(delta)
 	match state:
 		"idle", "omen":
-			if main.arena and main.arena.sealed:
+			if (main.arena and main.arena.sealed) or (main.cistern and main.cistern.sealed):
 				pass   # paused in the nave fight
 			elif enabled:
 				grace_t = maxf(grace_t - delta, 0.0)

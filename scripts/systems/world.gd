@@ -47,6 +47,7 @@ func setup_with(st: WorldSettings) -> void:
 	blight_t = 10.0
 	latchwright_freed = false
 	gen9_note_shown = false
+	gen10_note_shown = false
 	built = {}
 	holes = {}
 	lintels = {}
@@ -201,6 +202,7 @@ var blight: Dictionary = {}         # "x,y" -> true, Cinderblight (gen seed + sp
 var blight_t := 10.0
 var latchwright_freed := false
 var gen9_note_shown := false
+var gen10_note_shown := false
 # Still-water overlay cache: rebuilt when the view cell or the tiles/back walls change.
 var _fish_water_stamp := 0
 var _fish_water_stamp_at := -1

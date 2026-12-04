@@ -445,6 +445,28 @@
     "wood": 2
    },
    "yield": 3
+  },
+  {
+   "id": "navechime",
+   "name": "Navechime",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "cutstone": 2,
+    "ember_ore": 2,
+    "ash_coin": 4
+   }
+  },
+  {
+   "id": "cistern_chime",
+   "name": "Cistern Chime",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "ice": 2,
+    "rime_shard": 2,
+    "ash_coin": 4
+   }
   }
  ],
  "shop": {
@@ -633,17 +655,20 @@
    "candle": 2,
    "ember_bar": 6,
    "tinker_anvil": 15,
-  "ashfin": 3,
-  "canopy_minnow": 5,
-  "gloamscale": 4,
-  "pale_blind": 6,
-  "rimefin": 4,
-  "ice_gill": 7,
-  "sootscale": 4,
-  "cinder_eel": 8,
-  "naveshimmer_pearl": 25,
-  "wakebone_lure": 18,
-  "glowgrub": 1
+   "ashfin": 3,
+   "canopy_minnow": 5,
+   "gloamscale": 4,
+   "pale_blind": 6,
+   "rimefin": 4,
+   "ice_gill": 7,
+   "sootscale": 4,
+   "cinder_eel": 8,
+   "naveshimmer_pearl": 25,
+   "wakebone_lure": 18,
+   "glowgrub": 1,
+   "stillplate": 8,
+   "navechime": 12,
+   "cistern_chime": 12
   },
   "markup": 3
  }

@@ -1,9 +1,9 @@
 {
  "scenario": "stress",
  "full": {
-  "avg_ms": 11.42,
+  "avg_ms": 12.31,
   "blight_cells": 34,
-  "enemies": 10,
+  "enemies": 11,
   "features": {
    "bloom": true,
    "cap": true,
@@ -13,30 +13,30 @@
    "sun": true,
    "tier": "full"
   },
-  "frames": 1313,
+  "frames": 1218,
   "gloamsee": true,
   "graded": true,
   "halos": 4,
   "housed": 5,
-  "max_ms": 37.78,
-  "p95_ms": 13.64,
+  "max_ms": 34.48,
+  "p95_ms": 14.18,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "stress",
   "tier": "full",
   "veinlight": true,
   "wake": true,
   "runs_avg_ms": [
-   11.36,
-   11.19,
-   11.55,
-   11.6,
-   11.42
+   12.1,
+   12.43,
+   12.79,
+   11.83,
+   12.31
   ]
  },
  "mobile": {
-  "avg_ms": 11.21,
+  "avg_ms": 11.7,
   "blight_cells": 34,
-  "enemies": 10,
+  "enemies": 11,
   "features": {
    "bloom": true,
    "cap": true,
@@ -46,30 +46,30 @@
    "sun": true,
    "tier": "mobile"
   },
-  "frames": 1338,
+  "frames": 1282,
   "gloamsee": true,
   "graded": true,
   "halos": 4,
   "housed": 5,
-  "max_ms": 34.99,
-  "p95_ms": 13.09,
+  "max_ms": 34.07,
+  "p95_ms": 13.55,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "stress",
   "tier": "mobile",
   "veinlight": true,
   "wake": true,
   "runs_avg_ms": [
-   11.23,
-   10.8,
-   11.21,
-   10.84,
-   11.73
+   12.86,
+   11.7,
+   11.88,
+   11.57,
+   11.42
   ]
  },
  "low": {
-  "avg_ms": 9.62,
+  "avg_ms": 9.99,
   "blight_cells": 34,
-  "enemies": 10,
+  "enemies": 11,
   "features": {
    "bloom": false,
    "cap": false,
@@ -79,32 +79,32 @@
    "sun": false,
    "tier": "low"
   },
-  "frames": 1561,
+  "frames": 1502,
   "gloamsee": true,
   "graded": false,
   "halos": 4,
   "housed": 5,
-  "max_ms": 34.43,
-  "p95_ms": 11.34,
+  "max_ms": 62.21,
+  "p95_ms": 11.72,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "stress",
   "tier": "low",
   "veinlight": true,
   "wake": true,
   "runs_avg_ms": [
-   9.62,
-   10.19,
-   10.4,
-   9.55,
-   9.43
+   9.51,
+   9.27,
+   9.99,
+   10.09,
+   10.19
   ]
  },
- "mobile_overhead_vs_low": 0.165,
+ "mobile_overhead_vs_low": 0.171,
  "budget_ms": 16.7,
  "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement",
  "housed": 5,
  "blight_cells": 34,
- "enemies": 10,
+ "enemies": 11,
  "wake": true,
  "veinlight": true,
  "gloamsee": true

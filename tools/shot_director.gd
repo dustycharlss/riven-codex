@@ -317,6 +317,47 @@ func _physics_process(_d: float) -> void:
 				p.feedback.emit("Ashfin", Color("#8a7a52"), p.global_position + Vector2(0, -26))
 			if frame == 30:
 				_save()
+		"cistern":   # batch 4: frost cistern hall, Rimelock on its plinth, not yet sealed
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Rimelock:
+						e.queue_free()
+				var ar: CisternArena = main.cistern
+				# just inside the left gate, short of the 3-tile seal line, so the hall reads without the HP bar
+				p.global_position = Vector2((ar.x0 + 2) * World.TILE + 8.0, ar.floor_y * World.TILE - 14.0)
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				if ar.sealed:
+					ar.unseal()
+					if ar.boss:
+						ar.boss.armed = false
+				main.world.update_streaming(p.global_position, true)
+				main.camera.unlock()
+				main.camera.snap_to_target()
+			if frame == 40:
+				_save()
+		"rimelock":   # batch 4: sealed cistern, fixed camera, mid Rime Lance tell, no zoom or shake
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Rimelock:
+						e.queue_free()
+				var ar2: CisternArena = main.cistern
+				p.global_position = Vector2(ar2.center_px().x - 70.0, ar2.floor_y * World.TILE - 14.0)
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				main.world.update_streaming(p.global_position, true)
+			if frame == 25:
+				var ar3: CisternArena = main.cistern
+				if not ar3.sealed:
+					ar3.seal()
+				var rl: Rimelock = ar3.boss
+				rl.gap_t = 99.0
+				rl.force_no_delay = true
+				rl.facing = -1
+				rl.start_attack("rime_lance")
+			if frame == 50:
+				main.camera.global_position = main.cistern.framing_point()
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
