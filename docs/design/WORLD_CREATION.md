@@ -1,5 +1,10 @@
 # World Creation Screen — Riven Codex
 
+**Status 2026-12-04 (STEP 0 audit):** the live screen is in `scripts/frontend/frontend.gd` and `scripts/systems/world_settings.gd` (`GEN_VERSION` 7, ten Tuning steppers, Size / Preset / Tier, raid 0 = Off, per-biome density, 40 px targets, two tabs, no scroll at 640×360). A Tuning change now labels the preset **Custom**; cycling Preset applies Classic / Rich / Harsh again. The starter house and Embercantor nave are placed. Several sections below still describe earlier gaps and are kept as history.
+
+**Left as proposals (not built in this batch, needs a design call to start):** Cinderblight (§3.10), a guaranteed Scarce ore vein, and a one-line felt-danger preview on this screen.
+
+
 Terraria-style world creation. **A first version is already live** in `scripts/frontend/frontend.gd` (`_show_world`), `scripts/systems/world_settings.gd`, `scripts/systems/world_gen.gd` (`GEN_VERSION` 2, `generate_with`), and `scripts/save/saves.gd`. This document describes that implementation, then lists design gaps (guardrails, touch targets, blight, player house, raid-off, motion comfort) so the next pass extends it instead of replacing it.
 
 Related sim rules: `BIOMES_WORLDGEN.md`. Character / difficulty split: `CHARACTER_CREATOR.md` §6. Boss nave placement: `BOSS_01.md`.

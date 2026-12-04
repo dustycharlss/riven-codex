@@ -2605,6 +2605,8 @@ func _beta_pass2(p: Player, w: World) -> void:
 		(steppers.raid_frequency[0] as BaseButton).pressed.emit()
 	var tier0 := int(ws.tier)
 	(steppers.tier[1] as BaseButton).pressed.emit()
+	var custom_lab := String((vls.preset as Label).text)
+	var was_custom := ws.content_preset == "Custom" and custom_lab == "Custom"
 	check("World Creation steppers: one press = one step, clamped to the range (density None..High, camps >= 0, raids 0 = Off), tier still cycles", is_equal_approx(ore1, ore0 + 0.1) and fr == 3 and fr_txt == "High" and ws.trader_count == 0 and typeof(ws.trader_count) == TYPE_INT and is_zero_approx(ws.raid_frequency) and String((vls.raid_frequency as Label).text) == "Off" and int(ws.tier) == (tier0 + 1) % 3, "%f %f %d %s %d %f" % [ore0, ore1, fr, fr_txt, ws.trader_count, ws.raid_frequency])
 	# min / max: the side that cannot move is disabled (Squid's disabled art); a lock disables both + greys the label
 	var dis := func(k: String) -> Array: return [(steppers[k][0] as BaseButton).disabled, (steppers[k][1] as BaseButton).disabled]
@@ -2623,6 +2625,8 @@ func _beta_pass2(p: Player, w: World) -> void:
 	fe.call("set_stepper_locked", "cave_density", false)
 	lim["unlocked"] = dis.call("cave_density")
 	check("World Creation steppers: at the min the left side is disabled, at the max the right; a lock disables both and greys the label; wrapping rows (Tier) never disable", lim.frost_max == [false, true] and lim.camps_min == [true, false] and lim.raids_min == [true, false] and lim.ore_mid == [false, false] and lim.tier == [false, false] and lim.camps_up == [false, false] and lim.ore_max == [false, true] and lim.locked == [true, true] and lock_grey and lock_kept and lim.unlocked == [false, false], str(lim))
+	(steppers.preset[1] as BaseButton).pressed.emit()
+	check("World Creation: a Tuning change marks the preset Custom (the name no longer stays Classic); cycling Preset applies a named preset again", was_custom and ws.content_preset != "Custom" and WorldSettings.CONTENT_PRESETS.has(ws.content_preset) and ws.matches_content_preset(ws.content_preset), "%s %s %s" % [custom_lab, ws.content_preset, (vls.preset as Label).text])
 	fe.queue_free()
 	await frames(1)
 	# --- every menu target is 40 px for touch: title, character select, all four creator tabs ---

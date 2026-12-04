@@ -399,6 +399,7 @@ func _step_slider(key: String, d: int) -> void:
 		if sd[1] == key:
 			var v := clampf(snappedf(float(settings.get(key)) + d * float(sd[4]), float(sd[4])), float(sd[2]), float(sd[3]))
 			settings.set(key, int(v) if slider_is_int(key) else v)
+	settings.mark_custom_if_needed()
 	_refresh_world()
 
 static func slider_is_int(key: String) -> bool:

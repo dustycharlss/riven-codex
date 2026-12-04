@@ -14,9 +14,9 @@ const SIZE_PRESETS := {
 }
 ## Content presets only touch abundance/density knobs, never size or seed.
 const CONTENT_PRESETS := {
-	"Classic": {"ore_abundance": 1.0, "biome_size": 1.0, "cave_density": 1.0, "structure_density": 1.0, "trader_count": 2, "enemy_spawn_rate": 1.0, "raid_frequency": 1.0},
-	"Rich": {"ore_abundance": 1.8, "biome_size": 1.0, "cave_density": 1.2, "structure_density": 1.4, "trader_count": 3, "enemy_spawn_rate": 0.8, "raid_frequency": 0.6},
-	"Harsh": {"ore_abundance": 0.6, "biome_size": 0.75, "cave_density": 1.4, "structure_density": 0.7, "trader_count": 1, "enemy_spawn_rate": 1.5, "raid_frequency": 1.6},
+	"Classic": {"ore_abundance": 1.0, "biome_size": 1.0, "cave_density": 1.0, "structure_density": 1.0, "trader_count": 2, "enemy_spawn_rate": 1.0, "raid_frequency": 1.0, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2},
+	"Rich": {"ore_abundance": 1.8, "biome_size": 1.0, "cave_density": 1.2, "structure_density": 1.4, "trader_count": 3, "enemy_spawn_rate": 0.8, "raid_frequency": 0.6, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2},
+	"Harsh": {"ore_abundance": 0.6, "biome_size": 0.75, "cave_density": 1.4, "structure_density": 0.7, "trader_count": 1, "enemy_spawn_rate": 1.5, "raid_frequency": 1.6, "biome_density_ashwood": 2, "biome_density_cutstone": 2, "biome_density_frost": 2},
 }
 
 ## Generator version the world was made with. New worlds get WorldGen.GEN_VERSION; a save keeps its own, so a v6
@@ -59,10 +59,32 @@ func apply_size(name: String) -> void:
 	height = v.y
 
 func apply_content(name: String) -> void:
+	if name == "Custom":
+		content_preset = "Custom"
+		return
 	content_preset = name
 	var p: Dictionary = CONTENT_PRESETS.get(name, CONTENT_PRESETS["Classic"])
 	for k in p.keys():
 		set(k, p[k])
+
+## True when every Tuning value still matches a named preset (Classic / Rich / Harsh). Named presets leave
+## per-biome density at Normal (2).
+func matches_content_preset(name: String) -> bool:
+	var p: Dictionary = CONTENT_PRESETS.get(name, {})
+	if p.is_empty():
+		return false
+	for k in p.keys():
+		if not is_equal_approx(float(get(k)), float(p[k])):
+			return false
+	for k in ["biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"]:
+		if int(get(k)) != 2:
+			return false
+	return true
+
+## World Creation (WORLD_CREATION.md): a Tuning step that leaves the named preset's values sets the label to Custom.
+func mark_custom_if_needed() -> void:
+	if content_preset != "Custom" and not matches_content_preset(content_preset):
+		content_preset = "Custom"
 
 ## Enemy stat multipliers come from the world's fixed tier only.
 func tier_hp_mult() -> float:
