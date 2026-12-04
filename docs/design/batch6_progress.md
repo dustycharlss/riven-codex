@@ -53,3 +53,7 @@ Committing and publishing next.
 - Shots:
   - docs/shots/render/batch6/quests.png (109,230 bytes)
   - docs/shots/render/batch6/quest_rewards.png (67,718 bytes, quantized)
+- LIVE OK fea1211 at 4:41 PM CST. APK uploaded at 4:42 PM CST.
+- Untracked docs/perf/stress_perf_last_fail.json, which had been committed by mistake. The file is still on disk.
+
+## Batch 6 complete
