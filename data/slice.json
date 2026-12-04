@@ -446,6 +446,46 @@
    }
   },
   {
+   "id": "mossel",
+   "name": "Mossel",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "wood": 6,
+    "stone": 2
+   }
+  },
+  {
+   "id": "rimefleck",
+   "name": "Rimefleck",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "ice": 4,
+    "glowgrub": 1
+   }
+  },
+  {
+   "id": "ridgeback",
+   "name": "Ridgeback",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "wood": 10,
+    "stone": 8
+   }
+  },
+  {
+   "id": "softstrider",
+   "name": "Softstrider",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "wood": 8,
+    "ice": 4
+   }
+  },
+  {
    "id": "glowgrub",
    "name": "Glowgrub",
    "tab": "gear",

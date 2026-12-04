@@ -42,6 +42,9 @@ var world: World
 var deck := Deck.new()
 var inventory: Dictionary = {}
 var selected_item := "dirt"
+var companion_id := ""
+var mounted_id := ""
+var companion: Node2D = null   # cosmetic follower, or null
 var fishing := false
 var fish_t := 0.0
 var fish_wait := 0.0
@@ -216,6 +219,10 @@ func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
 	doll.apply(character.appearance)
 	# origin leans + character difficulty (player-side only; world tier is separate)
 	run_speed = RUN_SPEED * (1.0 + character.mod("run_speed"))
+	if character:
+		companion_id = String(character.companion_id)
+		mounted_id = String(character.mounted_id)
+	Companions.sync(self)
 	dodge_dead_time = maxf(DODGE_DEAD_TIME + character.mod("dodge_recover_delta"), 0.05)
 	spell_mult = 1.0 + character.mod("spell_damage")
 	var dd := character.difficulty_def()
@@ -492,6 +499,7 @@ func _move(dir: float, delta: float, control: float) -> void:
 	if dir != 0.0 and control > 0.0 and state in [S.FREE, S.CAST]:
 		facing = 1 if dir > 0.0 else -1
 	var target := dir * run_speed * (1.0 + g("run_speed")) * control * (StatusSet.HASTE_MULT if status.has("haste") else 1.0)
+	target = Companions.cap_h_speed(self, target)
 	var accel := ACCEL_GROUND if is_on_floor() else ACCEL_AIR
 	if dir == 0.0 or control == 0.0:
 		accel = FRICTION if is_on_floor() else ACCEL_AIR * 0.5
@@ -1064,6 +1072,8 @@ func _try_gather_herb() -> bool:
 func try_place(c: Vector2i) -> bool:
 	if Hammer.is_mallet(selected_item):
 		return Hammer.try_shape(self, c)
+	if Companions.is_item(selected_item):
+		return Companions.try_use(self)
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)
 	if BossSummons.is_chime(selected_item):
@@ -1224,6 +1234,8 @@ func _draw() -> void:
 	if state == S.DEAD:
 		draw_rect(Rect2(-8, 8, 16, 5), Color(0.3, 0.3, 0.35, 0.8))
 		return
+	if mounted_id != "":
+		Companions.draw_mount(self, mounted_id, facing)
 	_draw_aoe_preview()
 	var dust := RaidPiece.strip("res://assets/fx/gear/fx_dust_puff.png")
 	for pf: Dictionary in puffs:   # Squid's 3-frame dust puff (12 fps, ~0.25 s, never brightens), pivot bottom centre

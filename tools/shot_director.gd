@@ -418,6 +418,51 @@ func _physics_process(_d: float) -> void:
 					main.hud.queue_redraw()
 			if frame == 40:
 				_save()
+		"pets":   # batch 4: Mossel follows, no flash
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.inventory["mossel"] = 1
+				p.selected_item = "mossel"
+				p.pack()
+				p.companion_id = ""
+				p.mounted_id = ""
+				Companions.sync(p)
+				p.selected_item = "mossel"
+				Companions.try_use(p)
+				p.facing = 1
+				p.velocity = Vector2.ZERO
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 8 and p.companion:
+				p.inject_hold("move_right", true)
+			if frame == 28:
+				p.inject_hold("move_right", false)
+				p.velocity.x = 0.0
+				main.camera.snap_to_target()
+			if frame == 50:
+				_save()
+		"mount":   # batch 4: Ridgeback, speed-capped, camera still
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.inventory["ridgeback"] = 1
+				p.inventory["mossel"] = 1
+				p.selected_item = "ridgeback"
+				p.pack()
+				p.companion_id = "mossel"
+				p.mounted_id = "ridgeback"
+				Companions.sync(p)
+				p.facing = 1
+				p.velocity = Vector2.ZERO
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
 		"chart":   # batch 4: Waychart minimap on the HUD, discovered neighbourhood, one waymark
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

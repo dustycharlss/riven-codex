@@ -36,6 +36,8 @@ var spawn = null
 @export var gear_recipes: Array = []
 @export var bosses_beaten: Array = []
 @export var visited_biomes: Dictionary = {}   # world_id -> [WorldGen.Biome ints] (Pathfinder Compass "nearest unexplored")
+@export var companion_id := ""   # active cosmetic pet id, or empty (old saves)
+@export var mounted_id := ""     # active mount id, or empty (old saves)
 
 func _init() -> void:
 	id = new_uuid()
@@ -162,6 +164,7 @@ func to_dict() -> Dictionary:
 		"play_stats": play_stats, "house": house, "last_world_id": last_world_id, "spawn": spawn,
 		"playtime_s": playtime_s, "worlds_visited": worlds_visited,
 		"gear": gear, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
+		"companion_id": companion_id, "mounted_id": mounted_id,
 	}
 
 static func from_dict(d: Dictionary) -> CharacterData:
@@ -240,4 +243,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 				c.visited_biomes[String(k)] = (vb[k] as Array).map(func(b): return int(b))
 	c.pack_slots = Pack.from_save(d.get("pack_slots", []), c.inventory)   # old saves: the pack fills the grid in order
 	c.hot_sel = clampi(int(d.get("hot_sel", 0)), 0, Pack.HOT - 1)
+	c.companion_id = String(d.get("companion_id", ""))
+	if not Companions.is_pet(c.companion_id):
+		c.companion_id = ""
+	c.mounted_id = String(d.get("mounted_id", ""))
+	if not Companions.is_mount(c.mounted_id):
+		c.mounted_id = ""
 	return c

@@ -484,6 +484,8 @@ func save_all(quiet := false) -> void:
 		player.pack()
 		player.character.pack_slots = player.slots
 		player.character.hot_sel = player.hot_sel
+		player.character.companion_id = String(player.companion_id)
+		player.character.mounted_id = String(player.mounted_id)
 		print("[save] character -> ", Saves.save_character(player.character))
 	if raids:
 		world.raid_state = raids.to_dict()

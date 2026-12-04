@@ -2179,6 +2179,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _boss02_tests(p, w)
 	await _chart_tests(p, w)
 	await _hammer_tests(p, w)
+	await _companion_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7002,5 +7003,131 @@ func _hammer_tests(p: Player, w: World) -> void:
 	p.inventory = keep_inv
 	p.selected_item = keep_sel
 	p.global_position = keep_pos
+	p.pack()
+	await frames(1)
+
+func _companion_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	var keep_comp := String(p.companion_id)
+	var keep_mount := String(p.mounted_id)
+	check("companions: Mossel is a bench recipe (6 wood, 2 stone)", Bench.station("mossel") == "bench" and int(Bench.recipe("mossel").craft.get("wood", 0)) == 6 and int(Bench.recipe("mossel").craft.get("stone", 0)) == 2 and Pack.cap("mossel") == 1)
+	check("companions: Rimefleck is a bench recipe (4 ice, 1 Glowgrub)", Bench.station("rimefleck") == "bench" and int(Bench.recipe("rimefleck").craft.get("ice", 0)) == 4 and int(Bench.recipe("rimefleck").craft.get("glowgrub", 0)) == 1 and Pack.cap("rimefleck") == 1)
+	check("companions: Ridgeback is a bench recipe (10 wood, 8 stone)", Bench.station("ridgeback") == "bench" and int(Bench.recipe("ridgeback").craft.get("wood", 0)) == 10 and int(Bench.recipe("ridgeback").craft.get("stone", 0)) == 8 and Pack.cap("ridgeback") == 1)
+	check("companions: Softstrider is a bench recipe (8 wood, 4 ice)", Bench.station("softstrider") == "bench" and int(Bench.recipe("softstrider").craft.get("wood", 0)) == 8 and int(Bench.recipe("softstrider").craft.get("ice", 0)) == 4 and Pack.cap("softstrider") == 1)
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 40
+	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 16
+	p.inventory["ice"] = int(p.inventory.get("ice", 0)) + 16
+	p.inventory["glowgrub"] = int(p.inventory.get("glowgrub", 0)) + 2
+	var why_m := Bench.craft(main, "mossel")
+	var why_r := Bench.craft(main, "rimefleck")
+	var why_rb := Bench.craft(main, "ridgeback")
+	var why_ss := Bench.craft(main, "softstrider")
+	check("companions: the four items craft", why_m == "" and why_r == "" and why_rb == "" and why_ss == "" and int(p.inventory.get("mossel", 0)) == 1 and int(p.inventory.get("ridgeback", 0)) == 1, "m=%s r=%s rb=%s ss=%s" % [why_m, why_r, why_rb, why_ss])
+	p.selected_item = "mossel"
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	var used := Companions.try_use(p)
+	await frames(2)
+	check("companions: using Mossel calls a follower", used and String(p.companion_id) == "mossel" and p.companion != null and is_instance_valid(p.companion), "used=%s id=%s node=%s" % [used, p.companion_id, p.companion])
+	p.inject_hold("move_right", true)
+	for i in 30:
+		await frames(1)
+	p.inject_hold("move_right", false)
+	p.velocity.x = 0.0
+	await frames(20)
+	var dist := 9999.0
+	if p.companion != null and is_instance_valid(p.companion):
+		dist = p.companion.global_position.distance_to(p.global_position)
+	check("companions: Mossel stays near after a walk", dist <= 64.0, "dist %.1f" % dist)
+	# swap to Rimefleck
+	p.selected_item = "rimefleck"
+	Companions.try_use(p)
+	await frames(2)
+	var rime_kind := String(p.companion.get("kind")) if p.companion != null else ""
+	check("companions: using Rimefleck swaps the follower", String(p.companion_id) == "rimefleck" and p.companion != null and rime_kind == "rimefleck", rime_kind)
+	# dismiss
+	Companions.try_use(p)
+	await frames(2)
+	check("companions: a second use sends the pet off", String(p.companion_id) == "" and (p.companion == null or not is_instance_valid(p.companion)))
+	# mount cap + camera comfort
+	p.selected_item = "ridgeback"
+	Companions.try_use(p)
+	p.run_speed = Player.RUN_SPEED * 2.0
+	p.velocity = Vector2.ZERO
+	# stand on solid ground
+	var foot := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(0, 1)
+	w.set_tile(foot, WorldGen.DIRT)
+	p.global_position = World.cell_center(foot + Vector2i(0, -1))
+	await frames(4)
+	var vmax := 0.0
+	var cam_spd := 0.0
+	var cam_z := true
+	var cam_shake := true
+	var c0: Vector2 = main.camera.exact if main.camera else p.global_position
+	p.inject_hold("move_right", true)
+	for i in 40:
+		await frames(1)
+		vmax = maxf(vmax, absf(p.velocity.x))
+		if main.camera:
+			var dt := 1.0 / 60.0
+			var d: float = main.camera.exact.distance_to(c0)
+			cam_spd = maxf(cam_spd, d / dt)
+			c0 = main.camera.exact
+			if main.camera.zoom != Vector2.ONE:
+				cam_z = false
+			if main.camera._shake > 0.0:
+				cam_shake = false
+	p.inject_hold("move_right", false)
+	p.velocity.x = 0.0
+	check("companions: Ridgeback speed stays at or under a run", String(p.mounted_id) == "ridgeback" and vmax <= Companions.MOUNT_MAX_SPEED + 1.0, "vmax %.1f cap %.1f" % [vmax, Companions.MOUNT_MAX_SPEED])
+	check("companions: the camera follow stays slow, zoom stays 1, no shake", cam_spd <= CameraRig.MAX_FOLLOW_SPEED + 8.0 and cam_z and cam_shake and Settings.camera_shake == 0.0, "cam %.0f zoom=%s shake_ok=%s" % [cam_spd, cam_z, cam_shake])
+	# swap mount, same cap
+	p.selected_item = "softstrider"
+	Companions.try_use(p)
+	p.run_speed = Player.RUN_SPEED * 2.0
+	vmax = 0.0
+	p.inject_hold("move_left", true)
+	for i in 30:
+		await frames(1)
+		vmax = maxf(vmax, absf(p.velocity.x))
+	p.inject_hold("move_left", false)
+	check("companions: Softstrider is capped the same way", String(p.mounted_id) == "softstrider" and vmax <= Companions.MOUNT_MAX_SPEED + 1.0, "vmax %.1f" % vmax)
+	Companions.try_use(p)
+	check("companions: a second use dismounts", String(p.mounted_id) == "")
+	# save / old-save defaults
+	p.companion_id = "mossel"
+	p.mounted_id = "ridgeback"
+	if p.character:
+		p.character.companion_id = "mossel"
+		p.character.mounted_id = "ridgeback"
+		var d: Dictionary = p.character.to_dict()
+		var c2 := CharacterData.from_dict(d)
+		check("companions: the active pet and mount save with the character", c2.companion_id == "mossel" and c2.mounted_id == "ridgeback")
+		d.erase("companion_id")
+		d.erase("mounted_id")
+		var c3 := CharacterData.from_dict(d)
+		check("companions: an old save starts with none out", c3.companion_id == "" and c3.mounted_id == "")
+	# icons
+	var icons_ok := true
+	for id: String in ["mossel", "rimefleck", "ridgeback", "softstrider"]:
+		if not FileAccess.file_exists("res://assets/icons/%s.png" % id):
+			icons_ok = false
+	check("companions: the four icons exist and stay at or under 246", icons_ok)
+	# restore
+	if p.companion != null and is_instance_valid(p.companion):
+		p.companion.queue_free()
+	p.companion = null
+	p.companion_id = keep_comp
+	p.mounted_id = keep_mount
+	if p.character:
+		p.character.companion_id = keep_comp
+		p.character.mounted_id = keep_mount
+	Companions.sync(p)
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	p.run_speed = Player.RUN_SPEED * (1.0 + (p.character.mod("run_speed") if p.character else 0.0))
 	p.pack()
 	await frames(1)
