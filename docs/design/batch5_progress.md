@@ -83,3 +83,10 @@ Base building: existing wood/stone back walls, Spanboards (one-way platforms), R
 - Shots: docs/shots/render/batch5/base.png (139,328), chest.png (117,264)
 
 Committing and publishing next.
+
+## 3:17 PM CST — Feature 3 live
+
+LIVE OK `04d4782` at 3:17 PM CST. APK 74,146,075 bytes uploaded 3:17 PM CST to `v0.2.0-beta-android`.
+Site https://dustycharlss.github.io/riven-codex/index.html.
+
+Batch 5 is complete: furniture sets (`986d813`), wiring (`09fa6f6`), and base building (`04d4782`) are live.
