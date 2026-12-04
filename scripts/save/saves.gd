@@ -216,6 +216,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"chart_bits": Chart.bits_to_b64(w),
 		"waymarks": w.waymarks.map(func(c: Vector2i) -> Array: return [c.x, c.y]),
 		"slopes": w.slopes.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.slopes[c])]),
+		"strands": w.strands.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -332,6 +333,10 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	for sc: Array in d.get("slopes", []):
 		if sc.size() >= 3:
 			w.slopes[Vector2i(int(sc[0]), int(sc[1]))] = String(sc[2])
+	w.strands = {}
+	for wc: Array in d.get("strands", []):
+		if wc.size() >= 2:
+			w.strands[Vector2i(int(wc[0]), int(wc[1]))] = true
 	w.waymarks = []
 	for mc: Array in d.get("waymarks", []):
 		if mc.size() >= 2:

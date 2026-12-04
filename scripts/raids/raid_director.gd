@@ -317,6 +317,16 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 		if k == "chest":
 			pc.items = (pd.get("items", {}) as Dictionary).duplicate()
 			pc.chest_open = bool(pd.get("open", false))
+		if Wiring.is_hatch(k) or k == "latch":
+			pc.is_open = bool(pd.get("open", false))
+		if Wiring.is_light(k):
+			pc.lit = bool(pd.get("lit", true))
+			pc.light_blend = 1.0 if pc.lit else 0.0
+			Wiring.sync_light(pc)
+		if k == "tock_relay":
+			pc.timer_on = bool(pd.get("timer_on", false))
+		if k in ["quillport", "ember_vent"]:
+			pc.facing = int(pd.get("facing", 1))
 		pc._update_collision()
 		pc.queue_redraw()
 	_apply_stone_rules(door)
@@ -1061,6 +1071,41 @@ func can_place_set(kind: String, cell: Vector2i) -> String:
 					return "Occupied"
 	return ""
 
+func can_place_wire(kind: String, cell: Vector2i) -> String:
+	if state == "active":
+		return "Not during a raid"
+	var sz := RaidPiece.size_for(kind)
+	if kind != "plank_hatch":
+		if not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
+			return "Needs a floor"
+	for dx in sz.x:
+		for dy in sz.y:
+			var c := cell + Vector2i(dx, -dy)
+			if c.x < 0 or c.y < 0 or c.x >= world.gen.width or c.y >= world.gen.height:
+				return "Blocked"
+			if world.is_solid_at(World.cell_center(c)):
+				return "Blocked"
+			for pc: RaidPiece in all_pieces():
+				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
+					return "Occupied"
+	return ""
+
+func place_wire_device(kind: String, cell: Vector2i, inv: Dictionary) -> String:
+	var why := can_place_wire(kind, cell)
+	if why != "":
+		return why
+	var pc := _add_piece(kind, cell)
+	if main and main.player:
+		pc.facing = int(main.player.facing)
+	if not on_lot(cell):
+		pc.room = true
+		room_pieces.append(pc)
+	else:
+		furniture.append(pc)
+	_take(inv, kind, 1)
+	_play_place(kind)
+	return ""
+
 func place_set_piece(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	var why := can_place_set(kind, cell)
 	if why != "":
@@ -1080,6 +1125,8 @@ func place_set_piece(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if int(inv.get(kind, 0)) <= 0:
 		return "Craft it at the bench"
+	if Wiring.is_device(kind):
+		return place_wire_device(kind, cell, inv)
 	if FurnitureSets.is_piece(kind):
 		return place_set_piece(kind, cell, inv)
 	if kind in DEF_KINDS:
@@ -1228,6 +1275,9 @@ func kits_in_pack(inv: Dictionary) -> Array:
 	for k2: String in FurnitureSets.all_piece_ids():
 		if int(inv.get(k2, 0)) > 0 and k2 not in out:
 			out.append(k2)
+	for k3: String in Wiring.DEVICE_IDS:
+		if int(inv.get(k3, 0)) > 0 and k3 not in out:
+			out.append(k3)
 	return out
 
 ## Hold interact 0.8 s on a piece to pack it (SLICE_GAPS §2). A tap still does the live action.
@@ -1307,6 +1357,24 @@ func interact(p: Player) -> String:
 	if pc.is_door():
 		pc.toggle_door()
 		return "door"
+	if pc.kind == "latch":
+		pc.is_open = not pc.is_open
+		pc.queue_redraw()
+		Wiring.pulse(self, pc)
+		Sfx.play("ui_click")
+		return "latch"
+	if Wiring.is_hatch(pc.kind):
+		pc.is_open = not pc.is_open
+		pc._update_collision()
+		pc.queue_redraw()
+		Sfx.play("ui_click")
+		return "hatch"
+	if pc.kind == "tock_relay":
+		pc.timer_on = not pc.timer_on
+		pc.pulse_t = 0.0
+		pc.queue_redraw()
+		Sfx.play("ui_click")
+		return "timer"
 	if pc.kind == "crafting_bench":
 		if state == "active":
 			main.spawn_float("Not during a raid", Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))

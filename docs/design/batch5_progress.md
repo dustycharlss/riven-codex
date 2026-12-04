@@ -24,3 +24,20 @@ LIVE OK `986d813` at 2:17 PM CST. APK 74,093,520 bytes uploaded 2:18 PM CST to `
 Site https://dustycharlss.github.io/riven-codex/index.html.
 
 Starting Feature 2 (Wiring).
+
+## 2:22 PM CST — Feature 2 in progress (Wiring)
+
+Design: docs/design/WIRING.md. Filament Spool + Giltstrand, Latch, Tread Plate, Tock Relay, Plank Hatch, wired doors and lamps (250 ms fade), Quillport, Ember Vent, wired spike traps. Traps never hurt townsfolk. Next: Godot import, tests, official gates, ship.
+
+## 2:36 PM CST — Feature 2 official gates passed
+
+Wiring (Filament Spool, Giltstrand, Latch, Tread Plate, Tock Relay, Plank Hatch, wired doors and lamps with a 250 ms fade, Quillport, Ember Vent, wired spike traps). Traps never hurt townsfolk. Nothing flashes.
+
+- Tests 718/718 twice
+- HUD cover 21,884
+- Highlights OK
+- Official walk 22.6% (mobile 10.48 / low 8.55 ms)
+- Official stress 28.7% (mobile 13.64 / low 10.60; housed 5, blight 34, enemies 11, Wake + both buffs) — under the ~30% trim line
+- Shots: docs/shots/render/batch5/wiring.png (167,990), traps.png (164,903)
+
+Committing and publishing next.

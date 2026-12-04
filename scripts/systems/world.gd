@@ -64,6 +64,7 @@ func setup_with(st: WorldSettings) -> void:
 	lintels = {}
 	back_walls = {}
 	slopes = {}
+	strands = {}
 	for c in chunks.values():
 		_free_chunk(c)
 	chunks.clear()
@@ -256,6 +257,7 @@ var house_back: Dictionary = {}    # starter-house interior cell -> floor row (b
 ## Player-placed: cell -> "wood" | "stone". The starter-house interior (house_back) counts as back wall too.
 var back_walls: Dictionary = {}
 var slopes: Dictionary = {}   # cell -> shape name (Bevel Mallet; empty = full block)
+var strands: Dictionary = {}  # giltstrand cells (Wiring; empty on old saves)
 const BACK_WALL_ITEMS := {"backwall_wood": "wood", "backwall_stone": "stone"}
 const BACK_MODULATE := Color(1, 1, 1)   # Squid painted back walls darker + lower contrast already (lights need to read on them)
 var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)

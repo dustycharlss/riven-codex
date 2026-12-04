@@ -1080,6 +1080,12 @@ func try_place(c: Vector2i) -> bool:
 			return true
 		feedback.emit(why_f, Color("#aaaaaa"), global_position + Vector2(0, -26))
 		return true
+	if Wiring.is_item(selected_item):
+		var why_w := Wiring.try_use(self, c)
+		if why_w == "":
+			return true
+		feedback.emit(why_w, Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return true
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)
 	if BossSummons.is_chime(selected_item):

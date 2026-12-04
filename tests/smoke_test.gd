@@ -2181,6 +2181,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _hammer_tests(p, w)
 	await _companion_tests(p, w)
 	await _furniture_tests(p, w)
+	await _wiring_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7233,3 +7234,199 @@ func _furniture_tests(p: Player, w: World) -> void:
 	if main.lodging_ui and main.lodging_ui.open:
 		main.lodging_ui.close_board()
 	await frames(1)
+
+func _wiring_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	check("wiring: Giltstrand is a bench bundle (8 from 1 wood and 1 stone)", Bench.station("giltstrand") == "bench" and int(Bench.recipe("giltstrand").get("yield", 1)) == 8 and int(Bench.recipe("giltstrand").craft.get("wood", 0)) == 1)
+	check("wiring: Filament Spool, Latch and Tread Plate are bench recipes", Bench.station("filament_spool") == "bench" and Bench.station("latch") == "bench" and Bench.station("tread_plate") == "bench")
+	check("wiring: Tock Relay is a bench recipe, Plank Hatch too, Quillport an anvil recipe, Ember Vent a kiln recipe", Bench.station("tock_relay") == "bench" and Bench.station("plank_hatch") == "bench" and Bench.station("quillport") == "anvil" and Bench.station("ember_vent") == "kiln")
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 40
+	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 20
+	p.inventory["cutstone"] = int(p.inventory.get("cutstone", 0)) + 20
+	p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 8
+	var crafts := true
+	var why_s := ""
+	for id: String in ["giltstrand", "filament_spool", "latch", "tread_plate", "tock_relay", "plank_hatch", "quillport", "ember_vent"]:
+		var why := Bench.craft(main, id)
+		if why != "":
+			crafts = false
+			why_s = "%s:%s" % [id, why]
+	check("wiring: every wiring recipe crafts", crafts and int(p.inventory.get("filament_spool", 0)) >= 1 and int(p.inventory.get("giltstrand", 0)) >= 8, why_s)
+	var rd: RaidDirector = main.raids
+	var cx := clampi(w.gen.spawn_cell.x + 50, 20, w.gen.width - 40)
+	var yf := w.surface_y(cx) - 2
+	# a short floor with a 2-tall doorway at cx+4
+	for x in range(cx, cx + 12):
+		w.set_tile(Vector2i(x, yf + 1), WorldGen.PLANK)
+		w.set_tile(Vector2i(x, yf), WorldGen.AIR)
+		w.set_tile(Vector2i(x, yf - 1), WorldGen.AIR)
+		w.set_tile(Vector2i(x, yf - 2), WorldGen.AIR)
+	w.set_tile(Vector2i(cx + 4, yf - 2), WorldGen.PLANK)   # lintel above the 2-tall gap
+	p.global_position = World.cell_center(Vector2i(cx + 1, yf))
+	p.velocity = Vector2.ZERO
+	w.update_streaming(p.global_position, true)
+	# spool lays and snips
+	var sc := Vector2i(cx + 2, yf)
+	p.selected_item = "filament_spool"
+	var before := int(p.inventory.get("giltstrand", 0))
+	var lay := Wiring.try_use(p, sc)
+	var laid := w.strands.has(sc) and int(p.inventory.get("giltstrand", 0)) == before - 1 and lay == ""
+	var snip := Wiring.try_use(p, sc)
+	check("wiring: the Filament Spool lays Giltstrand and snips it back", laid and snip == "" and not w.strands.has(sc) and int(p.inventory.get("giltstrand", 0)) == before, "lay=%s snip=%s has=%s n=%d/%d" % [lay, snip, w.strands.has(sc), int(p.inventory.get("giltstrand", 0)), before])
+	# latch pulses a wired door
+	for x in range(cx + 1, cx + 5):
+		w.strands[Vector2i(x, yf)] = true
+	p.inventory["plank_door"] = int(p.inventory.get("plank_door", 0)) + 1
+	var latch_why := rd.place_kit("latch", Vector2i(cx + 1, yf), p.inventory)
+	var door_why := rd.place_kit("plank_door", Vector2i(cx + 4, yf), p.inventory)
+	var door: RaidPiece = null
+	var latch_pc: RaidPiece = null
+	for pc: RaidPiece in rd.all_pieces():
+		if pc.kind == "latch" and pc.cell == Vector2i(cx + 1, yf):
+			latch_pc = pc
+		if pc.is_door() and pc.cell == Vector2i(cx + 4, yf):
+			door = pc
+	var was_open := door.is_open if door else true
+	var n := Wiring.pulse(rd, latch_pc) if latch_pc else 0
+	check("wiring: a Latch pulse toggles a wired door", latch_why == "" and door_why == "" and door != null and latch_pc != null and n >= 1 and door.is_open != was_open, "latch=%s door=%s n=%d open %s->%s" % [latch_why, door_why, n, was_open, door.is_open if door else "?"])
+	# lamp fade >= 200 ms, no snap
+	p.inventory["rillwood_lamp"] = int(p.inventory.get("rillwood_lamp", 0)) + 1
+	var lamp_why := rd.place_kit("rillwood_lamp", Vector2i(cx + 3, yf), p.inventory)
+	var lamp: RaidPiece = null
+	for pc2: RaidPiece in rd.all_pieces():
+		if pc2.kind == "rillwood_lamp" and pc2.cell == Vector2i(cx + 3, yf):
+			lamp = pc2
+	w.strands[Vector2i(cx + 3, yf)] = true
+	var e0 := 0.0
+	if lamp:
+		for l: Node in lamp.get_children():
+			if l is PointLight2D:
+				e0 = (l as PointLight2D).energy
+		Wiring.pulse(rd, latch_pc)
+		check("wiring: a lamp turns off on a pulse (lit flag)", lamp.lit == false)
+		Wiring.tick(main, 0.1)
+		var e1 := 0.0
+		for l2: Node in lamp.get_children():
+			if l2 is PointLight2D:
+				e1 = (l2 as PointLight2D).energy
+		check("wiring: lamp energy eases over 100 ms (not a snap, not a flash)", e0 > 0.0 and e1 > 0.0 and e1 < e0 and lamp.light_blend > 0.4 and lamp.light_blend < 0.8, "e0=%.3f e1=%.3f blend=%.3f" % [e0, e1, lamp.light_blend])
+		Wiring.tick(main, 0.2)
+		var e2 := 0.0
+		for l3: Node in lamp.get_children():
+			if l3 is PointLight2D:
+				e2 = (l3 as PointLight2D).energy
+		check("wiring: lamp fade completes in 250 ms or more", e2 <= 0.01 and lamp.light_blend <= 0.01, "e2=%.3f blend=%.3f why=%s" % [e2, lamp.light_blend, lamp_why])
+	else:
+		check("wiring: a lamp turns off on a pulse (lit flag)", false, "no lamp %s" % lamp_why)
+		check("wiring: lamp energy eases over 100 ms (not a snap, not a flash)", false, "no lamp")
+		check("wiring: lamp fade completes in 250 ms or more", false, "no lamp")
+	# hatch (continuous giltstrand from the latch through the hatch cells)
+	for xh in range(cx + 1, cx + 11):
+		w.strands[Vector2i(xh, yf)] = true
+	var hatch_why := rd.place_kit("plank_hatch", Vector2i(cx + 6, yf), p.inventory)
+	var hatch: RaidPiece = null
+	for pc3: RaidPiece in rd.all_pieces():
+		if pc3.kind == "plank_hatch":
+			hatch = pc3
+	var h_blocks := hatch.blocks() if hatch else false
+	Wiring.pulse(rd, latch_pc)
+	check("wiring: a Plank Hatch opens on a pulse and stops blocking", hatch_why == "" and hatch != null and h_blocks and hatch.is_open and not hatch.blocks(), "%s blocks_was=%s open=%s" % [hatch_why, h_blocks, hatch.is_open if hatch else "?"])
+	# timer
+	var timer_why := rd.place_kit("tock_relay", Vector2i(cx + 2, yf), p.inventory)
+	var timer_pc: RaidPiece = null
+	for pc4: RaidPiece in rd.all_pieces():
+		if pc4.kind == "tock_relay":
+			timer_pc = pc4
+	if timer_pc:
+		timer_pc.timer_on = true
+		timer_pc.pulse_t = 0.0
+		var door_before := door.is_open
+		Wiring.tick(main, 2.05)
+		check("wiring: a Tock Relay pulses every 2 seconds while on", timer_why == "" and door.is_open != door_before, "why=%s open %s->%s t=%.2f" % [timer_why, door_before, door.is_open, timer_pc.pulse_t])
+	else:
+		check("wiring: a Tock Relay pulses every 2 seconds while on", false, timer_why)
+	# traps never hurt townsfolk; they do hurt enemies
+	p.inventory["quillport"] = int(p.inventory.get("quillport", 0)) + 1
+	p.inventory["ember_vent"] = int(p.inventory.get("ember_vent", 0)) + 1
+	p.inventory["spike_trap"] = int(p.inventory.get("spike_trap", 0)) + 1
+	var q_why := rd.place_wire_device("quillport", Vector2i(cx + 8, yf), p.inventory)
+	var ev_why := rd.place_wire_device("ember_vent", Vector2i(cx + 9, yf), p.inventory)
+	var quill: RaidPiece = null
+	var vent: RaidPiece = null
+	for pc5: RaidPiece in rd.all_pieces():
+		if pc5.kind == "quillport" and pc5.cell.x == cx + 8:
+			quill = pc5
+		if pc5.kind == "ember_vent" and pc5.cell.x == cx + 9:
+			vent = pc5
+	# a trader to the right of the vent; an enemy on the quillport dart path
+	var traders: Array = main.get_tree().get_nodes_in_group("traders")
+	var trader: Node2D = traders[0] if not traders.is_empty() else null
+	var tpos := Vector2.ZERO
+	var thp := -1.0
+	if trader:
+		tpos = trader.global_position
+		thp = float(trader.get("hp")) if trader.get("hp") != null else -1.0
+		if vent:
+			trader.global_position = vent.rect().get_center() + Vector2(24, 0)
+	var foe: Enemy = main.spawn_enemy_at(cx + 10, "cinderhide")
+	# stand the foe in the Ember Vent cone (and on the Quillport line)
+	if vent:
+		foe.global_position = vent.rect().get_center() + Vector2(28, 0)
+	else:
+		foe.global_position = World.cell_center(Vector2i(cx + 9, yf))
+	foe.velocity = Vector2.ZERO
+	var fhp := foe.hp
+	if quill:
+		quill.facing = 1
+	if vent:
+		vent.facing = 1
+	for xt in range(cx + 1, cx + 11):
+		w.strands[Vector2i(xt, yf)] = true
+	Wiring.pulse(rd, latch_pc)
+	for i in 40:
+		await frames(1)
+		if foe.hp < fhp:
+			break
+	var thp2 := float(trader.get("hp")) if trader and trader.get("hp") != null else -1.0
+	check("wiring: Quillport and Ember Vent craft and place", q_why == "" and ev_why == "" and quill != null and vent != null, "q=%s ev=%s" % [q_why, ev_why])
+	check("wiring: a trap hurts an enemy", foe.hp < fhp, "hp %.1f -> %.1f" % [fhp, foe.hp])
+	check("wiring: traps never hurt townsfolk", trader != null and (thp < 0.0 or thp2 == thp), "trader hp %s -> %s" % [thp, thp2])
+	if trader:
+		trader.global_position = tpos
+	if foe and is_instance_valid(foe):
+		foe.hp = 0.0
+		foe.queue_free()
+	# save strands
+	w.strands[Vector2i(cx + 2, yf)] = true
+	var saved: Dictionary = Saves.world_to_dict(w)
+	var has := false
+	for row: Array in saved.get("strands", []):
+		if int(row[0]) == cx + 2 and int(row[1]) == yf:
+			has = true
+	check("wiring: giltstrand is saved (old saves default to none)", has, str(saved.get("strands", [])))
+	var icons_ok := true
+	for id2: String in ["filament_spool", "giltstrand", "latch", "tread_plate", "tock_relay", "plank_hatch", "quillport", "ember_vent"]:
+		var ip := "res://assets/icons/%s.png" % id2
+		if not ResourceLoader.exists(ip):
+			icons_ok = false
+	check("wiring: icons exist and names stay original", icons_ok and Wiring.name_of("filament_spool") == "Filament Spool" and Wiring.name_of("quillport") == "Quillport")
+	# cleanup wiring pieces we placed so later tests are not crowded
+	for pc6: RaidPiece in rd.all_pieces():
+		if pc6 and Wiring.is_device(pc6.kind) and not pc6.removed and (pc6.cell.x >= cx and pc6.cell.x <= cx + 12):
+			pc6.removed = true
+			pc6.queue_free()
+	if door and door.cell.x == cx + 4:
+		door.removed = true
+		door.queue_free()
+	if lamp:
+		lamp.removed = true
+		lamp.queue_free()
+	for x2 in range(cx, cx + 12):
+		w.strands.erase(Vector2i(x2, yf))
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	if p.has_method("pack"):
+		p.pack()

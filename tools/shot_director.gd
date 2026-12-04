@@ -511,6 +511,79 @@ func _physics_process(_d: float) -> void:
 					main.lodging_ui.open_board()
 			if frame == 40:
 				_save()
+		"wiring":   # batch 5: Filament Spool, giltstrand, Latch, wired door, lamp and hatch
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var wh: World = main.world
+				var rd2: RaidDirector = main.raids
+				var foot := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				var x0 := foot.x + 2
+				var yf := foot.y
+				for x in range(x0, x0 + 11):
+					wh.set_tile(Vector2i(x, yf + 1), WorldGen.PLANK)
+					wh.set_tile(Vector2i(x, yf), WorldGen.AIR)
+					wh.set_tile(Vector2i(x, yf - 1), WorldGen.AIR)
+					wh.set_tile(Vector2i(x, yf - 2), WorldGen.AIR)
+				wh.set_tile(Vector2i(x0 + 4, yf - 2), WorldGen.PLANK)
+				for x in range(x0, x0 + 8):
+					wh.strands[Vector2i(x, yf)] = true
+				for id: String in ["latch", "plank_door", "rillwood_lamp", "plank_hatch", "filament_spool", "giltstrand"]:
+					p.inventory[id] = int(p.inventory.get(id, 0)) + 1
+				rd2.place_kit("latch", Vector2i(x0 + 1, yf), p.inventory)
+				rd2.place_kit("plank_door", Vector2i(x0 + 4, yf), p.inventory)
+				rd2.place_kit("rillwood_lamp", Vector2i(x0 + 3, yf), p.inventory)
+				rd2.place_kit("plank_hatch", Vector2i(x0 + 6, yf), p.inventory)
+				p.inventory["filament_spool"] = 1
+				p.selected_item = "filament_spool"
+				if p.has_method("pack"):
+					p.pack()
+				p.global_position = World.cell_center(Vector2i(x0 + 2, yf))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				wh.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
+		"traps":   # batch 5: Quillport, Ember Vent and spike trap on giltstrand (no flash)
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var wh2: World = main.world
+				var rd3: RaidDirector = main.raids
+				var foot2 := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				var x1 := foot2.x + 2
+				var y2 := foot2.y
+				for x in range(x1, x1 + 10):
+					wh2.set_tile(Vector2i(x, y2 + 1), WorldGen.PLANK)
+					wh2.set_tile(Vector2i(x, y2), WorldGen.AIR)
+					wh2.set_tile(Vector2i(x, y2 - 1), WorldGen.AIR)
+					wh2.strands[Vector2i(x, y2)] = true
+				for id2: String in ["latch", "quillport", "ember_vent", "filament_spool"]:
+					p.inventory[id2] = int(p.inventory.get(id2, 0)) + 1
+				rd3.place_kit("latch", Vector2i(x1 + 1, y2), p.inventory)
+				rd3.place_kit("quillport", Vector2i(x1 + 3, y2), p.inventory)
+				rd3.place_kit("ember_vent", Vector2i(x1 + 5, y2), p.inventory)
+				var sp := rd3._add_piece("spike_trap", Vector2i(x1 + 7, y2))
+				sp.room = true
+				rd3.room_pieces.append(sp)
+				p.inventory["filament_spool"] = 1
+				p.selected_item = "filament_spool"
+				if p.has_method("pack"):
+					p.pack()
+				p.global_position = World.cell_center(Vector2i(x1 + 2, y2))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				wh2.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
 		"chart":   # batch 4: Waychart minimap on the HUD, discovered neighbourhood, one waymark
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

@@ -766,6 +766,86 @@
     "rime_shard": 2,
     "ash_coin": 4
    }
+  },
+  {
+   "id": "giltstrand",
+   "name": "Giltstrand",
+   "tab": "house",
+   "station": "bench",
+   "yield": 8,
+   "craft": {
+    "wood": 1,
+    "stone": 1
+   }
+  },
+  {
+   "id": "filament_spool",
+   "name": "Filament Spool",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 4,
+    "stone": 2
+   }
+  },
+  {
+   "id": "latch",
+   "name": "Latch",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 4,
+    "stone": 1
+   }
+  },
+  {
+   "id": "tread_plate",
+   "name": "Tread Plate",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "stone": 4
+   }
+  },
+  {
+   "id": "tock_relay",
+   "name": "Tock Relay",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 6,
+    "stone": 2,
+    "ember_ore": 1
+   }
+  },
+  {
+   "id": "plank_hatch",
+   "name": "Plank Hatch",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 6
+   }
+  },
+  {
+   "id": "quillport",
+   "name": "Quillport",
+   "tab": "defence",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 6,
+    "wood": 4
+   }
+  },
+  {
+   "id": "ember_vent",
+   "name": "Ember Vent",
+   "tab": "defence",
+   "station": "kiln",
+   "craft": {
+    "cutstone": 6,
+    "ember_ore": 2
+   }
   }
  ],
  "shop": {

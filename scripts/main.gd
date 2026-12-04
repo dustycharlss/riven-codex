@@ -542,6 +542,7 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
+	Wiring.tick(self, delta)
 	Chart.reveal_at(world, player.global_position)
 	_cull_lights()
 	var vl := player.status.has("veinlight")

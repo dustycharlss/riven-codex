@@ -44,6 +44,8 @@ static func check(w: World, start: Vector2i) -> Dictionary:
 		for c: Vector2i in _piece_cells(pc):
 			if pc.is_door():
 				door_cells[c] = true
+			elif Wiring.is_light(pc.kind) and not pc.lit:
+				pass
 			else:
 				lights[c] = true
 	if GameData.is_solid(w.gen.get_t(start.x, start.y)) or door_cells.has(start):

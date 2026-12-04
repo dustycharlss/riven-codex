@@ -11,7 +11,7 @@ var kind := "plank_door"            # plank_door | stone_door | barricade | ward
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
 const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
 static func is_furniture(k: String) -> bool:
-	return k in FURNITURE or FurnitureSets.is_piece(k)
+	return k in FURNITURE or FurnitureSets.is_piece(k) or Wiring.is_device(k)
 ## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
 ## only runs behind Settings.light_flicker (comfort, default off). The light itself never changes.
 const FLAME_KINDS := ["torch_wall", "torch_ground", "candle"]
@@ -34,6 +34,11 @@ var pulse_t := 0.0
 var raid_active := false
 var items: Dictionary = {}           # chest contents
 var chest_open := false
+var lit := true                      # lamps: intended on/off (blend fades over Wiring.FADE_S)
+var light_blend := 1.0
+var timer_on := false                # Tock Relay
+var facing := 1                      # Quillport / Ember Vent
+var pressed := false                 # Tread Plate
 var _shape: CollisionShape2D
 
 static func def_for(k: String) -> Dictionary:
@@ -46,6 +51,8 @@ static func def_for(k: String) -> Dictionary:
 static func size_for(k: String) -> Vector2i:
 	if FurnitureSets.is_piece(k):
 		return FurnitureSets.size_for(k)
+	if Wiring.is_device(k):
+		return Wiring.size_for(k)
 	var st: Array = def_for("chest_core" if k == "chest" else k).get("size_tiles", [1, 1 if k == "spike_trap" else 2])
 	var sz := Vector2i(int(st[0]), int(st[1]))
 	if k.ends_with("_door"):
@@ -131,7 +138,7 @@ func flammable() -> bool:
 func blocks() -> bool:
 	if removed:
 		return false
-	if is_door():
+	if is_door() or Wiring.is_hatch(kind):
 		return hp > 0.0 and not is_open
 	match kind:
 		"barricade", "ward_totem":
@@ -204,23 +211,13 @@ func tick_defence(delta: float, raiders: Array) -> void:
 	var eff: Dictionary = def.get("effect", {}) if def.get("effect") is Dictionary else {}
 	match kind:
 		"spike_trap":
-			rearm_t = maxf(rearm_t - delta, 0.0)
-			if spike_t >= 0.0:
-				spike_t += delta
-				var fr := spike_frame()
-				if fr >= 2 and fr <= 3 and not has_meta("hit_done"):
-					set_meta("hit_done", true)
-					for r: Enemy in raiders:
-						if r.hurtbox().intersects(rect()):
-							r.take_hit(float(eff.get("damage", 24)), Vector2.ZERO, {"stagger": float(eff.get("stagger_s", 0.35))})
-				if spike_t >= _spike_len():
-					spike_t = -1.0
-					remove_meta("hit_done")
-					rearm_t = float(eff.get("rearm_s", 2.0))
-			elif rearm_t <= 0.0 and raid_active:
+			# animation and hits run in Wiring.tick (also hits the player; never townsfolk)
+			if spike_t < 0.0 and rearm_t <= 0.0 and raid_active:
 				for r: Enemy in raiders:
 					if r.hurtbox().intersects(rect()):
 						spike_t = 0.0
+						if has_meta("hit_done"):
+							remove_meta("hit_done")
 						_sfx("trigger")
 						break
 		"ward_totem":
@@ -287,11 +284,17 @@ func to_dict() -> Dictionary:
 		d["core"] = true
 	if room:
 		d["room"] = true
-	if is_door():
+	if is_door() or Wiring.is_hatch(kind) or kind == "latch":
 		d["open"] = is_open
 	if kind == "chest":
 		d["items"] = items.duplicate()
 		d["open"] = chest_open
+	if Wiring.is_light(kind):
+		d["lit"] = lit
+	if kind == "tock_relay":
+		d["timer_on"] = timer_on
+	if kind in ["quillport", "ember_vent"]:
+		d["facing"] = facing
 	return d
 
 # --- 32 px atlas art -----------------------------------------------------------------------------------------
@@ -354,6 +357,9 @@ static func sheet(name: String) -> Texture2D:
 func art_region() -> Array:
 	if FurnitureSets.is_piece(kind):
 		return FurnitureSets.art_region(kind, "open" if is_door() and is_open else "intact")
+	if Wiring.is_device(kind):
+		var st := "open" if (is_open or (kind == "tock_relay" and timer_on) or (kind == "ember_vent" and pulse_t > 0.0)) else "intact"
+		return Wiring.art_region(kind, st)
 	var tbl: Dictionary = ART.get(kind, {})
 	if tbl.is_empty():
 		return []
