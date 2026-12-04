@@ -846,6 +846,47 @@
     "cutstone": 6,
     "ember_ore": 2
    }
+  },
+  {
+   "id": "spanboard",
+   "name": "Spanboard",
+   "tab": "house",
+   "station": "bench",
+   "yield": 4,
+   "craft": {
+    "wood": 1
+   }
+  },
+  {
+   "id": "rise_step",
+   "name": "Rise Step",
+   "tab": "house",
+   "station": "bench",
+   "yield": 2,
+   "craft": {
+    "wood": 1
+   }
+  },
+  {
+   "id": "trace_frame",
+   "name": "Trace Frame",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 6,
+    "cutstone": 2
+   }
+  },
+  {
+   "id": "haven_beacon",
+   "name": "Haven Beacon",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 8,
+    "wood": 4,
+    "ember_ore": 2
+   }
   }
  ],
  "shop": {

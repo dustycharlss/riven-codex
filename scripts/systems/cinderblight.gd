@@ -20,6 +20,8 @@ static func can_blight(w: World, c: Vector2i) -> bool:
 		return false
 	if _buffered(w, c.x):
 		return false
+	if BaseBuild.protected(w, c):
+		return false
 	var t := w.get_tile(c)
 	return t in [WorldGen.ASH_GRASS, WorldGen.ASH_SOIL, WorldGen.DIRT, WorldGen.LEAVES, WorldGen.TRUNK]
 

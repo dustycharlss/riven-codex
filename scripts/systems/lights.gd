@@ -11,7 +11,7 @@ const SCALE := 0.9            # Squid tuned for CanvasModulate ~(0.45, 0.45, 0.5
 const BLOOM_TRIM := 0.2       # energy x (1 - 0.2 x bloom)
 const GROUP := "steady_lights"
 ## kind -> halo scale (the 32 px soft disc, or the _e mask at 1:1 when Squid ships one)
-const HALO := {"torch_wall": 0.75, "torch_ground": 0.85, "candle": 0.4, "wall_lantern": 0.6, "rillwood_lamp": 0.55, "emberhearth_lamp": 0.6, "rimecrest_lamp": 0.5, "cutarch_lamp": 0.55}
+const HALO := {"torch_wall": 0.75, "torch_ground": 0.85, "candle": 0.4, "wall_lantern": 0.6, "rillwood_lamp": 0.55, "emberhearth_lamp": 0.6, "rimecrest_lamp": 0.5, "cutarch_lamp": 0.55, "haven_beacon": 0.45}
 ## kind -> [texture, energy, texture_scale, offset from the painted cell centre]
 const DEFS := {
 	"torch_wall": ["res://assets/house/lights/light_torch_wall_256.png", 2.0, 1.0, Vector2(0, -8)],
@@ -22,6 +22,7 @@ const DEFS := {
 	"emberhearth_lamp": ["res://assets/house/lights/light_torch_wall_256.png", 1.5, 0.9, Vector2(0, -8)],
 	"rimecrest_lamp": ["res://assets/house/lights/light_candle_128.png", 1.3, 1.0, Vector2(0, -8)],
 	"cutarch_lamp": ["res://assets/house/lights/light_torch_wall_256.png", 1.4, 0.85, Vector2(0, -8)],
+	"haven_beacon": ["res://assets/house/lights/light_candle_128.png", 1.1, 0.9, Vector2(0, -40)],
 }
 
 static func energy_for(kind: String) -> float:

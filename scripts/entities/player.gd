@@ -57,6 +57,7 @@ var hot_sel := 0
 var cursor := {}
 var trash := {}
 var spawn_point := Vector2.ZERO
+var line_anchor := Vector2i(-1, -1)   # multi-place first cell (BaseBuild)
 var parry_mult := 1.0   # from character difficulty only (never world tier)
 var run_speed := RUN_SPEED
 var dodge_dead_time := DODGE_DEAD_TIME
@@ -519,6 +520,8 @@ func on_leaf_top() -> bool:
 	if world == null:
 		return false
 	var c := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 + 2.0))
+	if BaseBuild.has_fixture(world, c) or BaseBuild.has_fixture(world, c + Vector2i(0, 1)):
+		return true
 	return world.get_tile(c) == WorldGen.LEAVES and world.get_tile(c + Vector2i(0, -1)) != WorldGen.LEAVES
 
 ## Friction of the tile under the feet (blocks.json "friction", default 1).
@@ -860,6 +863,21 @@ func _handle_building(delta: float) -> void:
 		mine_t = 0.0
 	var ok := target.x >= 0 and world.get_tile(target) != WorldGen.AIR
 	if not ok:
+		var fxt := fixture_target()
+		if fxt.x >= 0:
+			if fxt != back_cell:
+				back_cell = fxt
+				back_t = 0.0
+			world.set_highlight(fxt, true, back_t)
+			if mining:
+				back_t += delta / 0.2 * (1.0 + g("mine_speed"))
+				if back_t >= 1.0:
+					mine_fixture(fxt)
+					back_t = 0.0
+			else:
+				back_t = 0.0
+			_place_input()
+			return
 		var bwt := back_wall_target()   # nothing solid to dig: the pick takes down a back wall (touch DIG too)
 		if bwt.x >= 0:
 			if bwt != back_cell:
@@ -873,8 +891,7 @@ func _handle_building(delta: float) -> void:
 					back_t = 0.0
 			else:
 				back_t = 0.0
-			if _pressed("place"):
-				try_place(place_target())
+			_place_input()
 			return
 	back_t = 0.0
 	if mining and ok:
@@ -899,8 +916,7 @@ func _handle_building(delta: float) -> void:
 		mine_t = 0.0
 		if not mining:
 			_pick_note_cell = Vector2i(-999, -999)
-	if _pressed("place"):
-		try_place(place_target())
+	_place_input()
 	world.set_highlight(target if target.x >= 0 else place_target(), ok, mine_t)
 
 func _aim_dir() -> Vector2i:
@@ -994,7 +1010,7 @@ func mine_target() -> Vector2i:
 	if d.y < 0:
 		return chest + Vector2i(0, -1)
 	for c in [chest + d, feet + d]:
-		if world.get_tile(c) != WorldGen.AIR:
+		if world.get_tile(c) != WorldGen.AIR or BaseBuild.has_fixture(world, c):
 			return c
 	return Vector2i(-1, -1)
 
@@ -1035,6 +1051,28 @@ func mine_back_wall(c: Vector2i) -> bool:
 	Sfx.cue("backwall_remove_" + mat, "pickaxe_stone" if mat == "stone" else "pickaxe_dirt")
 	return true
 
+func fixture_target() -> Vector2i:
+	if world == null:
+		return Vector2i(-1, -1)
+	if use_mouse_aim:
+		var mc := _mouse_cell()
+		return mc if mc.x >= 0 and BaseBuild.has_fixture(world, mc) else Vector2i(-1, -1)
+	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
+	var chest := World.to_cell(global_position + Vector2(0, -SIZE.y * 0.25))
+	var d := _aim_dir()
+	for c: Vector2i in [chest + d, feet + d, chest, feet]:
+		if BaseBuild.has_fixture(world, c):
+			return c
+	return Vector2i(-1, -1)
+
+func mine_fixture(c: Vector2i) -> bool:
+	var id := BaseBuild.remove_fixture(world, c)
+	if id == "":
+		return false
+	add_item(id, 1)
+	Sfx.play("pack_up")
+	return true
+
 ## Place the selected back wall: the aimed cell, else the cells the player stands in (walls go behind you).
 func place_back_wall(c: Vector2i) -> bool:
 	var mat := String(World.BACK_WALL_ITEMS.get(selected_item, ""))
@@ -1069,6 +1107,16 @@ func _try_gather_herb() -> bool:
 		Sfx.play("ui_click")
 	return true
 
+func _place_input() -> void:
+	var c := place_target()
+	if _pressed("place"):
+		line_anchor = c
+		try_place(c)
+	elif _held("place") and line_anchor.x >= 0 and BaseBuild.is_build_item(selected_item):
+		BaseBuild.place_line(self, line_anchor, c)
+	if not _held("place"):
+		line_anchor = Vector2i(-1, -1)
+
 func try_place(c: Vector2i) -> bool:
 	if Hammer.is_mallet(selected_item):
 		return Hammer.try_shape(self, c)
@@ -1085,6 +1133,12 @@ func try_place(c: Vector2i) -> bool:
 		if why_w == "":
 			return true
 		feedback.emit(why_w, Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return true
+	if BaseBuild.is_item(selected_item):
+		var why_b := BaseBuild.try_use(self, c)
+		if why_b == "":
+			return true
+		feedback.emit(why_b, Color("#aaaaaa"), global_position + Vector2(0, -26))
 		return true
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)

@@ -217,6 +217,8 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"waymarks": w.waymarks.map(func(c: Vector2i) -> Array: return [c.x, c.y]),
 		"slopes": w.slopes.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.slopes[c])]),
 		"strands": w.strands.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),
+		"spans": w.spans.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.spans[c])]),
+		"stairs": w.stairs.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, int(w.stairs[c])]),
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -337,6 +339,14 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	for wc: Array in d.get("strands", []):
 		if wc.size() >= 2:
 			w.strands[Vector2i(int(wc[0]), int(wc[1]))] = true
+	w.spans = {}
+	for sp: Array in d.get("spans", []):
+		if sp.size() >= 2:
+			w.spans[Vector2i(int(sp[0]), int(sp[1]))] = String(sp[2]) if sp.size() >= 3 else "wood"
+	w.stairs = {}
+	for sr: Array in d.get("stairs", []):
+		if sr.size() >= 2:
+			w.stairs[Vector2i(int(sr[0]), int(sr[1]))] = int(sr[2]) if sr.size() >= 3 else 1
 	w.waymarks = []
 	for mc: Array in d.get("waymarks", []):
 		if mc.size() >= 2:

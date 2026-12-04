@@ -267,8 +267,8 @@ static func tick(main: Node, delta: float) -> void:
 	var rd: RaidDirector = main.raids
 	ensure_view(main.world)
 	_redraw(main.world)
-	for pc: RaidPiece in rd.all_pieces():
-		if pc == null or pc.removed:
+	for pc in rd.all_pieces():
+		if pc == null or not is_instance_valid(pc) or pc.removed:
 			continue
 		if is_light(pc.kind):
 			_tick_light(pc, delta)

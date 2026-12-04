@@ -48,3 +48,38 @@ LIVE OK `09fa6f6` at 2:38 PM CST. APK 74,120,129 bytes uploaded 2:38 PM CST to `
 Site https://dustycharlss.github.io/riven-codex/index.html.
 
 Features 1 and 2 are live. Feature 3 (base building) is next.
+
+## 2:40 PM CST — Feature 3 in progress (base building)
+
+Background walls already exist (wood, stone). Adding Spanboards (one-way platforms), Rise Steps (stairs), the Trace Frame (copy/stamp), chest Quick-stack, and the Haven Beacon (respawn + Cinderblight ward). Stress starts at 28.7%; trim if it crosses ~30%.
+
+## 2:57 PM CST — Feature 3 official tests and shots passed; perf running
+
+Spanboard, Rise Step, Trace Frame, chest Quick-stack, Haven Beacon (respawn + 16-tile Cinderblight ward). Existing wood/stone back walls count as background walls. Multi-place (hold to lay a line) plus the Trace Frame. GEN_VERSION stays 10.
+
+- Tests 729/729 twice
+- HUD cover 21,884
+- Highlights OK
+- Shots: docs/shots/render/batch5/base.png (139,328), chest.png (117,264); max channel 246
+- Official walk + stress running now; trim if stress crosses ~30%
+
+## 3:06 PM CST — Feature 3 stress first pass was over the gate; trimmed and re-running
+
+First official stress after Feature 3: 48.4% (mobile 17.57 / low 11.84; housed 5, blight 34, enemies 11, Wake + both buffs) — over both the official 35% cap and the ~30% trim line. Walk had passed at 30.6% (mobile 13.36 / low 10.23).
+
+Trim: no per-frame BuildMap create (only when a Spanboard or Rise Step is placed, or a save with fixtures is loaded); all_pieces stays a cheap concat (skip freed pieces at the tick / interact call sites); enemies collide with the leaf-top layer only when fixtures exist; Haven ward is a no-op when no beacon is placed.
+
+Tests still 729/729 twice after the trim. Official walk + stress re-running.
+
+## 3:14 PM CST — Feature 3 official gates passed
+
+Base building: existing wood/stone back walls, Spanboards (one-way platforms), Rise Steps, hold-to-place lines, the Trace Frame (copy/stamp up to 8×8), chest board with Quick-stack / Take all / Deposit all, and the Haven Beacon (respawn + 16-tile Cinderblight ward). GEN_VERSION stays 10. First official stress was 48.4%; trimmed (no empty BuildMap on the hot path, leaf collision only when fixtures exist, cheap all_pieces) and re-gated.
+
+- Tests 729/729 twice
+- HUD cover 21,884
+- Highlights OK
+- Official walk 18.3% (mobile 11.66 / low 9.86 ms)
+- Official stress 25.7% (mobile 15.12 / low 12.03; housed 5, blight 34, enemies 11, Wake + both buffs) — under the ~30% trim line
+- Shots: docs/shots/render/batch5/base.png (139,328), chest.png (117,264)
+
+Committing and publishing next.

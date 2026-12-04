@@ -18,7 +18,7 @@ const HELP_LINES := [
 	"1-5 spells (press again on the cue) · LMB / F mine · RMB / R place · Q block · E use · C craft · I room · B book · Esc menu",
 	"Touch: left thumb = stick (down = crouch, Down + Jump drops through leaves) · right thumb = JUMP, ATK, CAST, USE, HVY, DODGE, PARRY",
 	"Tap a card to pick it, CAST plays it · tap a tile in reach to mine or place · top right: LOOK, CRAFT, PACK, MENU",
-	"Gear: V / PACK opens the Inventory (Worn, Gear, Pack) · X grapples with the Grapple Vine (touch: tap a far tile) · 6 plays the sixth card · N Waychart (or tap the minimap) · R / USE with the Bevel Mallet shapes a slope · R / USE calls a Mossel or Rimefleck, or mounts a Ridgeback or Softstrider · pause opens the Lodging Board · R / USE with the Filament Spool lays or snips Giltstrand",
+	"Gear: V / PACK opens the Inventory (Worn, Gear, Pack) · X grapples with the Grapple Vine (touch: tap a far tile) · 6 plays the sixth card · N Waychart (or tap the minimap) · R / USE with the Bevel Mallet shapes a slope · R / USE calls a Mossel or Rimefleck, or mounts a Ridgeback or Softstrider · pause opens the Lodging Board · R / USE with the Filament Spool lays or snips Giltstrand · hold R / PUT to lay a line · the Trace Frame copies a rectangle · a Haven Beacon sets respawn and wards Cinderblight",
 ]
 
 func _ready() -> void:

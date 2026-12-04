@@ -54,6 +54,8 @@ static func display_name(id: String) -> String:
 		return FurnitureSets.name_of(id)
 	if Wiring.is_item(id):
 		return Wiring.name_of(id)
+	if BaseBuild.is_item(id):
+		return BaseBuild.name_of(id)
 	if Companions.is_item(id):
 		return Companions.name_of(id)
 	if Fishing.is_item(id):

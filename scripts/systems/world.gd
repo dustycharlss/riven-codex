@@ -65,6 +65,13 @@ func setup_with(st: WorldSettings) -> void:
 	back_walls = {}
 	slopes = {}
 	strands = {}
+	spans = {}
+	stairs = {}
+	beacon_cells = []
+	if has_meta("build_map"):
+		var bm: Variant = get_meta("build_map")
+		if bm is TileMapLayer and is_instance_valid(bm):
+			(bm as TileMapLayer).clear()
 	for c in chunks.values():
 		_free_chunk(c)
 	chunks.clear()
@@ -258,6 +265,9 @@ var house_back: Dictionary = {}    # starter-house interior cell -> floor row (b
 var back_walls: Dictionary = {}
 var slopes: Dictionary = {}   # cell -> shape name (Bevel Mallet; empty = full block)
 var strands: Dictionary = {}  # giltstrand cells (Wiring; empty on old saves)
+var spans: Dictionary = {}    # Spanboard cells (BaseBuild; empty on old saves)
+var stairs: Dictionary = {}   # Rise Step cells -> facing (BaseBuild; empty on old saves)
+var beacon_cells: Array = []  # Haven Beacon feet (Cinderblight ward)
 const BACK_WALL_ITEMS := {"backwall_wood": "wood", "backwall_stone": "stone"}
 const BACK_MODULATE := Color(1, 1, 1)   # Squid painted back walls darker + lower contrast already (lights need to read on them)
 var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)
@@ -300,6 +310,13 @@ func set_tile(c: Vector2i, id: int) -> void:
 		slopes.erase(c)
 	if id != WorldGen.AIR:
 		holes.erase(c)   # a wall placed back into a hole closes it
+		if spans.has(c) or stairs.has(c):
+			spans.erase(c)
+			stairs.erase(c)
+			if has_meta("build_map"):
+				var bm: Variant = get_meta("build_map")
+				if bm is TileMapLayer and is_instance_valid(bm):
+					(bm as TileMapLayer).erase_cell(c)
 	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1),
 			Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
 		_repaint(c + d)   # exposed edges / corners (8-neighbour peering) and wall / hole masks of the neighbours

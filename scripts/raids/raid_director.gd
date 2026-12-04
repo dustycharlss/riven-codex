@@ -330,6 +330,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 		pc._update_collision()
 		pc.queue_redraw()
 	_apply_stone_rules(door)
+	BaseBuild.refresh_beacons(self)
 	next_raid_in_s = float(saved.get("next_raid_in_s", interval_s(world.gen.settings.tier, world.gen.settings.raid_frequency, difficulty)))
 	house_age_s = float(saved.get("house_age_s", 0.0))
 	grace_t = float(saved.get("grace_t", 0.0))
@@ -952,8 +953,10 @@ func can_place(kind: String, cell: Vector2i) -> String:
 				return "Blocked"
 			if c == Vector2i(house.bed) or c == Vector2i(house.bed) + Vector2i(1, 0) or c.x == door.cell.x and kind != "barricade" and c.y >= door.cell.y - (DOOR_H - 1) and c.y <= door.cell.y:
 				return "Keep the bed and door clear"
-			for pc: RaidPiece in all_pieces():
-				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
+			for pc in all_pieces():
+				if pc == null or not is_instance_valid(pc) or pc.removed:
+					continue
+				if pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
 					return "Occupied"
 	return ""
 
@@ -1066,8 +1069,10 @@ func can_place_set(kind: String, cell: Vector2i) -> String:
 				return "Blocked"
 			if world.is_solid_at(World.cell_center(c)):
 				return "Blocked"
-			for pc: RaidPiece in all_pieces():
-				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
+			for pc in all_pieces():
+				if pc == null or not is_instance_valid(pc) or pc.removed:
+					continue
+				if pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
 					return "Occupied"
 	return ""
 
@@ -1085,8 +1090,10 @@ func can_place_wire(kind: String, cell: Vector2i) -> String:
 				return "Blocked"
 			if world.is_solid_at(World.cell_center(c)):
 				return "Blocked"
-			for pc: RaidPiece in all_pieces():
-				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
+			for pc in all_pieces():
+				if pc == null or not is_instance_valid(pc) or pc.removed:
+					continue
+				if pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
 					return "Occupied"
 	return ""
 
@@ -1104,6 +1111,10 @@ func place_wire_device(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 		furniture.append(pc)
 	_take(inv, kind, 1)
 	_play_place(kind)
+	if kind == "haven_beacon":
+		BaseBuild.refresh_beacons(self)
+		if main and main.player:
+			main.player.spawn_point = pc.rect().get_center() - Vector2(0, 8)
 	return ""
 
 func place_set_piece(kind: String, cell: Vector2i, inv: Dictionary) -> String:
@@ -1125,7 +1136,7 @@ func place_set_piece(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if int(inv.get(kind, 0)) <= 0:
 		return "Craft it at the bench"
-	if Wiring.is_device(kind):
+	if Wiring.is_device(kind) or BaseBuild.is_device(kind):
 		return place_wire_device(kind, cell, inv)
 	if FurnitureSets.is_piece(kind):
 		return place_set_piece(kind, cell, inv)
@@ -1278,6 +1289,9 @@ func kits_in_pack(inv: Dictionary) -> Array:
 	for k3: String in Wiring.DEVICE_IDS:
 		if int(inv.get(k3, 0)) > 0 and k3 not in out:
 			out.append(k3)
+	for k4: String in BaseBuild.DEVICE_IDS:
+		if int(inv.get(k4, 0)) > 0 and k4 not in out:
+			out.append(k4)
 	return out
 
 ## Hold interact 0.8 s on a piece to pack it (SLICE_GAPS §2). A tap still does the live action.
@@ -1327,13 +1341,15 @@ func pack_up(pc: RaidPiece, inv: Dictionary) -> String:
 	var fb_up := "pack_up_stone" if is_stone_piece(pc.kind) else "pack_up"
 	if (Sfx.cue(String(LIGHT_ITEM[pc.kind]) + "_pack", fb_up) if LIGHT_ITEM.has(pc.kind) else Sfx.play(fb_up)) < 0:
 		Sfx.play("ui_click")
+	if pc.kind == "haven_beacon":
+		BaseBuild.refresh_beacons(self)
 	return ""
 
 func _piece_near(p: Node2D) -> RaidPiece:
 	var best: RaidPiece = null
 	var bd := 32.0   # px
-	for pc: RaidPiece in all_pieces():
-		if pc.removed:
+	for pc in all_pieces():
+		if pc == null or not is_instance_valid(pc) or pc.removed:
 			continue
 		var d := _dist_to(p, pc.rect())
 		if d <= bd and absf(pc.rect().get_center().y - p.global_position.y) < 48.0:
@@ -1409,22 +1425,13 @@ func interact(p: Player) -> String:
 		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
 		main.spawn_float("Spawn set", Color("#f6d8a2"), p.global_position + Vector2(0, -34))
 		return "bed"
+	if pc.kind == "haven_beacon":
+		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
+		main.spawn_float("Haven set", Color("#f6d8a2"), p.global_position + Vector2(0, -34))
+		return "beacon"
 	if pc.kind == "chest":
-		var box := pc
-		var moved := 0
-		for k in RESOURCE_ITEMS:
-			var n := int(p.inventory.get(k, 0))
-			if n > 0:
-				box.items[k] = int(box.items.get(k, 0)) + n
-				p.inventory.erase(k)
-				moved += n
-		if moved == 0:
-			for k: String in box.items.keys():
-				p.add_item(k, int(box.items[k]))
-			box.items.clear()
-		box.chest_open = false
-		box.queue_redraw()
-		main.spawn_float("Stashed %d" % moved if moved > 0 else "Took all", Color("#f6d8a2"), p.global_position + Vector2(0, -34))
+		if main.get("chest_ui"):
+			main.chest_ui.open_chest(pc)
 		return "chest"
 	return ""
 

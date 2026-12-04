@@ -11,7 +11,7 @@ var kind := "plank_door"            # plank_door | stone_door | barricade | ward
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
 const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
 static func is_furniture(k: String) -> bool:
-	return k in FURNITURE or FurnitureSets.is_piece(k) or Wiring.is_device(k)
+	return k in FURNITURE or FurnitureSets.is_piece(k) or Wiring.is_device(k) or BaseBuild.is_device(k)
 ## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
 ## only runs behind Settings.light_flicker (comfort, default off). The light itself never changes.
 const FLAME_KINDS := ["torch_wall", "torch_ground", "candle"]
@@ -53,6 +53,8 @@ static func size_for(k: String) -> Vector2i:
 		return FurnitureSets.size_for(k)
 	if Wiring.is_device(k):
 		return Wiring.size_for(k)
+	if BaseBuild.is_device(k):
+		return BaseBuild.size_for(k)
 	var st: Array = def_for("chest_core" if k == "chest" else k).get("size_tiles", [1, 1 if k == "spike_trap" else 2])
 	var sz := Vector2i(int(st[0]), int(st[1]))
 	if k.ends_with("_door"):
@@ -360,6 +362,8 @@ func art_region() -> Array:
 	if Wiring.is_device(kind):
 		var st := "open" if (is_open or (kind == "tock_relay" and timer_on) or (kind == "ember_vent" and pulse_t > 0.0)) else "intact"
 		return Wiring.art_region(kind, st)
+	if BaseBuild.is_device(kind):
+		return BaseBuild.art_region(kind, facing)
 	var tbl: Dictionary = ART.get(kind, {})
 	if tbl.is_empty():
 		return []

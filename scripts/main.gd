@@ -30,6 +30,7 @@ var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
 var chart_ui: ChartPanel
 var lodging_ui: LodgingPanel
+var chest_ui: ChestPanel
 var env: WorldEnvironment
 var world_seed := 0
 var spawn_timer := 0.0
@@ -151,6 +152,9 @@ func _ready() -> void:
 	lodging_ui = LodgingPanel.new()
 	lodging_ui.main = self
 	ui.add_child(lodging_ui)
+	chest_ui = ChestPanel.new()
+	chest_ui.main = self
+	ui.add_child(chest_ui)
 	env = WorldEnvironment.new()   # canvas background only: Bloom is emissive halos now (Lights), never screen glow
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_CANVAS
@@ -241,6 +245,7 @@ func start_world(st: WorldSettings) -> void:
 func load_world_save(d: Dictionary) -> void:
 	_clear_world_entities()
 	Saves.apply_world_dict(world, d)
+	BaseBuild.rebuild(world)
 	Session.world_settings = world.gen.settings
 	_after_world_ready(0)
 

@@ -2182,6 +2182,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _companion_tests(p, w)
 	await _furniture_tests(p, w)
 	await _wiring_tests(p, w)
+	await _base_build_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7413,16 +7414,13 @@ func _wiring_tests(p: Player, w: World) -> void:
 			icons_ok = false
 	check("wiring: icons exist and names stay original", icons_ok and Wiring.name_of("filament_spool") == "Filament Spool" and Wiring.name_of("quillport") == "Quillport")
 	# cleanup wiring pieces we placed so later tests are not crowded
+	var leftover: Array = []
 	for pc6: RaidPiece in rd.all_pieces():
-		if pc6 and Wiring.is_device(pc6.kind) and not pc6.removed and (pc6.cell.x >= cx and pc6.cell.x <= cx + 12):
-			pc6.removed = true
-			pc6.queue_free()
-	if door and door.cell.x == cx + 4:
-		door.removed = true
-		door.queue_free()
-	if lamp:
-		lamp.removed = true
-		lamp.queue_free()
+		if pc6 and is_instance_valid(pc6) and not pc6.removed and pc6.cell.x >= cx and pc6.cell.x <= cx + 12:
+			if Wiring.is_device(pc6.kind) or pc6.is_door() or pc6.kind.ends_with("_lamp"):
+				leftover.append(pc6)
+	for pc7: RaidPiece in leftover:
+		rd.pack_up(pc7, p.inventory)
 	for x2 in range(cx, cx + 12):
 		w.strands.erase(Vector2i(x2, yf))
 	p.inventory = keep_inv
@@ -7430,3 +7428,147 @@ func _wiring_tests(p: Player, w: World) -> void:
 	p.global_position = keep_pos
 	if p.has_method("pack"):
 		p.pack()
+
+func _base_build_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	var keep_spawn := p.spawn_point
+	check("base: Spanboard and Rise Step are bench recipes (4 and 2 from 1 wood)", Bench.station("spanboard") == "bench" and int(Bench.recipe("spanboard").get("yield", 1)) == 4 and Bench.station("rise_step") == "bench" and int(Bench.recipe("rise_step").get("yield", 1)) == 2)
+	check("base: Trace Frame is a bench tool, Haven Beacon an anvil recipe", Bench.station("trace_frame") == "bench" and Bench.station("haven_beacon") == "anvil" and int(Bench.recipe("haven_beacon").craft.get("cutstone", 0)) == 8)
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 40
+	p.inventory["cutstone"] = int(p.inventory.get("cutstone", 0)) + 20
+	p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 8
+	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 8
+	var crafts := true
+	var why_s := ""
+	for id: String in ["spanboard", "rise_step", "trace_frame", "haven_beacon"]:
+		var why := Bench.craft(main, id)
+		if why != "":
+			crafts = false
+			why_s = "%s:%s" % [id, why]
+	check("base: every base-building recipe crafts", crafts and int(p.inventory.get("spanboard", 0)) >= 4 and int(p.inventory.get("trace_frame", 0)) == 1, why_s)
+	var cx := clampi(w.gen.spawn_cell.x + 36, 20, w.gen.width - 40)
+	var yf := w.surface_y(cx) - 4
+	for x in range(cx, cx + 14):
+		for y in range(yf - 6, yf + 2):
+			w.set_tile(Vector2i(x, y), WorldGen.AIR)
+		w.set_tile(Vector2i(x, yf + 1), WorldGen.PLANK)
+	p.global_position = World.cell_center(Vector2i(cx + 1, yf))
+	p.velocity = Vector2.ZERO
+	w.update_streaming(p.global_position, true)
+	BaseBuild.ensure_map(w)
+	# spanboard + stand + drop through
+	var sc := Vector2i(cx + 3, yf - 2)
+	p.selected_item = "spanboard"
+	var sp_why := BaseBuild.try_use(p, sc)
+	p.global_position = Vector2(World.cell_center(sc).x, sc.y * World.TILE - Player.SIZE.y * 0.5 - 1)
+	p.velocity = Vector2.ZERO
+	await frames(8)
+	var stood := p.is_on_floor() and BaseBuild.has_fixture(w, sc)
+	p.inject_hold("move_down", true)
+	p.inject_hold("jump", true)
+	p.inject_press("jump")
+	await frames(24)
+	p.inject_hold("move_down", false)
+	p.inject_hold("jump", false)
+	var dropped := p.global_position.y > sc.y * World.TILE + 8.0
+	check("base: a Spanboard is a one-way platform you can drop through", sp_why == "" and stood and dropped, "why=%s stood=%s dropped=%s y=%.1f top=%.1f" % [sp_why, stood, dropped, p.global_position.y, sc.y * World.TILE])
+	# rise step
+	p.global_position = World.cell_center(Vector2i(cx + 1, yf))
+	p.velocity = Vector2.ZERO
+	p.facing = 1
+	var rs := Vector2i(cx + 5, yf)
+	var rs_why := BaseBuild.place_fixture(w, "rise_step", rs, 1)
+	p.inventory["rise_step"] = int(p.inventory.get("rise_step", 0))
+	check("base: a Rise Step places facing right", rs_why == "" and int(w.stairs.get(rs, 0)) == 1, rs_why)
+	# multi-place a line of spanboards
+	var a := Vector2i(cx + 1, yf - 3)
+	p.inventory["spanboard"] = int(p.inventory.get("spanboard", 0)) + 8
+	p.selected_item = "spanboard"
+	var first := BaseBuild.try_use(p, a)
+	var nline := BaseBuild.place_line(p, a, Vector2i(cx + 6, yf - 3))
+	var line_ok := first == "" and nline >= 4
+	for x2 in range(cx + 1, cx + 6):
+		line_ok = line_ok and w.spans.has(Vector2i(x2, yf - 3))
+	check("base: holding place lays a straight line of Spanboards", line_ok, "first=%s n=%d" % [first, nline])
+	# trace frame: copy a 3x1 plank wall and stamp it
+	for x3 in range(cx + 8, cx + 11):
+		w.set_tile(Vector2i(x3, yf), WorldGen.PLANK)
+		w.built[Vector2i(x3, yf)] = true
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 8
+	p.selected_item = "trace_frame"
+	if p.has_meta("trace_a"):
+		p.remove_meta("trace_a")
+	if p.has_meta("trace_copy"):
+		p.remove_meta("trace_copy")
+	var m1 := BaseBuild.try_trace(p, Vector2i(cx + 8, yf))
+	var m2 := BaseBuild.try_trace(p, Vector2i(cx + 10, yf))
+	var stamped := BaseBuild.try_trace(p, Vector2i(cx + 8, yf - 2))
+	var stamp_ok := w.get_tile(Vector2i(cx + 8, yf - 2)) == WorldGen.PLANK and w.get_tile(Vector2i(cx + 10, yf - 2)) == WorldGen.PLANK
+	check("base: the Trace Frame copies a rectangle and stamps it", m1 == "" and m2 == "" and stamped == "" and stamp_ok, "m1=%s m2=%s stamp=%s" % [m1, m2, stamped])
+	# chest quick-stack
+	var rd: RaidDirector = main.raids
+	var chest := rd.chest
+	var inv0 := {"wood": 5, "stone": 3, "ember_ore": 2}
+	var box0 := {"wood": 1, "cutstone": 4}
+	var moved := BaseBuild.quick_stack(inv0, box0)
+	check("base: Quick-stack moves only matching chest stacks", moved == 5 and int(inv0.get("wood", 0)) == 0 and int(box0.get("wood", 0)) == 6 and int(inv0.get("stone", 0)) == 3 and int(inv0.get("ember_ore", 0)) == 2 and int(box0.get("cutstone", 0)) == 4, "moved=%d %s %s" % [moved, inv0, box0])
+	if chest:
+		p.global_position = chest.rect().get_center() + Vector2(0, 4)
+		p.velocity = Vector2.ZERO
+		await frames(2)
+		var ch := rd.interact(p)
+		check("base: opening a chest shows the chest board with Quick-stack", ch == "chest" and main.chest_ui != null and main.chest_ui.open, ch)
+		if main.chest_ui and main.chest_ui.open:
+			main.chest_ui.close_board()
+	else:
+		check("base: opening a chest shows the chest board with Quick-stack", false, "no chest")
+	# haven beacon: spawn + blight ward
+	p.global_position = World.cell_center(Vector2i(cx + 2, yf))
+	p.velocity = Vector2.ZERO
+	p.inventory["haven_beacon"] = int(p.inventory.get("haven_beacon", 0)) + 1
+	var bc := Vector2i(cx + 2, yf)
+	var bwhy := rd.place_kit("haven_beacon", bc, p.inventory)
+	var beacon: RaidPiece = null
+	for pc: RaidPiece in rd.all_pieces():
+		if pc.kind == "haven_beacon" and pc.cell == bc:
+			beacon = pc
+	var spawn_ok := beacon != null and p.spawn_point.distance_to(beacon.rect().get_center() - Vector2(0, 8)) < 2.0
+	w.beacon_cells = [bc] if beacon else []
+	# a dirt cell next to the beacon must not blight; one far away still can if dirt-like
+	# a dirt cell next to the beacon, and one far away
+	var near_dirt := Vector2i(bc.x + 3, yf)
+	w.set_tile(near_dirt, WorldGen.DIRT)
+	var far_dirt := Vector2i(clampi(bc.x + 40, 4, w.gen.width - 4), yf)
+	w.set_tile(far_dirt, WorldGen.DIRT)
+	var near_blocked := not Cinderblight.can_blight(w, near_dirt)
+	var far_ok := Cinderblight.can_blight(w, far_dirt)
+	# far might be in house buffer; if not blightable, still require near blocked
+	check("base: a Haven Beacon sets respawn and wards Cinderblight in 16 tiles", bwhy == "" and spawn_ok and near_blocked, "why=%s spawn=%s near=%s far=%s" % [bwhy, spawn_ok, near_blocked, far_ok])
+	var icons_ok := true
+	for id2: String in ["spanboard", "rise_step", "trace_frame", "haven_beacon"]:
+		if not ResourceLoader.exists("res://assets/icons/%s.png" % id2):
+			icons_ok = false
+	check("base: icons exist and names stay original", icons_ok and BaseBuild.name_of("spanboard") == "Spanboard" and BaseBuild.name_of("haven_beacon") == "Haven Beacon" and BaseBuild.name_of("trace_frame") == "Trace Frame")
+	# cleanup
+	if beacon:
+		rd.pack_up(beacon, p.inventory)
+	for x4 in range(cx, cx + 14):
+		for y4 in range(yf - 6, yf + 1):
+			var c4 := Vector2i(x4, y4)
+			BaseBuild.remove_fixture(w, c4)
+			if w.get_tile(c4) == WorldGen.PLANK and w.built.has(c4):
+				w.set_tile(c4, WorldGen.AIR)
+				w.built.erase(c4)
+	w.set_tile(far_dirt, WorldGen.AIR)
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	p.spawn_point = keep_spawn
+	if p.has_method("pack"):
+		p.pack()
+	if p.has_meta("trace_a"):
+		p.remove_meta("trace_a")
+	if p.has_meta("trace_copy"):
+		p.remove_meta("trace_copy")

@@ -86,6 +86,8 @@ func selected_label() -> String:
 		return FurnitureSets.name_of(it)
 	if Wiring.is_item(it):
 		return Wiring.name_of(it)
+	if BaseBuild.is_item(it):
+		return BaseBuild.name_of(it)
 	if Companions.is_item(it):
 		return Companions.name_of(it)
 	if Fishing.is_item(it):

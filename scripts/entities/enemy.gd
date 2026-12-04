@@ -120,7 +120,15 @@ func _set_state(s: S) -> void:
 	state = s
 	state_t = 0.0
 
+func _sync_build_mask() -> void:
+	var want := 1
+	if world != null and (not world.spans.is_empty() or not world.stairs.is_empty()):
+		want = 1 | TilesetBuilder.LEAF_TOP_LAYER
+	if collision_mask != want:
+		collision_mask = want
+
 func _physics_process(delta: float) -> void:
+	_sync_build_mask()
 	if hitstop > 0.0:
 		hitstop -= delta
 		flash = maxf(flash - delta, 0.0)

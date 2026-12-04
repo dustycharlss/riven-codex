@@ -584,6 +584,59 @@ func _physics_process(_d: float) -> void:
 					main.hud.queue_redraw()
 			if frame == 40:
 				_save()
+		"base":   # batch 5: Spanboards, Rise Steps, back walls, Haven Beacon
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var wh: World = main.world
+				var rd2: RaidDirector = main.raids
+				var foot := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				var x0 := foot.x + 2
+				var yf := foot.y
+				for x in range(x0, x0 + 12):
+					wh.set_tile(Vector2i(x, yf + 1), WorldGen.PLANK)
+					wh.set_tile(Vector2i(x, yf), WorldGen.AIR)
+					wh.set_tile(Vector2i(x, yf - 1), WorldGen.AIR)
+					wh.set_tile(Vector2i(x, yf - 2), WorldGen.AIR)
+					wh.set_tile(Vector2i(x, yf - 3), WorldGen.AIR)
+					wh.place_back_wall(Vector2i(x, yf), "wood")
+					wh.place_back_wall(Vector2i(x, yf - 1), "wood")
+				p.inventory["spanboard"] = 12
+				p.inventory["rise_step"] = 8
+				p.inventory["haven_beacon"] = 1
+				BaseBuild.ensure_map(wh)
+				for x in range(x0 + 1, x0 + 5):
+					BaseBuild.place_fixture(wh, "spanboard", Vector2i(x, yf - 2), 1)
+				for i in 3:
+					BaseBuild.place_fixture(wh, "rise_step", Vector2i(x0 + 6 + i, yf - i), 1)
+				rd2.place_kit("haven_beacon", Vector2i(x0 + 10, yf), p.inventory)
+				p.global_position = World.cell_center(Vector2i(x0 + 2, yf - 2)) + Vector2(0, -8)
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				wh.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
+		"storage":   # batch 5: storage chest board with Quick-stack
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var rd3: RaidDirector = main.raids
+				if rd3.chest:
+					rd3.chest.items = {"wood": 8, "stone": 4, "cutstone": 2}
+					p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 5
+					p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 2
+					p.global_position = rd3.chest.rect().get_center() + Vector2(0, 4)
+					p.velocity = Vector2.ZERO
+					if main.chest_ui:
+						main.chest_ui.open_chest(rd3.chest)
+				if main.hud:
+					main.hud.hint_t = 30.0
+			if frame == 40:
+				_save()
 		"chart":   # batch 4: Waychart minimap on the HUD, discovered neighbourhood, one waymark
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
