@@ -1074,6 +1074,12 @@ func try_place(c: Vector2i) -> bool:
 		return Hammer.try_shape(self, c)
 	if Companions.is_item(selected_item):
 		return Companions.try_use(self)
+	if FurnitureSets.is_item(selected_item):
+		var why_f := FurnitureSets.try_use(self, c)
+		if why_f == "":
+			return true
+		feedback.emit(why_f, Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return true
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)
 	if BossSummons.is_chime(selected_item):

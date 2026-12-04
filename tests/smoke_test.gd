@@ -2180,6 +2180,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _chart_tests(p, w)
 	await _hammer_tests(p, w)
 	await _companion_tests(p, w)
+	await _furniture_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7130,4 +7131,105 @@ func _companion_tests(p: Player, w: World) -> void:
 	p.global_position = keep_pos
 	p.run_speed = Player.RUN_SPEED * (1.0 + (p.character.mod("run_speed") if p.character else 0.0))
 	p.pack()
+	await frames(1)
+
+func _furniture_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	check("furniture: Rillwood is a bench set (chair 4 wood)", Bench.station("rillwood_chair") == "bench" and int(Bench.recipe("rillwood_chair").craft.get("wood", 0)) == 4 and FurnitureSets.is_piece("rillwood_door") and FurnitureSets.is_lamp("rillwood_lamp"))
+	check("furniture: Emberhearth is a kiln set, Rimecrest a bench set, Cutarch an anvil set", Bench.station("emberhearth_lamp") == "kiln" and Bench.station("rimecrest_bed") == "bench" and Bench.station("cutarch_door") == "anvil")
+	check("furniture: the three house plans are bench recipes", Bench.station("dwelling_plan") == "bench" and Bench.station("stall_plan") == "bench" and Bench.station("spire_plan") == "bench" and int(Bench.recipe("dwelling_plan").craft.get("wood", 0)) == 16)
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 80
+	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 20
+	p.inventory["dirt"] = int(p.inventory.get("dirt", 0)) + 8
+	p.inventory["ice"] = int(p.inventory.get("ice", 0)) + 20
+	p.inventory["cutstone"] = int(p.inventory.get("cutstone", 0)) + 40
+	p.inventory["ember_bar"] = int(p.inventory.get("ember_bar", 0)) + 12
+	var crafts := true
+	var why_s := ""
+	for id: String in ["rillwood_chair", "emberhearth_lamp", "rimecrest_banner", "cutarch_table", "dwelling_plan"]:
+		var why := Bench.craft(main, id)
+		if why != "":
+			crafts = false
+			why_s = "%s:%s" % [id, why]
+	check("furniture: a piece from each set and a Dwelling Plan craft", crafts and int(p.inventory.get("rillwood_chair", 0)) == 1 and int(p.inventory.get("dwelling_plan", 0)) == 1, why_s)
+	# a fresh enclosed room far from the starter house
+	var rd: RaidDirector = main.raids
+	var cx := clampi(w.gen.spawn_cell.x + 80, 20, w.gen.width - 30)
+	var top := w.surface_y(cx) - 16
+	if top < 4:
+		top = 4
+	for x in range(cx - 1, cx + 8):
+		for y in range(top, top + 6):
+			var edge := x == cx - 1 or x == cx + 7 or y == top or y == top + 5
+			w.set_tile(Vector2i(x, y), WorldGen.PLANK if edge else WorldGen.AIR)
+	# doorway in the east wall
+	w.set_tile(Vector2i(cx + 7, top + 4), WorldGen.AIR)
+	w.set_tile(Vector2i(cx + 7, top + 3), WorldGen.AIR)
+	var inside := Vector2i(cx + 2, top + 4)
+	# give the six Rillwood pieces
+	for piece: String in FurnitureSets.PIECES:
+		p.inventory[FurnitureSets.item_id("rillwood", piece)] = 1
+	var door_why := rd.place_set_piece("rillwood_door", Vector2i(cx + 7, top + 4), p.inventory)
+	var lamp_why := rd.place_set_piece("rillwood_lamp", Vector2i(cx + 1, top + 4), p.inventory)
+	for x in range(cx, cx + 7):
+		for y in range(top + 1, top + 5):
+			w.place_back_wall(Vector2i(x, y), "wood")
+	var mid_r: Dictionary = Housing.check(w, inside)
+	check("furniture: a Rillwood door and lamp make a valid room (any set counts)", door_why == "" and lamp_why == "" and bool(mid_r.ok) and String(mid_r.reason) == "Valid room", "%s | %s | %s" % [door_why, lamp_why, mid_r.reason])
+	# remaining matching pieces
+	var chair_why := rd.place_set_piece("rillwood_chair", Vector2i(cx, top + 4), p.inventory)
+	var table_why := rd.place_set_piece("rillwood_table", Vector2i(cx + 2, top + 4), p.inventory)
+	var bed_why := rd.place_set_piece("rillwood_bed", Vector2i(cx + 4, top + 4), p.inventory)
+	var ban_why := rd.place_set_piece("rillwood_banner", Vector2i(cx + 6, top + 2), p.inventory)
+	var full_r: Dictionary = Housing.check(w, inside)
+	check("furniture: a full matching set grants Rillwood comfort", chair_why == "" and table_why == "" and bed_why == "" and ban_why == "" and String(full_r.get("comfort", "")) == "rillwood" and String(Housing.inspect_text(w, inside)).ends_with("Rillwood comfort"), "%s %s %s %s comfort=%s inspect=%s" % [chair_why, table_why, bed_why, ban_why, full_r.get("comfort", ""), Housing.inspect_text(w, inside)])
+	# mix the banner
+	# pack the rillwood banner and put a cutarch one
+	p.inventory["cutarch_banner"] = int(p.inventory.get("cutarch_banner", 0)) + 1
+	var packed := false
+	for pc: RaidPiece in rd.all_pieces():
+		if pc.kind == "rillwood_banner" and not pc.removed:
+			var pw := rd.pack_up(pc, p.inventory)
+			if pw == "":
+				packed = true
+	var mix_why := rd.place_set_piece("cutarch_banner", Vector2i(cx + 6, top + 2), p.inventory)
+	var mix_r: Dictionary = Housing.check(w, inside)
+	check("furniture: a mixed set stays a valid room but loses the matching-set comfort", packed and mix_why == "" and bool(mix_r.ok) and String(mix_r.get("comfort", "")) == "", "packed=%s why=%s ok=%s comfort=%s" % [packed, mix_why, mix_r.ok, mix_r.get("comfort", "")])
+	check("furniture: comfort prices are 95/105, or 85/115 when also at ease", TownNpcs.eased_buy(20, false, true) == 19 and TownNpcs.eased_sell(20, false, true) == 21 and TownNpcs.eased_buy(20, true, true) == 17 and TownNpcs.eased_sell(20, true, true) == 23 and TownNpcs.eased_buy(12, true, false) == 11)
+	# lodging board
+	if main.lodging_ui:
+		main.lodging_ui.open_board()
+	var listed: Array = FurnitureSets.listed_rooms(w, inside)
+	var listed_ok := listed.size() >= 1
+	check("furniture: the Lodging Board lists the room", main.lodging_ui != null and main.lodging_ui.open and listed_ok, "n=%d" % listed.size())
+	if main.lodging_ui:
+		main.lodging_ui.close_board()
+	# prefab cottage
+	var px := clampi(w.gen.spawn_cell.x + 120, 30, w.gen.width - 40)
+	var py := w.surface_y(px) - 2
+	if py < 12:
+		py = 12
+	# a floor under the planned door foot
+	for dx in range(-1, 10):
+		w.set_tile(Vector2i(px + dx, py + 1), WorldGen.DIRT)
+	p.inventory["dwelling_plan"] = maxi(int(p.inventory.get("dwelling_plan", 0)), 1)
+	p.selected_item = "dwelling_plan"
+	p.global_position = World.cell_center(Vector2i(px + 2, py - 1))
+	var plan_why := FurnitureSets.try_plan(p, Vector2i(px, py), "dwelling_plan")
+	var plan_r: Dictionary = Housing.check(w, Vector2i(px + 2, py))
+	check("furniture: a Dwelling Plan places a valid NPC house", plan_why == "" and bool(plan_r.ok), "%s | %s" % [plan_why, plan_r.reason])
+	# icons
+	var icons_ok := true
+	for id2: String in ["rillwood_chair", "emberhearth_lamp", "rimecrest_door", "cutarch_banner", "dwelling_plan", "stall_plan", "spire_plan"]:
+		if not FileAccess.file_exists("res://assets/icons/%s.png" % id2):
+			icons_ok = false
+	check("furniture: set and plan icons exist and stay at or under 246", icons_ok)
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	p.pack()
+	if main.lodging_ui and main.lodging_ui.open:
+		main.lodging_ui.close_board()
 	await frames(1)

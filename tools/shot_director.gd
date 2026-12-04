@@ -463,6 +463,54 @@ func _physics_process(_d: float) -> void:
 					main.hud.queue_redraw()
 			if frame == 40:
 				_save()
+		"furniture":   # batch 5: a Rillwood room, no flash
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var wh: World = main.world
+				var rd2: RaidDirector = main.raids
+				var foot := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				var x0 := foot.x + 2
+				var yf := foot.y
+				# a small enclosed room to the right of the player
+				for x in range(x0, x0 + 8):
+					for y in range(yf - 4, yf + 2):
+						var edge := x == x0 or x == x0 + 7 or y == yf - 4 or y == yf + 1
+						wh.set_tile(Vector2i(x, y), WorldGen.PLANK if edge else WorldGen.AIR)
+				wh.set_tile(Vector2i(x0, yf), WorldGen.AIR)
+				wh.set_tile(Vector2i(x0, yf - 1), WorldGen.AIR)
+				for x in range(x0 + 1, x0 + 7):
+					for y in range(yf - 3, yf + 1):
+						wh.place_back_wall(Vector2i(x, y), "wood")
+				for id: String in FurnitureSets.all_piece_ids():
+					if FurnitureSets.set_of(id) == "rillwood":
+						p.inventory[id] = 1
+				rd2.place_set_piece("rillwood_door", Vector2i(x0, yf), p.inventory)
+				rd2.place_set_piece("rillwood_lamp", Vector2i(x0 + 2, yf), p.inventory)
+				rd2.place_set_piece("rillwood_chair", Vector2i(x0 + 1, yf), p.inventory)
+				rd2.place_set_piece("rillwood_table", Vector2i(x0 + 3, yf), p.inventory)
+				rd2.place_set_piece("rillwood_bed", Vector2i(x0 + 5, yf), p.inventory)
+				rd2.place_set_piece("rillwood_banner", Vector2i(x0 + 6, yf - 2), p.inventory)
+				p.global_position = World.cell_center(Vector2i(x0 + 2, yf))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				wh.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
+		"lodging":   # batch 5: Lodging Board, rooms and who lives where
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				if main.hud:
+					main.hud.hint_t = 30.0
+				if main.lodging_ui:
+					main.lodging_ui.open_board()
+			if frame == 40:
+				_save()
 		"chart":   # batch 4: Waychart minimap on the HUD, discovered neighbourhood, one waymark
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

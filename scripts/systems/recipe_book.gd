@@ -50,6 +50,8 @@ static func display_name(id: String) -> String:
 	var r := recipe(id)
 	if not r.is_empty():
 		return String(r.name)
+	if FurnitureSets.is_item(id):
+		return FurnitureSets.name_of(id)
 	if Companions.is_item(id):
 		return Companions.name_of(id)
 	if Fishing.is_item(id):

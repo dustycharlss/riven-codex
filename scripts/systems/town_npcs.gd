@@ -158,15 +158,33 @@ static func happy(w: World, key: String) -> bool:
 			return true
 	return false
 
-static func eased_buy(base: int, is_happy: bool) -> int:
-	if not is_happy or base < 0:
+static func eased_buy(base: int, is_happy: bool, is_comfort := false) -> int:
+	if base < 0:
 		return base
-	return maxi(1, int(round(float(base) * HAPPY_BUY)))
+	var m := 1.0
+	if is_happy and is_comfort:
+		m = FurnitureSets.BOTH_BUY
+	elif is_happy:
+		m = HAPPY_BUY
+	elif is_comfort:
+		m = FurnitureSets.COMFORT_BUY
+	else:
+		return base
+	return maxi(1, int(round(float(base) * m)))
 
-static func eased_sell(base: int, is_happy: bool) -> int:
-	if not is_happy or base < 0:
+static func eased_sell(base: int, is_happy: bool, is_comfort := false) -> int:
+	if base < 0:
 		return base
-	return maxi(base, int(round(float(base) * HAPPY_SELL)))
+	var m := 1.0
+	if is_happy and is_comfort:
+		m = FurnitureSets.BOTH_SELL
+	elif is_happy:
+		m = HAPPY_SELL
+	elif is_comfort:
+		m = FurnitureSets.COMFORT_SELL
+	else:
+		return base
+	return maxi(base, int(round(float(base) * m)))
 
 static func mend_cost(p: Player, is_happy: bool) -> int:
 	if p == null:

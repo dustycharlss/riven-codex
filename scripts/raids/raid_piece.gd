@@ -10,6 +10,8 @@ signal broke(piece: RaidPiece)
 var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
 const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
+static func is_furniture(k: String) -> bool:
+	return k in FURNITURE or FurnitureSets.is_piece(k)
 ## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
 ## only runs behind Settings.light_flicker (comfort, default off). The light itself never changes.
 const FLAME_KINDS := ["torch_wall", "torch_ground", "candle"]
@@ -42,6 +44,8 @@ static func def_for(k: String) -> Dictionary:
 
 ## Footprint in 32 px tiles: doors / totem / barricade / banner 1x2, bed + bench 2x1, the rest 1x1.
 static func size_for(k: String) -> Vector2i:
+	if FurnitureSets.is_piece(k):
+		return FurnitureSets.size_for(k)
 	var st: Array = def_for("chest_core" if k == "chest" else k).get("size_tiles", [1, 1 if k == "spike_trap" else 2])
 	var sz := Vector2i(int(st[0]), int(st[1]))
 	if k.ends_with("_door"):
@@ -50,7 +54,7 @@ static func size_for(k: String) -> Vector2i:
 		sz = Vector2i(2, 1)
 	elif k == "chest":
 		sz = Vector2i(1, 1)
-	elif k in FURNITURE or k.ends_with("_wall"):
+	elif is_furniture(k) or k.ends_with("_wall"):
 		sz = Vector2i(1, 2) if k in ["banner", "torch_ground"] else Vector2i(1, 1)
 	return sz
 
@@ -127,9 +131,9 @@ func flammable() -> bool:
 func blocks() -> bool:
 	if removed:
 		return false
+	if is_door():
+		return hp > 0.0 and not is_open
 	match kind:
-		"plank_door", "stone_door":
-			return hp > 0.0 and not is_open
 		"barricade", "ward_totem":
 			return hp > 0.0
 	return false
@@ -143,7 +147,7 @@ func _update_collision() -> void:
 
 ## A raider (or anything) hits this piece. Fire (Pitchurn glob, Cinderhide maul) deals 1.25x to flammable pieces.
 func take_damage(dmg: float, fire := false) -> void:
-	if removed or kind in FURNITURE or hp <= 0.0 or max_hp <= 1.0:
+	if removed or is_furniture(kind) or hp <= 0.0 or max_hp <= 1.0:
 		return
 	if fire and flammable():
 		dmg *= float(GameData.defences.get("rules", {}).get("flammable_fire_multiplier", 1.25))
@@ -348,6 +352,8 @@ static func sheet(name: String) -> Texture2D:
 
 ## [texture, region] for this piece's current state, or [] (no art: draw the placeholder).
 func art_region() -> Array:
+	if FurnitureSets.is_piece(kind):
+		return FurnitureSets.art_region(kind, "open" if is_door() and is_open else "intact")
 	var tbl: Dictionary = ART.get(kind, {})
 	if tbl.is_empty():
 		return []
@@ -374,7 +380,7 @@ func _draw() -> void:
 			var rise := strip("res://assets/defences/spike_trap_rise.png")
 			if rise:
 				draw_texture_rect_region(rise, rr, Rect2(spike_frame() * 32, 0, 32, 32))
-		if hp > 0.0 and hp < max_hp and max_hp > 1.0 and kind != "chest" and not (kind in FURNITURE):
+		if hp > 0.0 and hp < max_hp and max_hp > 1.0 and kind != "chest" and not (is_furniture(kind)):
 			draw_rect(Rect2(rr.position.x, rr.position.y - 4, rr.size.x * hp / max_hp, 2), Color("#e8c070"))
 		return
 	var r := Rect2(Vector2(0, -size_tiles.y * World.TILE), Vector2(size_tiles) * World.TILE)

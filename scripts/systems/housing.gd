@@ -24,7 +24,7 @@ static func _pieces(w: World) -> Array:
 		return out
 	for n: Node in w.get_tree().get_nodes_in_group("raid_pieces"):
 		var pc := n as RaidPiece
-		if pc and not pc.removed and not pc.is_queued_for_deletion() and (pc.kind in LIGHT_KINDS or (pc.is_door() and pc.hp > 0.0)):
+		if pc and not pc.removed and not pc.is_queued_for_deletion() and (pc.kind in LIGHT_KINDS or FurnitureSets.is_lamp(pc.kind) or (pc.is_door() and pc.hp > 0.0)):
 			out.append(pc)
 	return out
 
@@ -116,6 +116,13 @@ static func check(w: World, start: Vector2i) -> Dictionary:
 	out.ok = miss.is_empty()
 	out.reason = "Valid room" if out.ok else "Missing: " + " / ".join(miss)
 	out.cells = seen.keys() if enclosed else []
+	out.comfort = ""
+	out.comfort_name = ""
+	if out.ok:
+		var cs := FurnitureSets.comfort_set(w, out.cells)
+		out.comfort = cs
+		if cs != "":
+			out.comfort_name = String(FurnitureSets.SETS[cs]["name"])
 	return out
 
 ## The steady inspect line: "Valid room", "Valid room · the Peddler lives here", or "Missing: door / light / ...".
@@ -123,12 +130,23 @@ static func inspect_text(w: World, cell: Vector2i) -> String:
 	var r := check(w, cell)
 	if not bool(r.ok):
 		return String(r.reason)
+	var comfort := ""
+	if String(r.get("comfort_name", "")) != "":
+		comfort = " · %s comfort" % String(r.comfort_name)
 	if occupant(w, r.cells) != "":
-		return "Valid room · the %s lives here" % TownNpcs.short_name(occupant(w, r.cells))
+		return "Valid room · the %s lives here%s" % [TownNpcs.short_name(occupant(w, r.cells)), comfort]
 	for pc: Array in w.housing_pending:
 		if r.cells.has(Vector2i(int(pc[0]), int(pc[1]))):
-			return "Valid room · a trader moves in at dawn"
-	return "Valid room"
+			return "Valid room · a trader moves in at dawn" + comfort
+	return "Valid room" + comfort
+
+## True when the townsfolk at `key` lives in a room that holds a full matching furniture set.
+static func has_comfort(w: World, key: String) -> bool:
+	if w == null or not w.trader_homes.has(key):
+		return false
+	var hc: Array = w.trader_homes[key]
+	var r := check(w, Vector2i(int(hc[0]), int(hc[1])))
+	return bool(r.ok) and String(r.get("comfort", "")) != ""
 
 ## camp_key of the trader living in these room cells ("" if none).
 static func occupant(w: World, cells: Array) -> String:

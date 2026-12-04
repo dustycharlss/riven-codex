@@ -306,7 +306,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 		elif k in DEF_KINDS:
 			pc = _add_piece(k, cell)
 			defences.append(pc)
-		elif k in RaidPiece.FURNITURE:
+		elif RaidPiece.is_furniture(k):
 			pc = _add_piece(k, cell)
 			furniture.append(pc)
 		else:
@@ -1032,9 +1032,56 @@ func place_light(item: String, cell: Vector2i) -> String:
 const LIGHT_ITEM := {"torch_wall": "torch", "torch_ground": "torch", "candle": "candle"}
 
 ## Place a kit from the pack at `cell` (G). Walls / windows look for a house wall cell near `cell`.
+
+func can_place_set(kind: String, cell: Vector2i) -> String:
+	if state == "active":
+		return "Not during a raid"
+	var sz := RaidPiece.size_for(kind)
+	var piece := FurnitureSets.piece_of(kind)
+	if piece in ["chair", "table", "bed", "door"]:
+		if not world.is_solid_at(World.cell_center(cell + Vector2i(0, 1))):
+			return "Needs a floor"
+	if piece == "door":
+		if world.is_solid_at(World.cell_center(cell)) or world.is_solid_at(World.cell_center(cell + Vector2i(0, -1))):
+			return "Doors go in a 2-tall gap in a wall"
+		if not world.is_solid_at(World.cell_center(cell + Vector2i(0, -sz.y))):
+			return "Doors go in a 2-tall gap in a wall"
+	if piece in ["banner", "lamp"]:
+		if world.is_solid_at(World.cell_center(cell)):
+			return "Blocked"
+	for dx in sz.x:
+		for dy in sz.y:
+			var c := cell + Vector2i(dx, -dy)
+			if c.x < 0 or c.y < 0 or c.x >= world.gen.width or c.y >= world.gen.height:
+				return "Blocked"
+			if world.is_solid_at(World.cell_center(c)):
+				return "Blocked"
+			for pc: RaidPiece in all_pieces():
+				if not pc.removed and pc.rect().grow(-1).intersects(Rect2(World.cell_center(c) - Vector2(World.TILE, World.TILE) * 0.5, Vector2(World.TILE, World.TILE))):
+					return "Occupied"
+	return ""
+
+func place_set_piece(kind: String, cell: Vector2i, inv: Dictionary) -> String:
+	var why := can_place_set(kind, cell)
+	if why != "":
+		return why
+	var pc := _add_piece(kind, cell)
+	if not on_lot(cell):
+		pc.room = true
+		room_pieces.append(pc)
+	else:
+		furniture.append(pc)
+	if FurnitureSets.is_bed(kind) and main and main.player:
+		main.player.spawn_point = pc.rect().get_center() - Vector2(0, 8)
+	_take(inv, kind, 1)
+	_play_place(kind)
+	return ""
+
 func place_kit(kind: String, cell: Vector2i, inv: Dictionary) -> String:
 	if int(inv.get(kind, 0)) <= 0:
 		return "Craft it at the bench"
+	if FurnitureSets.is_piece(kind):
+		return place_set_piece(kind, cell, inv)
 	if kind in DEF_KINDS:
 		var why_d := place_defence(kind, cell, inv, false)
 		if why_d == "":
@@ -1139,7 +1186,7 @@ func ghost_for(p: Player) -> Dictionary:
 		return {}
 	var sk := selected_kit if selected_kit in kits else String(kits[0])
 	var c := kit_target_cell(p)
-	var ok := can_place(sk, c) == "" if (sk in DEF_KINDS or RaidPiece.FURNITURE.has(sk)) and not sk.ends_with("_door") else true
+	var ok := can_place(sk, c) == "" if (sk in DEF_KINDS or RaidPiece.is_furniture(sk)) and not sk.ends_with("_door") else true
 	if sk.ends_with("_door"):
 		c = Vector2i(house.door)
 	var gr := RaidPiece.ghost_region(sk, ok)
@@ -1178,6 +1225,9 @@ func kits_in_pack(inv: Dictionary) -> Array:
 	for k: String in KITS:
 		if int(inv.get(k, 0)) > 0:
 			out.append(k)
+	for k2: String in FurnitureSets.all_piece_ids():
+		if int(inv.get(k2, 0)) > 0 and k2 not in out:
+			out.append(k2)
 	return out
 
 ## Hold interact 0.8 s on a piece to pack it (SLICE_GAPS §2). A tap still does the live action.
@@ -1287,7 +1337,7 @@ func interact(p: Player) -> String:
 		if main.get("alembic_ui"):
 			main.alembic_ui.open_alembic()
 		return "alembic"
-	if pc.kind == "bed":
+	if pc.kind == "bed" or FurnitureSets.is_bed(pc.kind):
 		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
 		main.spawn_float("Spawn set", Color("#f6d8a2"), p.global_position + Vector2(0, -34))
 		return "bed"

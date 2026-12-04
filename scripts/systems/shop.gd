@@ -118,18 +118,19 @@ static func stock_of(w: World, key: String) -> Dictionary:
 
 static func ask_buy(main: Node, key: String, item: String) -> int:
 	if item == TownNpcs.MEND:
-		return TownNpcs.mend_cost(main.player, TownNpcs.happy(main.world, key))
-	return TownNpcs.eased_buy(buy_price(item), TownNpcs.happy(main.world, key))
+		return TownNpcs.mend_cost(main.player, TownNpcs.happy(main.world, key))  # comfort is folded in eased_buy if callers pass it; mend stays neighbour-only
+	return TownNpcs.eased_buy(buy_price(item), TownNpcs.happy(main.world, key), Housing.has_comfort(main.world, key))
 
 static func ask_sell(main: Node, key: String, item: String) -> int:
 	if not TownNpcs.will_buy(key, item):
 		return -1
-	return TownNpcs.eased_sell(sell_price(item), TownNpcs.happy(main.world, key))
+	return TownNpcs.eased_sell(sell_price(item), TownNpcs.happy(main.world, key), Housing.has_comfort(main.world, key))
 
 static func buy(main: Node, key: String, item: String, qty: int) -> String:
 	var p: Player = main.player
 	var stock := stock_of(main.world, key)
 	var is_happy := TownNpcs.happy(main.world, key)
+	var is_comfort := Housing.has_comfort(main.world, key)
 	if item == TownNpcs.MEND:
 		if p.hp >= p.max_hp:
 			return "Already mended"
@@ -142,7 +143,7 @@ static func buy(main: Node, key: String, item: String, qty: int) -> String:
 		if Sfx.play("shop_buy") < 0:
 			Sfx.play("ui_click")
 		return ""
-	var price := TownNpcs.eased_buy(buy_price(item), is_happy)
+	var price := TownNpcs.eased_buy(buy_price(item), is_happy, is_comfort)
 	if price < 0 or int(stock.get(item, 0)) < qty or qty <= 0:
 		return "Out of stock"
 	if item in PAGES or is_recipe(item):
@@ -170,7 +171,7 @@ static func sell(main: Node, key: String, item: String, qty: int) -> String:
 	var p: Player = main.player
 	if not TownNpcs.will_buy(key, item):
 		return "The %s won't buy that" % TownNpcs.short_name(key)
-	var price := TownNpcs.eased_sell(sell_price(item), TownNpcs.happy(main.world, key))
+	var price := TownNpcs.eased_sell(sell_price(item), TownNpcs.happy(main.world, key), Housing.has_comfort(main.world, key))
 	if price <= 0:
 		return "The %s won't buy that" % TownNpcs.short_name(key)
 	if int(p.inventory.get(item, 0)) < qty or qty <= 0:

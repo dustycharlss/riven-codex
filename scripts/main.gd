@@ -29,6 +29,7 @@ var inventory_ui: InventoryPanel
 var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
 var chart_ui: ChartPanel
+var lodging_ui: LodgingPanel
 var env: WorldEnvironment
 var world_seed := 0
 var spawn_timer := 0.0
@@ -147,6 +148,9 @@ func _ready() -> void:
 	chart_ui = ChartPanel.new()
 	chart_ui.main = self
 	ui.add_child(chart_ui)
+	lodging_ui = LodgingPanel.new()
+	lodging_ui.main = self
+	ui.add_child(lodging_ui)
 	env = WorldEnvironment.new()   # canvas background only: Bloom is emissive halos now (Lights), never screen glow
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_CANVAS

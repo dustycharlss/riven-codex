@@ -358,6 +358,255 @@
    "max_per_lot": 4
   },
   {
+   "id": "rillwood_chair",
+   "name": "Rillwood Chair",
+   "tab": "house",
+   "craft": {
+    "wood": 4
+   }
+  },
+  {
+   "id": "rillwood_table",
+   "name": "Rillwood Table",
+   "tab": "house",
+   "craft": {
+    "wood": 8
+   }
+  },
+  {
+   "id": "rillwood_bed",
+   "name": "Rillwood Bed",
+   "tab": "house",
+   "craft": {
+    "wood": 10,
+    "dirt": 2
+   }
+  },
+  {
+   "id": "rillwood_lamp",
+   "name": "Rillwood Lamp",
+   "tab": "house",
+   "craft": {
+    "wood": 4,
+    "stone": 1
+   }
+  },
+  {
+   "id": "rillwood_door",
+   "name": "Rillwood Door",
+   "tab": "house",
+   "craft": {
+    "wood": 6
+   }
+  },
+  {
+   "id": "rillwood_banner",
+   "name": "Rillwood Banner",
+   "tab": "house",
+   "craft": {
+    "wood": 4,
+    "dirt": 1
+   }
+  },
+  {
+   "id": "emberhearth_chair",
+   "name": "Emberhearth Chair",
+   "tab": "house",
+   "station": "kiln",
+   "craft": {
+    "wood": 4,
+    "ember_bar": 1
+   }
+  },
+  {
+   "id": "emberhearth_table",
+   "name": "Emberhearth Table",
+   "tab": "house",
+   "station": "kiln",
+   "craft": {
+    "wood": 6,
+    "ember_bar": 2
+   }
+  },
+  {
+   "id": "emberhearth_bed",
+   "name": "Emberhearth Bed",
+   "tab": "house",
+   "station": "kiln",
+   "craft": {
+    "wood": 8,
+    "ember_bar": 2
+   }
+  },
+  {
+   "id": "emberhearth_lamp",
+   "name": "Emberhearth Lamp",
+   "tab": "house",
+   "station": "kiln",
+   "craft": {
+    "wood": 3,
+    "ember_bar": 1
+   }
+  },
+  {
+   "id": "emberhearth_door",
+   "name": "Emberhearth Door",
+   "tab": "house",
+   "station": "kiln",
+   "craft": {
+    "wood": 6,
+    "ember_bar": 1
+   }
+  },
+  {
+   "id": "emberhearth_banner",
+   "name": "Emberhearth Banner",
+   "tab": "house",
+   "station": "kiln",
+   "craft": {
+    "wood": 4,
+    "ember_bar": 1
+   }
+  },
+  {
+   "id": "rimecrest_chair",
+   "name": "Rimecrest Chair",
+   "tab": "house",
+   "craft": {
+    "wood": 4,
+    "ice": 2
+   }
+  },
+  {
+   "id": "rimecrest_table",
+   "name": "Rimecrest Table",
+   "tab": "house",
+   "craft": {
+    "wood": 6,
+    "ice": 4
+   }
+  },
+  {
+   "id": "rimecrest_bed",
+   "name": "Rimecrest Bed",
+   "tab": "house",
+   "craft": {
+    "wood": 8,
+    "ice": 4
+   }
+  },
+  {
+   "id": "rimecrest_lamp",
+   "name": "Rimecrest Lamp",
+   "tab": "house",
+   "craft": {
+    "wood": 3,
+    "ice": 3
+   }
+  },
+  {
+   "id": "rimecrest_door",
+   "name": "Rimecrest Door",
+   "tab": "house",
+   "craft": {
+    "wood": 6,
+    "ice": 2
+   }
+  },
+  {
+   "id": "rimecrest_banner",
+   "name": "Rimecrest Banner",
+   "tab": "house",
+   "craft": {
+    "wood": 4,
+    "ice": 2
+   }
+  },
+  {
+   "id": "cutarch_chair",
+   "name": "Cutarch Chair",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 4
+   }
+  },
+  {
+   "id": "cutarch_table",
+   "name": "Cutarch Table",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 8
+   }
+  },
+  {
+   "id": "cutarch_bed",
+   "name": "Cutarch Bed",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 10,
+    "wood": 2
+   }
+  },
+  {
+   "id": "cutarch_lamp",
+   "name": "Cutarch Lamp",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 4,
+    "wood": 1
+   }
+  },
+  {
+   "id": "cutarch_door",
+   "name": "Cutarch Door",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 6
+   }
+  },
+  {
+   "id": "cutarch_banner",
+   "name": "Cutarch Banner",
+   "tab": "house",
+   "station": "anvil",
+   "craft": {
+    "cutstone": 4,
+    "wood": 2
+   }
+  },
+  {
+   "id": "dwelling_plan",
+   "name": "Dwelling Plan",
+   "tab": "house",
+   "craft": {
+    "wood": 16,
+    "stone": 8
+   }
+  },
+  {
+   "id": "stall_plan",
+   "name": "Stall Plan",
+   "tab": "house",
+   "craft": {
+    "wood": 20,
+    "stone": 6
+   }
+  },
+  {
+   "id": "spire_plan",
+   "name": "Spire Plan",
+   "tab": "house",
+   "craft": {
+    "wood": 12,
+    "stone": 16
+   }
+  },
+  {
    "id": "potted_fern",
    "tab": "house",
    "craft": {

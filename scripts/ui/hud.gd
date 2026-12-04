@@ -82,6 +82,8 @@ func selected_label() -> String:
 	var it := String(player.selected_item)
 	if it.begins_with("backwall_"):
 		return it.trim_prefix("backwall_") + " back wall"
+	if FurnitureSets.is_item(it):
+		return FurnitureSets.name_of(it)
 	if Companions.is_item(it):
 		return Companions.name_of(it)
 	if Fishing.is_item(it):
