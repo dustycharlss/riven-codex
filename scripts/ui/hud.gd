@@ -67,6 +67,8 @@ func selected_label() -> String:
 	var it := String(player.selected_item)
 	if it.begins_with("backwall_"):
 		return it.trim_prefix("backwall_") + " back wall"
+	if Fishing.is_item(it):
+		return Fishing.name_of(it)
 	return it
 
 const NOTE_COL := Color("#f1e4c4")

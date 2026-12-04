@@ -2265,7 +2265,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var hand_ids: Array = (main.bench_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
 	main.bench_ui.close_panel()
 	await frames(1)
-	check("hand crafting (C / pause Craft, no bench): torch + wood back wall only; candle + stone back wall need the bench", hand_why == "" and hand_ids.filter(func(i): return not Gear.is_gear(i) and not MinePicks.is_pick(i)) == ["torch", "backwall_wood"] and hand_ids.filter(func(i): return Gear.is_gear(i)) == Gear.recipes_at("hand") and hand_ids.has("splinter_pick") and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
+	check("hand crafting (C / pause Craft, no bench): torch, wood back wall, and Glowgrub; candle + stone back wall need the bench", hand_why == "" and hand_ids.filter(func(i): return not Gear.is_gear(i) and not MinePicks.is_pick(i)) == ["torch", "backwall_wood", "glowgrub"] and hand_ids.filter(func(i): return Gear.is_gear(i)) == Gear.recipes_at("hand") and hand_ids.has("splinter_pick") and Bench.is_hand("torch") and Bench.is_hand("backwall_wood") and Bench.is_hand("glowgrub") and not Bench.is_hand("candle") and not Bench.is_hand("backwall_stone"), str(hand_ids))
 	# --- a test room off the lot: torches, candle, back walls ---
 	var rx := w.gen.spawn_cell.x + 40
 	var ry := w.surface_y(rx) - 12
@@ -3114,6 +3114,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _draught_tests(p, w)
 	await _hollow_wake_tests(p, w)
 	await _batch3_tests(p, w)
+	await _fishing_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3239,6 +3240,114 @@ func _station_guide_tests(p: Player, w: World) -> void:
 	check("stations: Emberkiln and Ember bar art stay at or under 246", hot == 0, "hot=%d" % hot)
 
 ## Mining tiers (batch 2 STEP 1): pick_power vs min_pick, the steady "Needs a stronger pick." note, recipes, and speed.
+
+
+## Fishing (batch 4): Rillrod, Glowgrub, biome tables, still wait, no GEN_VERSION bump.
+func _fishing_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	check("fishing: GEN_VERSION stays 9 (basins use existing tiles, no worldgen change)", WorldGen.GEN_VERSION == 9)
+	check("fishing: Rillrod is a bench recipe and Glowgrub is a hand recipe of 3", Bench.station("rillrod") == "bench" and Bench.recipe("rillrod").craft.wood == 8 and Bench.is_hand("glowgrub") and Bench.yield_of("glowgrub") == 3 and Fishing.is_rod("rillrod") and Fishing.is_bait("glowgrub") and Pack.cap("rillrod") == 1)
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 20
+	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 4
+	var why_r := Bench.craft(main, "rillrod")
+	var why_b := Bench.craft(main, "glowgrub")
+	check("fishing: both recipes craft (3 Glowgrub from one hand craft)", why_r == "" and why_b == "" and int(p.inventory.get("rillrod", 0)) == 1 and int(p.inventory.get("glowgrub", 0)) == 3, "%s %s" % [why_r, why_b])
+	# surface forest basin east of spawn
+	var cx := w.gen.spawn_cell.x + 24
+	var fy := w.surface_y(cx) - 1
+	if fy < 4:
+		fy = 4
+	var water := _make_fish_basin(w, cx, fy, 5, false)
+	check("fishing: a 5-wide open surface basin is fishable as forest", Fishing.is_fishable(w, water) and Fishing.table_of(w, water) == "forest", "%s kind=%s" % [Fishing.is_fishable(w, water), Fishing.table_of(w, water)])
+	var narrow := _make_fish_basin(w, cx + 20, fy, 2, false)
+	check("fishing: a 2-wide puddle is not a basin", not Fishing.is_fishable(w, narrow))
+	# cave basin
+	var cave_y := w.surface_y(cx) + 12
+	if cave_y > w.gen.height - 6:
+		cave_y = w.gen.height - 6
+	var cave := _make_fish_basin(w, cx + 8, cave_y, 5, true)
+	check("fishing: a cave basin rolls the cave table", Fishing.is_fishable(w, cave) and Fishing.table_of(w, cave) == "cave", Fishing.table_of(w, cave))
+	# frost via pool water
+	var frost := Vector2i(cx + 14, fy)
+	w.set_tile(frost, WorldGen.AIR)
+	w.set_tile(frost + Vector2i(0, 1), WorldGen.STONE)
+	w.gen.pool[frost] = "water_top"
+	check("fishing: frost-pool water is frost", Fishing.is_fishable(w, frost) and Fishing.table_of(w, frost) == "frost")
+	# blight near a basin
+	w.blight[w.herb_key(water)] = true
+	check("fishing: a basin on blight uses the Cinderblight table", Fishing.table_of(w, water) == "cinderblight")
+	w.blight.erase(w.herb_key(water))
+	# starter house is not a pond
+	var sc := Housing.starter_cell(w)
+	var house_fished := sc.x >= 0 and Fishing.is_fishable(w, sc)
+	check("fishing: the starter house is not a basin", not house_fished)
+	# seeded roll is stable; bait can produce a rare
+	var rng_a := RandomNumberGenerator.new()
+	var rng_b := RandomNumberGenerator.new()
+	rng_a.seed = 4242
+	rng_b.seed = 4242
+	var r1 := Fishing.roll(w, water, false, rng_a)
+	var r2 := Fishing.roll(w, water, false, rng_b)
+	check("fishing: the same seed rolls the same catch", r1 == r2 and (r1 == "" or Fishing.is_item(r1)), r1)
+	check("fishing: forest commons are Ashfin / Canopy Minnow", Fishing.def("ashfin").table == "forest" and Fishing.def("canopy_minnow").rarity == "uncommon")
+	check("fishing: the Peddler buys an Ashfin for 3 Gulth and a pearl for 25", Shop.sell_price("ashfin") == 3 and Shop.sell_price("naveshimmer_pearl") == 25 and Shop.display_name("cinder_eel") == "Cinder Eel")
+	# live wait: stand at the basin, start, bait is consumed, cancel on a move
+	p.inventory["glowgrub"] = 2
+	p.selected_item = "rillrod"
+	p.global_position = World.cell_center(water + Vector2i(0, -1))
+	w.update_streaming(p.global_position, true)
+	p.velocity = Vector2.ZERO
+	p._set_state(Player.S.FREE)
+	var started := Fishing.try_start(p, water)
+	check("fishing: the rod starts a still wait and spends one Glowgrub", started and p.fishing and p.fish_used_bait and int(p.inventory.get("glowgrub", 0)) == 1 and p.fish_wait >= 2.4, "start=%s fishing=%s bait=%s wait=%s" % [started, p.fishing, p.inventory.get("glowgrub", 0), p.fish_wait])
+	p.velocity.x = 80.0
+	Fishing.tick(p, 0.05)
+	check("fishing: moving brings the line in", not p.fishing, str(p.fishing))
+	# resolve a catch
+	p.velocity = Vector2.ZERO
+	p.inventory["glowgrub"] = 1
+	p.selected_item = "rillrod"
+	started = Fishing.try_start(p, water)
+	p.fish_t = p.fish_wait
+	var before := p.inventory.duplicate(true)
+	Fishing.tick(p, 0.05)
+	var gained := []
+	for id: String in p.inventory.keys():
+		if int(p.inventory[id]) > int(before.get(id, 0)) and Fishing.is_item(id) and not Fishing.is_rod(id) and not Fishing.is_bait(id):
+			gained.append(id)
+	check("fishing: a finished wait either lands a catch or says nothing, and is no longer fishing", not p.fishing and gained.size() <= 1, "gained=%s fishing=%s" % [str(gained), p.fishing])
+	# colour cap
+	var hot := 0
+	for id: String in Fishing.items():
+		for hex: Variant in Fishing.icon_colors(id):
+			var c := Color(String(hex))
+			if maxf(c.r, maxf(c.g, c.b)) * 255.0 > 246.5:
+				hot += 1
+	if Fishing.LINE_COL.r * 255.0 > 246.5 or Fishing.LINE_COL.g * 255.0 > 246.5 or Fishing.LINE_COL.b * 255.0 > 246.5:
+		hot += 1
+	check("fishing: item icons and the line stay at or under 246", hot == 0, "hot=%d" % hot)
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	p.fishing = false
+	p.pack()
+	await frames(1)
+
+
+func _make_fish_basin(w: World, cx: int, water_y: int, width: int, cave: bool) -> Vector2i:
+	for x in range(cx, cx + width):
+		w.set_tile(Vector2i(x, water_y + 1), WorldGen.DIRT)
+		w.set_tile(Vector2i(x, water_y), WorldGen.AIR)
+		w.set_tile(Vector2i(x, water_y - 1), WorldGen.AIR)
+		if cave:
+			w.set_tile(Vector2i(x, water_y - 3), WorldGen.STONE)
+		else:
+			for y in range(maxi(1, water_y - 10), water_y):
+				if w.is_solid_cell(Vector2i(x, y)):
+					w.set_tile(Vector2i(x, y), WorldGen.AIR)
+	return Vector2i(cx + int(width / 2), water_y)
 
 func _valid_town_room(w: World, rd: RaidDirector, cx: int) -> Dictionary:
 	var top: int = w.surface_y(cx) - 14

@@ -7,7 +7,7 @@ Update this file after every sub-step.
 ## Status
 
 - Stress perf scenario: live (1c48008) with APK
-- Feature 1 Fishing: not started
+- Feature 1 Fishing: shipping
 - Feature 2 Grappling hook and wings: not started
 - Feature 3 Boss summons and a second boss: not started
 - Features 4–6: deferred until the next resume
@@ -42,4 +42,5 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
   - stress: 13.9% (mobile 11.57 / low 10.16 ms), housed 5, blight 34, wake + both buffs on
 - 10:17 CST: committed and pushed 1c48008.
 - 10:20 CST: ship29 LIVE OK 1c48008. APK uploaded to v0.2.0-beta-android.
-- Next: feature 1 (Fishing).
+- Next was feature 1 (Fishing).
+- 10:22–10:35 CST: Fishing implemented (Rillrod, Glowgrub, biome tables, still wait, still water overlay). Tests 622 green twice. check.sh PASS (HUD cover 18520). Highlights OK. Official perf: walk 23.9%, stress 14.3% (both under 35%). Shots in docs/shots/render/batch4/fishing.png and fishing_catch.png (~134 KB, 0 px above 246). Next: commit, push, ship30, then feature 2.

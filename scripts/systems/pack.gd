@@ -14,7 +14,7 @@ const SIZE := HOT * ROWS
 const MAX_STACK := 999
 
 static func cap(id: String) -> int:
-	return 1 if Gear.is_gear(id) or MinePicks.is_pick(id) else MAX_STACK
+	return 1 if Gear.is_gear(id) or MinePicks.is_pick(id) or Fishing.is_rod(id) else MAX_STACK
 
 static func blank() -> Array:
 	var out: Array = []

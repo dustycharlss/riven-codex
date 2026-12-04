@@ -424,6 +424,27 @@
    },
    "unlocks": "glass_bind",
    "once_per_character": true
+  },
+  {
+   "id": "rillrod",
+   "name": "Rillrod",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "wood": 8,
+    "stone": 2
+   }
+  },
+  {
+   "id": "glowgrub",
+   "name": "Glowgrub",
+   "tab": "gear",
+   "station": "hand",
+   "hand": true,
+   "craft": {
+    "wood": 2
+   },
+   "yield": 3
   }
  ],
  "shop": {
@@ -611,7 +632,18 @@
    "torch": 1,
    "candle": 2,
    "ember_bar": 6,
-   "tinker_anvil": 15
+   "tinker_anvil": 15,
+  "ashfin": 3,
+  "canopy_minnow": 5,
+  "gloamscale": 4,
+  "pale_blind": 6,
+  "rimefin": 4,
+  "ice_gill": 7,
+  "sootscale": 4,
+  "cinder_eel": 8,
+  "naveshimmer_pearl": 25,
+  "wakebone_lure": 18,
+  "glowgrub": 1
   },
   "markup": 3
  }

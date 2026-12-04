@@ -921,6 +921,31 @@ func _draw_herbs() -> void:
 				texL = load("res://assets/npc/latchwright/bound.png") if ResourceLoader.exists("res://assets/npc/latchwright/bound.png") else null
 			if texL:
 				herb_fx.draw_texture(texL, atL)
+	# Still water in fishable basins that have no frost-pool art (no waves, no pulse).
+	if p:
+		var oc := to_cell(origin)
+		for y in range(oc.y - 10, oc.y + 8):
+			for x in range(oc.x - 16, oc.x + 16):
+				var wc := Vector2i(x, y)
+				if not Fishing.is_fishable(self, wc) or Fishing._pool_water(self, wc):
+					continue
+				var kind := Fishing.table_of(self, wc)
+				var col := Color8(58, 78, 88, 210)
+				var lip := Color8(90, 110, 120)
+				if kind == "cave":
+					col = Color8(48, 56, 72, 220)
+					lip = Color8(80, 90, 104)
+				elif kind == "cinderblight":
+					col = Color8(88, 52, 40, 210)
+					lip = Color8(120, 80, 64)
+				elif kind == "frost":
+					col = Color8(72, 96, 112, 210)
+					lip = Color8(110, 130, 140)
+				var r := Rect2(Vector2(wc * TILE), Vector2(TILE, TILE))
+				herb_fx.draw_rect(r, col)
+				# a still 1 px surface lip, no bounce
+				if not Fishing.is_fishable(self, wc + Vector2i(0, -1)):
+					herb_fx.draw_rect(Rect2(r.position, Vector2(TILE, 1)), lip)
 	# Veinlight: steady outline + soft fill on ember ore and unopened chests in range
 	if p == null or not p.status.has("veinlight"):
 		return

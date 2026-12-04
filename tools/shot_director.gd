@@ -258,6 +258,65 @@ func _physics_process(_d: float) -> void:
 				main.camera.snap_to_target()
 			if frame == 40:
 				_save()
+		"fishing":   # batch 4: Rillrod at a still forest basin, waiting, no flash
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w: World = main.world
+				var cx: int = w.gen.spawn_cell.x + 24
+				var fy: int = w.surface_y(cx) - 1
+				if fy < 4:
+					fy = 4
+				for x in range(cx, cx + 6):
+					w.set_tile(Vector2i(x, fy + 1), WorldGen.DIRT)
+					w.set_tile(Vector2i(x, fy), WorldGen.AIR)
+					w.set_tile(Vector2i(x, fy - 1), WorldGen.AIR)
+					for y in range(maxi(1, fy - 10), fy):
+						if w.is_solid_cell(Vector2i(x, y)):
+							w.set_tile(Vector2i(x, y), WorldGen.AIR)
+				var water := Vector2i(cx + 2, fy)
+				p.inventory["rillrod"] = 1
+				p.inventory["glowgrub"] = 3
+				p.selected_item = "rillrod"
+				p.global_position = World.cell_center(water + Vector2i(-2, -1))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				w.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				w._herb_fx_maybe_redraw(p.global_position, true)
+				Fishing.try_start(p, water)
+			if frame == 30:
+				_save()
+		"fishing_catch":   # batch 4: a finished Ashwood catch, still note, no splash
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w3: World = main.world
+				var cx3: int = w3.gen.spawn_cell.x + 24
+				var fy3: int = w3.surface_y(cx3) - 1
+				if fy3 < 4:
+					fy3 = 4
+				for x in range(cx3, cx3 + 6):
+					w3.set_tile(Vector2i(x, fy3 + 1), WorldGen.DIRT)
+					w3.set_tile(Vector2i(x, fy3), WorldGen.AIR)
+					w3.set_tile(Vector2i(x, fy3 - 1), WorldGen.AIR)
+					for y in range(maxi(1, fy3 - 10), fy3):
+						if w3.is_solid_cell(Vector2i(x, y)):
+							w3.set_tile(Vector2i(x, y), WorldGen.AIR)
+				var water3 := Vector2i(cx3 + 2, fy3)
+				p.inventory["rillrod"] = 1
+				p.inventory["ashfin"] = 1
+				p.selected_item = "rillrod"
+				p.global_position = World.cell_center(water3 + Vector2i(-2, -1))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				w3.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				w3._herb_fx_maybe_redraw(p.global_position, true)
+				main.hud.show_note("Ashfin.", 6.0)
+				p.feedback.emit("Ashfin", Color("#8a7a52"), p.global_position + Vector2(0, -26))
+			if frame == 30:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

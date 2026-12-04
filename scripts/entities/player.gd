@@ -42,6 +42,11 @@ var world: World
 var deck := Deck.new()
 var inventory: Dictionary = {}
 var selected_item := "dirt"
+var fishing := false
+var fish_t := 0.0
+var fish_wait := 0.0
+var fish_cell := Vector2i(-1, -1)
+var fish_used_bait := false
 ## Terraria-style pack (Pack): the slot layout of `inventory`, the selected hotbar slot, the stack held in the
 ## inventory cursor (still counted in `inventory`) and the trash slot (no longer counted).
 var slots: Array = []
@@ -398,6 +403,8 @@ func _physics_process(delta: float) -> void:
 
 	var was_air := not on_floor
 	move_and_slide()
+	if fishing:
+		Fishing.tick(self, delta)
 	var gloam_want := 1.0 if status.has("gloamsee") else 0.0
 	gloam_amt = move_toward(gloam_amt, gloam_want, delta / GLOAM_FADE)
 	_track_fall(was_air)
@@ -1055,6 +1062,8 @@ func _try_gather_herb() -> bool:
 	return true
 
 func try_place(c: Vector2i) -> bool:
+	if Fishing.is_rod(selected_item):
+		return Fishing.try_start(self, c)
 	if Draughts.is_draught(selected_item):
 		var drink_name := Draughts.name_of(selected_item)
 		var why := Draughts.drink(self)

@@ -26,6 +26,8 @@ static func sell_price(item: String) -> int:
 	var base: Dictionary = cfg().get("base", {})
 	if base.has(item):
 		return int(base[item]) if int(base[item]) > 0 else -1
+	if Fishing.sell_price(item) > 0:
+		return Fishing.sell_price(item)
 	if item == Gulth.ID:
 		return -1
 	var b := buy_price(item)
@@ -42,6 +44,8 @@ static func display_name(item: String) -> String:
 		return "Stone door kit"
 	if is_recipe(item) or Gear.is_gear(item) or item in Gear.MATERIALS:
 		return Gear.name_of(item)
+	if Fishing.is_item(item):
+		return Fishing.name_of(item)
 	if item == Gulth.ID:
 		return Gulth.NAME
 	return item.capitalize()
