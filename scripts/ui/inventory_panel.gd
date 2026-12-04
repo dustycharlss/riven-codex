@@ -622,8 +622,8 @@ func stations() -> Array:
 		if pc == null or (pc as RaidPiece).removed:
 			continue
 		var rp := pc as RaidPiece
-		if rp.kind in ["crafting_bench", "tinker_anvil", "emberkiln"] and rp.rect().get_center().distance_to(p.global_position) <= 4.0 * World.TILE:
-			var st := "bench" if rp.kind == "crafting_bench" else ("kiln" if rp.kind == "emberkiln" else "anvil")
+		if rp.kind in ["crafting_bench", "tinker_anvil", "emberkiln", "wortalembic"] and rp.rect().get_center().distance_to(p.global_position) <= 4.0 * World.TILE:
+			var st: String = String({"crafting_bench": "bench", "emberkiln": "kiln", "tinker_anvil": "anvil", "wortalembic": "alembic"}.get(rp.kind, ""))
 			if not out.has(st):
 				out.append(st)
 	return out

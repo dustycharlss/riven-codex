@@ -14,6 +14,8 @@ const DEFS := {
 	"ward": {"max": 1, "color": "#c9d8f0", "glyph": "W", "buff": true, "mag_cap": 40.0},
 	"empower": {"max": 2, "color": "#f2c46e", "glyph": "E", "buff": true},
 	"regen": {"max": 3, "color": "#8fd98a", "glyph": "R", "buff": true},
+	"shell": {"max": 1, "color": "#b8a890", "glyph": "C", "buff": true},
+	"veinlight": {"max": 1, "color": "#c8b46a", "glyph": "L", "buff": true},
 	"slow": {"max": 1, "color": "#8fc4f0", "glyph": "S"},
 	"weaken": {"max": 1, "color": "#b89ad8", "glyph": "W"},
 	"vulnerable": {"max": 2, "color": "#f08a7a", "glyph": "V"},
@@ -22,6 +24,7 @@ const DEFS := {
 	"poison": {"max": 5, "color": "#9ad25a", "glyph": "P"},
 }
 const HASTE_MULT := 1.3
+const SHELL_MULT := 0.8
 const EMPOWER_PER := 0.25
 const REGEN_PER := 2.0
 const SLOW_MULT := 0.6

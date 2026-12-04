@@ -201,6 +201,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"clock_s": w.clock_s,                     # day / night clock (SLICE_GAPS §3)
 		"shop": w.shop_state,
 		"chests_opened": w.opened_chests.keys(),
+		"herbs_taken": w.herbs_taken.keys(),
 		"chest_note_shown": w.chest_note_shown,
 		"housing_pending": w.housing_pending.duplicate(true),
 		"back_walls": w.back_walls.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.back_walls[c])]),   # own layer
@@ -302,6 +303,7 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	w.clock_s = float(d.get("clock_s", -1.0))
 	w.shop_state = (d.get("shop", {}) as Dictionary).duplicate(true)
 	w.set_opened_chests(d.get("chests_opened", []))
+	w.set_herbs_taken(d.get("herbs_taken", []))
 	w.chest_note_shown = bool(d.get("chest_note_shown", false))
 	w.built = {}
 	for bc: Array in d.get("built", []):

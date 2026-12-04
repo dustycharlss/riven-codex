@@ -32,7 +32,8 @@ var ice_report := {}
 var ice_pass := true
 var pool := {}                      # Vector2i -> "top" | "body" | "sheet_e" | "sheet_w" | "water_top" | "water_body"
 var pool_join := {}                 # cave wall cell beside a pool row -> "l" | "l_low" | "r" | "r_low"
-var frost_props := {}               # air cell -> "icicles_small" | "icicles_large" | "shrub" | "rime_rock" (decor, passable)                # tests: false = the same world without the ice post-pass                # what the ice post-pass placed (tests / shots)
+var frost_props := {}               # air cell -> "icicles_small" | "icicles_large" | "shrub" | "rime_rock" (decor, passable)
+var herb_props := {}                # air cell -> ashsprig | rimefrond | cinderspore (gatherable, passable)
 var chests: Array = []              # [{"cell", "kind": ruin|cave|deep, "biome", "loot": {gulth, items, recipe, card}}]
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
@@ -92,6 +93,8 @@ func generate_with(st: WorldSettings) -> void:
 	chests.clear()
 	if settings.gen_version >= CHEST_VERSION:
 		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
+	herb_props.clear()
+	_place_herbs(_rng("herbs"))           # own stream, air props only: tiles and checksum stay unchanged
 
 func _rng(stream: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -990,3 +993,30 @@ func _add_chest(c: Vector2i, kind: String) -> void:
 	elif roll < (0.40 if deep else 0.22):
 		loot.card = String(Shop.PAGES[lr.randi_range(0, Shop.PAGES.size() - 1)])
 	chests.append({"cell": c, "kind": kind, "biome": b, "loot": loot})
+
+## Gatherable herb props on air cells (batch 2 STEP 4). Own stream, never writes tiles, skips
+## the spawn / house / nave / camps (ice_clear) and cells that already have a frost prop.
+func _place_herbs(rng: RandomNumberGenerator) -> void:
+	herb_props.clear()
+	for x in range(2, width - 2):
+		if ice_clear(x):
+			continue
+		var s := int(surface[x])
+		var ground := Vector2i(x, s - 1)
+		if s >= 2 and get_t(x, s - 1) == AIR and GameData.is_solid(get_t(x, s)) and not frost_props.has(ground) and not pool.has(ground):
+			if not herb_props.has(Vector2i(x - 1, s - 1)):
+				if biome[x] == Biome.ASHWOOD and rng.randf() < 0.12:
+					herb_props[ground] = "ashsprig"
+				elif (biome[x] == Biome.FROST or (not frost.is_empty() and frost[x] != 0)) and rng.randf() < 0.05:
+					herb_props[ground] = "rimefrond"
+		# cave floors: well below the surface, solid under an air cell
+		var y := s + 6
+		while y < height - 3:
+			if get_t(x, y) == AIR and GameData.is_solid(get_t(x, y + 1)) and not frost_props.has(Vector2i(x, y)) and not pool.has(Vector2i(x, y)):
+				if rng.randf() < 0.028:
+					herb_props[Vector2i(x, y)] = "cinderspore"
+					y += 3
+				else:
+					y += 1
+			else:
+				y += 1

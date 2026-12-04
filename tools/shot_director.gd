@@ -107,6 +107,41 @@ func _physics_process(_d: float) -> void:
 				_shot_town_setup(p, false)
 			if frame == 40:
 				_save()
+		"wortalembic":   # STEP 4: the Wortalembic still, flasks and draughts listed
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var floor := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(2, 0)
+				if main.world.is_solid_cell(floor):
+					floor += Vector2i(0, -1)
+				main.raids.place_room_piece("wortalembic", floor)
+				p.inventory["cutstone"] = int(p.inventory.get("cutstone", 0)) + 4
+				p.inventory["ashsprig"] = int(p.inventory.get("ashsprig", 0)) + 4
+				p.inventory["rimefrond"] = int(p.inventory.get("rimefrond", 0)) + 2
+				p.inventory["cinderspore"] = int(p.inventory.get("cinderspore", 0)) + 2
+				p.inventory["ember_resin"] = int(p.inventory.get("ember_resin", 0)) + 2
+				p.inventory["stillflask"] = int(p.inventory.get("stillflask", 0)) + 4
+			if frame == 20:
+				main.alembic_ui.open_alembic()
+			if frame == 40:
+				_save()
+		"veinlight":   # STEP 4: Veinlight tincture, steady ember-ore outline, HUD timer
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.status.apply("veinlight", 45.0)
+				p.status.apply("shell", 30.0)
+				var foot := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				for i in 3:
+					var c := foot + Vector2i(2 + i, 0)
+					main.world.set_tile(c, WorldGen.EMBER_ORE)
+				# a herb at the player's feet so the gatherable prop is in frame
+				var air := foot + Vector2i(1, -1)
+				main.world.set_tile(air, WorldGen.AIR)
+				main.world.gen.herb_props[air] = "ashsprig"
+				main.world.herbs_taken.erase(main.world.herb_key(air))
+			if frame == 30:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

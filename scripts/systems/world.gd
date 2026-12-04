@@ -19,6 +19,7 @@ var temp_tiles: Dictionary = {}        # Vector2i -> {"t": seconds_left, "then":
 var edits: Dictionary = {}             # Vector2i -> id : player/spell edits vs generated world (saved as diff)
 var drop_scene_script: Script = preload("res://scripts/entities/drop.gd")
 var overlay: Node2D
+var herb_fx: Node2D
 var highlight_cell := Vector2i(-1, -1)
 var highlight_ok := false
 var mine_progress := 0.0
@@ -35,6 +36,7 @@ func setup_with(st: WorldSettings) -> void:
 	raid_state = {}
 	clock_s = -1.0
 	shop_state = {}
+	herbs_taken = {}
 	built = {}
 	holes = {}
 	lintels = {}
@@ -77,6 +79,12 @@ func setup_with(st: WorldSettings) -> void:
 		overlay.z_index = 20
 		overlay.draw.connect(_draw_overlay)
 		add_child(overlay)
+	if herb_fx == null:
+		herb_fx = Node2D.new()
+		herb_fx.name = "HerbFx"
+		herb_fx.z_index = 4
+		herb_fx.draw.connect(_draw_herbs)
+		add_child(herb_fx)
 
 ## Per-biome grade (RenderFX.grade_material) on every chunk tile layer; null = ungraded (low tier).
 var grade: ShaderMaterial
@@ -165,11 +173,18 @@ var clock_s := -1.0                # WorldClock time (-1 = new world, clock pick
 var built: Dictionary = {}         # cells the player placed (walls a raid may breach under the 8 s sealed-path rule)
 var chest_note_shown := false     # v7-and-older world: the one-time "Chests appear in new worlds." note was shown
 var opened_chests: Dictionary = {}   # "x,y" -> true: worldgen chests already opened (each opens once per world)
+var herbs_taken: Dictionary = {}     # "x,y" -> true: gathered herb props (gen.herb_props stays seeded)
 func set_opened_chests(keys: Variant) -> void:
 	opened_chests = {}
 	if keys is Array:
 		for k: Variant in keys:
 			opened_chests[String(k)] = true
+
+func set_herbs_taken(keys: Variant) -> void:
+	herbs_taken = {}
+	if keys is Array:
+		for k: Variant in keys:
+			herbs_taken[String(k)] = true
 
 var shop_state: Dictionary = {}    # Peddler stock per trader camp + restock bookkeeping   # RaidDirector.to_dict(): saved under "raids" in the world file
 var arena_tiles: Dictionary = {}   # cell -> original id
@@ -417,6 +432,8 @@ func _process(delta: float) -> void:
 
 # --- streaming -------------------------------------------------------------
 func update_streaming(focus: Vector2, force_all := false) -> void:
+	if herb_fx:
+		herb_fx.queue_redraw()
 	var fc := Vector2i(floori(focus.x / (TILE * CHUNK)), floori(focus.y / (TILE * CHUNK)))
 	var max_c := Vector2i(ceili(float(gen.width) / CHUNK), ceili(float(gen.height) / CHUNK))
 	var loads := 0
@@ -810,6 +827,84 @@ func _build_bounds() -> void:
 		add_child(body)
 
 # --- overlay: mining target + progress -------------------------------------
+func herb_key(c: Vector2i) -> String:
+	return "%d,%d" % [c.x, c.y]
+
+func herb_id(c: Vector2i) -> String:
+	if gen == null or herbs_taken.has(herb_key(c)):
+		return ""
+	return String(gen.herb_props.get(c, ""))
+
+## Remove a herb prop and return its item id ("" if none).
+func take_herb(c: Vector2i) -> String:
+	var id := herb_id(c)
+	if id == "":
+		return ""
+	herbs_taken[herb_key(c)] = true
+	if herb_fx:
+		herb_fx.queue_redraw()
+	return id
+
+func _draw_herbs() -> void:
+	if gen == null:
+		return
+	var p := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	var origin := Vector2.ZERO
+	if p:
+		origin = p.global_position
+	# herbs
+	for c: Vector2i in gen.herb_props.keys():
+		var id := herb_id(c)
+		if id == "":
+			continue
+		var at := Vector2(c * TILE)
+		if origin != Vector2.ZERO and at.distance_to(origin) > TILE * 28.0:
+			continue
+		var tex := cursor_tex_icon(id + "_world") 
+		if tex == null:
+			tex = cursor_tex_icon(id)
+		if tex:
+			herb_fx.draw_texture(tex, at)
+		else:
+			herb_fx.draw_rect(Rect2(at + Vector2(12, 20), Vector2(8, 12)), Draughts.COL.get(id, Color(0.6, 0.7, 0.4)))
+	# Veinlight: steady outline + soft fill on ember ore and unopened chests in range
+	if p == null or not p.status.has("veinlight"):
+		return
+	var pc := to_cell(origin)
+	var col := Draughts.VEIN_COLOR
+	var fill := Color(col, 0.28)
+	for dx in range(-Draughts.VEIN_RANGE, Draughts.VEIN_RANGE + 1):
+		for dy in range(-Draughts.VEIN_RANGE, Draughts.VEIN_RANGE + 1):
+			if absi(dx) + absi(dy) > Draughts.VEIN_RANGE:
+				continue
+			var c2 := pc + Vector2i(dx, dy)
+			if get_t_safe(c2) != WorldGen.EMBER_ORE:
+				continue
+			var r := Rect2(Vector2(c2 * TILE), Vector2(TILE, TILE))
+			herb_fx.draw_rect(r, fill)
+			herb_fx.draw_rect(r, col, false, 1.0)
+	for n: Node in get_tree().get_nodes_in_group("world_chests"):
+		var wc := n as WorldChest
+		if wc == null or wc.opened:
+			continue
+		if absi(wc.cell.x - pc.x) + absi(wc.cell.y - pc.y) > Draughts.VEIN_RANGE:
+			continue
+		var r2 := Rect2(Vector2(wc.cell * TILE), Vector2(TILE, TILE))
+		herb_fx.draw_rect(r2, fill)
+		herb_fx.draw_rect(r2, col, false, 1.0)
+
+func get_t_safe(c: Vector2i) -> int:
+	if gen == null or c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
+		return WorldGen.AIR
+	return gen.get_t(c.x, c.y)
+
+func cursor_tex_icon(name: String) -> Texture2D:
+	var key := "icon_" + name
+	if not _cursor.has(key):
+		var path := "res://assets/icons/%s.png" % name
+		_cursor[key] = load(path) if ResourceLoader.exists(path) else null
+	return _cursor[key]
+
 func set_highlight(c: Vector2i, ok: bool, progress: float) -> void:
 	if c != highlight_cell or ok != highlight_ok or absf(progress - mine_progress) > 0.01:
 		highlight_cell = c

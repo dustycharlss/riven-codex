@@ -740,6 +740,8 @@ func take_damage(amount: float, knock: Vector2) -> void:
 		mercy = mercy_time * 0.5
 		return
 	amount = soaked
+	if status.has("shell"):
+		amount = amount * StatusSet.SHELL_MULT
 	Sfx.play("player_hurt")
 	hp = maxf(hp - amount, 0.0)
 	stats.hits_taken += 1
@@ -824,6 +826,9 @@ func _update_cast() -> void:
 func _handle_building(delta: float) -> void:
 	if world == null:
 		return
+	if _pressed("mine"):
+		if _try_gather_herb():
+			return
 	if _pressed("cycle_block"):
 		cycle_item()
 	var target := mine_target()
@@ -907,6 +912,14 @@ func touch_tap(c: Vector2i) -> String:
 	if not in_reach(c):
 		return "grapple" if can_grapple(c) and start_grapple(c) else ""   # Grapple Vine: tap a tile up to 8 tiles away
 	use_mouse_aim = false
+	if world.herb_id(c) != "":
+		touch_cell = Vector2i(-1, -1)
+		touch_mining = false
+		var got := world.take_herb(c)
+		if got != "":
+			add_item(got, 1)
+			feedback.emit(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), global_position + Vector2(0, -26))
+		return "place"
 	if world.get_tile(c) != WorldGen.AIR:
 		if float(GameData.block(world.get_tile(c)).get("hardness", 0.5)) < 0.0:
 			return ""
@@ -1021,7 +1034,31 @@ func place_back_wall(c: Vector2i) -> bool:
 			return true
 	return false
 
+func _try_gather_herb() -> bool:
+	if world == null:
+		return false
+	var foot := World.to_cell(global_position + Vector2(0, -8))
+	var aim := mine_target()
+	var got := world.take_herb(foot)
+	if got == "" and aim.x >= 0:
+		got = world.take_herb(aim)
+	if got == "":
+		return false
+	add_item(got, 1)
+	feedback.emit(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), global_position + Vector2(0, -26))
+	if Sfx.play("pack_pickup") < 0:
+		Sfx.play("ui_click")
+	return true
+
 func try_place(c: Vector2i) -> bool:
+	if Draughts.is_draught(selected_item):
+		var drink_name := Draughts.name_of(selected_item)
+		var why := Draughts.drink(self)
+		if why == "":
+			feedback.emit(drink_name, Color("#c8b46a"), global_position + Vector2(0, -26))
+			return true
+		feedback.emit(why, Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return false
 	if World.BACK_WALL_ITEMS.has(selected_item):
 		return place_back_wall(c)
 	if c.x < 0 or world.get_tile(c) != WorldGen.AIR:

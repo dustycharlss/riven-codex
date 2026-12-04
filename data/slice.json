@@ -241,6 +241,83 @@
    "note": "smelted at the Emberkiln"
   },
   {
+   "id": "wortalembic",
+   "tab": "house",
+   "name": "Wortalembic",
+   "craft": {
+    "cutstone": 6,
+    "wood": 4,
+    "ember_ore": 2
+   },
+   "max_per_lot": 1,
+   "note": "alchemy station (station alembic); furniture only: never counts toward room validity"
+  },
+  {
+   "id": "stillflask",
+   "tab": "house",
+   "name": "Stillflask",
+   "station": "alembic",
+   "craft": {
+    "cutstone": 1
+   },
+   "yield": 2
+  },
+  {
+   "id": "reedpace",
+   "tab": "house",
+   "name": "Reedpace Draught",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "ashsprig": 2
+   }
+  },
+  {
+   "id": "shellbrew",
+   "tab": "house",
+   "name": "Shellbrew",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "cinderspore": 2,
+    "cutstone": 1
+   }
+  },
+  {
+   "id": "mendwort",
+   "tab": "house",
+   "name": "Mendwort Tea",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "ashsprig": 1,
+    "rimefrond": 1
+   }
+  },
+  {
+   "id": "veinlight",
+   "tab": "house",
+   "name": "Veinlight Tincture",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "rimefrond": 2,
+    "ember_resin": 1
+   }
+  },
+  {
+   "id": "hymnbrew",
+   "tab": "house",
+   "name": "Hymnbrew",
+   "station": "alembic",
+   "craft": {
+    "stillflask": 1,
+    "cinderspore": 1,
+    "ashsprig": 1,
+    "ember_resin": 1
+   }
+  },
+  {
    "id": "wall_lantern",
    "tab": "house",
    "craft": {

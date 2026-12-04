@@ -8,7 +8,7 @@ Started 2026-12-04 07:26 CST. Work in resumable chunks. Ship once per step (test
 - STEP 1 mining tiers: SHIPPED eb6c451, LIVE OK, APK uploaded 07:56 CST
 - STEP 2 crafting stations: SHIPPED 6905d72, LIVE OK, APK uploaded 08:07 CST
 - STEP 3 town NPC roster: SHIPPED ded4e2d, LIVE OK, APK uploaded 08:26 CST
-- STEP 4 buff potions: in progress (design + implementation)
+- STEP 4 buff potions: tests 587/0 twice, gates green; committing then ship25
 - STEP 5 rare night event: not started
 
 ## STEP 0 audit (docs vs code, 2026-12-04)
@@ -51,3 +51,5 @@ Open BETA_CHECKLIST items that are not these systems: real-phone run, character 
 - 08:24 CST: STEP 3 tests 577/0 twice. check.sh PASS (HUD 18519), HIGHLIGHTS OK, perf 18.2%. Shots under docs/shots/render/town/. Committing then ship24.
 - 08:26 CST: STEP 3 LIVE OK ded4e2d, APK uploaded (73770856 bytes, APK_EXIT 0). Starting STEP 4 (buff potions).
 - 08:26 CST: Started STEP 4 (buff potions). Design in docs/design/BUFF_POTIONS.md.
+- 08:29 CST: STEP 4 wiring in: Wortalembic, herb props (`_rng("herbs")`, GEN_VERSION stays 8), stillflasks and five draughts, shell / veinlight, herbs_taken saves. Tests and shots next.
+- 08:38 CST: STEP 4 tests 587/0 twice. check.sh PASS (HUD 18519), HIGHLIGHTS OK, perf 10.8%. Shots under docs/shots/render/potions/. Committing then ship25.

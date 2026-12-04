@@ -120,3 +120,12 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] Neighbour happiness is a small price bonus only (90 % buy / 110 % sell); a lone Peddler keeps base / 3x prices
 - [x] Salvewright mends wounds for Gulth; Versebroker sells pages; Wortstill trades reagents
 - [x] Art is an original palette on the Peddler rig, colours capped at 246; plaques name who lives there
+
+## Buff potions (batch 2 STEP 4, 2026-12-04)
+- [x] Wortalembic (1x1 house kit, workbench recipe) is the alchemy station; Use / E opens it
+- [x] Stillflasks (2 from 1 cutstone) and five original draughts mix at the alembic: Reedpace, Shellbrew, Mendwort Tea, Veinlight Tincture, Hymnbrew
+- [x] Herbs are gatherable worldgen props (Ashsprig, Rimefrond, Cinderspore), not new solid tiles; gathered cells persist; GEN_VERSION stays 8
+- [x] Drinking uses the usual Use / place; timers are the existing steady HUD bars; shell is a new 0.8x hits-taken buff, not Ward
+- [x] Veinlight marks ember ore and unopened chests in 24 tiles with a steady #c8b46a outline, no flash or pulse
+- [x] Art and highlight colours capped at 246; old saves unchanged (new furniture and herbs)
+

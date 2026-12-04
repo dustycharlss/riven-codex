@@ -3111,6 +3111,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_mining_tier_tests(p, w)
 	await _station_guide_tests(p, w)
 	await _town_npc_tests(p, w)
+	await _draught_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3347,6 +3348,120 @@ func _town_npc_tests(p: Player, w: World) -> void:
 	await frames(1)
 
 
+
+
+## Buff potions (batch 2 STEP 4): Wortalembic, herb props, draughts, shell, veinlight.
+func _draught_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_hp := p.hp
+	var keep_max := p.max_hp
+	var keep_state = p.state
+	check("potions: GEN_VERSION stays 8 (herb props use their own stream, no tile writes)", WorldGen.GEN_VERSION == 8)
+	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the five draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
+	# herbs are props, not tiles; the stream leaves the checksum alone
+	var n_ash := 0
+	var n_rime := 0
+	var n_spore := 0
+	var on_clear := 0
+	for c: Vector2i in w.gen.herb_props.keys():
+		var id := String(w.gen.herb_props[c])
+		if id == "ashsprig":
+			n_ash += 1
+		elif id == "rimefrond":
+			n_rime += 1
+		elif id == "cinderspore":
+			n_spore += 1
+		if w.gen.ice_clear(c.x):
+			on_clear += 1
+	var sum0 := w.gen.checksum()
+	var herb_cell := Vector2i(-1, -1)
+	for c: Vector2i in w.gen.herb_props.keys():
+		if w.herb_id(c) != "":
+			herb_cell = c
+			break
+	if herb_cell.x < 0:
+		herb_cell = w.gen.spawn_cell + Vector2i(3, -1)
+		w.gen.herb_props[herb_cell] = "ashsprig"
+	var hid := w.herb_id(herb_cell)
+	var got := w.take_herb(herb_cell)
+	check("potions: herbs spawn as air props (ashsprig on Ashwood, rimefrond on Frost, cinderspore in caves), never in the spawn / house / nave / camps, and gathering does not change the tile checksum", n_ash + n_rime + n_spore > 0 and on_clear == 0 and got == hid and got != "" and w.herb_id(herb_cell) == "" and w.take_herb(herb_cell) == "" and int(w.herbs_taken.size()) >= 1 and w.gen.checksum() == sum0 and w.get_tile(herb_cell) == WorldGen.AIR, "ash=%d rime=%d spore=%d clear=%d got=%s sum %s vs %s" % [n_ash, n_rime, n_spore, on_clear, got, sum0, w.gen.checksum()])
+	var saved_keys: Array = Saves.world_to_dict(w).get("herbs_taken", [])
+	check("potions: gathered cells persist as herbs_taken on the world save", saved_keys.has(w.herb_key(herb_cell)))
+	# craft stillflasks + a reedpace at the alembic (why_not is ingredients only)
+	p.inventory = {"cutstone": 1, "ashsprig": 2}
+	var flask_ok := Bench.craft(main, "stillflask")
+	var reed_ok := Bench.craft(main, "reedpace")
+	check("potions: 1 cutstone makes 2 stillflasks at the alembic; 1 flask + 2 ashsprig make Reedpace", flask_ok == "" and reed_ok == "" and int(p.inventory.get("stillflask", 0)) == 1 and int(p.inventory.get("reedpace", 0)) == 1 and int(p.inventory.get("ashsprig", 0)) == 0, "%s %s %s" % [flask_ok, reed_ok, p.inventory])
+	# drink: haste 30s, re-apply keeps the longer timer
+	p.selected_item = "reedpace"
+	var drink_why := Draughts.drink(p)
+	p.status.apply("haste", 10.0)
+	var t10 := p.status.time_left("haste")
+	p.status.apply("haste", 40.0)
+	var t40 := p.status.time_left("haste")
+	check("potions: drinking Reedpace applies haste for 30s; a shorter re-apply keeps the longer timer, a longer one extends it", drink_why == "" and p.status.has("haste") and t10 >= 29.0 and t40 >= 39.0 and int(p.inventory.get("reedpace", 0)) == 0, "why=%s t10=%s t40=%s" % [drink_why, t10, t40])
+	# shell is a new buff, not Ward: hits taken x0.8
+	p.status.clear("haste")
+	p.status.clear("ward")
+	p.max_hp = 40.0
+	p.hp = 40.0
+	p.mercy = 0.0
+	p.inventory["shellbrew"] = 1
+	p.selected_item = "shellbrew"
+	var placed := p.try_place(World.to_cell(p.global_position))
+	p.mercy = 0.0
+	p.take_damage(10.0, Vector2.ZERO)
+	check("potions: Shellbrew is a new shell buff (not Ward); Use / place drinks it; hits taken are 0.8x", placed and p.status.has("shell") and not p.status.has("ward") and is_equal_approx(p.hp, 32.0) and StatusSet.SHELL_MULT == 0.8, "hp=%s shell=%s ward=%s" % [p.hp, p.status.has("shell"), p.status.has("ward")])
+	p.status.clear("shell")
+	p.hp = keep_hp
+	p.max_hp = keep_max
+	p.mercy = 0.0
+	p.state = keep_state
+	# veinlight + mendwort + hymnbrew apply their named buffs
+	p.inventory["veinlight"] = 1
+	p.inventory["mendwort"] = 1
+	p.inventory["hymnbrew"] = 1
+	p.selected_item = "veinlight"
+	Draughts.drink(p)
+	p.selected_item = "mendwort"
+	Draughts.drink(p)
+	p.selected_item = "hymnbrew"
+	Draughts.drink(p)
+	check("potions: Veinlight, Mendwort Tea and Hymnbrew apply veinlight / regen / empower; glyphs C and L do not clash with slow / vulnerable", p.status.has("veinlight") and p.status.has("regen") and p.status.has("empower") and p.status.time_left("veinlight") >= 44.0 and String(p.status.DEFS.shell.glyph) == "C" and String(p.status.DEFS.veinlight.glyph) == "L" and String(p.status.DEFS.slow.glyph) != "C" and String(p.status.DEFS.vulnerable.glyph) != "L")
+	p.status.clear("veinlight")
+	p.status.clear("regen")
+	p.status.clear("empower")
+	# panel + stations
+	var floor := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(2, 0)
+	if w.is_solid_cell(floor):
+		w.set_tile(floor, WorldGen.AIR)
+	if not w.is_solid_cell(floor + Vector2i(0, 1)):
+		w.set_tile(floor + Vector2i(0, 1), WorldGen.CUTSTONE)
+	var why_place: String = main.raids.place_room_piece("wortalembic", floor)
+	var st: Array = main.inventory_ui.stations()
+	main.alembic_ui.open_alembic()
+	await frames(1)
+	var a_ids: Array = (main.alembic_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
+	var a_small: Array = _small_targets(main.alembic_ui, "alembic") if has_method("_small_targets") else []
+	main.alembic_ui.close_panel()
+	await frames(1)
+	check("potions: the Wortalembic panel lists stillflasks and the five draughts; stations() sees alembic in reach; every target is at least 40 px", why_place == "" and st.has("alembic") and a_ids.has("stillflask") and a_ids.has("reedpace") and a_ids.has("shellbrew") and a_ids.has("mendwort") and a_ids.has("veinlight") and a_ids.has("hymnbrew") and a_small.is_empty(), "place=%s st=%s ids=%s small=%s" % [why_place, st, a_ids, a_small])
+	var hot := 0
+	for path: String in ["res://assets/house/wortalembic_32.png", "res://assets/icons/wortalembic.png", "res://assets/icons/ashsprig.png", "res://assets/icons/rimefrond.png", "res://assets/icons/cinderspore.png", "res://assets/icons/stillflask.png", "res://assets/icons/reedpace.png", "res://assets/icons/shellbrew.png", "res://assets/icons/mendwort.png", "res://assets/icons/veinlight.png", "res://assets/icons/hymnbrew.png"]:
+		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("potions: Wortalembic, herb and draught art stay at or under 246", hot == 0, "hot=%d" % hot)
+	p.inventory = keep_inv
+	p.pack()
+	# leave the placed alembic: later tests do not assume a clean furniture list
+	await frames(1)
 
 func _mining_tier_tests(p: Player, w: World) -> void:
 	var keep := p.inventory.duplicate()

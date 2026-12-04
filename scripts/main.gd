@@ -23,6 +23,7 @@ var _town_poll := 0.0
 var bench_ui: BenchPanel
 var anvil_ui: AnvilPanel
 var kiln_ui: KilnPanel
+var alembic_ui: AlembicPanel
 var inventory_ui: InventoryPanel
 var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
@@ -124,6 +125,9 @@ func _ready() -> void:
 	kiln_ui = KilnPanel.new()
 	kiln_ui.main = self
 	ui.add_child(kiln_ui)
+	alembic_ui = AlembicPanel.new()
+	alembic_ui.main = self
+	ui.add_child(alembic_ui)
 	inventory_ui = InventoryPanel.new()
 	inventory_ui.main = self
 	ui.add_child(inventory_ui)
@@ -313,6 +317,8 @@ func can_interact() -> bool:
 	if player == null:
 		return false
 	if chest_near() != null:
+		return true
+	if herb_near().x >= 0:
 		return true
 	if raids and raids._piece_near(player) != null:
 		return true
@@ -508,9 +514,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("inspect_room") and not player.input_locked:
 		inspect_room()
 	if Input.is_action_just_pressed("interact") and not player.input_locked:
-		var wc := chest_near()
-		if wc:
-			open_world_chest(wc)
+		var hc := herb_near()
+		if hc.x >= 0:
+			gather_herb(hc)
+		else:
+			var wc := chest_near()
+			if wc:
+				open_world_chest(wc)
 	if Input.is_action_just_pressed("inventory") and not player.input_locked:
 		open_inventory()
 	if Input.is_action_just_pressed("hand_craft") and not player.input_locked:
@@ -743,6 +753,25 @@ func spawn_world_chests() -> void:
 		world.add_child(wc)
 
 ## The closed chest the hero stands by (within 40 px), or null.
+func herb_near() -> Vector2i:
+	if player == null or world == null:
+		return Vector2i(-1, -1)
+	var foot := World.to_cell(player.global_position + Vector2(0, -8))
+	if world.herb_id(foot) != "":
+		return foot
+	for d: Vector2i in [Vector2i(0, 0), Vector2i(player.facing, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var c := foot + d
+		if world.herb_id(c) != "" and player.in_reach(c):
+			return c
+	return Vector2i(-1, -1)
+
+func gather_herb(c: Vector2i) -> void:
+	var got := world.take_herb(c)
+	if got == "":
+		return
+	player.add_item(got, 1)
+	spawn_float(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), player.global_position + Vector2(0, -34))
+
 func chest_near() -> WorldChest:
 	if player == null:
 		return null
