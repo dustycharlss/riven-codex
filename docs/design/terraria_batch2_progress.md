@@ -8,7 +8,7 @@ Started 2026-12-04 07:26 CST. Work in resumable chunks. Ship once per step (test
 - STEP 1 mining tiers: SHIPPED eb6c451, LIVE OK, APK uploaded 07:56 CST
 - STEP 2 crafting stations: SHIPPED 6905d72, LIVE OK, APK uploaded 08:07 CST
 - STEP 3 town NPC roster: SHIPPED ded4e2d, LIVE OK, APK uploaded 08:26 CST
-- STEP 4 buff potions: not started
+- STEP 4 buff potions: in progress (design + implementation)
 - STEP 5 rare night event: not started
 
 ## STEP 0 audit (docs vs code, 2026-12-04)
@@ -50,3 +50,4 @@ Open BETA_CHECKLIST items that are not these systems: real-phone run, character 
 - 08:07 CST: Started STEP 3 (town NPC roster). Design in docs/design/TOWN_NPCS.md.
 - 08:24 CST: STEP 3 tests 577/0 twice. check.sh PASS (HUD 18519), HIGHLIGHTS OK, perf 18.2%. Shots under docs/shots/render/town/. Committing then ship24.
 - 08:26 CST: STEP 3 LIVE OK ded4e2d, APK uploaded (73770856 bytes, APK_EXIT 0). Starting STEP 4 (buff potions).
+- 08:26 CST: Started STEP 4 (buff potions). Design in docs/design/BUFF_POTIONS.md.
