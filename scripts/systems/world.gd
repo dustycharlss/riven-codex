@@ -48,6 +48,13 @@ func setup_with(st: WorldSettings) -> void:
 	latchwright_freed = false
 	gen9_note_shown = false
 	gen10_note_shown = false
+	chart_bits = PackedByteArray()
+	chart_img = null
+	chart_tex = null
+	chart_dirty = false
+	chart_last = Vector2i(-999999, -999999)
+	chart_rev = 0
+	waymarks = []
 	built = {}
 	holes = {}
 	lintels = {}
@@ -203,6 +210,13 @@ var blight_t := 10.0
 var latchwright_freed := false
 var gen9_note_shown := false
 var gen10_note_shown := false
+var chart_bits: PackedByteArray = PackedByteArray()
+var chart_img: Image
+var chart_tex: ImageTexture
+var chart_dirty := false
+var chart_last := Vector2i(-999999, -999999)
+var chart_rev := 0
+var waymarks: Array = []   # Vector2i pins on the Waychart
 # Still-water overlay cache: rebuilt when the view cell or the tiles/back walls change.
 var _fish_water_stamp := 0
 var _fish_water_stamp_at := -1
@@ -267,6 +281,7 @@ func set_tile(c: Vector2i, id: int) -> void:
 	if house_cells.has(c):
 		_house_wall_changed()
 	tile_changed.emit(c, old, id)
+	Chart.on_tile_changed(self, c)
 
 ## Interior back wall of the starter house: Squid's plank set, or the stone set once most of the house walls are
 ## stone (stone_32 backwall a / b / wainscot).

@@ -26,11 +26,26 @@ func _unhandled_input(e: InputEvent) -> void:
 		show_hints()
 var _font: Font
 
+var _chart_btn: Button
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_to_group("hud")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	_chart_btn = Button.new()
+	_chart_btn.focus_mode = Control.FOCUS_NONE
+	_chart_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	_chart_btn.flat = true
+	_chart_btn.position = Chart.mini_rect().position
+	_chart_btn.size = Chart.mini_rect().size
+	var empty := StyleBoxEmpty.new()
+	_chart_btn.add_theme_stylebox_override("normal", empty)
+	_chart_btn.add_theme_stylebox_override("hover", empty)
+	_chart_btn.add_theme_stylebox_override("pressed", empty)
+	_chart_btn.add_theme_stylebox_override("focus", empty)
+	_chart_btn.pressed.connect(_open_chart)
+	add_child(_chart_btn)
 
 var room_text := ""          # the steady room inspect line (Housing.inspect_text); "" = hidden
 var room_cells := {}         # cells of the inspected room (shown while the player stays inside)
@@ -227,6 +242,7 @@ func footprint_rects(vs: Vector2, legacy := false) -> Array:
 		for i in Pack.HOT:
 			out.append(hot_rect(i))
 		out.append(gulth_rect())
+		out.append(Chart.mini_rect(vs))
 	if hint_alpha() > 0.0:
 		out.append(line.call(Vector2(8, HINT_Y), HINT_1, true))
 		out.append(line.call(Vector2(8, HINT_Y + 10), HINT_2, true))
@@ -285,9 +301,15 @@ func _hud_stamp() -> String:
 	var casting := 0.0
 	if player.state == Player.S.CAST:
 		casting = snappedf(player.state_t, 0.05)
-	return "%d|%.2f|%s|%s|%s|%s|%.2f|%.1f|%s|%s|%d|%s|%.2f|%d|%s" % [
+	return "%d|%.2f|%s|%s|%s|%s|%.2f|%.1f|%s|%s|%d|%s|%.2f|%d|%s|%s" % [
 		int(round(player.hp)), charge, hand, biome, room_text, note_text, saved_t, hint, st, compass,
-		coins, sel, casting, touch_sel, seed_text]
+		coins, sel, casting, touch_sel, seed_text, _chart_stamp()]
+
+func _chart_stamp() -> String:
+	if world == null or player == null:
+		return ""
+	var c := World.to_cell(player.global_position)
+	return "%d,%d|%d|%d" % [c.x, c.y, world.chart_rev, world.waymarks.size()]
 
 func note_biome() -> void:
 	if player == null or world == null or world.gen == null or player.character == null:
@@ -384,7 +406,7 @@ func chip_at(pos: Vector2) -> int:
 
 const HINT_Y := 102.0   # under the hotbar and the biome line
 const HINT_1 := "WASD move · Space jump · J/K light/heavy · L dodge · Shift parry"
-const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/[ ] hotbar · V pack · E use · C craft · I room · Esc menu"
+const HINT_2 := "1-5 spells (press again on cue) · LMB/F mine · RMB/R place · wheel/[ ] hotbar · V pack · E use · C craft · I room · N chart · Esc menu"
 
 ## Area (px) of the union of the footprint rects inside the view.
 func footprint_area(vs: Vector2, legacy := false) -> int:
@@ -545,6 +567,7 @@ func _draw() -> void:
 	if ha > 0.0:
 		_text(Vector2(8, HINT_Y), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
 		_text(Vector2(8, HINT_Y + 10), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
+	_draw_chart(vs)
 
 const HOT_RING := Color(0.07, 0.05, 0.08, 0.85)
 const HOT_RING_IN := Color(0.79, 0.65, 0.42, 0.35)
@@ -585,3 +608,31 @@ func _draw_gulth() -> void:
 		draw_circle(GULTH_AT, 3.0, Gulth.COL)
 		draw_rect(Rect2(GULTH_AT + Vector2(-2, -2), Vector2(1, 1)), Gulth.GLINT)
 	_text(GULTH_AT + Vector2(7, 4), str(Gulth.count(player)), 8, Color(0.95, 0.9, 0.72))
+
+func _open_chart() -> void:
+	var m := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
+	if m and m.get("chart_ui"):
+		m.chart_ui.toggle()
+
+func _draw_chart(vs: Vector2) -> void:
+	if world == null or player == null:
+		return
+	Chart.ensure(world)
+	var r := Chart.mini_rect(vs)
+	draw_rect(r.grow(1.0), Chart.COL_FRAME)
+	draw_rect(r, Color(0.05, 0.06, 0.08, 0.92))
+	var pc := World.to_cell(player.global_position)
+	var half := Chart.MINI / 2
+	if world.chart_tex:
+		var src := Rect2(pc.x - half, pc.y - half, Chart.MINI, Chart.MINI)
+		var clip := src.intersection(Rect2(0, 0, world.gen.width, world.gen.height))
+		if clip.size.x > 0.0 and clip.size.y > 0.0:
+			var dest := Rect2(r.position + (clip.position - src.position), clip.size)
+			draw_texture_rect_region(world.chart_tex, dest, clip)
+	draw_rect(Rect2(r.position + Vector2(half, half), Vector2.ONE), Chart.COL_PLAYER)
+	for m: Vector2i in world.waymarks:
+		var mx := m.x - pc.x + half
+		var my := m.y - pc.y + half
+		if mx < 0 or my < 0 or mx >= Chart.MINI or my >= Chart.MINI:
+			continue
+		draw_rect(Rect2(r.position + Vector2(mx, my), Vector2.ONE), Chart.COL_MARK)

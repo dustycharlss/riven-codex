@@ -28,6 +28,7 @@ var alembic_ui: AlembicPanel
 var inventory_ui: InventoryPanel
 var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
+var chart_ui: ChartPanel
 var env: WorldEnvironment
 var world_seed := 0
 var spawn_timer := 0.0
@@ -143,6 +144,9 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.main = self
 	ui.add_child(pause_menu)
+	chart_ui = ChartPanel.new()
+	chart_ui.main = self
+	ui.add_child(chart_ui)
 	env = WorldEnvironment.new()   # canvas background only: Bloom is emissive halos now (Lights), never screen glow
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_CANVAS
@@ -530,6 +534,7 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	world.update_streaming(player.global_position)
+	Chart.reveal_at(world, player.global_position)
 	_cull_lights()
 	var vl := player.status.has("veinlight")
 	if vl != _veinlight_on:

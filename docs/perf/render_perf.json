@@ -1,7 +1,7 @@
 {
  "scenario": "walk",
  "full": {
-  "avg_ms": 10.35,
+  "avg_ms": 9.24,
   "features": {
    "bloom": true,
    "cap": true,
@@ -11,24 +11,24 @@
    "sun": true,
    "tier": "full"
   },
-  "frames": 967,
+  "frames": 1082,
   "graded": true,
   "halos": 10,
-  "max_ms": 23.59,
-  "p95_ms": 12.98,
+  "max_ms": 20.53,
+  "p95_ms": 11.3,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "full",
   "runs_avg_ms": [
-   9.99,
-   10.48,
-   10.66,
-   10.35,
-   9.81
+   9.19,
+   9.24,
+   9.23,
+   9.38,
+   9.7
   ]
  },
  "mobile": {
-  "avg_ms": 10.2,
+  "avg_ms": 9.83,
   "features": {
    "bloom": true,
    "cap": true,
@@ -38,24 +38,24 @@
    "sun": true,
    "tier": "mobile"
   },
-  "frames": 981,
+  "frames": 1017,
   "graded": true,
   "halos": 10,
-  "max_ms": 22.64,
-  "p95_ms": 12.76,
+  "max_ms": 62.35,
+  "p95_ms": 13.12,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "mobile",
   "runs_avg_ms": [
-   10.18,
-   10.2,
-   10.17,
-   10.52,
-   10.62
+   9.87,
+   10.22,
+   9.29,
+   9.83,
+   9.37
   ]
  },
  "low": {
-  "avg_ms": 8.26,
+  "avg_ms": 7.85,
   "features": {
    "bloom": false,
    "cap": false,
@@ -65,23 +65,23 @@
    "sun": false,
    "tier": "low"
   },
-  "frames": 1212,
+  "frames": 1273,
   "graded": false,
   "halos": 10,
-  "max_ms": 26.01,
-  "p95_ms": 10.47,
+  "max_ms": 18.92,
+  "p95_ms": 9.5,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "low",
   "runs_avg_ms": [
-   8.96,
-   8.6,
-   8.13,
-   8.26,
-   8.11
+   7.79,
+   7.98,
+   7.95,
+   7.85,
+   7.77
   ]
  },
- "mobile_overhead_vs_low": 0.235,
+ "mobile_overhead_vs_low": 0.252,
  "budget_ms": 16.7,
  "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement"
 }

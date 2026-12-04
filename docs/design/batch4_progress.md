@@ -10,7 +10,10 @@ Update this file after every sub-step.
 - Feature 1 Fishing: live (87c00a8) with APK
 - Feature 2 Grappling hook and wings: live (c748ebf) with APK
 - Feature 3 Boss summons and a second boss: live (c55765f) with APK
-- Features 4–6: deferred until the next resume
+- Feature 4 Minimap and full map: in progress
+- Super-rare fishing catches: queued after feature 4, before the hammer
+- Feature 5 Hammer: not started
+- Feature 6 Pets and mounts: not started
 
 ## Log
 
@@ -59,3 +62,6 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
   - stress: 17.1% (mobile 11.70 / low 9.99 ms), housed 5, blight 34, wake + both buffs on
   Tests 636 green twice. check.sh PASS (HUD cover 18,520). Highlights OK. Next: commit, push, ship32.
 - 11:24 CST: ship32 LIVE OK c55765f. APK uploaded to v0.2.0-beta-android. Features 1–3 are live. Features 4–6 (minimap, hammer, pets/mounts) wait for the next resume.
+- 11:26 CST: resumed for features 4–6, plus a new ship after the minimap and before the hammer: one super-rare catch per fishing biome (forest pick power 100, useful cave / frost / Cinderblight finds), 1-in-200 to 1-in-300, steady note, icons ≤246. Starting the Waychart (minimap + full map, discovered only, incremental reveal, touch).
+- 11:33 CST: Waychart implemented (56×56 minimap at (576, 48), N or tap opens the full map, incremental 1 px/tile reveal, waymarks, old saves start empty). Tests 650/650 twice. HUD cover 21,884 / 22,141. Highlights OK. Shots docs/shots/render/batch4/chart.png (186,282) and chart_full.png (62,420). Official walk + stress perf running (ship33).
+- 11:41 CST: ship33 perf passed. Official walk 25.2% (mobile 9.83 / low 7.85 ms; low under 16.7). Stress 26.4% (mobile 13.23 / low 10.47; housed 5, blight 34, enemies 11, Wake + both buffs). Mobile walk ms did not rise vs Rimelock's 10.20. Committing and publishing next.

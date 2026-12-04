@@ -213,6 +213,8 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"housing_pending": w.housing_pending.duplicate(true),
 		"back_walls": w.back_walls.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.back_walls[c])]),   # own layer
 		"built": w.built.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),   # player-placed cells (raid sealed-path rule)                     # Peddler shelves (SLICE_GAPS §7)
+		"chart_bits": Chart.bits_to_b64(w),
+		"waymarks": w.waymarks.map(func(c: Vector2i) -> Array: return [c.x, c.y]),
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -324,6 +326,11 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	w.built = {}
 	for bc: Array in d.get("built", []):
 		w.built[Vector2i(int(bc[0]), int(bc[1]))] = true
+	Chart.bits_from_b64(w, String(d.get("chart_bits", "")))
+	w.waymarks = []
+	for mc: Array in d.get("waymarks", []):
+		if mc.size() >= 2:
+			w.waymarks.append(Vector2i(int(mc[0]), int(mc[1])))
 	for bwc: Array in d.get("back_walls", []):
 		w.back_walls[Vector2i(int(bwc[0]), int(bwc[1]))] = String(bwc[2])
 	for hc: Array in d.get("holes", []):

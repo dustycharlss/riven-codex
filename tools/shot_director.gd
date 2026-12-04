@@ -358,6 +358,44 @@ func _physics_process(_d: float) -> void:
 			if frame == 50:
 				main.camera.global_position = main.cistern.framing_point()
 				_save()
+		"chart":   # batch 4: Waychart minimap on the HUD, discovered neighbourhood, one waymark
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w: World = main.world
+				w.chart_last = Vector2i(-999999, -999999)
+				Chart.reveal_at(w, p.global_position)
+				var pc := World.to_cell(p.global_position)
+				var pin := pc + Vector2i(6, -2)
+				if not Chart.seen(w, pin):
+					pin = pc
+				if not w.waymarks.has(pin):
+					Chart.toggle_mark(w, pin)
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
+		"chart_full":   # batch 4: full Waychart, discovered only, a couple of waymarks
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var w2: World = main.world
+				var origin := p.global_position
+				for dx in range(-60, 61, 12):
+					w2.chart_last = Vector2i(-999999, -999999)
+					Chart.reveal_at(w2, origin + Vector2(dx * World.TILE, 0))
+				var pc2 := World.to_cell(origin)
+				for off: Vector2i in [Vector2i(8, -1), Vector2i(-10, 2)]:
+					var pin2 := pc2 + off
+					if Chart.seen(w2, pin2) and not w2.waymarks.has(pin2):
+						Chart.toggle_mark(w2, pin2)
+				if main.hud:
+					main.hud.hint_t = 30.0
+				main.chart_ui.open_chart()
+			if frame == 40:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

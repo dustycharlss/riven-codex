@@ -2177,6 +2177,7 @@ func _late_features(p: Player, w: World) -> void:
 	pm2.close_menu()
 	check("pause menu Travel lists the other saved worlds (World 9101 shown, current one hidden)", has_b)
 	await _boss02_tests(p, w)
+	await _chart_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -6807,3 +6808,65 @@ func _boss02_tests(p: Player, w: World) -> void:
 		p.character.bosses_beaten = keep_boss
 	p.pack()
 	w.update_streaming(p.global_position, true)
+
+func _chart_tests(p: Player, w: World) -> void:
+	var start := p.global_position
+	var c := World.to_cell(start)
+	w.chart_bits = PackedByteArray()
+	w.chart_img = null
+	w.chart_tex = null
+	w.chart_last = Vector2i(-999999, -999999)
+	w.waymarks = []
+	var n := Chart.reveal_at(w, start)
+	check("chart: first reveal stamps a neighbourhood", n > 0 and Chart.seen(w, c), str(n))
+	check("chart: the player cell is discovered", Chart.seen(w, c))
+	var far := Vector2i(mini(w.gen.width - 1, c.x + 80), c.y)
+	check("chart: far cells stay hidden", far == c or not Chart.seen(w, far), str(far))
+	var n2 := Chart.reveal_at(w, start)
+	check("chart: standing still does not restamp", n2 == 0, str(n2))
+	var step := start + Vector2(World.TILE, 0)
+	w.chart_last = Vector2i(-999999, -999999)
+	var n3 := Chart.reveal_at(w, step)
+	check("chart: a new cell can stamp an edge", n3 >= 0, str(n3))
+	var placed := Chart.toggle_mark(w, c)
+	check("chart: a waymark lands on a discovered cell", placed and w.waymarks.has(c), str(w.waymarks))
+	var removed := not Chart.toggle_mark(w, c)
+	check("chart: a second tap clears the waymark", removed and not w.waymarks.has(c))
+	Chart.toggle_mark(w, c)
+	check("chart: an unseen cell cannot take a waymark", not Chart.toggle_mark(w, far) if far != c else true)
+	var d: Dictionary = Saves.world_to_dict(w)
+	check("chart: the save carries bits and waymarks", String(d.get("chart_bits", "")) != "" and (d.get("waymarks", []) as Array).size() == 1, str(d.get("waymarks", [])))
+	var keep_marks: Array = w.waymarks.duplicate()
+	var keep_seen := Chart.seen(w, c)
+	w.waymarks = []
+	w.chart_bits = PackedByteArray()
+	w.chart_img = null
+	w.chart_tex = null
+	w.chart_last = Vector2i(-999999, -999999)
+	Chart.bits_from_b64(w, String(d.get("chart_bits", "")))
+	w.waymarks = []
+	for mc: Array in d.get("waymarks", []):
+		w.waymarks.append(Vector2i(int(mc[0]), int(mc[1])))
+	check("chart: bits and waymarks reload", Chart.seen(w, c) and w.waymarks.has(c) and keep_seen, "seen=%s marks=%s" % [Chart.seen(w, c), w.waymarks])
+	# old save: empty bits, then a reveal from the current cell
+	w.chart_bits = PackedByteArray()
+	w.chart_img = null
+	w.chart_tex = null
+	w.chart_last = Vector2i(-999999, -999999)
+	w.waymarks = []
+	Chart.ensure(w)
+	check("chart: an old save starts undiscovered", not Chart.seen(w, c))
+	Chart.reveal_at(w, start)
+	check("chart: an old save reveals from the current position", Chart.seen(w, c))
+	w.waymarks = keep_marks
+	var over := false
+	for col: Color in [Chart.COL_AIR, Chart.COL_DIRT, Chart.COL_GRASS, Chart.COL_STONE, Chart.COL_CUT, Chart.COL_ICE, Chart.COL_ORE, Chart.COL_WOOD, Chart.COL_SOIL, Chart.COL_PLANT, Chart.COL_PLAYER, Chart.COL_MARK, Chart.COL_FRAME]:
+		if col.r * 255.0 > 246.5 or col.g * 255.0 > 246.5 or col.b * 255.0 > 246.5:
+			over = true
+	check("chart: map colours stay at or under 246", not over)
+	var mr := Chart.mini_rect()
+	check("chart: the minimap is a 40 px (or larger) touch target", mr.size.x >= 40.0 and mr.size.y >= 40.0 and mr.size.x <= 56.5, str(mr))
+	# restore stamps around the player so later shots / play are not blank
+	Chart.reveal_at(w, p.global_position)
+	w.waymarks = keep_marks
+	await frames(1)
