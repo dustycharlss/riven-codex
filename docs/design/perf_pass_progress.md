@@ -10,7 +10,7 @@ Update this file after every sub-step.
 - Optimizations: done (09:40 CST, plus Veinlight redraw hook at 09:39)
 - Pixel-diff evidence: done (09:39–09:42 CST)
 - After median: done (09:42 CST) — 13.8%
-- Ship: gates passed; commit/push/ship28 next
+- Ship: done. Live at cfae7e0 with APK.
 
 ## Baseline (09:30–09:33 CST, 5 runs, current HEAD before this pass's code changes)
 
@@ -85,4 +85,7 @@ Comfort: colour cap, no flashes or camera zoom, and touch targets were not touch
 - 09:45 CST: tools/check.sh PASS (HUD cover overview 18519 <= 22141). tools/check_highlights.sh HIGHLIGHTS OK (8 HUD-on shots, 0 px above 246).
 - 09:48 CST: official tools/perf_render.sh first pass 28.8% (fast low 7.71 ms paired with mobile 9.93 ms — host noise). Reran once.
 - 09:52 CST: official rerun PERF OK: 13.3% (mobile median 10.14 / low median 8.95). Matches the dedicated after-median of 13.8%. This is the committed docs/perf/render_perf.json record.
-- Next: commit, push origin master:main, ship28 publish+APK, gh release upload --clobber.
+- 09:53 CST: committed and pushed cfae7e0.
+- 09:56 CST: ship28 LIVE OK cfae7e0 (https://dustycharlss.github.io/riven-codex/index.html). APK built, signed, verifies (v2/v3).
+- 09:57 CST: gh release upload --clobber to v0.2.0-beta-android (builds/riven-codex-0.2.0-beta-debug.apk, 73,941,291 bytes).
+- Perf pass complete.
