@@ -218,6 +218,29 @@
    "note": "tier-2 gear station (data/gear.json, station anvil); furniture only: never counts toward room validity"
   },
   {
+   "id": "emberkiln",
+   "tab": "house",
+   "name": "Emberkiln",
+   "craft": {
+    "cutstone": 8,
+    "ember_ore": 4,
+    "wood": 4
+   },
+   "max_per_lot": 1,
+   "note": "smelting station (station kiln); furniture only: never counts toward room validity"
+  },
+  {
+   "id": "ember_bar",
+   "tab": "house",
+   "name": "Ember bar",
+   "station": "kiln",
+   "craft": {
+    "ember_ore": 3
+   },
+   "yield": 1,
+   "note": "smelted at the Emberkiln"
+  },
+  {
    "id": "wall_lantern",
    "tab": "house",
    "craft": {

@@ -107,3 +107,9 @@ a playable beta that doesn't need new art or a design call. Status: done / open 
 - [x] The best pick in the pack is used automatically; a too-strong tile shows a steady "Needs a stronger pick." note
 - [x] Cantor Pick is the Embercantor-tier tool (boss beaten, Tinker's Anvil); first Emberlock uses Peddler / chest / drop ore
 - [x] 32 px icons capped at 246; no new world tiles; old saves unchanged
+
+## Crafting stations (batch 2 STEP 2, 2026-12-04)
+- [x] Recipes require the matching station in reach: hand, Workbench, Emberkiln, or Tinker's Anvil
+- [x] Emberkiln (1x1 house kit) smelts Ember bars (3 ember ore) and crafts the Emberlock Pick
+- [x] PACK recipe browser (Recipes toggle, then tap a stack): what makes it and what it makes; 40 px; works on touch
+- [x] Art capped at 246; old saves unchanged (new furniture is crafted)

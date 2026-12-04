@@ -21,6 +21,7 @@ var weather: Weather
 var shop: ShopPanel
 var bench_ui: BenchPanel
 var anvil_ui: AnvilPanel
+var kiln_ui: KilnPanel
 var inventory_ui: InventoryPanel
 var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
@@ -119,6 +120,9 @@ func _ready() -> void:
 	anvil_ui = AnvilPanel.new()
 	anvil_ui.main = self
 	ui.add_child(anvil_ui)
+	kiln_ui = KilnPanel.new()
+	kiln_ui.main = self
+	ui.add_child(kiln_ui)
 	inventory_ui = InventoryPanel.new()
 	inventory_ui.main = self
 	ui.add_child(inventory_ui)

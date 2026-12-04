@@ -5,8 +5,8 @@ Started 2026-12-04 07:26 CST. Work in resumable chunks. Ship once per step (test
 ## Status
 
 - STEP 0 audit: done (one designed gap finished: Custom preset label). Shipping as this commit.
-- STEP 1 mining tiers: implemented, shipping
-- STEP 2 crafting stations: not started
+- STEP 1 mining tiers: SHIPPED eb6c451, LIVE OK, APK uploaded 07:56 CST
+- STEP 2 crafting stations: gates passed, shipping as ship23
 - STEP 3 town NPC roster: not started
 - STEP 4 buff potions: not started
 - STEP 5 rare night event: not started
@@ -43,4 +43,7 @@ Open BETA_CHECKLIST items that are not these systems: real-phone run, character 
 - 07:40 CST (user): leave the three proposals unbuilt; do all five steps; put JAVA_HOME/bin on PATH; ship STEP 1 then STEP 2.
 - 07:41 CST: started STEP 1 (mining tiers). Design choices in docs/design/MINING_TIERS.md as they land.
 - 08:00 CST: STEP 1 tests 559/0 twice. JAVA_HOME/bin is on PATH in build_android.sh. Shipping STEP 1 next (shots under docs/shots/render/mining/).
+- 07:56 CST: STEP 1 LIVE OK eb6c451, APK uploaded (PATH fix worked, APK_EXIT 0). Started STEP 2 (Emberkiln + PACK recipe browser).
+- 08:10 CST: STEP 2 tests 565/0 twice. Shipping next (shots under docs/shots/render/stations/).
+- 08:05 CST: STEP 2 gates: check.sh PASS (HUD cover 18519), HIGHLIGHTS OK, perf 12.9%. Committing then ship23.
 

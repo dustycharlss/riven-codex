@@ -17,6 +17,8 @@ static func name_of(id: String) -> String:
 	var r := recipe(id)
 	if r.has("unlocks"):
 		return "%s (%s)" % [id.capitalize(), String(GameData.cards.get(String(r.unlocks), {}).get("name", r.unlocks))]
+	if r.has("name"):
+		return String(r.name)
 	return id.capitalize()
 
 static func cost_text(r: Dictionary) -> String:
@@ -31,6 +33,12 @@ static func yield_of(id: String) -> int:
 	return maxi(int(recipe(id).get("yield", 1)), 1)
 
 ## Hand recipes need no bench (C / pause "Craft"): torch, wood back wall.
+static func station(id: String) -> String:
+	var r := recipe(id)
+	if bool(r.get("hand", false)):
+		return "hand"
+	return String(r.get("station", "bench"))
+
 static func is_hand(id: String) -> bool:
 	return bool(recipe(id).get("hand", false))
 

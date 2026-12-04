@@ -65,7 +65,7 @@ static func recipes_at(st: String) -> Array:
 	var out: Array = []
 	for id: String in items():
 		var s := station(id)
-		if (st == "anvil" and s == "anvil") or (st == "bench" and s in ["hand", "bench"]) or (st == "hand" and s == "hand"):
+		if (st == "anvil" and s == "anvil") or (st == "kiln" and s == "kiln") or (st == "bench" and s in ["hand", "bench"]) or (st == "hand" and s == "hand"):
 			out.append(id)
 	return out
 
@@ -82,7 +82,7 @@ static func why_not(main: Node, id: String, st: String) -> String:
 	if main.raids and main.raids.state == "active":
 		return "Not during a raid"
 	if not recipes_at(st).has(id):
-		return "Needs the Tinker's Anvil" if station(id) == "anvil" else "Needs a bench"
+		return "Needs the Tinker's Anvil" if station(id) == "anvil" else ("Needs an Emberkiln" if station(id) == "kiln" else "Needs a bench")
 	var boss := String(def(id).get("requires_boss", ""))
 	if boss != "" and (main.player == null or not Gear.boss_beaten(main.player.character)):
 		return "Needs the Embercantor beaten"

@@ -4,7 +4,9 @@
 ##  - right of the grid: Head / Body / Feet and the trinket column (Squid's 48 px equip frames, 9-sliced to 40),
 ##    Sort, Split, the trash slot and the held stack;
 ##  - far right: a small crafting list of what the stations in reach can make right now (hand always; the bench / the
-##    Tinker's Anvil within 4 tiles); tap a row to make one;
+##    Emberkiln / the Tinker's Anvil within 4 tiles); tap a row to make one;
+##  - Recipes (40 px, next to Close): arm it, then tap / click a stack to open the recipe browser (what makes it,
+##    what it makes). Long-press stays Split. Works on phone touch.
 ##  - the info line along the bottom (y 258-298) stays clear of the card hand (y 312).
 ## Moving: tap a stack to pick it into the cursor, tap a slot to place / merge / swap (never a drag); hold a stack
 ## (0.45 s) or arm Split and tap to take half; double-tap a gear piece to wear it. Desktop: click, Shift+click quick
@@ -31,6 +33,8 @@ const EQUIP_POS := {"head": Vector2(EQUIP_X, 80), "body": Vector2(EQUIP_X, 124),
 var main: Node
 var msg := ""
 var split_armed := false
+var recipes_armed := false
+var recipe_guide: RecipeGuide
 var closed_frame := -1
 var craft_page := 0
 var slot_btns: Array = []        # Button x Pack.SIZE
@@ -44,6 +48,7 @@ var close_btn: Button
 var up_btn: Button
 var down_btn: Button
 var compass_btn: Button       # the Pathfinder Compass arrow (home / new biome / off): shows while it is worn
+var recipes_btn: Button       # arm to inspect a stack in the recipe browser
 var _info: Label
 var _craft_lbl: Label
 var _page_lbl: Label
@@ -87,6 +92,9 @@ func _ready() -> void:
 		equip_btns[s] = eb
 	sort_btn = _text_button("Sort", Vector2(EQUIP_X, 36), Vector2(40, 40), sort_pack)
 	split_btn = _text_button("Split", Vector2(TRINK_X, 36), Vector2(40, 40), toggle_split)
+	recipes_btn = _text_button("Reci\npes", Vector2(592, 80), Vector2(40, 40), toggle_recipes)
+	recipes_btn.add_theme_font_size_override("font_size", 8)
+	recipes_btn.tooltip_text = "Recipe browser: arm, then tap a stack to see what makes it and what it makes"
 	close_btn = _text_button("", Vector2(592, 36), Vector2(40, 40), close_panel)
 	close_btn.icon = ListPanel.ui_tex("glyph_x")
 	close_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -128,6 +136,9 @@ func _ready() -> void:
 	gulth_lbl.size = Vector2(92, 14)
 	gulth_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD
+	recipe_guide = RecipeGuide.new()
+	recipe_guide.main = main
+	add_child(recipe_guide)
 	_info.clip_text = true
 
 static func slot_pos(i: int) -> Vector2:
@@ -241,7 +252,10 @@ func open_panel() -> void:
 	_open_frame = Engine.get_process_frames()   # the V / PACK press that opened it must not also close it
 	msg = ""
 	split_armed = false
+	recipes_armed = false
 	craft_page = 0
+	if recipe_guide:
+		recipe_guide.main = main
 	if main and main.player:
 		main.player.input_locked = true
 	Sfx.play("ui_click")
@@ -252,6 +266,9 @@ func open_panel() -> void:
 func close_panel() -> void:
 	if not visible:
 		return
+	recipes_armed = false
+	if recipe_guide and recipe_guide.visible:
+		recipe_guide.close_panel()
 	put_back()
 	visible = false
 	closed_frame = Engine.get_process_frames()
@@ -365,6 +382,11 @@ func tap_slot(i: int) -> void:
 	var dbl := _last_tap_i == i and now - _last_tap_ms <= DOUBLE_TAP_MS
 	_last_tap_i = i
 	_last_tap_ms = now
+	if recipes_armed:
+		var look: Dictionary = sl[i] if not sl[i].is_empty() else p.cursor
+		if not look.is_empty():
+			open_recipe(String(look.id))
+		return
 	if split_armed:
 		split_armed = false
 		half_slot(i)
@@ -543,6 +565,9 @@ func tap_trash() -> void:
 
 ## The held stack back into the pack (its slot fills like a pickup: same stacks first, then the first empty slot).
 func put_back() -> void:
+	if recipes_armed and not _p().cursor.is_empty():
+		open_recipe(String(_p().cursor.id))
+		return
 	var p := _p() if main else null
 	if p == null or p.cursor.is_empty():
 		return
@@ -565,7 +590,25 @@ func toggle_compass() -> void:
 
 func toggle_split() -> void:
 	split_armed = not split_armed
+	if split_armed:
+		recipes_armed = false
 	msg = "Split: tap a stack to take half" if split_armed else ""
+	refresh()
+
+func toggle_recipes() -> void:
+	recipes_armed = not recipes_armed
+	if recipes_armed:
+		split_armed = false
+	msg = "Recipes: tap a stack to see what makes it and what it makes" if recipes_armed else ""
+	refresh()
+
+func open_recipe(id: String) -> void:
+	if id == "" or recipe_guide == null:
+		return
+	recipe_guide.main = main
+	recipe_guide.open_item(id, true)
+	recipes_armed = false
+	msg = ""
 	refresh()
 
 # --- crafting --------------------------------------------------------------------------------------------------
@@ -579,8 +622,8 @@ func stations() -> Array:
 		if pc == null or (pc as RaidPiece).removed:
 			continue
 		var rp := pc as RaidPiece
-		if rp.kind in ["crafting_bench", "tinker_anvil"] and rp.rect().get_center().distance_to(p.global_position) <= 4.0 * World.TILE:
-			var st := "bench" if rp.kind == "crafting_bench" else "anvil"
+		if rp.kind in ["crafting_bench", "tinker_anvil", "emberkiln"] and rp.rect().get_center().distance_to(p.global_position) <= 4.0 * World.TILE:
+			var st := "bench" if rp.kind == "crafting_bench" else ("kiln" if rp.kind == "emberkiln" else "anvil")
 			if not out.has(st):
 				out.append(st)
 	return out
@@ -591,10 +634,11 @@ func craftable() -> Array:
 	var st := stations()
 	for r: Dictionary in Bench.recipes():
 		var id := String(r.id)
-		if not (bool(r.get("hand", false)) or st.has("bench")):
+		var need := Bench.station(id)
+		if not st.has(need):
 			continue
 		if Bench.why_not(main, id) == "":
-			out.append({"id": id, "kind": "bench", "station": "hand" if bool(r.get("hand", false)) else "bench"})
+			out.append({"id": id, "kind": "bench", "station": need})
 	var seen := {}
 	for s: String in st:
 		for gid: String in Gear.recipes_at(s):
@@ -660,11 +704,13 @@ func refresh() -> void:
 	_paint(held_btn, "body", "selected" if not p.cursor.is_empty() else "filled", "" if p.cursor.is_empty() else String(p.cursor.id), 0 if p.cursor.is_empty() else int(p.cursor.n), "" if not p.cursor.is_empty() else "Held")
 	split_btn.add_theme_color_override("font_color", Color8(246, 224, 138) if split_armed else Color(0.9, 0.88, 0.82))
 	split_btn.add_theme_stylebox_override("normal", ListPanel._sbt("button_40x40_selected" if split_armed else "button_40x40_normal", 6))
+	recipes_btn.add_theme_color_override("font_color", Color8(246, 224, 138) if recipes_armed else Color(0.9, 0.88, 0.82))
+	recipes_btn.add_theme_stylebox_override("normal", ListPanel._sbt("button_40x40_selected" if recipes_armed else "button_40x40_normal", 6))
 	compass_btn.visible = ch != null and Gear.is_worn(ch, "pathfinder_compass")
 	compass_btn.text = "Arrow\n%s" % {"home": "home", "biome": "new", "off": "off"}.get(Settings.compass_mode, "off")
 	# crafting list
 	var st := stations()
-	_craft_lbl.text = "Craft · " + " + ".join(st.map(func(x): return {"hand": "hand", "bench": "bench", "anvil": "anvil"}[x]))
+	_craft_lbl.text = "Craft · " + " + ".join(st.map(func(x): return {"hand": "hand", "bench": "bench", "kiln": "kiln", "anvil": "anvil"}.get(x, x)))
 	var list := craftable()
 	var pages := maxi(int(ceil(float(list.size()) / CRAFT_ROWS)), 1)
 	craft_page = clampi(craft_page, 0, pages - 1)

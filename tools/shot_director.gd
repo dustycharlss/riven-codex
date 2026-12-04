@@ -56,6 +56,35 @@ func _physics_process(_d: float) -> void:
 				p.inject_hold("mine", true)
 			if frame == 25:
 				_save()
+		"emberkiln":   # STEP 2: the Emberkiln panel (Ember bar + Emberlock Pick)
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var at := World.to_cell(p.global_position) + Vector2i(2, 0)
+				# stand the kiln on a floor cell beside the player
+				var floor := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(2, 0)
+				main.raids.place_room_piece("emberkiln", floor)
+				p.inventory["ember_ore"] = int(p.inventory.get("ember_ore", 0)) + 6
+			if frame == 20:
+				main.kiln_ui.open_kiln()
+			if frame == 40:
+				_save()
+		"recipes":   # STEP 2: PACK recipe browser, wood -> used in Splinter
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				p.add_item("wood", 8)
+			if frame == 16:
+				main.inventory_ui.open_panel()
+			if frame == 24:
+				main.inventory_ui.toggle_recipes()
+				var sl: Array = p.pack()
+				for i in sl.size():
+					if not sl[i].is_empty() and String(sl[i].id) == "wood":
+						main.inventory_ui.tap_slot(i)
+						break
+			if frame == 50:
+				_save()
 		"combat":
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

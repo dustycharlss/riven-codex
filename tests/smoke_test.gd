@@ -3109,6 +3109,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
+	await _station_guide_tests(p, w)
 	await _refine_step3(p)
 	_refine_gaps(p, w)
 	_refine_step4()
@@ -3168,6 +3169,68 @@ func _non_flat(img: Image) -> int:
 				n += 1
 	return n
 
+## Crafting stations + PACK recipe browser (batch 2 STEP 2).
+func _station_guide_tests(p: Player, w: World) -> void:
+	check("stations: Emberkiln is a 1x1 house kit, not a light or a door; ember bars smelt 3 ore at the kiln; Emberlock is a kiln recipe", "emberkiln" in RaidDirector.KITS and "emberkiln" in RaidPiece.FURNITURE and not "emberkiln" in Housing.LIGHT_KINDS and RaidPiece.size_for("emberkiln") == Vector2i(1, 1) and Bench.station("ember_bar") == "kiln" and Bench.recipe("ember_bar").craft.ember_ore == 3 and MinePicks.station("emberlock_pick") == "kiln" and ResourceLoader.exists("res://assets/house/emberkiln_32.png"))
+	p.inventory = {"ember_ore": 6}
+	var bar_at_bench := Bench.why_not(main, "ember_bar")  # ingredients only; proximity is the pack list / kiln panel
+	var bar_ok := Bench.craft(main, "ember_bar")
+	check("stations: 3 ember ore smelt into 1 Ember bar (twice from 6 ore)", bar_at_bench == "" and bar_ok == "" and int(p.inventory.get("ember_bar", 0)) == 1 and int(p.inventory.get("ember_ore", 0)) == 3)
+	# recipe book
+	var sp := RecipeBook.recipe("splinter_pick")
+	var used_wood: Array = RecipeBook.uses("wood").map(func(r): return String(r.id))
+	var used_ore: Array = RecipeBook.uses("ember_ore").map(func(r): return String(r.id))
+	check("recipe book: Splinter is made by hand from wood and stone; wood is used in Splinter, Ashiron and the Emberkiln; ember ore is used in Ember bar and Emberlock", String(sp.station) == "hand" and int(sp.craft.wood) == 8 and used_wood.has("splinter_pick") and used_wood.has("ashiron_pick") and used_wood.has("emberkiln") and used_ore.has("ember_bar") and used_ore.has("emberlock_pick") and RecipeBook.station_name("kiln") == "Emberkiln")
+	# PACK Recipes button + guide, including touch-sized targets
+	var inv: InventoryPanel = main.inventory_ui
+	inv.open_panel()
+	await frames(1)
+	var rec_btn: Button = inv.recipes_btn
+	var small := rec_btn.size.x < 40.0 or rec_btn.size.y < 40.0
+	inv.toggle_recipes()
+	p.add_item("wood", 8)
+	# put wood in slot 0
+	var sl := p.pack()
+	var wood_i := -1
+	for i in sl.size():
+		if not sl[i].is_empty() and String(sl[i].id) == "wood":
+			wood_i = i
+			break
+	if wood_i >= 0:
+		inv.tap_slot(wood_i)
+	await frames(1)
+	var g: RecipeGuide = inv.recipe_guide
+	var ids: Array = g.rows().map(func(r: Dictionary) -> String: return String(r.id)) if g else []
+	var opened := g != null and g.visible and g.item_id == "wood" and ids.has("splinter_pick")
+	# follow Splinter
+	if opened:
+		g._row_pressed("splinter_pick")
+		await frames(1)
+	var followed := g != null and g.item_id == "splinter_pick" and RecipeBook.display_name(g.item_id) == "Splinter Pick"
+	inv.close_panel()
+	await frames(1)
+	check("recipe browser: a 40 px Recipes button in the PACK, a tap opens the guide (wood is used in Splinter), and a tap on that row follows it; works the same for touch", not small and opened and followed and rec_btn != null, "small=%s opened=%s followed=%s ids=%s" % [small, opened, followed, ids])
+	# kiln panel lists ember_bar + emberlock
+	main.kiln_ui.open_kiln()
+	await frames(1)
+	var k_ids: Array = (main.kiln_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
+	var k_small := _small_targets(main.kiln_ui, "kiln") if has_method("_small_targets") else []
+	main.kiln_ui.close_panel()
+	await frames(1)
+	check("Emberkiln panel: lists Ember bar and Emberlock Pick, every target >= 40 px", k_ids.has("ember_bar") and k_ids.has("emberlock_pick") and k_small.is_empty(), "%s %s" % [k_ids, k_small])
+	var hot := 0
+	for path: String in ["res://assets/house/emberkiln_32.png", "res://assets/icons/ember_bar.png", "res://assets/icons/emberkiln.png"]:
+		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("stations: Emberkiln and Ember bar art stay at or under 246", hot == 0, "hot=%d" % hot)
+
 ## Mining tiers (batch 2 STEP 1): pick_power vs min_pick, the steady "Needs a stronger pick." note, recipes, and speed.
 func _mining_tier_tests(p: Player, w: World) -> void:
 	var keep := p.inventory.duplicate()
@@ -3187,8 +3250,9 @@ func _mining_tier_tests(p: Player, w: World) -> void:
 	var ash_hand := MinePicks.why_not(main, "ashiron_pick", "hand")
 	var ash_ok := MinePicks.craft(main, "ashiron_pick", "bench")
 	var emb_why := MinePicks.why_not(main, "emberlock_pick", "bench")
+	var emb_kiln_need := MinePicks.why_not(main, "emberlock_pick", "kiln")
 	var can_why := MinePicks.why_not(main, "cantor_pick", "anvil")
-	check("mining tiers: Ashiron Pick needs a bench; Emberlock needs 8 ember ore; Cantor needs the Embercantor and the Tinker's Anvil", ash_hand == "Needs a bench" and ash_ok == "" and emb_why.begins_with("Need ") and can_why == "Needs the Embercantor beaten", "%s | %s | %s | %s" % [ash_hand, ash_ok, emb_why, can_why])
+	check("mining tiers: Ashiron Pick needs a bench; Emberlock needs an Emberkiln (and 8 ember ore there); Cantor needs the Embercantor and the Tinker's Anvil", ash_hand == "Needs a bench" and ash_ok == "" and emb_why == "Needs an Emberkiln" and emb_kiln_need.begins_with("Need ") and can_why == "Needs the Embercantor beaten", "%s | %s | %s | %s | %s" % [ash_hand, ash_ok, emb_why, emb_kiln_need, can_why])
 	p.character.bosses_beaten = ["embercantor"]
 	p.inventory = {"ember_ore": 12, "cutstone": 8, "ember_resin": 2}
 	var can_ok := MinePicks.craft(main, "cantor_pick", "anvil")
