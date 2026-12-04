@@ -8,7 +8,7 @@ Update this file after every sub-step.
 
 - Stress perf scenario: live (1c48008) with APK
 - Feature 1 Fishing: live (87c00a8) with APK
-- Feature 2 Grappling hook and wings: gates green, shipping (ship31)
+- Feature 2 Grappling hook and wings: live (c748ebf) with APK
 - Feature 3 Boss summons and a second boss: not started
 - Features 4–6: deferred until the next resume
 
@@ -52,3 +52,4 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
   - walk: 23.4% (mobile 9.49 / low 7.69 ms). Low is quieter than the fishing-era 8.48 ms, which keeps the ratio in the low-to-mid 20s; mobile itself is a little faster than the fishing 10.51 ms and close to the 8.93 ms of the 4.8% record. Under the 35% budget. A dedicated /tmp 5-run earlier the same hour landed at 17.0% — the walk ratio is noisy on this host, not a confirmed 5× regression.
   - stress: 16.5% (mobile 11.21 / low 9.62 ms), housed 5, blight 34, wake + both buffs on.
 - 11:02 CST: tests 624 green twice (overlay identity + camera cap). check.sh PASS (HUD cover 18,520). Highlights OK (0 px above 246). Shots docs/shots/render/batch4/grapple.png (122,545 bytes) and glide.png (61,279 bytes). Comfort: follow capped at 150 px/s, zoom forced to 1, shake unchanged. Next: commit, push, ship31, then feature 3.
+- 11:04 CST: ship31 LIVE OK c748ebf. APK uploaded to v0.2.0-beta-android. Next: feature 3 (The Rimelock, frost cistern, Navechime and Cistern Chime).
