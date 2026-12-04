@@ -9,7 +9,7 @@ Started 2026-12-04 07:26 CST. Work in resumable chunks. Ship once per step (test
 - STEP 2 crafting stations: SHIPPED 6905d72, LIVE OK, APK uploaded 08:07 CST
 - STEP 3 town NPC roster: SHIPPED ded4e2d, LIVE OK, APK uploaded 08:26 CST
 - STEP 4 buff potions: SHIPPED 7235008, LIVE OK, APK uploaded 08:41 CST
-- STEP 5 rare night event: tests 593/0 twice, gates green; committing then ship26
+- STEP 5 rare night event: SHIPPED f61674b, LIVE OK, APK uploaded 08:51 CST
 
 ## STEP 0 audit (docs vs code, 2026-12-04)
 
@@ -54,3 +54,4 @@ Open BETA_CHECKLIST items that are not these systems: real-phone run, character 
 - 08:29 CST: STEP 4 wiring in: Wortalembic, herb props (`_rng("herbs")`, GEN_VERSION stays 8), stillflasks and five draughts, shell / veinlight, herbs_taken saves. Tests and shots next.
 - 08:38 CST: STEP 4 tests 587/0 twice. check.sh PASS (HUD 18519), HIGHLIGHTS OK, perf 10.8%. Shots under docs/shots/render/potions/. Committing then ship25.
 - 08:49 CST: STEP 5 tests 593/0 twice. check.sh PASS (HUD 18519), HIGHLIGHTS OK, perf 14.0%. Shots under docs/shots/render/wake/. Committing then ship26.
+- 08:51 CST: STEP 5 LIVE OK f61674b, APK uploaded (73807271 bytes, APK_EXIT 0). Batch 2 STEPS 0–5 are all live.
