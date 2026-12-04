@@ -42,3 +42,7 @@ Ashiron (bench), Emberlock (Emberkiln), Cantor (anvil, needs the Cantor Pick), S
 - Official stress (with storm) 28.8% (mobile 15.79 / low 12.26; housed 5, blight 34, enemies 11, Wake + both buffs) — under ~30%, no trim
 
 Committing and publishing next.
+
+## Feature 2 live
+- LIVE OK b4efa37 (4:23 PM CST); APK 74,182,862 bytes uploaded 4:24 PM CST.
+
