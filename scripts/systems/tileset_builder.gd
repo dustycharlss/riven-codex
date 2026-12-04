@@ -176,6 +176,20 @@ static func _add_frost_source(ts: TileSet, square: PackedVector2Array) -> void:
 				elif String(_terr_col.get(c, "full")) != "none":
 					td.add_collision_polygon(0)
 					td.set_collision_polygon_points(0, 0, square)
+	_add_slope_tiles(fs)
+
+
+static func _add_slope_tiles(fs: TileSetAtlasSource) -> void:
+	for family: String in Hammer.COORDS:
+		var slots: Dictionary = Hammer.COORDS[family]
+		for shape: String in slots:
+			var c: Vector2i = slots[shape]
+			if not fs.has_tile(c):
+				fs.create_tile(c)
+			var td := fs.get_tile_data(c, 0)
+			if td.get_collision_polygons_count(0) == 0:
+				td.add_collision_polygon(0)
+			td.set_collision_polygon_points(0, 0, Hammer.poly(shape))
 
 
 # ------------------------------------------------------------------ auto-tiling (Squid's terrain_set_0 peering)

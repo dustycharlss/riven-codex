@@ -1062,6 +1062,8 @@ func _try_gather_herb() -> bool:
 	return true
 
 func try_place(c: Vector2i) -> bool:
+	if Hammer.is_mallet(selected_item):
+		return Hammer.try_shape(self, c)
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)
 	if BossSummons.is_chime(selected_item):

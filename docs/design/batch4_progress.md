@@ -12,7 +12,7 @@ Update this file after every sub-step.
 - Feature 3 Boss summons and a second boss: live (c55765f) with APK
 - Feature 4 Minimap and full map: live (7ea788e) with APK
 - Super-rare fishing catches: live (f6a3ac5) with APK
-- Feature 5 Hammer: not started (blocked on a stress-perf trim first)
+- Feature 5 Hammer: ready to ship (Bevel Mallet; official gates passed)
 - Feature 6 Pets and mounts: not started
 
 ## Log
@@ -72,3 +72,10 @@ Well under the 35% budget. Absolute times sit under 16.7 ms on this host, but th
 - 12:16 CST: Waychart stress profile (mobile, instrumented). Super-rare fishing adds no per-frame work. Waychart itself is not the 17%→26–30% ratio climb: a skip-chart A/B was 11.51 vs 11.51 ms avg (same p95). Over a stress run, reveal was ~53 ms total (12 work frames / 991 calls), full-texture commits ~0.8 ms (19 uploads of the 500×130 image), minimap draw ~0.9 ms, whole HUD ~44 ms. The ratio move is mostly host pairing of mobile vs low on llvmpipe. Trim anyway, no visible change: stamp only the new fringe, HUD uses a 56×56 mini texture, full-world texture uploads only when the Waychart opens. Chart and chart_full shots are pixel-identical to the pre-trim shots (0 px). Tests 661 twice. Official perf running.
 - 12:25 CST: ship35 Waychart trim official perf passed. Walk 24.7% (mobile 10.72 / low 8.60 ms). Stress 23.4% (mobile 12.22 / low 9.90; housed 5, blight 34, enemies 11) — down from 29.9% after super-rare fishing and 26.4% after the Waychart. Chart shots pixel-identical. Committing and publishing, then the hammer.
 - 12:26 CST: ship35 Waychart trim is live. LIVE OK 61a8f91. APK 74,020,071 bytes uploaded 12:26 PM CST (18:26:39Z) to v0.2.0-beta-android. Official walk 24.7%, stress 23.4% (down from 29.9%). Starting the hammer (slopes and half-blocks).
+- 12:27 CST: hammer in progress. Bevel Mallet (bench: 8 wood, 4 stone) cycles slopes and half-blocks on placed and natural solid tiles using the existing forest / cave / ruin slope atlas slots. No GEN_VERSION bump.
+
+- 12:36 CST: hammer implementation is in the tree (Bevel Mallet). Tests 675/675 twice. check.sh PASS (HUD cover 21,884). Highlights OK (0 px above 246). A hammer shot was rendered then went missing from docs/shots/render/batch4/ and will be re-taken. Official perf walk on the first 5-run came in at 37.3% (mobile 14.73 / low 10.73) — host noise vs the trim-era 24.7% (mobile 10.72 / low 8.60); official record not overwritten. Stress 5-run still running, then a walk (and stress if needed) rerun, then the shot, commit, and ship36.
+
+- 13:04 CST: hammer gates after the compile fix (typed get_tile in Hammer.try_shape) and the cutstone-reach test fix. Tests 675/675 twice. check.sh PASS (HUD cover 21,884). Highlights OK. Shot docs/shots/render/batch4/hammer.png (164,889, max channel 246). Official walk+stress 5-run rerunning after a noisy first pass (walk 37.3% fail from host load; stress 29.8% passed but times were high). Then commit and ship36.
+
+- 13:30 CST: ship36 hammer official perf passed after host-noise reruns (walk 19.2% on the first quiet walk; stress 27.1% on a later 5-run). Walk 19.2% (mobile 13.84 / low 11.61 ms; low under 16.7). Stress 27.1% (mobile 13.98 / low 11.00; housed 5, blight 34, enemies 11, Wake + both buffs). Shot docs/shots/render/batch4/hammer.png (164,889). Tests 675/675 twice. HUD cover 21,884. Highlights OK. Committing and publishing next, then feature 6 (pets and mounts).

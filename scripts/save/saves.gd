@@ -215,6 +215,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"built": w.built.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y]),   # player-placed cells (raid sealed-path rule)                     # Peddler shelves (SLICE_GAPS §7)
 		"chart_bits": Chart.bits_to_b64(w),
 		"waymarks": w.waymarks.map(func(c: Vector2i) -> Array: return [c.x, c.y]),
+		"slopes": w.slopes.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.slopes[c])]),
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -327,6 +328,10 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	for bc: Array in d.get("built", []):
 		w.built[Vector2i(int(bc[0]), int(bc[1]))] = true
 	Chart.bits_from_b64(w, String(d.get("chart_bits", "")))
+	w.slopes = {}
+	for sc: Array in d.get("slopes", []):
+		if sc.size() >= 3:
+			w.slopes[Vector2i(int(sc[0]), int(sc[1]))] = String(sc[2])
 	w.waymarks = []
 	for mc: Array in d.get("waymarks", []):
 		if mc.size() >= 2:

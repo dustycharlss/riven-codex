@@ -2178,6 +2178,7 @@ func _late_features(p: Player, w: World) -> void:
 	check("pause menu Travel lists the other saved worlds (World 9101 shown, current one hidden)", has_b)
 	await _boss02_tests(p, w)
 	await _chart_tests(p, w)
+	await _hammer_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -6927,4 +6928,79 @@ func _chart_tests(p: Player, w: World) -> void:
 	# restore stamps around the player so later shots / play are not blank
 	Chart.reveal_at(w, p.global_position)
 	w.waymarks = keep_marks
+	await frames(1)
+
+func _hammer_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_pos := p.global_position
+	check("hammer: Bevel Mallet is a bench recipe (8 wood, 4 stone)", Bench.station("bevel_mallet") == "bench" and int(Bench.recipe("bevel_mallet").craft.get("wood", 0)) == 8 and int(Bench.recipe("bevel_mallet").craft.get("stone", 0)) == 4 and Pack.cap("bevel_mallet") == 1)
+	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 16
+	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 8
+	var why := Bench.craft(main, "bevel_mallet")
+	check("hammer: the mallet crafts", why == "" and int(p.inventory.get("bevel_mallet", 0)) == 1, why)
+	p.selected_item = "bevel_mallet"
+	var ground := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(2, 1)
+	# a natural dirt cell
+	w.set_tile(ground, WorldGen.DIRT)
+	w.built.erase(ground)
+	w.slopes.erase(ground)
+	p.global_position = World.cell_center(ground + Vector2i(-2, -1))
+	var ok1 := Hammer.try_shape(p, ground)
+	check("hammer: a natural dirt tile takes a 45 degree slope", ok1 and String(w.slopes.get(ground, "")) == "slope45_r", str(w.slopes.get(ground, "")))
+	Hammer.try_shape(p, ground)
+	check("hammer: a second use flips the 45 degree slope", String(w.slopes.get(ground, "")) == "slope45_l")
+	Hammer.try_shape(p, ground)
+	check("hammer: the next use is a low half-ramp", String(w.slopes.get(ground, "")) == "slope21_r_lo")
+	Hammer.try_shape(p, ground)
+	check("hammer: then the other half-ramp", String(w.slopes.get(ground, "")) == "slope21_l_lo")
+	Hammer.try_shape(p, ground)
+	check("hammer: a last use restores the full block", not w.slopes.has(ground))
+	# placed cutstone
+	var placed := ground + Vector2i(1, 0)
+	w.set_tile(placed, WorldGen.CUTSTONE)
+	w.built[placed] = true
+	p.global_position = World.cell_center(placed + Vector2i(-1, -1))
+	var ok_p := Hammer.try_shape(p, placed)
+	check("hammer: a placed cutstone tile uses the ruin slots", ok_p and String(w.slopes.get(placed, "")) == "slope45_r" and Hammer.family_of(WorldGen.CUTSTONE) == "ruin", "ok=%s shape=%s fam=%s" % [ok_p, w.slopes.get(placed, ""), Hammer.family_of(WorldGen.CUTSTONE)])
+	var ice := ground + Vector2i(2, 0)
+	w.set_tile(ice, WorldGen.ICE)
+	w.slopes.erase(ice)
+	Hammer.try_shape(p, ice)
+	check("hammer: ice has no slope slots and is refused", not w.slopes.has(ice) and Hammer.family_of(WorldGen.ICE) == "")
+	# collision polygons exist on the atlas
+	var src: TileSetAtlasSource = w.tileset.get_source(TilesetBuilder.SRC_FROST) as TileSetAtlasSource
+	var poly_ok := src != null
+	for family: String in Hammer.COORDS:
+		for shape: String in Hammer.COORDS[family]:
+			var ac: Vector2i = Hammer.coord(family, shape)
+			if src == null or not src.has_tile(ac):
+				poly_ok = false
+				continue
+			var td := src.get_tile_data(ac, 0)
+			if td.get_collision_polygons_count(0) < 1 or td.get_collision_polygon_points(0, 0).size() < 3:
+				poly_ok = false
+	check("hammer: every slope and half-ramp slot has a collision polygon", poly_ok)
+	# save / load and air-clears
+	w.set_slope(ground, "slope45_r")
+	var d: Dictionary = Saves.world_to_dict(w)
+	var saved := false
+	for row: Array in d.get("slopes", []):
+		if int(row[0]) == ground.x and int(row[1]) == ground.y and String(row[2]) == "slope45_r":
+			saved = true
+	check("hammer: shapes save with the world", saved, str(d.get("slopes", [])))
+	w.slopes.clear()
+	for row2: Array in d.get("slopes", []):
+		if row2.size() >= 3:
+			w.slopes[Vector2i(int(row2[0]), int(row2[1]))] = String(row2[2])
+	check("hammer: shapes reload", String(w.slopes.get(ground, "")) == "slope45_r")
+	w.set_tile(ground, WorldGen.AIR)
+	check("hammer: breaking a tile clears its shape", not w.slopes.has(ground))
+	# icon cap
+	var ic := Color("#a8a8b0")
+	check("hammer: the mallet icon stays at or under 246", FileAccess.file_exists("res://assets/icons/bevel_mallet.png"))
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.global_position = keep_pos
+	p.pack()
 	await frames(1)

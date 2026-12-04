@@ -391,6 +391,33 @@ func _physics_process(_d: float) -> void:
 			if frame == 50:
 				main.camera.global_position = main.cistern.framing_point()
 				_save()
+		"hammer":   # batch 4: Bevel Mallet slopes and a half-ramp on dirt, no flash
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var wh: World = main.world
+				var base := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(2, 1)
+				for i in 4:
+					var c := base + Vector2i(i, 0)
+					wh.set_tile(c, WorldGen.DIRT)
+					wh.built.erase(c)
+				wh.set_slope(base, "slope45_r")
+				wh.set_slope(base + Vector2i(1, 0), "slope45_l")
+				wh.set_slope(base + Vector2i(2, 0), "slope21_r_lo")
+				wh.set_slope(base + Vector2i(3, 0), "slope21_l_lo")
+				p.inventory["bevel_mallet"] = 1
+				p.selected_item = "bevel_mallet"
+				p.pack()
+				p.global_position = World.cell_center(base + Vector2i(-2, -1))
+				p.velocity = Vector2.ZERO
+				p.facing = 1
+				wh.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				if main.hud:
+					main.hud.hint_t = 30.0
+					main.hud.queue_redraw()
+			if frame == 40:
+				_save()
 		"chart":   # batch 4: Waychart minimap on the HUD, discovered neighbourhood, one waymark
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

@@ -436,6 +436,16 @@
    }
   },
   {
+   "id": "bevel_mallet",
+   "name": "Bevel Mallet",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "wood": 8,
+    "stone": 4
+   }
+  },
+  {
    "id": "glowgrub",
    "name": "Glowgrub",
    "tab": "gear",

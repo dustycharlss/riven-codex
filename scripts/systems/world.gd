@@ -63,6 +63,7 @@ func setup_with(st: WorldSettings) -> void:
 	holes = {}
 	lintels = {}
 	back_walls = {}
+	slopes = {}
 	for c in chunks.values():
 		_free_chunk(c)
 	chunks.clear()
@@ -254,6 +255,7 @@ var house_back: Dictionary = {}    # starter-house interior cell -> floor row (b
 ## Back walls live on their own layer (like Terraria): never solid, never in the tile diff, never a raider path.
 ## Player-placed: cell -> "wood" | "stone". The starter-house interior (house_back) counts as back wall too.
 var back_walls: Dictionary = {}
+var slopes: Dictionary = {}   # cell -> shape name (Bevel Mallet; empty = full block)
 const BACK_WALL_ITEMS := {"backwall_wood": "wood", "backwall_stone": "stone"}
 const BACK_MODULATE := Color(1, 1, 1)   # Squid painted back walls darker + lower contrast already (lights need to read on them)
 var house_cells: Dictionary = {}   # starter-house envelope (its cutstone, once upgraded, draws as stone wall)
@@ -270,6 +272,17 @@ func restore_arena_tiles() -> void:
 		edits.erase(c)
 	arena_tiles.clear()
 
+func set_slope(c: Vector2i, shape: String) -> void:
+	if c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
+		return
+	if shape == "" or not Hammer.SHAPES.has(shape):
+		slopes.erase(c)
+	else:
+		slopes[c] = shape
+	_repaint(c)
+	tile_changed.emit(c, get_tile(c), get_tile(c))
+	Chart.on_tile_changed(self, c)
+
 func set_tile(c: Vector2i, id: int) -> void:
 	if c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
 		return
@@ -281,6 +294,8 @@ func set_tile(c: Vector2i, id: int) -> void:
 	temp_tiles.erase(c)
 	if id != WorldGen.ICE:
 		edits[c] = id
+	if id == WorldGen.AIR or Hammer.family_of(id) == "":
+		slopes.erase(c)
 	if id != WorldGen.AIR:
 		holes.erase(c)   # a wall placed back into a hole closes it
 	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1),
@@ -666,6 +681,11 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			else:
 				layer.erase_cell(c)
 		return
+	if slopes.has(c):
+		var sc := Hammer.coord(Hammer.family_of(id), String(slopes[c]))
+		if sc.x >= 0:
+			layer.set_cell(c, TilesetBuilder.SRC_FROST, sc)
+			return
 	if not built.has(c) and not house_floor.has(c) and not house_cells.has(c):
 		var fb := frost_art(c, id)
 		if fb.x >= 0:
