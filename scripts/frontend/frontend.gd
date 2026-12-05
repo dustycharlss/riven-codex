@@ -15,6 +15,11 @@ var locked_keys: Dictionary = {}    # settings shown but not changeable (both ar
 var tab_buttons: Dictionary = {}
 var world_box: Control
 var tune_box: Control
+var tune_p1: Control
+var tune_p2: Control
+var tune_page := 1
+var tune_page_btns: Dictionary = {}
+var new_world_label: Label
 var create_tab := "world"
 var embedded := false   # tests build pages inside the game scene: no music, no boot flow
 
@@ -74,8 +79,13 @@ func _new_page(title: String) -> void:
 	steppers.clear()
 	step_labels.clear()
 	tab_buttons.clear()
+	tune_page_btns.clear()
 	world_box = null
 	tune_box = null
+	tune_p1 = null
+	tune_p2 = null
+	new_world_label = null
+	tune_page = 1
 	value_labels.clear()
 	danger_label = null
 
@@ -209,6 +219,13 @@ const SLIDERS := [
 	["Trader camps", "trader_count", 0, 6, 1], ["Enemy spawns", "enemy_spawn_rate", 0.0, 3.0, 0.1],
 	["House raids (0 = off)", "raid_frequency", 0.0, 3.0, 0.1],
 ]
+## Second Tuning page: keeps the first page at two columns of five 40 px sliders with no spill.
+const TUNE_EXTRA := [
+	["  Pale Fen", "biome_density_palefen", 0, 3, 1],
+]
+
+static func all_sliders() -> Array:
+	return SLIDERS + TUNE_EXTRA
 
 func _show_worlds() -> void:
 	if selected == null and not characters.is_empty():
@@ -246,11 +263,18 @@ func _show_worlds() -> void:
 		tb.toggle_mode = true
 		tab_buttons[tab_id] = tb
 		_place(tb, Vector2(t[2], 44))
-	_place(UiKit.label("New world", 10, Color("#ffd9a0")), Vector2(x + 200, 56))
+	new_world_label = UiKit.label("New world", 10, Color("#ffd9a0"))
+	_place(new_world_label, Vector2(x + 200, 56))
 	for box in [world_box, tune_box]:
 		box.set_anchors_preset(Control.PRESET_FULL_RECT)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(box)
+	tune_p1 = Control.new()
+	tune_p2 = Control.new()
+	for pb in [tune_p1, tune_p2]:
+		pb.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tune_box.add_child(pb)
 	# World tab: name / seed / dice / preview, then Size / Preset / Tier steppers beside the map preview
 	_put(world_box, UiKit.label("World name", 8, Color(0.75, 0.75, 0.8)), Vector2(x, 88))
 	_put(world_box, UiKit.label("Seed", 8, Color(0.75, 0.75, 0.8)), Vector2(x + 156, 88))
@@ -294,11 +318,27 @@ func _show_worlds() -> void:
 	preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_put(world_box, preview_rect, Vector2(x + 288, 146))
-	# Tuning tab: the ten world sliders as step buttons, two columns of five
+	# Tuning tab page 1: the ten world sliders as step buttons, two columns of five
 	for i in SLIDERS.size():
 		var sd: Array = SLIDERS[i]
 		var key: String = sd[1]
-		_stepper(tune_box, String(sd[0]).strip_edges() + (" biome" if key.begins_with("biome_density") else ""), key, Vector2(x + (i / 5) * 198, 92 + (i % 5) * 44), 40, func(d): _step_slider(key, d))
+		_stepper(tune_p1, String(sd[0]).strip_edges() + (" biome" if key.begins_with("biome_density") else ""), key, Vector2(x + (i / 5) * 198, 92 + (i % 5) * 44), 40, func(d): _step_slider(key, d))
+	# Page 2: Pale Fen density (same 40 px row, first column). Page 1/2 buttons sit to the right of the tabs.
+	var px := 416.0
+	for pair in [[1, "1"], [2, "2"]]:
+		var pid: int = pair[0]
+		var tb := UiKit.button(String(pair[1]), func(): _set_tune_page(pid), Vector2(40, 40))
+		tb.toggle_mode = true
+		tb.tooltip_text = "Tuning page %d" % pid
+		tune_page_btns[pid] = tb
+		_put(tune_box, tb, Vector2(px, 44))
+		px += 44.0
+	for i in TUNE_EXTRA.size():
+		var sd2: Array = TUNE_EXTRA[i]
+		var key2: String = sd2[1]
+		_stepper(tune_p2, String(sd2[0]).strip_edges() + (" biome" if key2.begins_with("biome_density") else ""), key2, Vector2(x + (i / 5) * 198, 92 + (i % 5) * 44), 40, func(d): _step_slider(key2, d))
+	if step_labels.has("biome_density_palefen"):
+		(step_labels["biome_density_palefen"] as Label).tooltip_text = "Width of the Pale Fen reach. None still places the Stillvault."
 	_place(UiKit.button("< Characters", _show_select_keep, Vector2(120, 40)), Vector2(16, 316))
 	_place(UiKit.button("Create & Play", _play_new, Vector2(120, 40)), Vector2(504, 316))
 	_set_create_tab(String(args.get("tab", create_tab)))
@@ -398,7 +438,7 @@ func _apply_step_limits() -> void:
 		if key == "cinderblight":
 			at_min = settings.cinderblight <= 0
 			at_max = settings.cinderblight >= 3
-		for sd: Array in SLIDERS:
+		for sd: Array in all_sliders():
 			if sd[1] == key:
 				var v := float(settings.get(key))
 				at_min = v <= float(sd[2]) + 0.0001
@@ -414,14 +454,26 @@ func _set_create_tab(tab: String) -> void:
 	if world_box:
 		world_box.visible = create_tab == "world"
 		tune_box.visible = create_tab == "tuning"
+	if new_world_label:
+		new_world_label.visible = create_tab == "world"
+	if create_tab == "tuning":
+		_set_tune_page(1)
 	for k in tab_buttons.keys():
 		(tab_buttons[k] as Button).set_pressed_no_signal(k == create_tab)
+
+func _set_tune_page(n: int) -> void:
+	tune_page = 2 if n == 2 else 1
+	if tune_p1:
+		tune_p1.visible = tune_page == 1
+		tune_p2.visible = tune_page == 2
+	for k in tune_page_btns.keys():
+		(tune_page_btns[k] as Button).set_pressed_no_signal(int(k) == tune_page)
 
 ## One step of a tuning value (clamped to its range, snapped to its step).
 func _step_slider(key: String, d: int) -> void:
 	if locked_keys.has(key):
 		return
-	for sd: Array in SLIDERS:
+	for sd: Array in all_sliders():
 		if sd[1] == key:
 			var v := clampf(snappedf(float(settings.get(key)) + d * float(sd[4]), float(sd[4])), float(sd[2]), float(sd[3]))
 			settings.set(key, int(v) if slider_is_int(key) else v)
@@ -475,7 +527,7 @@ func _refresh_world() -> void:
 		if selected:
 			diff = selected.difficulty
 		danger_label.text = FeltDanger.line(settings, diff)
-	for sd: Array in SLIDERS:
+	for sd: Array in all_sliders():
 		if value_labels.has(sd[1]):
 			value_labels[sd[1]].text = slider_text(sd[1], float(settings.get(sd[1])))
 	_apply_step_limits()

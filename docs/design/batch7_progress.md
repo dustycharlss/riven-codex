@@ -66,3 +66,8 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
   - Stress: 13.6% (mobile 13.88 / low 12.22 ms). Both under 25%.
 - **Pixel diff:** cave, frost_cave, overview, palefen, mist all 0 px vs HEAD. Forest 0 px on retake (same 29 px minimap flake as before). Veilwick is not frame-stable on HEAD (1-level tint lerp). Details: `docs/perf/batch7_fen_trim_pixel_diff.json`.
 - Gates: tests 775/775. HUD cover 21,884. Highlights OK.
+
+## Pale Fen density slider: done
+- Second page on the World Creation Tuning tab (40 px "1" / "2" buttons to the right of the tabs). Page 1 is unchanged (ten sliders, two columns of five). Page 2 has the Pale Fen biome stepper, 40 px targets, no scroll or spill at 640x360.
+- Default Normal; older saves without the key still load as Normal. None still places the Stillvault.
+- Tests 775/775.

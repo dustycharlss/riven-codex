@@ -21,4 +21,4 @@ Still, pale wetland: sage grass over dark peat, palegleam ore in the stone under
 - Summon: the Stillvault Chime, crafted at the bench (palegleam, fenpearl, ash coin). It only starts the fight inside the Stillvault.
 
 ## Tuning slider
-The World Creation Tuning tab is already packed with ten 40 px sliders in two columns of five (a 6th row would hit the footer, a 3rd column would spill past 640). Pale Fen density still lives on WorldSettings (default Normal) and can be set in tests or a later UI pass.
+Pale Fen density is on the second page of the World Creation Tuning tab (buttons 1 / 2, 40 px targets to the right of the World / Tuning tabs). Page 1 still holds the original ten sliders in two columns of five. Nothing scrolls or spills at 640x360. Default Normal; older saves without the key load as Normal.

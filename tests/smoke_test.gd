@@ -2257,7 +2257,11 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		for j in 3:
 			var e: Array = sl[bi + 1 + j]
 			sl_ok = sl_ok and String(e[1]) == ["biome_density_ashwood", "biome_density_cutstone", "biome_density_frost"][j] and int(e[2]) == 0 and int(e[3]) == 3 and int(e[4]) == 1
-	check("World Creation: a None / Low / Normal / High slider per biome (Frost too) right after Biome size; default Normal, old saves load as Normal", sl_ok and dset.biome_density_ashwood == 2 and dset.biome_density_cutstone == 2 and dset.biome_density_frost == 2 and back.biome_density_frost == 2 and WorldGen.DENSITY_NAMES == ["None", "Low", "Normal", "High"] and dd.has("biome_density_ashwood"))
+	var extra: Array = fe.get_script_constant_map()["TUNE_EXTRA"]
+	var pf_sl := extra.size() == 1 and String(extra[0][1]) == "biome_density_palefen" and int(extra[0][2]) == 0 and int(extra[0][3]) == 3 and int(extra[0][4]) == 1
+	dd.erase("biome_density_palefen")
+	var back_pf := WorldSettings.from_dict(dd)
+	check("World Creation: a None / Low / Normal / High slider per biome (Frost too) right after Biome size; Pale Fen on Tuning page 2; default Normal, old saves load as Normal", sl_ok and pf_sl and dset.biome_density_ashwood == 2 and dset.biome_density_cutstone == 2 and dset.biome_density_frost == 2 and dset.biome_density_palefen == 2 and back.biome_density_frost == 2 and back_pf.biome_density_palefen == 2 and WorldGen.DENSITY_NAMES == ["None", "Low", "Normal", "High"] and dd.has("biome_density_ashwood"))
 	var fx := -1
 	for x in w.gen.width:
 		if w.gen.biome[x] == WorldGen.Biome.FROST:
@@ -2571,8 +2575,12 @@ func _beta_pass2(p: Player, w: World) -> void:
 	await frames(2)
 	var report := {}
 	var view := Rect2(0, 0, 640, 360)
-	for tab in ["world", "tuning"]:
-		fe.call("_set_create_tab", tab)
+	for tab in ["world", "tuning", "tuning2"]:
+		if tab == "tuning2":
+			fe.call("_set_create_tab", "tuning")
+			fe.call("_set_tune_page", 2)
+		else:
+			fe.call("_set_create_tab", tab)
 		await frames(1)
 		var small: Array = []
 		var spill: Array = []
@@ -2597,15 +2605,16 @@ func _beta_pass2(p: Player, w: World) -> void:
 				targets.append(r)
 		report[tab] = [small, spill, overlap, scrolls, targets.size()]
 	var steppers: Dictionary = fe.get("steppers")
-	var st_ok := steppers.size() == 15
+	var st_ok := steppers.size() == 16 and steppers.has("biome_density_palefen")
 	for k in steppers.keys():
 		for b: TextureButton in steppers[k]:
 			st_ok = st_ok and b.size.x >= 40.0 and b.size.y >= 40.0 and b.stretch_mode == TextureButton.STRETCH_KEEP_CENTERED and b.texture_normal.resource_path.contains("_40x40_normal") and b.texture_hover == b.texture_normal and b.texture_pressed.resource_path.contains("_40x40_pressed") and b.texture_disabled.resource_path.contains("_40x40_disabled") and b.self_modulate == Color.WHITE and b.modulate == Color.WHITE and b.has_node("FocusRing")
 	var ok_layout := true
 	for tab in report.keys():
-		ok_layout = ok_layout and (report[tab][0] as Array).is_empty() and (report[tab][1] as Array).is_empty() and (report[tab][2] as Array).is_empty() and int(report[tab][3]) == 0 and int(report[tab][4]) >= 10
-	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier / Hollow Wake / Cinderblight + all ten world sliders), no overlaps", st_ok and ok_layout, str(report))
-	check("World Creation: nothing scrolls or spills past the 640x360 view on either tab (World / Tuning)", ok_layout, str(report))
+		var min_t := 8 if String(tab) == "tuning2" else 10   # page 2 has the Pale Fen stepper + page buttons, not the ten sliders
+		ok_layout = ok_layout and (report[tab][0] as Array).is_empty() and (report[tab][1] as Array).is_empty() and (report[tab][2] as Array).is_empty() and int(report[tab][3]) == 0 and int(report[tab][4]) >= min_t
+	check("World Creation: every target is at least 40x40 (◀ value ▶ steppers for Size / Preset / Tier / Hollow Wake / Cinderblight + all ten world sliders, Pale Fen on Tuning page 2), no overlaps", st_ok and ok_layout, str(report))
+	check("World Creation: nothing scrolls or spills past the 640x360 view on World, Tuning, or Tuning page 2", ok_layout, str(report))
 	var ws: WorldSettings = fe.get("settings")
 	var vls: Dictionary = fe.get("value_labels")
 	var ore0 := ws.ore_abundance
@@ -2615,6 +2624,13 @@ func _beta_pass2(p: Player, w: World) -> void:
 		(steppers.biome_density_frost[1] as BaseButton).pressed.emit()
 	var fr := ws.biome_density_frost
 	var fr_txt := String((vls.biome_density_frost as Label).text)
+	fe.call("_set_tune_page", 2)
+	await frames(1)
+	for i in 3:
+		(steppers.biome_density_palefen[1] as BaseButton).pressed.emit()
+	var pf := ws.biome_density_palefen
+	var pf_txt := String((vls.biome_density_palefen as Label).text)
+	fe.call("_set_tune_page", 1)
 	for i in 10:
 		(steppers.trader_count[0] as BaseButton).pressed.emit()
 	for i in 40:
@@ -2623,7 +2639,7 @@ func _beta_pass2(p: Player, w: World) -> void:
 	(steppers.tier[1] as BaseButton).pressed.emit()
 	var custom_lab := String((vls.preset as Label).text)
 	var was_custom := ws.content_preset == "Custom" and custom_lab == "Custom"
-	check("World Creation steppers: one press = one step, clamped to the range (density None..High, camps >= 0, raids 0 = Off), tier still cycles", is_equal_approx(ore1, ore0 + 0.1) and fr == 3 and fr_txt == "High" and ws.trader_count == 0 and typeof(ws.trader_count) == TYPE_INT and is_zero_approx(ws.raid_frequency) and String((vls.raid_frequency as Label).text) == "Off" and int(ws.tier) == (tier0 + 1) % 3, "%f %f %d %s %d %f" % [ore0, ore1, fr, fr_txt, ws.trader_count, ws.raid_frequency])
+	check("World Creation steppers: one press = one step, clamped to the range (density None..High, camps >= 0, raids 0 = Off), tier still cycles", is_equal_approx(ore1, ore0 + 0.1) and fr == 3 and fr_txt == "High" and pf == 3 and pf_txt == "High" and ws.trader_count == 0 and typeof(ws.trader_count) == TYPE_INT and is_zero_approx(ws.raid_frequency) and String((vls.raid_frequency as Label).text) == "Off" and int(ws.tier) == (tier0 + 1) % 3, "%f %f %d %s %d %s %d %f" % [ore0, ore1, fr, fr_txt, pf, pf_txt, ws.trader_count, ws.raid_frequency])
 	# min / max: the side that cannot move is disabled (Squid's disabled art); a lock disables both + greys the label
 	var dis := func(k: String) -> Array: return [(steppers[k][0] as BaseButton).disabled, (steppers[k][1] as BaseButton).disabled]
 	var lim := {"frost_max": dis.call("biome_density_frost"), "camps_min": dis.call("trader_count"), "raids_min": dis.call("raid_frequency"), "ore_mid": dis.call("ore_abundance"), "tier": dis.call("tier")}
