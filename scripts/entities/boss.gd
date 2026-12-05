@@ -1,7 +1,7 @@
 ## The Embercantor (docs/design/BOSS_01.md). An Enemy kind with a phase table in data/enemies.json.
 ## Phase 1 seated (pivots, no chase) -> 1.5 s transition -> Phase 2 walks a centre band, shutter columns ->
 ## 1.5 s transition -> Phase 3 open furnace (standing cone, one-time 3 s Exposed Heart window).
-## Comfort: no camera shake/zoom, warm hit tint, slow hold-outline breathing, phase colour via CanvasModulate.
+## Comfort: no camera shake/zoom, warm hit tint, steady hold outline (no pulse), phase colour via CanvasModulate.
 class_name Boss
 extends Enemy
 

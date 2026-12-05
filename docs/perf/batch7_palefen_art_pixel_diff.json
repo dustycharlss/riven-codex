@@ -1,0 +1,12 @@
+{
+ "method": "each non-fen shot rendered at HEAD ae9a5da (worktree) and with the official Pale Fen art, seed 4242, 640x360; fen shots compared to the previous official PNGs (placeholders)",
+ "shots": [
+  {"shot": "forest", "changed_px": 0, "bbox": null},
+  {"shot": "overview", "changed_px": 0, "bbox": null},
+  {"shot": "frost_cave", "changed_px": 0, "bbox": null},
+  {"shot": "cave", "changed_px": 0, "bbox": null},
+  {"shot": "palefen", "changed_px": 41674, "note": "expected: official tiles + LUT replace the placeholders"},
+  {"shot": "mist", "changed_px": 41140, "note": "expected: official tiles + LUT"},
+  {"shot": "veilwick", "changed_px": 77189, "note": "expected: official Veilwick strips replace the placeholder draw"}
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "id": "fenling",
+ "name": "Fenling",
+ "frame_size": [
+  64,
+  64
+ ],
+ "pivot": [
+  32,
+  60
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "strip": "384x64"
+  },
+  "move": {
+   "fps": 10,
+   "loop": true,
+   "frames": 8,
+   "strip": "512x64"
+  },
+  "nibble": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2
+    ],
+    "active": [
+     3,
+     4
+    ],
+    "recovery": [
+     5,
+     6,
+     7
+    ]
+   },
+   "hold": 2,
+   "answer": "parry",
+   "timing": {
+    "windup": 0.45,
+    "delay": 0.25,
+    "active": 0.12,
+    "recovery": 0.65
+   },
+   "frames": 8,
+   "strip": "512x64",
+   "tell_frame": 2,
+   "glyph": "diamond",
+   "glyph_anchor": [
+    -6,
+    -57
+   ],
+   "hold_outline": "nibble_hold_outline.png"
+  },
+  "hurt": {
+   "fps": 15,
+   "frames": 3,
+   "strip": "192x64"
+  },
+  "stagger": {
+   "fps": 8,
+   "loop": true,
+   "frames": 4,
+   "strip": "256x64"
+  },
+  "death": {
+   "fps": 10,
+   "frames": 7,
+   "strip": "448x64"
+  }
+ }
+}

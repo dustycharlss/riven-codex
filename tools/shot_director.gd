@@ -1410,6 +1410,39 @@ func _physics_process(_d: float) -> void:
 				main.light_tint.color = main.light_want()
 			if frame == 70:
 				_save()
+		"fen_foes", "fenling", "reedskulk", "brumemite":   # batch 7: Squid's Pale Fen foes on fen grass
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if e is Boss or e is Rimelock or e is Veilwick:
+						continue
+					e.queue_free()
+				var wv2: World = main.world
+				var fx2 := int(wv2.gen.spawn_cell.x)
+				for x in wv2.gen.width:
+					if wv2.gen.biome[x] == WorldGen.Biome.PALEFEN and not wv2.gen.ice_clear(x) and wv2.gen.get_t(x, wv2.surface_y(x)) == WorldGen.FEN_GRASS:
+						fx2 = x
+						break
+				var fy2 := wv2.surface_y(fx2)
+				p.global_position = World.cell_center(Vector2i(fx2, fy2 - 1)) + Vector2(0, 10)
+				p.facing = 1
+				var kinds: Array = [["fenling", -64.0], ["reedskulk", 48.0], ["brumemite", 120.0]]
+				if shot != "fen_foes":
+					kinds = [[shot, 48.0]]
+				for k in kinds:
+					var e2: Enemy = main.spawn_enemy_at(fx2, String(k[0]))
+					var sz2: Array = GameData.enemies.get(k[0], {}).get("size", [22, 16])
+					e2.global_position = Vector2(p.global_position.x + float(k[1]), float(fy2 * World.TILE) - float(sz2[1]) * 0.5 - 1.0)
+					e2.set_meta("shot", true)
+					e2.set_physics_process(false)
+					e2.facing = -1 if float(k[1]) > 0.0 else 1
+				wv2.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 70:
+				_save()
 		"armor_worn":   # batch 7: Squid's armor paper-doll layers, all five sets worn (hero = Ashiron, then the other four)
 			var ga: WorldGen = main.world.gen
 			var ax: int = ga.spawn_cell.x + 30

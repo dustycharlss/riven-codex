@@ -22,3 +22,12 @@ Still, pale wetland: sage grass over dark peat, palegleam ore in the stone under
 
 ## Tuning slider
 Pale Fen density is on the second page of the World Creation Tuning tab (buttons 1 / 2, 40 px targets to the right of the World / Tuning tabs). Page 1 still holds the original ten sliders in two columns of five. Nothing scrolls or spills at 640x360. Default Normal; older saves without the key load as Normal.
+
+## Official art (Squid, 2026-12-04)
+Wired from the incoming drop (placeholders replaced at the same paths):
+- `assets/tiles/palefen_32.png` plus a normal map, LUT `assets/luts/palefen.png` (max 246).
+- Peered fen / fen_peat / fen_stone sets and decor (reeds, cattails, veil moss) on `riven_tiles_32` rows 40-51.
+- Fenling, Reedskulk, Brumemite and The Veilwick strips, including reed-lance and mist-coil fx.
+- fen_stone is only used in the top 16 rows of a Pale Fen column, so deep cave stone does not seam against fen slabs.
+- Veil moss is placed as air props on an own stream (tiles and checksum unchanged; GEN_VERSION stays 11).
+- The reed-lance hitbox sits one tile higher so it matches the art. Mist coil fx stays visual-only.

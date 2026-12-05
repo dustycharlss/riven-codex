@@ -733,6 +733,8 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			var fa := frost_art(c, id)
 			if fa.x < 0:
 				fa = twig_art(c, id)
+			if fa.x < 0:
+				fa = fen_prop_art(c)
 			if fa.x >= 0:
 				layer.set_cell(c, TilesetBuilder.SRC_FROST, fa)
 			else:
@@ -786,15 +788,19 @@ func terrain_art(c: Vector2i, id: int) -> Vector2i:
 		WorldGen.ASH_GRASS:
 			tn = "forest"
 		WorldGen.STONE:
-			tn = "cave"
+			tn = "fen_stone" if palefen_stone_near_surface(c) else "cave"
+		WorldGen.FEN_GRASS:
+			tn = "fen"
+		WorldGen.FEN_PEAT:
+			tn = "fen_peat"
 		WorldGen.ASH_SOIL:
 			tn = "ash_soil"
 		WorldGen.LEAVES:
 			tn = "leaves"
 		WorldGen.ICE:
 			tn = "ice"
-	if tn == "":
-		return Vector2i(-1, -1)
+	if tn == "" or not TilesetBuilder.terrain_pieces().has(tn):
+		return Vector2i(-1, -1)   # (no fen sets on the sheet yet -> the old block art from the palefen_32 sheet)
 	var bits := 0
 	for i in 8:
 		if _peer(c + (TilesetBuilder.PEER_DIRS[i] as Vector2i), id):
@@ -839,6 +845,38 @@ func twig_art(c: Vector2i, id: int) -> Vector2i:
 		var v := RenderFX.pick(c, 2, SALT_TWIG + 3)
 		return TilesetBuilder.frost_coord(("twig/branch_l" if r == WorldGen.LEAVES else "twig/branch_r") + ("_b" if v == 1 else ""))
 	return Vector2i(-1, -1)
+
+## Pale Fen reach column (gen 11+).
+func palefen_column(x: int) -> bool:
+	return x >= 0 and x < gen.palefen.size() and gen.palefen[x] != 0
+
+## fen_stone only in the top ~16 rows of a fen column, so deep cave stone does not seam against fen slabs.
+func palefen_stone_near_surface(c: Vector2i) -> bool:
+	if not palefen_column(c.x) or gen == null or c.x < 0 or c.x >= gen.surface.size():
+		return false
+	return c.y <= int(gen.surface[c.x]) + 16
+
+## Squid's Pale Fen props (riven_tiles_32 rows 50-51, "prop/palefen/*", collision none) for gen.palefen_props cells.
+## A 2-high reed stack uses reeds_tall_base + reeds_tall_top; single reeds pick reeds_a / reeds_b / cattails by
+## position hash (steady). A prop whose support was dug out draws nothing. Art only: world tiles are unchanged.
+const SALT_FEN := 223
+func fen_prop_art(c: Vector2i) -> Vector2i:
+	if gen == null or gen.palefen_props.is_empty() or not gen.palefen_props.has(c):
+		return Vector2i(-1, -1)
+	var pk := String(gen.palefen_props[c])
+	var below := c + Vector2i(0, 1)
+	var stacked_on := String(gen.palefen_props.get(below, "")) == "reeds"
+	if not stacked_on and not GameData.is_solid(gen.get_t(below.x, below.y)):
+		return Vector2i(-1, -1)
+	if stacked_on and not GameData.is_solid(gen.get_t(c.x, c.y + 2)):
+		return Vector2i(-1, -1)
+	if pk == "veil_moss":
+		return TilesetBuilder.frost_coord("prop/palefen/veil_moss")
+	if stacked_on:
+		return TilesetBuilder.frost_coord("prop/palefen/reeds_tall_top")
+	if String(gen.palefen_props.get(c + Vector2i(0, -1), "")) == "reeds":
+		return TilesetBuilder.frost_coord("prop/palefen/reeds_tall_base")
+	return TilesetBuilder.frost_coord(["prop/palefen/reeds_a", "prop/palefen/reeds_b", "prop/palefen/cattails"][RenderFX.pick(c, 3, SALT_FEN)])
 
 func frost_column(x: int) -> bool:
 	return x >= 0 and x < gen.width and not gen.frost.is_empty() and gen.frost[x] != 0 and not gen.ice_clear(x)
@@ -1006,8 +1044,8 @@ func _draw_herbs() -> void:
 			herb_fx.draw_texture(tex, at)
 		else:
 			herb_fx.draw_rect(Rect2(at + Vector2(12, 20), Vector2(8, 12)), Draughts.COL.get(id, Color(0.6, 0.7, 0.4)))
-	# Pale Fen reeds (decor, passable, not gathered)
-	if gen.palefen_props:
+	# Pale Fen reeds (decor, passable, not gathered): placeholder rects only until the prop/palefen/ tiles are on the sheet
+	if gen.palefen_props and TilesetBuilder.frost_coord("prop/palefen/reeds_a").x < 0:
 		for c2: Vector2i in gen.palefen_props.keys():
 			var at2 := Vector2(c2 * TILE)
 			if origin != Vector2.ZERO and at2.distance_squared_to(origin) > (TILE * 28.0) * (TILE * 28.0):

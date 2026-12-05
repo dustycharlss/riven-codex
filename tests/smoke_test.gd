@@ -601,11 +601,9 @@ func _run() -> void:
 	# --- creature art + comfort (B) ---
 	var ca := CreatureArt.for_kind("cinderhide")
 	check("Squid's enemy strips load (all 4 kinds + boss)", ca != null and ca.has_anim("maul") and CreatureArt.for_kind("pitchurn") != null and CreatureArt.for_kind("keywarden") != null and CreatureArt.for_kind("glasschoir") != null and CreatureArt.for_kind("embercantor").has_anim("p1_staff_downbeat"))
-	var a0 := Enemy.hold_alpha(0.1)
-	var a1 := Enemy.hold_alpha(0.1 + 1.0 / 1.2)
-	check("delayed outline breathes at <= 1.5 Hz", absf(a0 - a1) < 0.01 and Enemy.hold_alpha(0.0) >= 0.5)
+	check("delayed outline is always steady (no pulse, comfort)", Enemy.hold_alpha(0.1) == 1.0 and Enemy.hold_alpha(0.5) == 1.0 and Enemy.hold_alpha(0.1 + 1.0 / 1.2) == 1.0)
 	Settings.reduce_motion = true
-	check("Reduce motion: delayed outline steady", Enemy.hold_alpha(0.3) == 1.0 and Enemy.hold_alpha(0.7) == 1.0)
+	check("Reduce motion: delayed outline still steady", Enemy.hold_alpha(0.3) == 1.0 and Enemy.hold_alpha(0.7) == 1.0)
 	Settings.reduce_motion = false
 	var et: Enemy = main.spawn_enemy_at(pc + 6, "cinderhide")
 	await frames(5)
@@ -3866,11 +3864,11 @@ func _user_tiles_tests(w: World) -> void:
 			var col := sheet.get_pixel(x, y)
 			if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
 				hot += 1
-	check("user tiles: atlas grew to 40 rows (1280 px) with ruin/* names at rows 37-39; forest / cave keep ids 0-47; no replaced or new pixel above 246", sheet.get_height() == 1280 and int(js.rows) == 40 and names.get("ruin/fill_a") == Vector2i(0, 37) and names.get("ruin/foot_21_l") == Vector2i(7, 39) and names.get("forest/fill_a") == Vector2i(0, 0) and names.get("cave/fill_a") == Vector2i(0, 3) and hot == 0, "h=%d hot=%d" % [sheet.get_height(), hot])
+	check("user tiles: atlas grew to 40 rows (1280 px) with ruin/* names at rows 37-39; forest / cave keep ids 0-47; no replaced or new pixel above 246", sheet.get_height() >= 1280 and sheet.get_height() == int(js.rows) * 32 and names.get("ruin/fill_a") == Vector2i(0, 37) and names.get("ruin/foot_21_l") == Vector2i(7, 39) and names.get("forest/fill_a") == Vector2i(0, 0) and names.get("cave/fill_a") == Vector2i(0, 3) and hot == 0, "h=%d hot=%d" % [sheet.get_height(), hot])
 	var nm := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32_n.png"))
 	var em := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32_e.png"))
 	var atl := TilesetBuilder.atlas_image()
-	check("user tiles: normal / emissive maps match the 1280 px atlas; the runtime atlas has the ruin column filled", nm.get_height() == 1280 and em.get_height() == 1280 and TilesetBuilder.ATLAS_COUNT > TilesetBuilder.RUIN_COL and not atl.get_region(Rect2i(TilesetBuilder.RUIN_COL * 32, 0, 32, 96)).is_invisible())
+	check("user tiles: normal / emissive maps match the 1280 px atlas; the runtime atlas has the ruin column filled", nm.get_height() == sheet.get_height() and em.get_height() == sheet.get_height() and TilesetBuilder.ATLAS_COUNT > TilesetBuilder.RUIN_COL and not atl.get_region(Rect2i(TilesetBuilder.RUIN_COL * 32, 0, 32, 96)).is_invisible())
 	var ruin := Vector2i(-1, -1)
 	var other := Vector2i(-1, -1)
 	for x in w.gen.width:
@@ -3901,6 +3899,8 @@ func _guide_cleanup_tests() -> void:
 	for f: String in ["riven_tiles_32.png", "riven_tiles_32_n.png", "riven_tiles_32_e.png"]:
 		var a := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/ref_10d519d/" + f))
 		var b := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/" + f))
+		if a != null and b != null and b.get_width() == a.get_width() and b.get_height() > a.get_height():
+			b = b.get_region(Rect2i(Vector2i.ZERO, a.get_size()))   # rows appended later (Pale Fen 40-51) are outside this diff
 		if a == null or b == null or a.get_size() != b.get_size():
 			outside += 100000
 			continue
@@ -4702,7 +4702,7 @@ func _gapfix2() -> void:
 		mids[_piece_name("forest", 1 | 4, Vector2i(3, i))] = true
 		mids[_piece_name("cave", 1 | 4, Vector2i(5, i))] = true
 	check("gapfix: every terrain has all 16 side patterns (no fallback left); tall forest / cave columns hash col_mid with col_mid_b",
-		full and tp.size() == 7 and mids.has("forest/col_mid_b") and mids.has("forest/col_mid") and mids.has("cave/col_mid_b") and mids.has("cave/col_mid"), miss)
+		full and tp.size() == 10 and mids.has("forest/col_mid_b") and mids.has("forest/col_mid") and mids.has("cave/col_mid_b") and mids.has("cave/col_mid"), miss)
 	var tres_ok := true
 	for t: String in ["res://assets/house/house_32.tres", "res://assets/stone/stone_32.tres", "res://assets/defences/defences_32.tres"]:
 		tres_ok = tres_ok and load(t) is TileSet
@@ -7936,6 +7936,12 @@ func _palefen_tests(p: Player, w: World) -> void:
 	check("palefen: palegleam is a new ore tier (harder than ember), Stillvault Chime crafts at the bench", int(GameData.block(WorldGen.PALEGLEAM).get("min_pick", 0)) > int(GameData.block(WorldGen.EMBER_ORE).get("min_pick", 0)) and Bench.station("stillvault_chime") == "bench" and int(Bench.recipe("stillvault_chime").craft.get("palegleam", 0)) == 2)
 	check("palefen: fishing, foes and the mist name are original", Fishing.table_of(w, Vector2i(0, 0)) in ["forest", "cave", "frost", "cinderblight", "palefen"] and Fishing.data().tables.has("palefen") and GameData.enemies.has("fenling") and GameData.enemies.has("reedskulk") and GameData.enemies.has("brumemite") and GameData.enemies.has("veilwick") and Weather.name_of("mist") == "Mist")
 	check("palefen: icons and the LUT exist, colours at or under 246", ResourceLoader.exists("res://assets/icons/palegleam.png") and ResourceLoader.exists("res://assets/icons/stillvault_chime.png") and ResourceLoader.exists("res://assets/luts/palefen.png") and ResourceLoader.exists("res://assets/tiles/palefen_32.png"))
+	var moss := 0
+	for c: Vector2i in g11.palefen_props.keys():
+		if String(g11.palefen_props[c]) == "veil_moss":
+			moss += 1
+	var fen_art := CreatureArt.for_kind("fenling") != null and CreatureArt.for_kind("reedskulk") != null and CreatureArt.for_kind("brumemite") != null and CreatureArt.for_kind("veilwick") != null and CreatureArt.for_kind("veilwick").has_anim("reed_lance")
+	check("palefen: Squid's foe and Veilwick strips load, veil moss is placed as air props, GEN_VERSION stays 11", fen_art and moss > 0 and WorldGen.GEN_VERSION == 11, "moss=%d art=%s" % [moss, fen_art])
 	# chime + arena on the live world if it is gen 11
 	if w.gen.settings.gen_version >= 11:
 		var live: Dictionary = w.gen.find_structure("stillvault")

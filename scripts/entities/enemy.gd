@@ -382,11 +382,9 @@ static func answer_of(a: Dictionary) -> String:
 	var t := String(a.get("answer", "jump" if a.get("low", false) else "parry"))
 	return t.split(" ")[0]
 
-## Delayed-strike outline alpha: <= 1.5 Hz breathing, or steady with Reduce motion.
-static func hold_alpha(t: float) -> float:
-	if Settings.reduce_motion:
-		return 1.0
-	return 0.75 + 0.25 * sin(t * TAU * 1.2)
+## Delayed-strike outline alpha: always steady (comfort: no pulsing, including when Reduce motion is off).
+static func hold_alpha(_t: float) -> float:
+	return 1.0
 
 func death_time() -> float:
 	if art and art.has_anim("death"):
@@ -687,7 +685,7 @@ func _draw_glyphs(glow: Color, top: float) -> void:
 				draw_line(Vector2(f * 8, fy), Vector2(f * (8 + float(attack.get("reach", 30)) * prog), fy), glow, 2.0)
 				var c2 := Vector2(0, top - 10)
 				draw_colored_polygon(PackedVector2Array([c2 + Vector2(-5, -3), c2 + Vector2(5, -3), c2 + Vector2(0, 3)]), Color(0.7, 1.0, 0.75, 0.95))
-		if state == S.HOLD:   # delayed: white double outline, slow breathing alpha (<= 1.5 Hz) or steady
+		if state == S.HOLD:   # delayed: white double outline, always steady (no pulse)
 			var r2 := 7.0
 			draw_polyline(PackedVector2Array([c + Vector2(0, -r2), c + Vector2(r2, 0), c + Vector2(0, r2), c + Vector2(-r2, 0), c + Vector2(0, -r2)]), Color(1, 1, 1, hold_alpha(state_t)), 1.0)
 		if attack.has("projectile"):   # glob charging in the mouth

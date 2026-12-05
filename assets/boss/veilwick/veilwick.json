@@ -1,0 +1,227 @@
+{
+ "id": "veilwick",
+ "name": "The Veilwick",
+ "frame_size": [
+  192,
+  176
+ ],
+ "pivot": [
+  96,
+  170
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "strip": "1152x176"
+  },
+  "move": {
+   "fps": 6,
+   "loop": true,
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "lantern_sweep": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "parry",
+   "timing": {
+    "windup": 0.7,
+    "delay": 0.3,
+    "active": 0.18,
+    "recovery": 0.8
+   },
+   "light": "gold",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "diamond",
+   "glyph_anchor": [
+    -12,
+    -159
+   ],
+   "hold_outline": "lantern_sweep_hold_outline.png"
+  },
+  "reed_lance": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2
+    ],
+    "active": [
+     3,
+     4
+    ],
+    "recovery": [
+     5,
+     6,
+     7
+    ]
+   },
+   "hold": 2,
+   "answer": "jump",
+   "low": true,
+   "reach_px": 36,
+   "timing": {
+    "windup": 0.65,
+    "delay": 0.28,
+    "active": 0.16,
+    "recovery": 0.85
+   },
+   "light": "mint",
+   "fx": "fx_reed_lance",
+   "frames": 8,
+   "strip": "1536x176",
+   "tell_frame": 2,
+   "glyph": "chevron_down",
+   "glyph_anchor": [
+    4,
+    -108
+   ],
+   "hold_outline": "reed_lance_hold_outline.png",
+   "floor_line": "reed_lance_floorline.png"
+  },
+  "mist_coil": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "dodge",
+   "timing": {
+    "windup": 0.8,
+    "delay": 0.35,
+    "active": 0.2,
+    "recovery": 0.9
+   },
+   "light": "cool",
+   "fx": "fx_mist_coil",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_side",
+   "glyph_anchor": [
+    -29,
+    -142
+   ],
+   "hold_outline": "mist_coil_hold_outline.png"
+  },
+  "hurt": {
+   "fps": 10,
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "stagger": {
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "strip": "768x176"
+  },
+  "transition": {
+   "fps": 5,
+   "note": "phase change: play the 8 frames evenly over transition_time (1.6 s); super armour",
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "heart_open": {
+   "fps": 5,
+   "note": "frame 0->2 over 12 f when the heart window opens, hold frame 2 for heart_window (steady), 2->0 over 12 f",
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "death": {
+   "fps": 6,
+   "note": "once; hold the last frame (the lantern rests on the heap, dim and steady)",
+   "frames": 10,
+   "strip": "1920x176"
+  }
+ },
+ "fx": {
+  "fx_reed_lance": {
+   "frames": 5,
+   "frame_size": [
+    32,
+    64
+   ],
+   "fps": 12,
+   "pivot": [
+    16,
+    63
+   ],
+   "note": "reed_lance spikes at each lance cell (veilwick.gd lances[]). Frame 0 = tell (state \"tell\", whole windup + hold); frames 1-4 spread over ACTIVE (state \"up\"), hold 4. Pivot = floor point at the cell centre: draw at (cell.x*TILE + 16, (cell.y + 1)*TILE). Hurtbox stays the code box (one tile wide, two tall)."
+  },
+  "fx_mist_coil": {
+   "frames": 4,
+   "frame_size": [
+    96,
+    48
+   ],
+   "fps": 12,
+   "pivot": [
+    0,
+    24
+   ],
+   "note": "mist_coil ACTIVE: frames 0-3 spread over the active time, in front of the boss (flip with facing), anchored at mist_coil_anchor. Straight (not pre-multiplied) steady alpha 150 -> 90, no flicker; not a screen overlay."
+  }
+ },
+ "boss": true,
+ "anchors": {
+  "lantern_idle": [
+   6,
+   -116
+  ],
+  "lantern_heart_open": [
+   8,
+   -108
+  ],
+  "mist_coil_anchor": [
+   30,
+   -64
+  ],
+  "note": "pixels from the pivot (+x = facing). The lantern is the heart: aim the heart-window hit marker at lantern_heart_open. fx_mist_coil attaches its left-middle pivot at mist_coil_anchor."
+ },
+ "hurtbox_note": "data/enemies.json size [44, 84] stays the code hurtbox (centred, bottom on the floor). Art: standing about 120 px tall with the lantern, 58-62 px wide at the hem; kneeling (reed_lance tell) about 96 px; lantern raised (lantern_sweep tell) about 132 px.",
+ "phases": {
+  "1": "same strips; seated still (speed 0)",
+  "2": "same strips + move",
+  "3": "same strips; heart window uses heart_open"
+ },
+ "tells": {
+  "lantern_sweep": "PARRY: rears, lantern lifted overhead, cage turned 45 deg = diamond, light shifts one way to gold over the windup",
+  "reed_lance": "JUMP: kneels (silhouette drops ~26 px), lance driven into the floor ahead, light shifts to pale mint; fx_reed_lance at the lance cells",
+  "mist_coil": "DODGE: leans back, mist sleeve drawn out level behind with a coil gathering there, light shifts to cool blue-grey; fx_mist_coil in front on active"
+ },
+ "comfort": "No flashing: the lantern colour moves one way over a windup and back over the recovery, steady in between (max channel 236, no halo, no _e). Hold the tell frame for HOLD; pulse the hold outline at <= 1.5 Hz or keep it steady (enemies README). Phase tint is the existing data phase_tint (game side)."
+}

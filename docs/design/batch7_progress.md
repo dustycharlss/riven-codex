@@ -71,3 +71,16 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Second page on the World Creation Tuning tab (40 px "1" / "2" buttons to the right of the tabs). Page 1 is unchanged (ten sliders, two columns of five). Page 2 has the Pale Fen biome stepper, 40 px targets, no scroll or spill at 640x360.
 - Default Normal; older saves without the key still load as Normal. None still places the Stillvault.
 - Tests 775/775.
+
+## Official Pale Fen art (Squid): done
+- Applied `patches/apply_palefen.py --assets`, then `--tiles` and `--code` together with `--i-am-fern`. Nothing in assets-incoming was edited.
+- Fixes in the same commit:
+  - Veilwick reed-lance hitbox moved up one TILE to match `fx_reed_lance`.
+  - fen_stone only in the top 16 rows of a fen column (no deep cave seam). Visual only; tiles unchanged.
+  - Veil moss placed as air props on its own stream. Checksums and GEN_VERSION stay 11.
+  - Mist coil fx stays visual-only.
+  - Hold outlines are always steady (no 1.2 Hz alpha pulse), not only when Reduce motion is on.
+- Tests 776/776 twice. Highlights OK (max 246). HUD cover 21,884.
+- Perf (5-run medians): walk 24.3% (mobile 10.85 / low 8.73 ms), stress 13.4% (mobile 12.60 / low 11.11 ms). Stress under 25%.
+- Pixel diff vs ae9a5da: forest, overview, frost_cave, cave all 0 px. Fen shots changed as expected (new art). Details: `docs/perf/batch7_palefen_art_pixel_diff.json`.
+- Shots (docs/shots/render/batch7/): palefen.png 157,127; mist.png 157,656; veilwick.png 128,354; fen_foes.png 181,544; fenling.png 197,835; reedskulk.png 198,452; brumemite.png 197,990. All max channel 246, under 200 KB.

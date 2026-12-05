@@ -119,6 +119,8 @@ func generate_with(st: WorldSettings) -> void:
 		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
 	herb_props.clear()
 	_place_herbs(_rng("herbs"))           # own stream, air props only: tiles and checksum stay unchanged
+	if settings.gen_version >= ELEVEN_VERSION:
+		_place_veil_moss(_rng("veil_moss"))  # own stream, air props only: tiles and checksum stay unchanged
 	starter_vein.clear()
 	blight_cells.clear()
 	latchwright_cell = Vector2i(-1, -1)
@@ -1242,6 +1244,23 @@ func _add_chest(c: Vector2i, kind: String) -> void:
 
 ## Gatherable herb props on air cells (batch 2 STEP 4). Own stream, never writes tiles, skips
 ## the spawn / house / nave / camps (ice_clear) and cells that already have a frost prop.
+## Veil moss on open Pale Fen grass (own stream, air props only). Does not consume the palefen
+## rng or write tiles, so GEN_VERSION stays 11 and checksums match.
+func _place_veil_moss(rng: RandomNumberGenerator) -> void:
+	if palefen.is_empty():
+		return
+	for x in width:
+		if palefen[x] != 1 or ice_clear(x):
+			continue
+		var s := int(surface[x])
+		if get_t(x, s) != FEN_GRASS or get_t(x, s - 1) != AIR:
+			continue
+		var c := Vector2i(x, s - 1)
+		if palefen_props.has(c) or herb_props.has(c):
+			continue
+		if rng.randf() < 0.12:
+			palefen_props[c] = "veil_moss"
+
 func _place_herbs(rng: RandomNumberGenerator) -> void:
 	herb_props.clear()
 	for x in range(2, width - 2):

@@ -1,0 +1,360 @@
+{
+ "tile_size": 32,
+ "columns": 8,
+ "rows": 4,
+ "note": "drop-in for assets/tiles/palefen_32.png. TilesetBuilder.MAP reads (0..2, row 0) fen grass fill_a/fill_b/top, (0..2, row 1) fen peat, (0..2, row 2) palegleam; the other cells are spares (same art as the terrain-sheet rows).",
+ "tiles": [
+  {
+   "atlas_coords": [
+    0,
+    0
+   ],
+   "name": "fen/fill_a",
+   "same_as_terrain_sheet": [
+    0,
+    40
+   ]
+  },
+  {
+   "atlas_coords": [
+    1,
+    0
+   ],
+   "name": "fen/fill_b",
+   "same_as_terrain_sheet": [
+    1,
+    40
+   ]
+  },
+  {
+   "atlas_coords": [
+    2,
+    0
+   ],
+   "name": "fen/edge_n",
+   "same_as_terrain_sheet": [
+    2,
+    40
+   ]
+  },
+  {
+   "atlas_coords": [
+    3,
+    0
+   ],
+   "name": "fen/fill_c",
+   "same_as_terrain_sheet": [
+    5,
+    42
+   ]
+  },
+  {
+   "atlas_coords": [
+    4,
+    0
+   ],
+   "name": "fen/edge_n_b",
+   "same_as_terrain_sheet": [
+    6,
+    42
+   ]
+  },
+  {
+   "atlas_coords": [
+    5,
+    0
+   ],
+   "name": "fen/edge_n_c",
+   "same_as_terrain_sheet": [
+    7,
+    42
+   ]
+  },
+  {
+   "atlas_coords": [
+    6,
+    0
+   ],
+   "name": "fen/outer_nw",
+   "same_as_terrain_sheet": [
+    6,
+    40
+   ]
+  },
+  {
+   "atlas_coords": [
+    7,
+    0
+   ],
+   "name": "fen/outer_ne",
+   "same_as_terrain_sheet": [
+    7,
+    40
+   ]
+  },
+  {
+   "atlas_coords": [
+    0,
+    1
+   ],
+   "name": "fen_peat/fill_a",
+   "same_as_terrain_sheet": [
+    0,
+    43
+   ]
+  },
+  {
+   "atlas_coords": [
+    1,
+    1
+   ],
+   "name": "fen_peat/fill_b",
+   "same_as_terrain_sheet": [
+    1,
+    43
+   ]
+  },
+  {
+   "atlas_coords": [
+    2,
+    1
+   ],
+   "name": "fen_peat/edge_n",
+   "same_as_terrain_sheet": [
+    2,
+    43
+   ]
+  },
+  {
+   "atlas_coords": [
+    3,
+    1
+   ],
+   "name": "fen_peat/fill_c",
+   "same_as_terrain_sheet": [
+    5,
+    45
+   ]
+  },
+  {
+   "atlas_coords": [
+    4,
+    1
+   ],
+   "name": "fen_peat/fill_d",
+   "same_as_terrain_sheet": [
+    6,
+    45
+   ]
+  },
+  {
+   "atlas_coords": [
+    5,
+    1
+   ],
+   "name": "fen_peat/edge_n_b",
+   "same_as_terrain_sheet": [
+    7,
+    45
+   ]
+  },
+  {
+   "atlas_coords": [
+    6,
+    1
+   ],
+   "name": "fen_peat/outer_nw",
+   "same_as_terrain_sheet": [
+    6,
+    43
+   ]
+  },
+  {
+   "atlas_coords": [
+    7,
+    1
+   ],
+   "name": "fen_peat/outer_ne",
+   "same_as_terrain_sheet": [
+    7,
+    43
+   ]
+  },
+  {
+   "atlas_coords": [
+    0,
+    2
+   ],
+   "name": "ore/palegleam_a",
+   "same_as_terrain_sheet": [
+    0,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    1,
+    2
+   ],
+   "name": "ore/palegleam_b",
+   "same_as_terrain_sheet": [
+    1,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    2,
+    2
+   ],
+   "name": "ore/palegleam_top",
+   "same_as_terrain_sheet": [
+    1,
+    50
+   ]
+  },
+  {
+   "atlas_coords": [
+    3,
+    2
+   ],
+   "name": "fen_stone/fill_a",
+   "same_as_terrain_sheet": [
+    0,
+    46
+   ]
+  },
+  {
+   "atlas_coords": [
+    4,
+    2
+   ],
+   "name": "fen_stone/fill_b",
+   "same_as_terrain_sheet": [
+    1,
+    46
+   ]
+  },
+  {
+   "atlas_coords": [
+    5,
+    2
+   ],
+   "name": "fen_stone/edge_n",
+   "same_as_terrain_sheet": [
+    2,
+    46
+   ]
+  },
+  {
+   "atlas_coords": [
+    6,
+    2
+   ],
+   "name": "fen_stone/fill_c",
+   "same_as_terrain_sheet": [
+    5,
+    48
+   ]
+  },
+  {
+   "atlas_coords": [
+    7,
+    2
+   ],
+   "name": "fen_stone/edge_n_b",
+   "same_as_terrain_sheet": [
+    7,
+    48
+   ]
+  },
+  {
+   "atlas_coords": [
+    0,
+    3
+   ],
+   "name": "bg/fen_peat_a",
+   "same_as_terrain_sheet": [
+    2,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    1,
+    3
+   ],
+   "name": "bg/fen_peat_b",
+   "same_as_terrain_sheet": [
+    3,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    2,
+    3
+   ],
+   "name": "bg/fen_stone_a",
+   "same_as_terrain_sheet": [
+    4,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    3,
+    3
+   ],
+   "name": "bg/fen_stone_b",
+   "same_as_terrain_sheet": [
+    5,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    4,
+    3
+   ],
+   "name": "fen_pool/water_surface_a",
+   "same_as_terrain_sheet": [
+    6,
+    49
+   ]
+  },
+  {
+   "atlas_coords": [
+    5,
+    3
+   ],
+   "name": "fen_pool/water_body",
+   "same_as_terrain_sheet": [
+    0,
+    50
+   ]
+  },
+  {
+   "atlas_coords": [
+    6,
+    3
+   ],
+   "name": "prop/palefen/reeds_a",
+   "same_as_terrain_sheet": [
+    2,
+    50
+   ]
+  },
+  {
+   "atlas_coords": [
+    7,
+    3
+   ],
+   "name": "prop/palefen/cattails",
+   "same_as_terrain_sheet": [
+    6,
+    50
+   ]
+  }
+ ]
+}

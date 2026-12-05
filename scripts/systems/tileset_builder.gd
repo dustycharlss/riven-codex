@@ -120,7 +120,7 @@ static func build() -> TileSet:
 const SRC_FROST := 3
 const FROST_ROW0 := 20
 ## Source 3 stays frost-only: rows 29-32 also hold forest / cave / bg refine variants (composed into source 0 instead).
-const FROST_PREFIXES := ["snow_grass/", "snow_dirt/", "pond/", "prop/frost/", "twig/"]   # twig/ = Squid canopy decor (row 36)
+const FROST_PREFIXES := ["snow_grass/", "snow_dirt/", "pond/", "prop/frost/", "twig/", "fen_pool/", "prop/palefen/"]   # twig/ = Squid canopy decor (row 36); fen_pool/ + prop/palefen/ = Pale Fen decor (rows 49-51)
 static var _frost: Dictionary = {}
 
 ## name ("snow_grass/edge_n", "pond/surface_l", "prop/frost/shrub", ...) -> {coord: Vector2i, collision, poly}
