@@ -105,8 +105,7 @@ func setup_with(st: WorldSettings) -> void:
 	if tileset == null:
 		tileset = TilesetBuilder.build()
 	TilesetBuilder.apply_tier(tileset)
-	grade = RenderFX.grade_material(gen)   # this world's biome map; null on the low tier
-	grade_em = RenderFX.grade_material(gen, true)
+	_bind_grades()   # core grade + palefen-near variant; null on the low tier
 	_build_bounds()
 	if overlay == null:
 		overlay = Node2D.new()
@@ -122,34 +121,65 @@ func setup_with(st: WorldSettings) -> void:
 		add_child(herb_fx)
 
 ## Per-biome grade (RenderFX.grade_material) on every chunk tile layer; null = ungraded (low tier).
+## grade / grade_em are the cheaper path (no residual Pale Fen LUT). grade_pf* is used only on
+## chunks that overlap a Pale Fen blend, so a surface walk far from the fen keeps the old shader.
 var grade: ShaderMaterial
 var grade_em: ShaderMaterial   # the unshaded twin for the emissive layer
+var grade_pf: ShaderMaterial
+var grade_pf_em: ShaderMaterial
+func _bind_grades() -> void:
+	grade = RenderFX.grade_material(gen)
+	grade_em = RenderFX.grade_material(gen, true)
+	grade_pf = null
+	grade_pf_em = null
+	if grade != null and gen != null and gen.palefen_grade_near(0, gen.width, 0):
+		grade_pf = RenderFX.grade_material(gen, false, true)
+		grade_pf_em = RenderFX.grade_material(gen, true, true)
+
+func _chunk_needs_palefen(k: Vector2i) -> bool:
+	return grade_pf != null and gen != null and gen.palefen_grade_near(k.x * CHUNK, k.x * CHUNK + CHUNK, RenderFX.BLEND_COLS + 2)
+
+func grade_for_chunk(k: Vector2i) -> ShaderMaterial:
+	return grade_pf if _chunk_needs_palefen(k) else grade
+
+func em_for_chunk(k: Vector2i) -> Material:
+	if _chunk_needs_palefen(k) and grade_pf_em != null:
+		return grade_pf_em
+	return em_material()
+
 func set_grade(m: ShaderMaterial) -> void:
-	grade = m
-	grade_em = RenderFX.grade_material(gen, true) if m != null else null
-	for c: Dictionary in chunks.values():
-		for k: String in ["bg", "bw", "fg"]:
-			(c[k] as TileMapLayer).material = m
+	if m == null:
+		grade = null
+		grade_em = null
+		grade_pf = null
+		grade_pf_em = null
+	else:
+		_bind_grades()
+	for key: Vector2i in chunks:
+		var c: Dictionary = chunks[key]
+		var gm := grade_for_chunk(key)
+		for layer_k: String in ["bg", "bw", "fg"]:
+			(c[layer_k] as TileMapLayer).material = gm
 		if c.get("em") == null and RenderFX.features().emissive:
-			_add_em(c)   # a chunk loaded on the low tier gets its emissive layer when the tier comes back
+			_add_em(c, key)   # a chunk loaded on the low tier gets its emissive layer when the tier comes back
 		if c.get("em") != null:
-			(c.em as TileMapLayer).material = em_material()
+			(c.em as TileMapLayer).material = em_for_chunk(key)
 			(c.em as TileMapLayer).visible = bool(RenderFX.features().emissive)
 
-func _new_em_layer(name: String) -> TileMapLayer:
+func _new_em_layer(name: String, mat: Material = null) -> TileMapLayer:
 	var em := TileMapLayer.new()   # emissive pixels, unshaded: they read in the dark; skipped on the low tier
 	em.name = name
 	em.tile_set = TilesetBuilder.emissive_tileset()
 	em.collision_enabled = false
 	em.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	em.material = em_material()
+	em.material = mat if mat != null else em_material()
 	return em
 
-func _add_em(c: Dictionary) -> void:
+func _add_em(c: Dictionary, key: Vector2i = Vector2i.ZERO) -> void:
 	if c.get("em") != null:
 		return
 	var fg: TileMapLayer = c.fg
-	var em := _new_em_layer(String(fg.name).replace("Chunk", "Emissive"))
+	var em := _new_em_layer(String(fg.name).replace("Chunk", "Emissive"), em_for_chunk(key))
 	var any := false
 	for uc: Vector2i in fg.get_used_cells():
 		var sid := fg.get_cell_source_id(uc)
@@ -609,14 +639,14 @@ func _load_chunk(k: Vector2i) -> void:
 				_paint_bw(bw, Vector2i(x, y))
 			_paint_bg(bg, Vector2i(x, y))
 	for layer: TileMapLayer in [bg, bw, fg]:
-		layer.material = grade
+		layer.material = grade_for_chunk(k)
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(bg)
 	add_child(bw)
 	add_child(fg)
 	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": null}
 	if RenderFX.features().emissive:
-		_add_em(chunks[k])
+		_add_em(chunks[k], k)
 
 ## Surface ruins (user 13:05): Cutstone-biome cutstone at the surface (the ruined-street crust, ruin walls and pillars)
 ## draws in the user's tan cobble. Visual only: the tile id, terrain, checksum and saves are unchanged; the nave arena
@@ -1058,7 +1088,7 @@ func _ensure_chunk_em(c: Vector2i) -> TileMapLayer:
 		return null
 	var ch: Dictionary = chunks[k]
 	if ch.get("em") == null:
-		_add_em(ch)
+		_add_em(ch, k)
 	return ch.get("em") as TileMapLayer
 
 func latchwright_at() -> Vector2i:

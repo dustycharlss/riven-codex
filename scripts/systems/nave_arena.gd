@@ -118,7 +118,8 @@ func _process(delta: float) -> void:
 			boss.reset_fight()
 	if tint_on and main.light_tint:
 		main.light_tint.color = main.light_tint.color.lerp(tint, 1.0 - exp(-2.0 * delta))   # ~1.5 s, no cut
-	bar.queue_redraw()
+	if sealed or banner_t > 0.0:
+		bar.queue_redraw()
 
 func seal_gates() -> void:
 	for gx in [x0, x1]:

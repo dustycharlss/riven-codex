@@ -3,6 +3,9 @@
 // border cross-fades; its alpha is the column's surface row / 255, and below it the caves LUT (row 3) takes over by
 // depth. Identity LUTs = no change (the neutral default). Static: nothing here depends on time.
 // Lighting (PointLight2D / DirectionalLight2D, CanvasTexture normal maps) still runs after this fragment.
+#ifndef PALEFEN_GRADE
+#define PALEFEN_GRADE 0
+#endif
 uniform sampler2D lut_atlas : filter_linear, repeat_disable;
 uniform sampler2D biome_map : filter_linear, repeat_disable;
 uniform float world_px_width = 16000.0;
@@ -43,9 +46,12 @@ void fragment() {
 	if (w.r > 0.0) graded += lut(col.rgb, 0.0) * w.r;
 	if (w.g > 0.0) graded += lut(col.rgb, 1.0) * w.g;
 	if (w.b > 0.0) graded += lut(col.rgb, 2.0) * w.b;
-	// Pale Fen (batch 7): residual weight 1-(ash+cut+frost). Zero on worlds with no Palefen columns (same colour).
+	// Pale Fen (batch 7): residual weight 1-(ash+cut+frost). Compiled in only when PALEFEN_GRADE is set,
+	// so overworld chunks keep the cheaper 4-LUT path (same colour when p is 0).
+#if PALEFEN_GRADE
 	float p = max(1.0 - (w.r + w.g + w.b), 0.0);
 	if (p > 0.0) { graded += lut(col.rgb, 4.0) * p; sum += p; }
+#endif
 	graded /= sum;
 	float surf_px = bm.a * 255.0 * tile_px;
 	float cave_w = smoothstep(surf_px + cave_from * tile_px, surf_px + cave_full * tile_px, world_pos.y);

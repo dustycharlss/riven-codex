@@ -3049,7 +3049,8 @@ func _render_pass(p: Player, w: World) -> void:
 	var lay_ok := true
 	for ck: Dictionary in w.chunks.values():
 		for k: String in ["bg", "bw", "fg"]:
-			lay_ok = lay_ok and (ck[k] as TileMapLayer).material == gm
+			var mat: Material = (ck[k] as TileMapLayer).material
+			lay_ok = lay_ok and (mat == gm or mat == w.grade_pf) and mat != null
 	check("biome grade: identity LUT is neutral (the default until Squid ships assets/luts/<biome>.png); a graded LUT shifts colours", ident and wc.r > 0.53 and wc.b < 0.45)
 	var bw_img := RenderFX.biome_weights(w.gen)
 	var sums_ok := true

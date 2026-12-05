@@ -962,6 +962,17 @@ func ice_clear(x: int) -> bool:
 			return true
 	return false
 
+## True if any column in [x0, x1) (plus margin) is Pale Fen. Used to pick the residual-LUT grade variant.
+func palefen_grade_near(x0: int, x1: int, margin: int = 8) -> bool:
+	if palefen.is_empty():
+		return false
+	var a := maxi(0, x0 - margin)
+	var b := mini(width, mini(x1 + margin, palefen.size()))
+	for x in range(a, b):
+		if palefen[x] == 1:
+			return true
+	return false
+
 func _place_ice(rng: RandomNumberGenerator) -> void:
 	frost.resize(width)
 	frost.fill(0)

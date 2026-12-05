@@ -54,3 +54,15 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Shots (docs/shots/render/batch7/): palefen.png 153,052; mist.png 154,312 (HUD reads "Pale Fen · Mist"); veilwick.png 128,833. All max channel 246, under 200 KB.
 
 - LIVE OK 4479ead at 7:00 PM CST. APK 76,390,093 bytes uploaded 7:00 PM CST.
+
+## 0b) Quiet-host walk trim (start of feature 2): done
+- Official walk re-run on a quieter host (load 0.50) came in at 35.1% (mobile 12.73 / low 9.42), over both the 25% goal and the 35% gate. Seed 4242's walk path is Cutstone/Ashwood; Pale Fen is 51 tiles west of spawn, so the walk never shows fen tiles, reeds, mist or the Stillvault.
+- Profile: Pale Fen still added about 1 ms on mobile only. The residual LUT (`lut` row 4) lives in the shared world-grade shader, and llvmpipe pays for that fetch even when the residual weight is 0.
+- **Kept** (0 px on overworld and Pale Fen surface shots):
+  - Two shader variants. Chunks that overlap a Pale Fen blend use `world_grade_palefen` (residual LUT compiled in). Every other chunk keeps the cheaper 4-LUT shader. `lut_rows` stays 5 so UVs match.
+  - Arena HP bars only `queue_redraw` while a fight is sealed or a banner is up.
+- **Official result** (5-run medians, quiet-enough host):
+  - Walk: 20.4% (mobile 12.24 / low 10.17 ms).
+  - Stress: 13.6% (mobile 13.88 / low 12.22 ms). Both under 25%.
+- **Pixel diff:** cave, frost_cave, overview, palefen, mist all 0 px vs HEAD. Forest 0 px on retake (same 29 px minimap flake as before). Veilwick is not frame-stable on HEAD (1-level tint lerp). Details: `docs/perf/batch7_fen_trim_pixel_diff.json`.
+- Gates: tests 775/775. HUD cover 21,884. Highlights OK.

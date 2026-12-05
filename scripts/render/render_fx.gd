@@ -261,12 +261,16 @@ static func any_real_lut() -> bool:
 			return true
 	return false
 
-## The world grade material (shared by every chunk layer), or null when the tier skips it.
-static func grade_material(gen: WorldGen, emissive := false) -> ShaderMaterial:
+## The world grade material, or null when the tier skips it. palefen=true compiles in the residual
+## LUT (row 4) used only on chunks that overlap a Pale Fen blend; other chunks use the cheaper path.
+static func grade_material(gen: WorldGen, emissive := false, palefen := false) -> ShaderMaterial:
 	if not features().lut:
 		return null
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/world_grade_emissive.gdshader") if emissive else preload("res://shaders/world_grade.gdshader")
+	if palefen:
+		m.shader = preload("res://shaders/world_grade_emissive_palefen.gdshader") if emissive else preload("res://shaders/world_grade_palefen.gdshader")
+	else:
+		m.shader = preload("res://shaders/world_grade_emissive.gdshader") if emissive else preload("res://shaders/world_grade.gdshader")
 	m.set_shader_parameter("lut_atlas", ImageTexture.create_from_image(lut_atlas()))
 	m.set_shader_parameter("biome_map", ImageTexture.create_from_image(biome_weights(gen)))
 	m.set_shader_parameter("world_px_width", float(gen.width * World.TILE))

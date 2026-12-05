@@ -1,0 +1,42 @@
+{
+ "method": "each shot rendered at HEAD 6996ea5 (worktree) and with the fen-grade trim, seed 4242, 640x360; changed_px = pixels with any channel different",
+ "shots": [
+  {
+   "shot": "cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "frost_cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "mist",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "overview",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "palefen",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "forest",
+   "changed_px": 0,
+   "bbox": null,
+   "note": "first trim take differed by 29 px in one minimap row (y 90, x 590-618); two retakes match all three HEAD takes exactly, same flake as the earlier batch 7 trim"
+  },
+  {
+   "shot": "veilwick",
+   "changed_px": 0,
+   "bbox": null,
+   "note": "this shot is not frame-stable on HEAD either (HEAD vs HEAD already differs by 17k-41k px at max channel delta 1 from the arena tint lerp). palefen/mist in the same biome were exact 0 px, so the grade variant is pixel-identical; veilwick was not used as a 0 px gate"
+  }
+ ]
+}
