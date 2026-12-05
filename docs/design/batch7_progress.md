@@ -84,3 +84,5 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Perf (5-run medians): walk 24.3% (mobile 10.85 / low 8.73 ms), stress 13.4% (mobile 12.60 / low 11.11 ms). Stress under 25%.
 - Pixel diff vs ae9a5da: forest, overview, frost_cave, cave all 0 px. Fen shots changed as expected (new art). Details: `docs/perf/batch7_palefen_art_pixel_diff.json`.
 - Shots (docs/shots/render/batch7/): palefen.png 157,127; mist.png 157,656; veilwick.png 128,354; fen_foes.png 181,544; fenling.png 197,835; reedskulk.png 198,452; brumemite.png 197,990. All max channel 246, under 200 KB.
+
+- LIVE OK c33bbba at 7:51 PM CST. APK 77,052,302 bytes uploaded 7:51 PM CST.
