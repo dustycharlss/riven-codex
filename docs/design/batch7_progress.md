@@ -87,7 +87,7 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 
 - LIVE OK c33bbba at 7:51 PM CST. APK 77,052,302 bytes uploaded 7:51 PM CST.
 
-## 2) Accessories and reforging: done (pending live)
+## 2) Accessories and reforging: done
 - Two always-open accessory slots on a second page of the PACK trinket column (40 px Acc / Tri toggle at (592, 124)). Craft column narrowed to 132 px so the toggle does not overlap the recipe list. Head / body / feet and the trinket slots stay as they were.
 - 16 original accessories, including Palewick Charm and Rimecoil Charm (folded in from the trinket slot; old saves that wore them as trinkets move them across on load). The other fourteen: Veilfrond Pin, Fenpearl Loop, Palegleam Lens, Brumethread Band, Reedwhistle Charm, Ashcoil Ring, Rillbind Locket, Naveshade Clasp (Peddler recipe), Cutstone Signet, Glasschoir Bead, Hollowwake Token, Lodegrub Signet, Mistveil Hook, Stilliron Seal.
 - The Latchwright shop has a Reforge tab. Pick a worn or packed piece, read a steady before/after affix panel (no pulse), Confirm spends Gulth (20 + 10×tier, plus one ember resin on tier 2) and writes one affix onto that instance. Affixes save on the worn slot or the pack stack.
@@ -97,3 +97,5 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Pixel diff vs e58ad95: forest, overview, frost_cave, cave, palefen all 0 px. Mist 0 px on retake (25 px mist-mote flake on the first render). Details: `docs/perf/batch7_accessories_pixel_diff.json`.
 - Shots (docs/shots/render/batch7/): accessories.png 113,207; reforge.png 151,681. Both max channel 246, under 200 KB.
 - Design: `docs/design/ACCESSORIES.md`.
+
+- LIVE OK 75f742a at 8:25 PM CST. APK 77,088,273 bytes uploaded 8:25 PM CST.
