@@ -28,3 +28,14 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
   - Before: walk 26.9%, stress 29.8%.
 - **Pixel diff:** 18 shots, HEAD against the trim, all 0 px. The forest shot needed a retake after a flaky minimap row. Details are in `docs/perf/batch7_pixel_diff.json`.
 - **Gates:** tests green twice; check PASS; highlights OK.
+
+- LIVE OK 9910b74 at 6:02 PM CST. APK 74,205,631 bytes, uploaded 6:02 PM CST.
+
+## Armor paper-doll layers: done
+- Copied Squid's layers (`headwear`, `top`, `bottom` for all 15 pieces, three body types) and 15 swatches into `assets/player/`. Nothing in assets-incoming was edited.
+- Merged `overlay` + `palette` from the patch into `data/gear.json`. Appended the 15 wearables entries. One swatch per item.
+- Only `rillwader_helm` has `hides: [hair]` (the hood covers the head). The other four helms leave hair visible. `Gear.overlays` passes `hides` through; `PaperDoll.set_gear` honours it.
+- Tests: 767/767 twice. HUD cover 21,884. Highlights OK, including armor_worn (max non-flame 246, 0 over).
+- Pixel-diff vs 9910b74: 16 existing shots, all 0 px (armor-worn is new).
+- Perf (5-run medians): first official walk 27.9% on a busy host; rerun walk 13.6% (mobile 11.48 / low 10.11 ms). Stress 18.4% (mobile 14.37 / low 12.14). Both well under 25%.
+- Shot: `docs/shots/render/batch7/armor_worn.png` (55,737 bytes, quantized to 256 colours; max channel 246). The player wears Ashiron; Emberlock, Cantor, Stillplate and Rillwader stand to the right.

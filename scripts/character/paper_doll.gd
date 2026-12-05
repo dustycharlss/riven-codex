@@ -81,6 +81,9 @@ func set_gear(ovs: Array) -> void:
 		_root.move_child(gsp, sp.get_index() + 1)
 		if layers.has(layer):
 			hidden_by_gear.append(layer)
+		for h: String in ov.get("hides", []):   # e.g. the Rillwader hood covers the hair fully
+			if layers.has(h) and not hidden_by_gear.has(h):
+				hidden_by_gear.append(h)
 		gear_layers.append({"sprite": sp, "glow": gsp, "layer": layer, "variant": String(ov.variant), "id": String(ov.id)})
 	_refresh_replaced()
 	_ensure_clip(anim)   # a creator layer that just came back needs its clip

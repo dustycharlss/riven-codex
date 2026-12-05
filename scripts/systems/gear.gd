@@ -173,7 +173,7 @@ static func overlays(ch: CharacterData) -> Array:
 		var d := def(id)
 		var stops: Array = (d.get("palette", ["#222222", "#555555", "#888888", "#bbbbbb"]) as Array).map(func(h): return Color(String(h)))
 		for ov: Array in d.get("overlay", []):
-			out.append({"layer": String(ov[0]), "variant": String(ov[1]), "stops": stops, "slot": slot, "id": id})
+			out.append({"layer": String(ov[0]), "variant": String(ov[1]), "stops": stops, "slot": slot, "id": id, "hides": d.get("hides", [])})
 	return out
 
 # --- recipes ----------------------------------------------------------------------------------------------------

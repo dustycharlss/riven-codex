@@ -3546,6 +3546,5706 @@
     "right": 8,
     "bottom": 8
    }
+  },
+  {
+   "id": "ashiron_helm",
+   "name": "Ashiron Helm",
+   "kind": "hero_overlay",
+   "slot": "head",
+   "layer": "headwear",
+   "z": 9.5,
+   "replaces": null,
+   "after": "hair",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/headwear/ashiron_helm/",
+    "compact": "hero/layers/headwear/ashiron_helm/compact/",
+    "tall": "hero/layers/headwear/ashiron_helm/tall/"
+   },
+   "palette": "hero/palettes/ashiron_helm.png",
+   "stops4": [
+    "#16151a",
+    "#43434e",
+    "#868a94",
+    "#c8ccd4"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/headwear/ashiron_helm/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/headwear/ashiron_helm/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/headwear/ashiron_helm/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/headwear/ashiron_helm/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/headwear/ashiron_helm/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/headwear/ashiron_helm/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/headwear/ashiron_helm/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/headwear/ashiron_helm/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/ashiron_helm/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "ashiron_body",
+   "name": "Ashiron Hauberk",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "top",
+   "z": 4,
+   "replaces": "top",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/top/ashiron_body/",
+    "compact": "hero/layers/top/ashiron_body/compact/",
+    "tall": "hero/layers/top/ashiron_body/tall/"
+   },
+   "palette": "hero/palettes/ashiron_body.png",
+   "stops4": [
+    "#16151a",
+    "#43434e",
+    "#868a94",
+    "#c8ccd4"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/top/ashiron_body/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/top/ashiron_body/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/top/ashiron_body/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/top/ashiron_body/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/top/ashiron_body/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/top/ashiron_body/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/top/ashiron_body/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/top/ashiron_body/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/ashiron_body/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "ashiron_legs",
+   "name": "Ashiron Greaves",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "bottom",
+   "z": 3,
+   "replaces": "bottom",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/bottom/ashiron_legs/",
+    "compact": "hero/layers/bottom/ashiron_legs/compact/",
+    "tall": "hero/layers/bottom/ashiron_legs/tall/"
+   },
+   "palette": "hero/palettes/ashiron_legs.png",
+   "stops4": [
+    "#16151a",
+    "#43434e",
+    "#868a94",
+    "#c8ccd4"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/bottom/ashiron_legs/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/bottom/ashiron_legs/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/bottom/ashiron_legs/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/bottom/ashiron_legs/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/bottom/ashiron_legs/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/bottom/ashiron_legs/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/bottom/ashiron_legs/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/bottom/ashiron_legs/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/ashiron_legs/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "emberlock_helm",
+   "name": "Emberlock Helm",
+   "kind": "hero_overlay",
+   "slot": "head",
+   "layer": "headwear",
+   "z": 9.5,
+   "replaces": null,
+   "after": "hair",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/headwear/emberlock_helm/",
+    "compact": "hero/layers/headwear/emberlock_helm/compact/",
+    "tall": "hero/layers/headwear/emberlock_helm/tall/"
+   },
+   "palette": "hero/palettes/emberlock_helm.png",
+   "stops4": [
+    "#1a0f12",
+    "#4e2020",
+    "#9c4630",
+    "#e8a45e"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/headwear/emberlock_helm/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/headwear/emberlock_helm/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/headwear/emberlock_helm/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/headwear/emberlock_helm/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/headwear/emberlock_helm/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/headwear/emberlock_helm/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/headwear/emberlock_helm/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/headwear/emberlock_helm/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/emberlock_helm/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "emberlock_body",
+   "name": "Emberlock Hauberk",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "top",
+   "z": 4,
+   "replaces": "top",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/top/emberlock_body/",
+    "compact": "hero/layers/top/emberlock_body/compact/",
+    "tall": "hero/layers/top/emberlock_body/tall/"
+   },
+   "palette": "hero/palettes/emberlock_body.png",
+   "stops4": [
+    "#1a0f12",
+    "#4e2020",
+    "#9c4630",
+    "#e8a45e"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/top/emberlock_body/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/top/emberlock_body/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/top/emberlock_body/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/top/emberlock_body/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/top/emberlock_body/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/top/emberlock_body/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/top/emberlock_body/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/top/emberlock_body/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/emberlock_body/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "emberlock_legs",
+   "name": "Emberlock Greaves",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "bottom",
+   "z": 3,
+   "replaces": "bottom",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/bottom/emberlock_legs/",
+    "compact": "hero/layers/bottom/emberlock_legs/compact/",
+    "tall": "hero/layers/bottom/emberlock_legs/tall/"
+   },
+   "palette": "hero/palettes/emberlock_legs.png",
+   "stops4": [
+    "#1a0f12",
+    "#4e2020",
+    "#9c4630",
+    "#e8a45e"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/bottom/emberlock_legs/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/bottom/emberlock_legs/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/bottom/emberlock_legs/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/bottom/emberlock_legs/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/bottom/emberlock_legs/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/bottom/emberlock_legs/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/bottom/emberlock_legs/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/bottom/emberlock_legs/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/emberlock_legs/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "cantor_helm",
+   "name": "Cantor Crown",
+   "kind": "hero_overlay",
+   "slot": "head",
+   "layer": "headwear",
+   "z": 9.5,
+   "replaces": null,
+   "after": "hair",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/headwear/cantor_helm/",
+    "compact": "hero/layers/headwear/cantor_helm/compact/",
+    "tall": "hero/layers/headwear/cantor_helm/tall/"
+   },
+   "palette": "hero/palettes/cantor_helm.png",
+   "stops4": [
+    "#1a130e",
+    "#5a3f24",
+    "#b88e46",
+    "#ecd89c"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/headwear/cantor_helm/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/headwear/cantor_helm/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/headwear/cantor_helm/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/headwear/cantor_helm/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/headwear/cantor_helm/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/headwear/cantor_helm/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/headwear/cantor_helm/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/headwear/cantor_helm/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/cantor_helm/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "cantor_body",
+   "name": "Cantor Mantle",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "top",
+   "z": 4,
+   "replaces": "top",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/top/cantor_body/",
+    "compact": "hero/layers/top/cantor_body/compact/",
+    "tall": "hero/layers/top/cantor_body/tall/"
+   },
+   "palette": "hero/palettes/cantor_body.png",
+   "stops4": [
+    "#1a130e",
+    "#5a3f24",
+    "#b88e46",
+    "#ecd89c"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/top/cantor_body/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/top/cantor_body/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/top/cantor_body/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/top/cantor_body/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/top/cantor_body/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/top/cantor_body/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/top/cantor_body/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/top/cantor_body/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/cantor_body/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "cantor_legs",
+   "name": "Cantor Greaves",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "bottom",
+   "z": 3,
+   "replaces": "bottom",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/bottom/cantor_legs/",
+    "compact": "hero/layers/bottom/cantor_legs/compact/",
+    "tall": "hero/layers/bottom/cantor_legs/tall/"
+   },
+   "palette": "hero/palettes/cantor_legs.png",
+   "stops4": [
+    "#1a130e",
+    "#5a3f24",
+    "#b88e46",
+    "#ecd89c"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/bottom/cantor_legs/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/bottom/cantor_legs/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/bottom/cantor_legs/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/bottom/cantor_legs/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/bottom/cantor_legs/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/bottom/cantor_legs/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/bottom/cantor_legs/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/bottom/cantor_legs/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/cantor_legs/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "stillplate_helm",
+   "name": "Stillplate Visor",
+   "kind": "hero_overlay",
+   "slot": "head",
+   "layer": "headwear",
+   "z": 9.5,
+   "replaces": null,
+   "after": "hair",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/headwear/stillplate_helm/",
+    "compact": "hero/layers/headwear/stillplate_helm/compact/",
+    "tall": "hero/layers/headwear/stillplate_helm/tall/"
+   },
+   "palette": "hero/palettes/stillplate_helm.png",
+   "stops4": [
+    "#131a26",
+    "#3a4c62",
+    "#90a6b8",
+    "#dae8f2"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/headwear/stillplate_helm/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/headwear/stillplate_helm/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/headwear/stillplate_helm/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/headwear/stillplate_helm/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/headwear/stillplate_helm/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/headwear/stillplate_helm/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/headwear/stillplate_helm/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/headwear/stillplate_helm/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/stillplate_helm/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "stillplate_body",
+   "name": "Stillplate Cuirass",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "top",
+   "z": 4,
+   "replaces": "top",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/top/stillplate_body/",
+    "compact": "hero/layers/top/stillplate_body/compact/",
+    "tall": "hero/layers/top/stillplate_body/tall/"
+   },
+   "palette": "hero/palettes/stillplate_body.png",
+   "stops4": [
+    "#131a26",
+    "#3a4c62",
+    "#90a6b8",
+    "#dae8f2"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/top/stillplate_body/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/top/stillplate_body/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/top/stillplate_body/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/top/stillplate_body/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/top/stillplate_body/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/top/stillplate_body/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/top/stillplate_body/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/top/stillplate_body/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/stillplate_body/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "stillplate_legs",
+   "name": "Stillplate Greaves",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "bottom",
+   "z": 3,
+   "replaces": "bottom",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/bottom/stillplate_legs/",
+    "compact": "hero/layers/bottom/stillplate_legs/compact/",
+    "tall": "hero/layers/bottom/stillplate_legs/tall/"
+   },
+   "palette": "hero/palettes/stillplate_legs.png",
+   "stops4": [
+    "#131a26",
+    "#3a4c62",
+    "#90a6b8",
+    "#dae8f2"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/bottom/stillplate_legs/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/bottom/stillplate_legs/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/bottom/stillplate_legs/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/bottom/stillplate_legs/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/bottom/stillplate_legs/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/bottom/stillplate_legs/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/bottom/stillplate_legs/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/bottom/stillplate_legs/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/stillplate_legs/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "rillwader_helm",
+   "name": "Rillwader Hood",
+   "kind": "hero_overlay",
+   "slot": "head",
+   "layer": "headwear",
+   "z": 9.5,
+   "replaces": null,
+   "after": "hair",
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/headwear/rillwader_helm/",
+    "compact": "hero/layers/headwear/rillwader_helm/compact/",
+    "tall": "hero/layers/headwear/rillwader_helm/tall/"
+   },
+   "palette": "hero/palettes/rillwader_helm.png",
+   "stops4": [
+    "#0f1915",
+    "#2e4a3f",
+    "#6c8c7a",
+    "#bed2a8"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/headwear/rillwader_helm/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/headwear/rillwader_helm/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/headwear/rillwader_helm/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/headwear/rillwader_helm/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/headwear/rillwader_helm/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/headwear/rillwader_helm/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/headwear/rillwader_helm/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/headwear/rillwader_helm/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/headwear/rillwader_helm/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "rillwader_body",
+   "name": "Rillwader Smock",
+   "kind": "hero_overlay",
+   "slot": "body",
+   "layer": "top",
+   "z": 4,
+   "replaces": "top",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/top/rillwader_body/",
+    "compact": "hero/layers/top/rillwader_body/compact/",
+    "tall": "hero/layers/top/rillwader_body/tall/"
+   },
+   "palette": "hero/palettes/rillwader_body.png",
+   "stops4": [
+    "#0f1915",
+    "#2e4a3f",
+    "#6c8c7a",
+    "#bed2a8"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/top/rillwader_body/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/top/rillwader_body/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/top/rillwader_body/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/top/rillwader_body/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/top/rillwader_body/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/top/rillwader_body/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/top/rillwader_body/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/top/rillwader_body/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/top/rillwader_body/cast_n.png",
+     "emissive": null
+    }
+   }
+  },
+  {
+   "id": "rillwader_legs",
+   "name": "Rillwader Waders",
+   "kind": "hero_overlay",
+   "slot": "feet",
+   "layer": "bottom",
+   "z": 3,
+   "replaces": "bottom",
+   "after": null,
+   "pivot": [
+    32,
+    56
+   ],
+   "frame_size": [
+    64,
+    64
+   ],
+   "body_types": {
+    "standard": "hero/layers/bottom/rillwader_legs/",
+    "compact": "hero/layers/bottom/rillwader_legs/compact/",
+    "tall": "hero/layers/bottom/rillwader_legs/tall/"
+   },
+   "palette": "hero/palettes/rillwader_legs.png",
+   "stops4": [
+    "#0f1915",
+    "#2e4a3f",
+    "#6c8c7a",
+    "#bed2a8"
+   ],
+   "clips": {
+    "idle": {
+     "file": "hero/layers/bottom/rillwader_legs/idle.png",
+     "frames": 6,
+     "fps": 7.5,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/idle_n.png",
+     "emissive": null
+    },
+    "turn": {
+     "file": "hero/layers/bottom/rillwader_legs/turn.png",
+     "frames": 6,
+     "fps": 3.33,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/turn_n.png",
+     "emissive": null
+    },
+    "run": {
+     "file": "hero/layers/bottom/rillwader_legs/run.png",
+     "frames": 8,
+     "fps": 14.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ],
+      [
+       384,
+       0,
+       64,
+       64
+      ],
+      [
+       448,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/run_n.png",
+     "emissive": null
+    },
+    "jump": {
+     "file": "hero/layers/bottom/rillwader_legs/jump.png",
+     "frames": 6,
+     "fps": null,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/jump_n.png",
+     "emissive": null
+    },
+    "dodge": {
+     "file": "hero/layers/bottom/rillwader_legs/dodge.png",
+     "frames": 4,
+     "fps": 18.2,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/dodge_n.png",
+     "emissive": null
+    },
+    "parry": {
+     "file": "hero/layers/bottom/rillwader_legs/parry.png",
+     "frames": 4,
+     "fps": 23,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/parry_n.png",
+     "emissive": null
+    },
+    "light_attack": {
+     "file": "hero/layers/bottom/rillwader_legs/light_attack.png",
+     "frames": 6,
+     "fps": 20.7,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/light_attack_n.png",
+     "emissive": null
+    },
+    "cast": {
+     "file": "hero/layers/bottom/rillwader_legs/cast.png",
+     "frames": 6,
+     "fps": 13.3,
+     "frame_regions": [
+      [
+       0,
+       0,
+       64,
+       64
+      ],
+      [
+       64,
+       0,
+       64,
+       64
+      ],
+      [
+       128,
+       0,
+       64,
+       64
+      ],
+      [
+       192,
+       0,
+       64,
+       64
+      ],
+      [
+       256,
+       0,
+       64,
+       64
+      ],
+      [
+       320,
+       0,
+       64,
+       64
+      ]
+     ],
+     "normal": "hero/layers/bottom/rillwader_legs/cast_n.png",
+     "emissive": null
+    }
+   }
   }
  ]
 }

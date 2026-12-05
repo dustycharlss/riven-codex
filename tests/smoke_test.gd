@@ -2186,6 +2186,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _sky_weather_tests(p, w)
 	await _armor_tests(p, w)
 	await _quest_tests(p, w)
+	await _armor_art_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -7824,4 +7825,40 @@ func _quest_tests(p: Player, w: World) -> void:
 	w.quest_state = keep_q
 	w.trader_homes = keep_homes
 	w.day_index = keep_day
+	await get_tree().process_frame
+
+## Batch 7: Squid's armor paper-doll layers (assets/player/layers/{headwear,top,bottom}, palettes/gear).
+func _armor_art_tests(p: Player, _w: World) -> void:
+	var bad: Array = []
+	for sid: String in Gear.sets():
+		for pid: String in Gear.sets()[sid].pieces:
+			var d := Gear.def(pid)
+			var ov: Array = d.get("overlay", [])
+			if ov.is_empty() or (d.get("palette", []) as Array).size() != 4 or not ResourceLoader.exists("res://assets/player/palettes/gear/%s.png" % pid):
+				bad.append(pid)
+				continue
+			var lay := String(ov[0][0])
+			for bt: String in ["", "compact/", "tall/"]:
+				if not ResourceLoader.exists("res://assets/player/layers/%s/%s/%sidle.png" % [lay, pid, bt]):
+					bad.append(pid + ":" + bt)
+			for hx: String in d.palette:
+				var c := Color(hx)
+				if maxf(c.r, maxf(c.g, c.b)) > 246.0 / 255.0 + 0.0001:
+					bad.append(pid + ":bright")
+	check("armor art: all 15 pieces have a paper-doll layer on all 3 body types and one swatch at 246 or less", bad.is_empty(), str(bad))
+	var ch: CharacterData = p.character
+	var keep: Dictionary = ch.gear.duplicate()
+	ch.gear = Gear.empty()
+	for pid2: String in ["rillwader_helm", "rillwader_body", "rillwader_legs"]:
+		ch.gear[String(Gear.def(pid2).slot)] = pid2
+	p.gear_changed()
+	var hid: Array = p.doll.hidden_by_gear
+	var ok_r: bool = hid.has("hair") and hid.has("top") and hid.has("bottom") and p.doll.gear_sprite("headwear") != null
+	ch.gear = Gear.empty()
+	ch.gear["head"] = "ashiron_helm"
+	p.gear_changed()
+	var ok_a: bool = not p.doll.hidden_by_gear.has("hair") and p.doll.gear_sprite("headwear") != null
+	check("armor art: the Rillwader hood hides the hair, other helms keep it; body and legs replace top and bottom", ok_r and ok_a, str(hid))
+	ch.gear = keep
+	p.gear_changed()
 	await get_tree().process_frame

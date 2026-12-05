@@ -436,7 +436,19 @@
         "#8a8478",
         "#3a3630"
       ],
-      "set": "ashiron"
+      "set": "ashiron",
+      "overlay": [
+        [
+          "headwear",
+          "ashiron_helm"
+        ]
+      ],
+      "palette": [
+        "#16151a",
+        "#43434e",
+        "#868a94",
+        "#c8ccd4"
+      ]
     },
     "ashiron_body": {
       "name": "Ashiron Hauberk",
@@ -455,7 +467,19 @@
         "#8a8478",
         "#3a3630"
       ],
-      "set": "ashiron"
+      "set": "ashiron",
+      "overlay": [
+        [
+          "top",
+          "ashiron_body"
+        ]
+      ],
+      "palette": [
+        "#16151a",
+        "#43434e",
+        "#868a94",
+        "#c8ccd4"
+      ]
     },
     "ashiron_legs": {
       "name": "Ashiron Greaves",
@@ -474,7 +498,19 @@
         "#8a8478",
         "#3a3630"
       ],
-      "set": "ashiron"
+      "set": "ashiron",
+      "overlay": [
+        [
+          "bottom",
+          "ashiron_legs"
+        ]
+      ],
+      "palette": [
+        "#16151a",
+        "#43434e",
+        "#868a94",
+        "#c8ccd4"
+      ]
     },
     "emberlock_helm": {
       "name": "Emberlock Helm",
@@ -493,7 +529,19 @@
         "#b0583a",
         "#3a1e16"
       ],
-      "set": "emberlock"
+      "set": "emberlock",
+      "overlay": [
+        [
+          "headwear",
+          "emberlock_helm"
+        ]
+      ],
+      "palette": [
+        "#1a0f12",
+        "#4e2020",
+        "#9c4630",
+        "#e8a45e"
+      ]
     },
     "emberlock_body": {
       "name": "Emberlock Hauberk",
@@ -512,7 +560,19 @@
         "#b0583a",
         "#3a1e16"
       ],
-      "set": "emberlock"
+      "set": "emberlock",
+      "overlay": [
+        [
+          "top",
+          "emberlock_body"
+        ]
+      ],
+      "palette": [
+        "#1a0f12",
+        "#4e2020",
+        "#9c4630",
+        "#e8a45e"
+      ]
     },
     "emberlock_legs": {
       "name": "Emberlock Greaves",
@@ -531,7 +591,19 @@
         "#b0583a",
         "#3a1e16"
       ],
-      "set": "emberlock"
+      "set": "emberlock",
+      "overlay": [
+        [
+          "bottom",
+          "emberlock_legs"
+        ]
+      ],
+      "palette": [
+        "#1a0f12",
+        "#4e2020",
+        "#9c4630",
+        "#e8a45e"
+      ]
     },
     "cantor_helm": {
       "name": "Cantor Crown",
@@ -552,7 +624,19 @@
         "#3a2a14"
       ],
       "set": "cantor",
-      "requires": "cantor_pick"
+      "requires": "cantor_pick",
+      "overlay": [
+        [
+          "headwear",
+          "cantor_helm"
+        ]
+      ],
+      "palette": [
+        "#1a130e",
+        "#5a3f24",
+        "#b88e46",
+        "#ecd89c"
+      ]
     },
     "cantor_body": {
       "name": "Cantor Mantle",
@@ -573,7 +657,19 @@
         "#3a2a14"
       ],
       "set": "cantor",
-      "requires": "cantor_pick"
+      "requires": "cantor_pick",
+      "overlay": [
+        [
+          "top",
+          "cantor_body"
+        ]
+      ],
+      "palette": [
+        "#1a130e",
+        "#5a3f24",
+        "#b88e46",
+        "#ecd89c"
+      ]
     },
     "cantor_legs": {
       "name": "Cantor Greaves",
@@ -594,7 +690,19 @@
         "#3a2a14"
       ],
       "set": "cantor",
-      "requires": "cantor_pick"
+      "requires": "cantor_pick",
+      "overlay": [
+        [
+          "bottom",
+          "cantor_legs"
+        ]
+      ],
+      "palette": [
+        "#1a130e",
+        "#5a3f24",
+        "#b88e46",
+        "#ecd89c"
+      ]
     },
     "stillplate_helm": {
       "name": "Stillplate Visor",
@@ -613,7 +721,19 @@
         "#a8b8c4",
         "#34404a"
       ],
-      "set": "stillplate"
+      "set": "stillplate",
+      "overlay": [
+        [
+          "headwear",
+          "stillplate_helm"
+        ]
+      ],
+      "palette": [
+        "#131a26",
+        "#3a4c62",
+        "#90a6b8",
+        "#dae8f2"
+      ]
     },
     "stillplate_body": {
       "name": "Stillplate Cuirass",
@@ -632,7 +752,19 @@
         "#a8b8c4",
         "#34404a"
       ],
-      "set": "stillplate"
+      "set": "stillplate",
+      "overlay": [
+        [
+          "top",
+          "stillplate_body"
+        ]
+      ],
+      "palette": [
+        "#131a26",
+        "#3a4c62",
+        "#90a6b8",
+        "#dae8f2"
+      ]
     },
     "stillplate_legs": {
       "name": "Stillplate Greaves",
@@ -651,7 +783,19 @@
         "#a8b8c4",
         "#34404a"
       ],
-      "set": "stillplate"
+      "set": "stillplate",
+      "overlay": [
+        [
+          "bottom",
+          "stillplate_legs"
+        ]
+      ],
+      "palette": [
+        "#131a26",
+        "#3a4c62",
+        "#90a6b8",
+        "#dae8f2"
+      ]
     },
     "rillwader_helm": {
       "name": "Rillwader Hood",
@@ -670,7 +814,22 @@
         "#6a8a7a",
         "#24342c"
       ],
-      "set": "rillwader"
+      "set": "rillwader",
+      "overlay": [
+        [
+          "headwear",
+          "rillwader_helm"
+        ]
+      ],
+      "palette": [
+        "#0f1915",
+        "#2e4a3f",
+        "#6c8c7a",
+        "#bed2a8"
+      ],
+      "hides": [
+        "hair"
+      ]
     },
     "rillwader_body": {
       "name": "Rillwader Smock",
@@ -689,7 +848,19 @@
         "#6a8a7a",
         "#24342c"
       ],
-      "set": "rillwader"
+      "set": "rillwader",
+      "overlay": [
+        [
+          "top",
+          "rillwader_body"
+        ]
+      ],
+      "palette": [
+        "#0f1915",
+        "#2e4a3f",
+        "#6c8c7a",
+        "#bed2a8"
+      ]
     },
     "rillwader_legs": {
       "name": "Rillwader Waders",
@@ -708,7 +879,19 @@
         "#6a8a7a",
         "#24342c"
       ],
-      "set": "rillwader"
+      "set": "rillwader",
+      "overlay": [
+        [
+          "bottom",
+          "rillwader_legs"
+        ]
+      ],
+      "palette": [
+        "#0f1915",
+        "#2e4a3f",
+        "#6c8c7a",
+        "#bed2a8"
+      ]
     }
   },
   "materials": {

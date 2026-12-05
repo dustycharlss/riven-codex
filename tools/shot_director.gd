@@ -1376,6 +1376,49 @@ func _physics_process(_d: float) -> void:
 				print("[shot] cutstone at ", bx, " biome cols ", bs)
 			if frame == 70:
 				_save()
+		"armor_worn":   # batch 7: Squid's armor paper-doll layers, all five sets worn (hero = Ashiron, then the other four)
+			var ga: WorldGen = main.world.gen
+			var ax: int = ga.spawn_cell.x + 30
+			var ay: int = main.world.surface_y(ax)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for t in get_tree().get_nodes_in_group("traders"):
+					t.queue_free()
+				var wa: World = main.world
+				for x in range(ax - 6, ax + 14):
+					wa.set_tile(Vector2i(x, ay), WorldGen.CUTSTONE)
+					for dy in range(1, 9):
+						wa.set_tile(Vector2i(x, ay - dy), WorldGen.AIR)
+						wa.remove_back_wall(Vector2i(x, ay - dy))
+				p.global_position = World.cell_center(Vector2i(ax, ay - 1)) + Vector2(0, 14)
+				p.facing = 1
+				var sets := ["ashiron", "emberlock", "cantor", "stillplate", "rillwader"]
+				for i in sets.size():
+					var ch: CharacterData = p.character if i == 0 else p.character.duplicate(true)
+					ch.gear = Gear.empty()
+					for part: String in ["helm", "body", "legs"]:
+						var pid := "%s_%s" % [sets[i], part]
+						ch.gear[String(Gear.def(pid).slot)] = pid
+					if i == 0:
+						p.gear_changed()
+						continue
+					var dl := PaperDoll.new()
+					main.add_child(dl)
+					dl.apply(ch.appearance)
+					dl.set_gear(Gear.overlays(ch))
+					dl.global_position = p.global_position + Vector2(48.0 * i, 0)
+					dl.z_index = p.z_index
+					dl.play("idle", 1.0, true)
+				wa.update_streaming(p.global_position + Vector2(96, 0), true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 70:
+				_save()
 		"lineup", "lineup_night":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle
 			var gl: WorldGen = main.world.gen
 			var lx: int = gl.spawn_cell.x + 30
