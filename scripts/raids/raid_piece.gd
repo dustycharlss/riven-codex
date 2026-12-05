@@ -9,7 +9,7 @@ signal broke(piece: RaidPiece)
 
 var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
-const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
+const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "ashhearth", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
 static func is_furniture(k: String) -> bool:
 	return k in FURNITURE or FurnitureSets.is_piece(k) or Wiring.is_device(k) or BaseBuild.is_device(k)
 ## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
@@ -300,7 +300,7 @@ func to_dict() -> Dictionary:
 	return d
 
 # --- 32 px atlas art -----------------------------------------------------------------------------------------
-const SHEETS := {"anvil": "res://assets/house/tinker_anvil_32.png", "kiln": "res://assets/house/emberkiln_32.png", "alembic": "res://assets/house/wortalembic_32.png", "house": "res://assets/house/house_32.png", "stone": "res://assets/stone/stone_32.png", "def": "res://assets/defences/defences_32.png"}
+const SHEETS := {"anvil": "res://assets/house/tinker_anvil_32.png", "kiln": "res://assets/house/emberkiln_32.png", "alembic": "res://assets/house/wortalembic_32.png", "hearth": "res://assets/house/ashhearth_32.png", "house": "res://assets/house/house_32.png", "stone": "res://assets/stone/stone_32.png", "def": "res://assets/defences/defences_32.png"}
 ## kind -> state -> [sheet, col, row]; size comes from size_tiles. Missing state falls back to "intact".
 const ART := {
 	"plank_door": {"intact": ["house", 0, 3], "open": ["house", 1, 3], "damaged": ["house", 2, 3], "broken": ["house", 3, 3]},
@@ -318,6 +318,7 @@ const ART := {
 	"tinker_anvil": {"intact": ["anvil", 0, 0]},   # Squid's 1x1 (fits the starter house; Chaz review of a5ade03). Unused variant: the 2x1 with tongs + gear at cols 1-2 (put "tinker_anvil" back in the 2x1 lists to use it)
 	"emberkiln": {"intact": ["kiln", 0, 0]},
 	"wortalembic": {"intact": ["alembic", 0, 0]},
+	"ashhearth": {"intact": ["hearth", 0, 0]},
 
 	"spike_trap": {"intact": ["def", 0, 0], "damaged": ["def", 1, 0], "broken": ["def", 2, 0]},
 	"ward_totem": {"intact": ["def", 0, 1], "damaged": ["def", 1, 1], "broken": ["def", 2, 1]},

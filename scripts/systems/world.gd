@@ -40,6 +40,8 @@ func setup_with(st: WorldSettings) -> void:
 	clock_s = -1.0
 	shop_state = {}
 	herbs_taken = {}
+	plots = {}
+	farm_rained = false
 	day_index = 0
 	hollow_wake_active = false
 	hollow_wake_noted = false
@@ -249,6 +251,8 @@ var built: Dictionary = {}         # cells the player placed (walls a raid may b
 var chest_note_shown := false     # v7-and-older world: the one-time "Chests appear in new worlds." note was shown
 var opened_chests: Dictionary = {}   # "x,y" -> true: worldgen chests already opened (each opens once per world)
 var herbs_taken: Dictionary = {}     # "x,y" -> true: gathered herb props (gen.herb_props stays seeded)
+var plots: Dictionary = {}          # "x,y" -> {crop, stage, watered}: tillable farm overlay (not worldgen tiles)
+var farm_rained := false            # precip reached a plot this day (dawn growth)
 var day_index := 0                  # mirrors WorldClock.day_index (rarity of The Hollow Wake)
 var hollow_wake_active := false
 var hollow_wake_noted := false      # begin-note already shown for this activation
@@ -361,6 +365,8 @@ func set_tile(c: Vector2i, id: int) -> void:
 	if house_cells.has(c):
 		_house_wall_changed()
 	tile_changed.emit(c, old, id)
+	Farming.clear_if_gone(self, c)
+	Farming.clear_if_gone(self, c + Vector2i(0, 1))
 	Chart.on_tile_changed(self, c)
 
 ## Interior back wall of the starter house: Squid's plank set, or the stone set once most of the house walls are
@@ -1029,6 +1035,7 @@ func _draw_herbs() -> void:
 	var origin := Vector2.ZERO
 	if p:
 		origin = p.global_position
+	Farming.draw_plots(self, herb_fx, origin)
 	# herbs
 	for c: Vector2i in gen.herb_props.keys():
 		var id := herb_id(c)

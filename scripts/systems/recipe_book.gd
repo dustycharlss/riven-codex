@@ -4,7 +4,7 @@ class_name RecipeBook
 extends RefCounted
 
 static func station_name(st: String) -> String:
-	return {"hand": "by hand", "bench": "Workbench", "kiln": "Emberkiln", "anvil": "Tinker's Anvil", "alembic": "Wortalembic"}.get(st, st.capitalize())
+	return {"hand": "by hand", "bench": "Workbench", "kiln": "Emberkiln", "anvil": "Tinker's Anvil", "alembic": "Wortalembic", "hearth": "Ashhearth"}.get(st, st.capitalize())
 
 ## [{id, name, station, craft, yield, kind: bench|gear|tool}]
 static func all_recipes() -> Array:
@@ -58,6 +58,8 @@ static func display_name(id: String) -> String:
 		return BaseBuild.name_of(id)
 	if Companions.is_item(id):
 		return Companions.name_of(id)
+	if Farming.is_item(id):
+		return Farming.name_of(id)
 	if Fishing.is_item(id):
 		return Fishing.name_of(id)
 	if Gear.is_gear(id) or id in Gear.MATERIALS:

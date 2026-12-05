@@ -34,6 +34,8 @@ var spawn = null
 ## Old saves have none of these keys and load with every slot empty (Gear.empty()).
 @export var gear := {}
 @export var gear_mods := {}   # slot -> {affix: id} for reforged worn pieces
+@export var well_fed := {}    # {id, t, dur, fx}: one cooked-food slot, separate from StatusSet
+@export var can_charges := 8  # Rillcan uses remaining (refills at water)
 @export var gear_recipes: Array = []
 @export var bosses_beaten: Array = []
 @export var visited_biomes: Dictionary = {}   # world_id -> [WorldGen.Biome ints] (Pathfinder Compass "nearest unexplored")
@@ -168,6 +170,7 @@ func to_dict() -> Dictionary:
 		"playtime_s": playtime_s, "worlds_visited": worlds_visited,
 		"gear": gear, "gear_mods": gear_mods, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
 		"companion_id": companion_id, "mounted_id": mounted_id, "pet_cosmetic": pet_cosmetic,
+		"well_fed": well_fed.duplicate(true), "can_charges": can_charges,
 	}
 
 static func from_dict(d: Dictionary) -> CharacterData:
@@ -279,4 +282,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.mounted_id = String(d.get("mounted_id", ""))
 	if not Companions.is_mount(c.mounted_id):
 		c.mounted_id = ""
+	var wf: Variant = d.get("well_fed", {})
+	c.well_fed = (wf as Dictionary).duplicate(true) if wf is Dictionary else {}
+	c.can_charges = clampi(int(d.get("can_charges", 8)), 0, Farming.CAN_USES)
 	return c

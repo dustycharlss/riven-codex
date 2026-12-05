@@ -1,0 +1,30 @@
+{
+ "method": "each shot rendered at HEAD 7fc0dd4 (worktree) and with farming/cooking, seed 4242, 640x360, --after-fade",
+ "shots": [
+  {
+   "shot": "forest",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "overview",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "frost_cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "palefen",
+   "changed_px": 0,
+   "bbox": null
+  }
+ ]
+}

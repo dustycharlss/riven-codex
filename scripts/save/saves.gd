@@ -210,6 +210,8 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"shop": w.shop_state,
 		"chests_opened": w.opened_chests.keys(),
 		"herbs_taken": w.herbs_taken.keys(),
+		"plots": w.plots.duplicate(true),
+		"farm_rained": w.farm_rained,
 		"chest_note_shown": w.chest_note_shown,
 		"housing_pending": w.housing_pending.duplicate(true),
 		"back_walls": w.back_walls.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, String(w.back_walls[c])]),   # own layer
@@ -330,6 +332,14 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	w.shop_state = (d.get("shop", {}) as Dictionary).duplicate(true)
 	w.set_opened_chests(d.get("chests_opened", []))
 	w.set_herbs_taken(d.get("herbs_taken", []))
+	w.plots = {}
+	var raw_plots: Variant = d.get("plots", {})
+	if raw_plots is Dictionary:
+		for pk: Variant in raw_plots:
+			var pv: Variant = raw_plots[pk]
+			if pv is Dictionary:
+				w.plots[String(pk)] = (pv as Dictionary).duplicate(true)
+	w.farm_rained = bool(d.get("farm_rained", false))
 	w.chest_note_shown = bool(d.get("chest_note_shown", false))
 	w.built = {}
 	for bc: Array in d.get("built", []):

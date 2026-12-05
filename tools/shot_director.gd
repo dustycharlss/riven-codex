@@ -1572,6 +1572,93 @@ func _physics_process(_d: float) -> void:
 				main.shop.preview_with(rng)
 			if frame == 50:
 				_save()
+		"farm":   # batch 7 feature 3: tilled plots at several growth stages, Rillhoe in hand
+			var gf: WorldGen = main.world.gen
+			var fx: int = gf.spawn_cell.x + 8
+			var fy: int = main.world.surface_y(fx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var wf: World = main.world
+				for x in range(fx - 8, fx + 10):
+					var gc := Vector2i(x, fy)
+					if wf.get_tile(gc) == WorldGen.AIR:
+						wf.set_tile(gc, WorldGen.ASH_GRASS)
+					for dy in range(1, 10):
+						wf.set_tile(Vector2i(x, fy - dy), WorldGen.AIR)
+				# Five plots: empty watered, sprout, mid, two mature (icons in the air cell).
+				var kinds := ["embergrain", "rimeleek", "cinderpod", "veilshoot", "siltgrain"]
+				var stages := [0, 0, 1, 2, 2]
+				var watered := [true, false, false, false, false]
+				var crops := ["", "embergrain", "rimeleek", "cinderpod", "veilshoot"]
+				for i in 5:
+					var c := Vector2i(fx - 2 + i, fy)
+					Farming.set_plot(wf, c, {"crop": crops[i], "stage": stages[i], "watered": watered[i]})
+				p.character.gear = Gear.empty()
+				p.inventory = {"rillhoe": 1, "rillcan": 1, "embergrain_seed": 4, "rimeleek_seed": 2, "embergrain": 3}
+				if p.character:
+					p.character.inventory = p.inventory.duplicate()
+				p.slots = Pack.blank()
+				p.cursor = {}
+				p.trash = {}
+				p.slots[0] = {"id": "rillhoe", "n": 1}
+				p.slots[1] = {"id": "rillcan", "n": 1}
+				p.slots[2] = {"id": "embergrain_seed", "n": 4}
+				p.slots[3] = {"id": "embergrain", "n": 3}
+				p.hot_sel = 0
+				p.selected_item = "rillhoe"
+				p.global_position = World.cell_center(Vector2i(fx + 1, fy - 1)) + Vector2(0, 14)
+				p.facing = -1
+				wf.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 50:
+				_save()
+		"cook":   # batch 7 feature 3: Ashhearth Cook panel + well-fed plate next to a draught
+			var gk: WorldGen = main.world.gen
+			var kx: int = gk.spawn_cell.x + 6
+			var ky: int = main.world.surface_y(kx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var wk: World = main.world
+				for x in range(kx - 8, kx + 10):
+					wk.set_tile(Vector2i(x, ky), WorldGen.CUTSTONE if wk.get_tile(Vector2i(x, ky)) == WorldGen.AIR else wk.get_tile(Vector2i(x, ky)))
+					for dy in range(1, 10):
+						wk.set_tile(Vector2i(x, ky - dy), WorldGen.AIR)
+				var floor := Vector2i(kx + 1, ky - 1)
+				wk.set_tile(floor, WorldGen.AIR)
+				if not wk.is_solid_cell(floor + Vector2i(0, 1)):
+					wk.set_tile(floor + Vector2i(0, 1), WorldGen.CUTSTONE)
+				main.raids.place_room_piece("ashhearth", floor)
+				p.character.gear = Gear.empty()
+				p.inventory = {"embergrain": 6, "wood": 6, "rimeleek": 4, "ashfin": 2, "emberloaf": 1, "reedpace": 1, "rillhoe": 1, "ash_coin": 20}
+				p.slots.clear()
+				p.cursor = {}
+				p.selected_item = "emberloaf"
+				p.pack()
+				Farming.eat(p, "emberloaf")
+				p.selected_item = "reedpace"
+				Draughts.drink(p)
+				p.global_position = World.cell_center(floor + Vector2i(-1, 0)) + Vector2(0, 14)
+				p.facing = 1
+				wk.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 30:
+				main.hearth_ui.open_hearth()
+			if frame == 34:
+				main.hearth_ui.select("emberloaf")
+			if frame == 50:
+				_save()
 		"lineup", "lineup_night":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle
 			var gl: WorldGen = main.world.gen
 			var lx: int = gl.spawn_cell.x + 30

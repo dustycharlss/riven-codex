@@ -898,6 +898,130 @@
     "wood": 4,
     "ember_ore": 2
    }
+  },
+  {
+   "id": "rillhoe",
+   "name": "Rillhoe",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 4,
+    "cutstone": 4
+   }
+  },
+  {
+   "id": "rillcan",
+   "name": "Rillcan",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "wood": 3,
+    "cutstone": 2
+   }
+  },
+  {
+   "id": "ashhearth",
+   "name": "Ashhearth",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "cutstone": 6,
+    "wood": 6,
+    "ember_ore": 1
+   },
+   "max_per_lot": 1,
+   "note": "cooking station (station hearth); furniture only: never counts toward room validity"
+  },
+  {
+   "id": "embergrain_seed",
+   "name": "Embergrain seed",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "ashsprig": 1
+   }
+  },
+  {
+   "id": "rimeleek_seed",
+   "name": "Rimeleek seed",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "rimefrond": 1
+   }
+  },
+  {
+   "id": "cinderpod_seed",
+   "name": "Cinderpod seed",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "cinderspore": 1
+   }
+  },
+  {
+   "id": "veilshoot_seed",
+   "name": "Veilshoot seed",
+   "tab": "house",
+   "station": "bench",
+   "craft": {
+    "veilfrond": 1
+   }
+  },
+  {
+   "id": "emberloaf",
+   "name": "Emberloaf",
+   "tab": "house",
+   "station": "hearth",
+   "craft": {
+    "embergrain": 2,
+    "wood": 1
+   },
+   "note": "well fed: +10% run speed"
+  },
+  {
+   "id": "rimebroth",
+   "name": "Rimebroth",
+   "tab": "house",
+   "station": "hearth",
+   "craft": {
+    "rimeleek": 2,
+    "ashfin": 1
+   },
+   "note": "well fed: +1 armor"
+  },
+  {
+   "id": "cinderpie",
+   "name": "Cinderpie",
+   "tab": "house",
+   "station": "hearth",
+   "craft": {
+    "cinderpod": 2,
+    "wood": 1
+   },
+   "note": "well fed: +20% mine speed"
+  },
+  {
+   "id": "veilstew",
+   "name": "Veilstew",
+   "tab": "house",
+   "station": "hearth",
+   "craft": {
+    "veilshoot": 2,
+    "pale_blind": 1
+   },
+   "note": "well fed: a small lamp"
+  },
+  {
+   "id": "siltcake",
+   "name": "Siltcake",
+   "tab": "house",
+   "station": "hearth",
+   "craft": {
+    "siltgrain": 2,
+    "wood": 1
+   },
+   "note": "well fed: +2 magnet tiles and a little extra drop luck"
   }
  ],
  "shop": {
@@ -924,7 +1048,25 @@
    "torch": 3,
    "candle": 6,
    "ember_bar": 18,
-   "tinker_anvil": 45
+   "tinker_anvil": 45,
+   "embergrain_seed": 8,
+   "rimeleek_seed": 8,
+   "cinderpod_seed": 10,
+   "veilshoot_seed": 12,
+   "siltgrain_seed": 8,
+   "embergrain": 6,
+   "rimeleek": 6,
+   "cinderpod": 7,
+   "veilshoot": 8,
+   "siltgrain": 6,
+   "emberloaf": 18,
+   "rimebroth": 20,
+   "cinderpie": 18,
+   "veilstew": 22,
+   "siltcake": 18,
+   "rillhoe": 24,
+   "rillcan": 20,
+   "ashhearth": 40
   },
   "sell_rate": 0.33,
   "sell_round": "down",
@@ -1100,7 +1242,24 @@
    "stillplate": 8,
    "navechime": 12,
    "cistern_chime": 12,
-   "stillvault_chime": 12
+   "stillvault_chime": 12,
+   "embergrain_seed": 2,
+   "rimeleek_seed": 2,
+   "cinderpod_seed": 3,
+   "veilshoot_seed": 3,
+   "siltgrain_seed": 2,
+   "embergrain": 2,
+   "rimeleek": 2,
+   "cinderpod": 2,
+   "veilshoot": 3,
+   "siltgrain": 2,
+   "emberloaf": 6,
+   "rimebroth": 7,
+   "cinderpie": 6,
+   "veilstew": 8,
+   "siltcake": 6,
+   "rillhoe": 8,
+   "rillcan": 6
   },
   "markup": 3
  }

@@ -46,6 +46,8 @@ static func display_name(item: String) -> String:
 		return Gear.name_of(item)
 	if Fishing.is_item(item):
 		return Fishing.name_of(item)
+	if Farming.is_item(item):
+		return Farming.name_of(item)
 	if item == Gulth.ID:
 		return Gulth.NAME
 	return item.capitalize()
@@ -82,6 +84,10 @@ static func roll(tier: int, rng: RandomNumberGenerator, character: CharacterData
 		out[k] = n
 	for id: String in Gear.roll_recipes(rng, character):   # gear: 2 seeded trinket recipes per roll (drawn last: the
 		out["recipe_" + id] = 1                         # older shelves keep their exact seeded counts)
+	# Seeds after the existing rolls so prior keys keep their seeded counts.
+	out["embergrain_seed"] = rng.randi_range(2, 5)
+	out["rimeleek_seed"] = rng.randi_range(1, 3)
+	out["siltgrain_seed"] = rng.randi_range(1, 3)
 	return out
 
 static func ensure_stock(w: World, key: String, tier: int, p_seed: int, character: CharacterData, kind := "peddler") -> void:

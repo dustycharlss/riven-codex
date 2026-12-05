@@ -77,7 +77,7 @@ var hold_t := -1.0                  # interact held on a piece (0.8 s = pack up)
 var hold_piece: RaidPiece = null
 var hold_done := false
 var selected_kit := ""
-const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "wall_lantern", "banner", "potted_fern", "torch", "candle"]
+const KITS := ["spike_trap", "ward_totem", "barricade", "plank_door", "stone_door", "plank_wall", "stone_wall", "window", "chest", "bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "ashhearth", "wall_lantern", "banner", "potted_fern", "torch", "candle"]
 
 # ---------------------------------------------------------------- pure rules (unit-tested)
 static func _rules() -> Dictionary:
@@ -1026,7 +1026,7 @@ func candle_ok(cell: Vector2i) -> bool:
 		return true
 	var below := World.cell_center(cell + Vector2i(0, 1))
 	for pc: RaidPiece in all_pieces():
-		if not pc.removed and pc.kind in ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "chest"] and pc.rect().has_point(below):
+		if not pc.removed and pc.kind in ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "ashhearth", "chest"] and pc.rect().has_point(below):
 			return true
 	return false
 
@@ -1423,6 +1423,13 @@ func interact(p: Player) -> String:
 		if main.get("alembic_ui"):
 			main.alembic_ui.open_alembic()
 		return "alembic"
+	if pc.kind == "ashhearth":
+		if state == "active":
+			main.spawn_float("Not during a raid", Color(0.8, 0.8, 0.85), p.global_position + Vector2(0, -34))
+			return "raid"
+		if main.get("hearth_ui"):
+			main.hearth_ui.open_hearth()
+		return "hearth"
 	if pc.kind == "bed" or FurnitureSets.is_bed(pc.kind):
 		p.spawn_point = pc.rect().get_center() - Vector2(0, 8)
 		main.spawn_float("Spawn set", Color("#f6d8a2"), p.global_position + Vector2(0, -34))

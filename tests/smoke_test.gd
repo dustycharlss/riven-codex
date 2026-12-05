@@ -2188,6 +2188,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _armor_art_tests(p, w)
 	await _palefen_tests(p, w)
 	await _accessory_tests(p, w)
+	await _farming_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -8069,5 +8070,128 @@ func _accessory_tests(p: Player, _w: World) -> void:
 	p.cursor = {}
 	p.slots.clear()
 	p.gear_changed()
+	p.global_position = keep_pos
+	await frames(1)
+
+## Batch 7 feature 3: tillable plots, seeds, dawn growth, Ashhearth cooking, a separate well-fed slot.
+func _farming_tests(p: Player, w: World) -> void:
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_pos := p.global_position
+	var keep_sel := String(p.selected_item)
+	var keep_fed: Dictionary = p.well_fed.duplicate(true)
+	var keep_status := p.status.fx.duplicate(true)
+	var keep_charges := Farming.can_charges(p)
+	var keep_plots: Dictionary = w.plots.duplicate(true)
+	var keep_rained := w.farm_rained
+	var sum0 := w.gen.checksum()
+	# tillable ground with air above, not already a plot
+	var ground := Vector2i(-1, -1)
+	var origin := World.to_cell(p.global_position)
+	for dx in range(-24, 25):
+		var x := origin.x + dx
+		if x < 1 or x >= w.gen.width - 1:
+			continue
+		var y := w.surface_y(x)
+		var c := Vector2i(x, y)
+		if Farming.can_till(w, c):
+			ground = c
+			break
+	check("farming: a tillable surface cell exists near spawn (ASH_GRASS / DIRT / FEN_GRASS / ASH_SOIL)", ground.x >= 0, str(ground))
+	if ground.x < 0:
+		p.inventory = keep_inv
+		return
+	p.inventory = {"rillhoe": 1, "rillcan": 1, "embergrain_seed": 2, "ashsprig": 2, "embergrain": 4, "wood": 4, "rimeleek": 2, "ashfin": 1, "reedpace": 1}
+	p.slots.clear()
+	p.pack()
+	p.selected_item = "rillhoe"
+	p.farm_note = ""
+	var tilled := Farming.try_use(p, ground + Vector2i(0, -1), "rillhoe")
+	var plot0 := Farming.plot_at(w, ground)
+	check("farming: the Rillhoe tills a plot overlay and does not change the worldgen checksum", tilled and not plot0.is_empty() and String(plot0.get("crop", "")) == "" and w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 11, "till=%s plot=%s sum %s vs %s" % [tilled, plot0, w.gen.checksum(), sum0])
+	p.selected_item = "embergrain_seed"
+	var planted := Farming.try_use(p, ground + Vector2i(0, -1), "embergrain_seed")
+	var plot1 := Farming.plot_at(w, ground)
+	check("farming: planting spends a seed and sits the crop at stage 0", planted and String(plot1.get("crop", "")) == "embergrain" and int(plot1.get("stage", -1)) == 0 and int(p.inventory.get("embergrain_seed", 0)) == 1, "plant=%s plot=%s inv=%s" % [planted, plot1, p.inventory.get("embergrain_seed", 0)])
+	Farming.set_charges(p, 8)
+	p.selected_item = "rillcan"
+	var watered := Farming.try_use(p, ground + Vector2i(0, -1), "rillcan")
+	check("farming: the Rillcan waters a plot and spends a charge", watered and bool(Farming.plot_at(w, ground).get("watered", false)) and Farming.can_charges(p) == 7, "water=%s charges=%d" % [watered, Farming.can_charges(p)])
+	Farming.dawn(w, null)
+	check("farming: a watered plot grows one stage at dawn and clears the watered flag", String(Farming.plot_at(w, ground).get("crop", "")) == "embergrain" and int(Farming.plot_at(w, ground).get("stage", 0)) == 1 and not bool(Farming.plot_at(w, ground).get("watered", false)))
+	# dry dawn does not grow
+	Farming.dawn(w, null)
+	check("farming: an unwatered plot does not grow at dawn", int(Farming.plot_at(w, ground).get("stage", 0)) == 1)
+	# rain marks plots watered (mist / rain / storm / snow)
+	w.farm_rained = true
+	Farming.plot_at(w, ground)["watered"] = false
+	# apply_rain needs weather; dawn honors farm_rained even without a can
+	Farming.dawn(w, null)
+	check("farming: rain during the day counts as water at dawn", int(Farming.plot_at(w, ground).get("stage", 0)) == 2 and not w.farm_rained)
+	var eg0 := int(p.inventory.get("embergrain", 0))
+	var harvested := Farming.harvest(w, ground, p)
+	check("farming: a mature crop harvests into the pack and leaves the plot tilled", harvested and int(p.inventory.get("embergrain", 0)) > eg0 and String(Farming.plot_at(w, ground).get("crop", "")) == "" and not Farming.plot_at(w, ground).is_empty(), "harv=%s inv=%s plot=%s" % [harvested, p.inventory.get("embergrain", 0), Farming.plot_at(w, ground)])
+	var saved: Dictionary = Saves.world_to_dict(w)
+	check("farming: plots are saved on the world (overlay, not a gen tile)", saved.has("plots") and (saved.plots as Dictionary).has(Farming.key_of(ground)), str(saved.get("plots", {}).keys()))
+	# seed from herb (guaranteed helper) + hand recipe
+	var sid := Farming.grant_seed_from_herb(p, "ashsprig")
+	var why_seed := Bench.why_not(main, "embergrain_seed")
+	check("farming: gathering ashsprig can yield an Embergrain seed; 1 ashsprig crafts one at the bench", sid == "embergrain_seed" and why_seed == "" and Bench.station("embergrain_seed") == "bench", "sid=%s why=%s" % [sid, why_seed])
+	# peddler stocks seeds without changing the two recipe slots
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var st: Dictionary = Shop.roll(0, rng, p.character)
+	var recs: Array = st.keys().filter(func(k): return Shop.is_recipe(String(k)))
+	check("farming: the Peddler stocks Embergrain seeds; recipe slots stay at 2", recs.size() == 2 and int(st.get("embergrain_seed", 0)) >= 2 and Shop.buy_price("embergrain_seed") > 0, "recs=%s seed=%s" % [recs, st.get("embergrain_seed", 0)])
+	# cooking + well fed, separate from draughts
+	p.selected_item = "reedpace"
+	var drink := Draughts.drink(p)
+	var cook := Farming.cook(p, "emberloaf")
+	var ate := Farming.eat(p, "emberloaf")
+	p.gear_changed()
+	check("farming: Emberloaf cooks at the Ashhearth and eats into a well-fed slot while a draught stays on StatusSet", drink == "" and cook == "" and ate and String(p.well_fed.get("id", "")) == "emberloaf" and float(p.well_fed.get("t", 0.0)) > 0.0 and p.status.has("haste") and float(p.g("run_speed")) >= 0.10, "drink=%s cook=%s ate=%s fed=%s haste=%s run=%s" % [drink, cook, ate, p.well_fed, p.status.has("haste"), p.g("run_speed")])
+	# kit + panel 40 px
+	var floor := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4)) + Vector2i(2, 0)
+	if w.is_solid_cell(floor):
+		w.set_tile(floor, WorldGen.AIR)
+	if not w.is_solid_cell(floor + Vector2i(0, 1)):
+		w.set_tile(floor + Vector2i(0, 1), WorldGen.CUTSTONE)
+	var why_place: String = main.raids.place_room_piece("ashhearth", floor)
+	p.global_position = World.cell_center(floor) + Vector2(0, -8)
+	await frames(1)
+	var stations: Array = main.inventory_ui.stations()
+	main.hearth_ui.open_hearth()
+	await frames(1)
+	var h_ids: Array = (main.hearth_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
+	var h_small: Array = _small_targets(main.hearth_ui, "hearth")
+	var cook_lbl := String(main.hearth_ui.confirm_label())
+	main.hearth_ui.close_panel()
+	await frames(1)
+	check("farming: Ashhearth is a 1x1 house kit; the Cook panel lists the five dishes; every target is at least 40 px", why_place == "" and "ashhearth" in RaidDirector.KITS and "ashhearth" in RaidPiece.FURNITURE and RaidPiece.size_for("ashhearth") == Vector2i(1, 1) and stations.has("hearth") and h_ids.has("emberloaf") and h_ids.has("rimebroth") and h_ids.has("cinderpie") and h_ids.has("veilstew") and h_ids.has("siltcake") and cook_lbl == "Cook" and h_small.is_empty() and RecipeBook.station_name("hearth") == "Ashhearth" and ResourceLoader.exists("res://assets/house/ashhearth_32.png"), "place=%s st=%s ids=%s small=%s" % [why_place, stations, h_ids, h_small])
+	var hot := 0
+	for path: String in ["res://assets/house/ashhearth_32.png", "res://assets/icons/ashhearth.png", "res://assets/icons/rillhoe.png", "res://assets/icons/rillcan.png", "res://assets/icons/embergrain.png", "res://assets/icons/embergrain_seed.png", "res://assets/icons/rimeleek.png", "res://assets/icons/rimeleek_seed.png", "res://assets/icons/cinderpod.png", "res://assets/icons/cinderpod_seed.png", "res://assets/icons/veilshoot.png", "res://assets/icons/veilshoot_seed.png", "res://assets/icons/siltgrain.png", "res://assets/icons/siltgrain_seed.png", "res://assets/icons/emberloaf.png", "res://assets/icons/rimebroth.png", "res://assets/icons/cinderpie.png", "res://assets/icons/veilstew.png", "res://assets/icons/siltcake.png"]:
+		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("farming: hoe, can, crop, seed, food and Ashhearth art stay at or under 246", hot == 0, "hot=%d" % hot)
+	# restore
+	if p.status.has("haste"):
+		p.status.clear("haste")
+	p.well_fed = keep_fed
+	if p.character:
+		p.character.well_fed = keep_fed.duplicate(true)
+	Farming.set_charges(p, keep_charges)
+	p.gear_changed()
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.slots.clear()
+	p.pack()
+	w.plots = keep_plots
+	w.farm_rained = keep_rained
 	p.global_position = keep_pos
 	await frames(1)

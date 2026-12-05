@@ -26,6 +26,7 @@ var bench_ui: BenchPanel
 var anvil_ui: AnvilPanel
 var kiln_ui: KilnPanel
 var alembic_ui: AlembicPanel
+var hearth_ui: HearthPanel
 var inventory_ui: InventoryPanel
 var spellbook: SpellbookPanel
 var pause_menu: PauseMenu
@@ -139,6 +140,9 @@ func _ready() -> void:
 	alembic_ui = AlembicPanel.new()
 	alembic_ui.main = self
 	ui.add_child(alembic_ui)
+	hearth_ui = HearthPanel.new()
+	hearth_ui.main = self
+	ui.add_child(hearth_ui)
 	inventory_ui = InventoryPanel.new()
 	inventory_ui.main = self
 	ui.add_child(inventory_ui)
@@ -349,6 +353,7 @@ func _on_day_began(_a = null) -> void:
 	if world == null or world.gen == null:
 		return
 	world.day_index = clock.day_index
+	Farming.dawn(world, weather)
 	HollowWake.on_dawn(self)
 	for t: Node in get_tree().get_nodes_in_group("traders"):
 		if t is TraderNPC:
@@ -511,6 +516,8 @@ func save_all(quiet := false) -> void:
 		player.character.hot_sel = player.hot_sel
 		player.character.companion_id = String(player.companion_id)
 		player.character.mounted_id = String(player.mounted_id)
+		player.character.well_fed = player.well_fed.duplicate(true)
+		player.character.can_charges = Farming.can_charges(player)
 		print("[save] character -> ", Saves.save_character(player.character))
 	if raids:
 		world.raid_state = raids.to_dict()
@@ -577,6 +584,8 @@ func _physics_process(delta: float) -> void:
 	if _town_poll >= 0.5:
 		_town_poll = 0.0
 		TownNpcs.poll(self)
+		if weather:
+			Farming.apply_rain(world, weather)
 	if Input.is_action_just_pressed("new_world"):
 		var why := travel_new(randi() % 1000000)
 		if why != "":
@@ -924,6 +933,7 @@ func gather_herb(c: Vector2i) -> void:
 	if got == "":
 		return
 	player.add_item(got, 1)
+	Farming.maybe_seed_from_herb(player, got)
 	spawn_float(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), player.global_position + Vector2(0, -34))
 
 func chest_near() -> WorldChest:

@@ -66,6 +66,8 @@ var incoming_mult := 1.0
 var mercy_time := MERCY_TIME
 var character: CharacterData
 var doll: Node2D
+var well_fed := {}   # {id, t, dur, fx}: cooked food, separate from status draughts
+var farm_note := ""
 
 var state: S = S.FREE
 var facing := 1
@@ -132,6 +134,7 @@ var _lamp: PointLight2D
 ## Re-read the worn gear: effects, lamp, hand size, Charge gain and the paper-doll overlays.
 func gear_changed() -> void:
 	gfx = Gear.fx(character) if character else {}
+	Farming.apply_well_fed_fx(self)
 	if _lamp:
 		_lamp.enabled = gfx.has("lamp_tiles")
 		_lamp.texture_scale = float(gfx.get("lamp_tiles", 5.0)) * World.TILE / 64.0   # 128 px disc: radius = 64 x scale
@@ -223,6 +226,7 @@ func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
 	if character:
 		companion_id = String(character.companion_id)
 		mounted_id = String(character.mounted_id)
+		well_fed = (character.well_fed as Dictionary).duplicate(true) if character.well_fed else {}
 	Companions.sync(self)
 	dodge_dead_time = maxf(DODGE_DEAD_TIME + character.mod("dodge_recover_delta"), 0.05)
 	spell_mult = 1.0 + character.mod("spell_damage")
@@ -303,6 +307,7 @@ func _physics_process(delta: float) -> void:
 	mercy = maxf(mercy - delta, 0.0)
 	if not status.fx.is_empty():
 		status.tick(delta)
+		Farming.tick_well_fed(self, delta)
 		if status.has("regen") and state != S.DEAD and hp < max_hp:
 			hp = minf(max_hp, hp + StatusSet.REGEN_PER * status.stacks("regen") * delta)
 			hp_changed.emit(hp, max_hp)
@@ -957,6 +962,7 @@ func touch_tap(c: Vector2i) -> String:
 		var got := world.take_herb(c)
 		if got != "":
 			add_item(got, 1)
+			Farming.maybe_seed_from_herb(self, got)
 			feedback.emit(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), global_position + Vector2(0, -26))
 		return "place"
 	if world.get_tile(c) != WorldGen.AIR:
@@ -1106,6 +1112,7 @@ func _try_gather_herb() -> bool:
 	if got == "":
 		return false
 	add_item(got, 1)
+	Farming.maybe_seed_from_herb(self, got)
 	feedback.emit(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), global_position + Vector2(0, -26))
 	if Sfx.play("pack_pickup") < 0:
 		Sfx.play("ui_click")
@@ -1148,6 +1155,15 @@ func try_place(c: Vector2i) -> bool:
 		return Fishing.try_start(self, c)
 	if BossSummons.is_chime(selected_item):
 		return BossSummons.try_use(self)
+	if Farming.is_food(selected_item) or Farming.is_farm_tool(selected_item) or Farming.is_seed(selected_item):
+		var used := Farming.try_use(self, c, selected_item)
+		if farm_note != "":
+			feedback.emit(farm_note, Color("#c8b46a") if used else Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return used
+	if Farming.try_use(self, c, selected_item):
+		if farm_note != "":
+			feedback.emit(farm_note, Color("#c8b46a"), global_position + Vector2(0, -26))
+		return true
 	if Draughts.is_draught(selected_item):
 		var drink_name := Draughts.name_of(selected_item)
 		var why := Draughts.drink(self)

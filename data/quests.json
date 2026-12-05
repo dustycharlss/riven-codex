@@ -2,7 +2,7 @@
  "_doc": "Townsfolk quests (docs/design/QUESTS.md). Each giver cycles its list in order; every quest repeats. kind: bring (hand over items), mine (break natural ore after taking it), beat (defeat foes after taking it), build (list one more valid room). Rewards: ash_coin plus an optional item.",
  "givers": {
   "peddler": [
-   {"kind": "beat", "target": "cinderhide", "n": 3, "coin": 20, "say": "Three Cinderhides keep circling my cart."},
+   {"kind": "beat", "target": "cinderhide", "n": 3, "coin": 20, "item": "embergrain_seed", "item_n": 3, "say": "Three Cinderhides keep circling my cart."},
    {"kind": "bring", "target": "sootscale", "n": 2, "coin": 20, "item": "pack_lantern", "say": "Sootscale sells well up the road."},
    {"kind": "mine", "target": "ember_ore", "n": 6, "coin": 15, "say": "Ember ore, six lumps, fresh from the rock."}
   ],

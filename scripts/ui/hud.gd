@@ -92,6 +92,8 @@ func selected_label() -> String:
 		return Companions.name_of(it)
 	if Fishing.is_item(it):
 		return Fishing.name_of(it)
+	if Farming.is_item(it):
+		return Farming.name_of(it)
 	return it
 
 const NOTE_COL := Color("#f1e4c4")
@@ -300,6 +302,8 @@ func _hud_stamp() -> String:
 		for id: String in player.status.fx.keys():
 			var rec: Dictionary = player.status.fx[id]
 			st += id + str(int(float(rec.get("t", 0.0)) * 4.0))
+	if player.well_fed:
+		st += "fed" + String(player.well_fed.get("id", "")) + str(int(float(player.well_fed.get("t", 0.0)) * 4.0))
 	var compass := ""
 	var cp := compass_pos()
 	if cp != Vector2.INF:
@@ -501,6 +505,24 @@ func _draw() -> void:
 	# step 6: the hero's buffs, steady icons with a shortening timer bar, right of CHARGE
 	if not player.status.fx.is_empty():
 		StatusSet.draw_row(self, player.status.fx, Vector2(124, 20), _font, 12.0)
+	# Well fed: its own reserved plate, never folded into StatusSet (food + a draught can both be on).
+	if player.well_fed:
+		var fed: Dictionary = player.well_fed
+		var fid := String(fed.get("id", ""))
+		var at := Vector2(200, 8)
+		var box := Rect2(at, Vector2(40, 16))
+		draw_rect(box, Color(0.08, 0.07, 0.06, 0.85))
+		draw_rect(box, Color8(168, 132, 72), false, 1.0)
+		var tex: Texture2D = ListPanel.icon_tex(fid)
+		if tex:
+			draw_texture_rect(tex, Rect2(at + Vector2(2, 0), Vector2(16, 16)), false)
+		else:
+			_text(at + Vector2(2, 12), "Fed")
+		var tleft := float(fed.get("t", 0.0))
+		var dur := maxf(float(fed.get("dur", 1.0)), 0.001)
+		var bw := int(round(20.0 * clampf(tleft / dur, 0.0, 1.0)))
+		if bw > 0:
+			draw_rect(Rect2(at.x + 18, at.y + 11, bw, 3), Color8(200, 156, 80))
 	# Charge pips (diamonds; filled = usable)
 	var d := player.deck
 	for i in int(d.charge_max):
