@@ -1,5 +1,5 @@
 {
-  "_doc": "Wearables + trinkets (Chaz milestone 2026-11-30). slot: head | body | feet | trinket. station: hand | bench | anvil (tier 2, the Tinker's Anvil). trader: the recipe is sold by the Peddler (2 seeded each dawn) and must be learned first. requires: an item you must own (kept, not used up). fx: effect keys read by Player / Deck / HUD (Gear.fx). overlay: Squid's wearables layers [layer, variant] (assets/player/layers; boots / cape replace the creator piece, pack after top, headwear after hair). palette: Squid's 4x1 item swatch (assets/player/palettes/gear). icon: fallback colours [fill, rim] where no 32 px icon exists. Armor sets (batch 6): items with \"set\" (helm / body / legs; legs wear in the feet slot) give flat \"armor\" per hit; wearing all three adds the set's bonus fx (\"sets\").",
+  "_doc": "Wearables + trinkets (Chaz milestone 2026-11-30). slot: head | body | feet | trinket. station: hand | bench | anvil (tier 2, the Tinker's Anvil). trader: the recipe is sold by the Peddler (2 seeded each dawn) and must be learned first. requires: an item you must own (kept, not used up). fx: effect keys read by Player / Deck / HUD (Gear.fx). overlay: Squid's wearables layers [layer, variant] (assets/player/layers; boots / cape replace the creator piece, pack after top, headwear after hair). palette: Squid's 4x1 item swatch (assets/player/palettes/gear). icon: fallback colours [fill, rim] where no 32 px icon exists. Armor sets (batch 6): items with \"set\" (helm / body / legs; legs wear in the feet slot) give flat \"armor\" per hit; wearing all three adds the set's bonus fx (\"sets\"). Accessories (batch 7): slot accessory, two always-open slots (accessory_1 / accessory_2). Palewick and Rimecoil charms wear in those slots. The Latchwright reforges worn or packed gear with one affix (before/after preview, then confirm).",
   "trinket_slots": 2,
   "trinket_slots_after_boss": 3,
   "recipe_price": {
@@ -8,7 +8,8 @@
     "bramble_brooch": 60,
     "kindling_band": 66,
     "steadyhand_locket": 70,
-    "scribes_clasp": 80
+    "scribes_clasp": 80,
+    "naveshade_clasp": 80
   },
   "items": {
     "cinderstep_boots": {
@@ -391,7 +392,7 @@
     },
     "palewick_charm": {
       "name": "Palewick Charm",
-      "slot": "trinket",
+      "slot": "accessory",
       "tier": 1,
       "station": "found",
       "fx": {
@@ -406,7 +407,7 @@
     },
     "rimecoil_charm": {
       "name": "Rimecoil Charm",
-      "slot": "trinket",
+      "slot": "accessory",
       "tier": 1,
       "station": "found",
       "fx": {
@@ -892,6 +893,269 @@
         "#6c8c7a",
         "#bed2a8"
       ]
+    },
+    "veilfrond_pin": {
+      "name": "Veilfrond Pin",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "wood": 4,
+        "rime_shard": 2,
+        "ash_coin": 8
+      },
+      "fx": {
+        "magnet_tiles": 3
+      },
+      "stat": "Pulls drops from 3 tiles",
+      "icon": [
+        "#7a9a6a",
+        "#2a3a24"
+      ]
+    },
+    "fenpearl_loop": {
+      "name": "Fenpearl Loop",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "fenpearl": 1,
+        "wood": 2,
+        "ash_coin": 8
+      },
+      "fx": {
+        "bonus_drop": 0.1
+      },
+      "stat": "+10% extra harvest",
+      "icon": [
+        "#c8d8c0",
+        "#3a4a40"
+      ]
+    },
+    "palegleam_lens": {
+      "name": "Palegleam Lens",
+      "slot": "accessory",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "palegleam": 2,
+        "cutstone": 2,
+        "rime_shard": 1
+      },
+      "fx": {
+        "lamp_tiles": 2,
+        "reach_tiles": 1
+      },
+      "stat": "+2 tiles of light · +1 tile of reach",
+      "icon": [
+        "#d0e0b0",
+        "#3a4030"
+      ]
+    },
+    "brumethread_band": {
+      "name": "Brumethread Band",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "rime_shard": 3,
+        "wood": 4
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#8aa0b0",
+        "#2a343c"
+      ]
+    },
+    "reedwhistle_charm": {
+      "name": "Reedwhistle Charm",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "hand",
+      "craft": {
+        "wood": 6,
+        "ash_coin": 10
+      },
+      "fx": {
+        "run_speed": 0.08
+      },
+      "stat": "+8% run speed",
+      "icon": [
+        "#c8b070",
+        "#3a3020"
+      ]
+    },
+    "ashcoil_ring": {
+      "name": "Ashcoil Ring",
+      "slot": "accessory",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "ember_resin": 2,
+        "ember_ore": 4
+      },
+      "fx": {
+        "charge_gain": 0.08
+      },
+      "stat": "+8% charge gain",
+      "icon": [
+        "#e08040",
+        "#4a2818"
+      ]
+    },
+    "rillbind_locket": {
+      "name": "Rillbind Locket",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "cutstone": 4,
+        "wood": 4,
+        "rime_shard": 1
+      },
+      "fx": {
+        "safe_fall_tiles": 10
+      },
+      "stat": "No fall damage up to 10 tiles",
+      "icon": [
+        "#70a0b8",
+        "#243440"
+      ]
+    },
+    "naveshade_clasp": {
+      "name": "Naveshade Clasp",
+      "slot": "accessory",
+      "tier": 2,
+      "station": "anvil",
+      "trader": true,
+      "craft": {
+        "ember_resin": 2,
+        "cutstone": 4,
+        "ash_coin": 16
+      },
+      "fx": {
+        "thorns": 2
+      },
+      "stat": "+2 thorns",
+      "icon": [
+        "#6a5a78",
+        "#2a2030"
+      ]
+    },
+    "cutstone_signet": {
+      "name": "Cutstone Signet",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "cutstone": 6,
+        "stone": 4
+      },
+      "fx": {
+        "armor": 1
+      },
+      "stat": "+1 armor",
+      "icon": [
+        "#a8a29a",
+        "#3a3834"
+      ]
+    },
+    "glasschoir_bead": {
+      "name": "Glasschoir Bead",
+      "slot": "accessory",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "rime_shard": 3,
+        "ember_resin": 1
+      },
+      "fx": {
+        "parry_frames": 1
+      },
+      "stat": "+1 parry frame",
+      "icon": [
+        "#b8d8e8",
+        "#2a4048"
+      ]
+    },
+    "hollowwake_token": {
+      "name": "Hollowwake Token",
+      "slot": "accessory",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "wakeshard": 1,
+        "cutstone": 2,
+        "ash_coin": 6
+      },
+      "fx": {
+        "armor": 1,
+        "thorns": 1
+      },
+      "stat": "+1 armor · +1 thorns",
+      "icon": [
+        "#786898",
+        "#2a2438"
+      ]
+    },
+    "lodegrub_signet": {
+      "name": "Lodegrub Signet",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "ember_ore": 6,
+        "wood": 2
+      },
+      "fx": {
+        "mine_speed": 0.2
+      },
+      "stat": "+20% mining speed",
+      "icon": [
+        "#c07040",
+        "#3a2418"
+      ]
+    },
+    "mistveil_hook": {
+      "name": "Mistveil Hook",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "bench",
+      "craft": {
+        "wood": 4,
+        "rime_shard": 2
+      },
+      "fx": {
+        "reach_tiles": 1
+      },
+      "stat": "+1 tile of reach",
+      "icon": [
+        "#90a898",
+        "#283830"
+      ]
+    },
+    "stilliron_seal": {
+      "name": "Stilliron Seal",
+      "slot": "accessory",
+      "tier": 2,
+      "station": "anvil",
+      "craft": {
+        "cutstone": 4,
+        "rime_shard": 2,
+        "ember_resin": 1
+      },
+      "fx": {
+        "armor": 1,
+        "mine_speed": 0.1
+      },
+      "stat": "+1 armor · +10% mining speed",
+      "icon": [
+        "#b0c0c8",
+        "#303840"
+      ]
     }
   },
   "materials": {
@@ -988,5 +1252,6 @@
       },
       "stat": "better odds of uncommon and rare catches"
     }
-  }
+  },
+  "accessory_slots": 2
 }

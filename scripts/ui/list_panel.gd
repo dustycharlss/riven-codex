@@ -205,8 +205,11 @@ func _button(text: String, at: Vector2, sz: Vector2) -> Button:
 	_panel.add_child(b)
 	return b
 
+var _tab_x0 := 14.0
+
 func set_tabs(names: Array, x0: float) -> void:
 	tabs = names
+	_tab_x0 = x0
 	for i in names.size():
 		var t := String(names[i])
 		var b := _button(t.capitalize(), Vector2(x0 + i * 74, TAB_Y), Vector2(72, 40))
@@ -228,6 +231,38 @@ func set_tabs(names: Array, x0: float) -> void:
 		b.pressed.connect(func(): select_tab(t))
 		_tab_btns[t] = b
 	tab = String(names[0])
+
+
+func ensure_tab(t: String) -> void:
+	if _tab_btns.has(t):
+		return
+	var i := tabs.size()
+	tabs.append(t)
+	var b := _button(t.capitalize(), Vector2(_tab_x0 + i * 74, TAB_Y), Vector2(72, 40))
+	b.toggle_mode = true
+	skin_button(b, skin + "_tab_idle", 8, skin + "_tab_active", skin + "_tab_idle", skin + "_tab_hover")
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		if b.has_theme_stylebox_override(st):
+			var sbt: StyleBox = b.get_theme_stylebox(st).duplicate()
+			sbt.content_margin_top = 4
+			sbt.content_margin_bottom = 4
+			sbt.content_margin_left = 6
+			sbt.content_margin_right = 4
+			b.add_theme_stylebox_override(st, sbt)
+	var ti := icon_tex("tab_" + t)
+	if ti:
+		b.icon = ti
+		b.add_theme_font_size_override("font_size", 8)
+		b.add_theme_constant_override("h_separation", 0)
+	b.pressed.connect(func(): select_tab(t))
+	_tab_btns[t] = b
+
+func set_tab_visible(t: String, on: bool) -> void:
+	if not _tab_btns.has(t):
+		return
+	(_tab_btns[t] as Button).visible = on
+	if not on and tab == t and not tabs.is_empty():
+		select_tab(String(tabs[0]))
 
 func is_open() -> bool:
 	return visible
@@ -325,12 +360,16 @@ func refresh() -> void:
 			b.grab_focus()
 	var r2 := row(sel)
 	_confirm.disabled = sel == "" or r2.is_empty() or not bool(r2.get("enabled", false))
+	_confirm.text = confirm_label()
 	_qty_lbl.text = "%d" % qty
 	_msg_lbl.text = msg
 
 ## Shop override: the coin count shown in the right column when coin_header is on.
 func coin_count() -> int:
 	return 0
+
+func confirm_label() -> String:
+	return "Confirm"
 
 ## One 44 px row (Squid's row_44 frames): 32 px icon, name over a dim info line, price on the right (coin icon +
 ## number for "N c" prices, else plain text). Labels ignore the mouse: the whole row is the tap target.

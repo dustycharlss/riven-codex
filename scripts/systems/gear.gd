@@ -1,5 +1,5 @@
-## Wearables + trinkets (data/gear.json, Chaz milestone 2026-11-30). Three wearable slots (head / body / feet) and two
-## trinket slots, a third after the first boss. Equipped gear lives on the CharacterData (`gear`), owned-but-unworn
+## Wearables + trinkets + accessories (data/gear.json). Three wearable slots (head / body / feet), two
+## trinket slots (a third after the first boss), and two accessory slots. Equipped gear lives on the CharacterData (`gear`), owned-but-unworn
 ## pieces sit in the pack (inventory, item id = gear id). The same trinket can't be worn twice. Effects (`fx`) are
 ## summed into one dictionary the Player, Deck and HUD read; raiders and raid paths never see any of it.
 ## Recipes: tier 1 by hand or at the bench, tier 2 at the Tinker's Anvil; "trader" recipes must be learned from the
@@ -8,7 +8,7 @@ class_name Gear
 extends RefCounted
 
 const WEAR := ["head", "body", "feet"]
-const SLOTS := ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3"]
+const SLOTS := ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3", "accessory_1", "accessory_2"]
 const MATERIALS := ["rime_shard", "ember_resin"]
 
 static func items() -> Dictionary:
@@ -30,10 +30,18 @@ static func name_of(id: String) -> String:
 	var m: Dictionary = GameData.gear.get("materials", {}).get(id, {})
 	return String(m.get("name", id.capitalize()))
 
-static func stat_line(id: String) -> String:
+static func stat_line(id: String, mods: Dictionary = {}) -> String:
 	var s := String(def(id).get("stat", ""))
 	var st := set_text(id)
-	return s + ("  ·  " + st if st != "" else "")
+	var aff := Reforge.line(Reforge.affix_of(mods))
+	var parts: Array = []
+	if s != "":
+		parts.append(s)
+	if st != "":
+		parts.append(st)
+	if aff != "":
+		parts.append(aff)
+	return "  ·  ".join(parts)
 
 # --- armor sets (batch 6) ---------------------------------------------------------------------------------------
 static func sets() -> Dictionary:
@@ -66,11 +74,15 @@ static func active_sets(ch: CharacterData) -> Array:
 	return out
 
 static func slot_kind(slot: String) -> String:
-	return "trinket" if slot.begins_with("trinket") else slot
+	if slot.begins_with("trinket"):
+		return "trinket"
+	if slot.begins_with("accessory"):
+		return "accessory"
+	return slot
 
 ## A fresh equipment table (old saves migrate to this: every slot empty).
 static func empty() -> Dictionary:
-	return {"head": "", "body": "", "feet": "", "trinket_1": "", "trinket_2": "", "trinket_3": ""}
+	return {"head": "", "body": "", "feet": "", "trinket_1": "", "trinket_2": "", "trinket_3": "", "accessory_1": "", "accessory_2": ""}
 
 static func trinket_slots(ch: CharacterData) -> int:
 	var g: Dictionary = GameData.gear
@@ -82,10 +94,16 @@ static func trinket_slots(ch: CharacterData) -> int:
 static func boss_beaten(ch: CharacterData) -> bool:
 	return ch != null and (ch.bosses_beaten.has("embercantor") or ch.collection.has("downbeat"))
 
+static func accessory_slots(_ch: CharacterData) -> int:
+	return int(GameData.gear.get("accessory_slots", 2))
+
 static func slot_open(ch: CharacterData, slot: String) -> bool:
-	if slot_kind(slot) != "trinket":
-		return true
-	return int(slot.trim_prefix("trinket_")) <= trinket_slots(ch)
+	var k := slot_kind(slot)
+	if k == "trinket":
+		return int(slot.trim_prefix("trinket_")) <= trinket_slots(ch)
+	if k == "accessory":
+		return int(slot.trim_prefix("accessory_")) <= accessory_slots(ch)
+	return true
 
 static func worn(ch: CharacterData) -> Array:
 	var out: Array = []
@@ -117,36 +135,65 @@ static func fx(ch: CharacterData) -> Dictionary:
 				out[k2] = bool(out.get(k2, false)) or bool(sf[k2])
 			else:
 				out[k2] = float(out.get(k2, 0.0)) + float(sf[k2])
+	if typeof(ch.gear_mods) == TYPE_DICTIONARY:
+		for slot: String in SLOTS:
+			if String(ch.gear.get(slot, "")) == "" or not slot_open(ch, slot):
+				continue
+			var aff := Reforge.affix_of(ch.gear_mods.get(slot, {}))
+			if aff == "":
+				continue
+			var af: Dictionary = Reforge.fx_of(aff)
+			for k3: String in af:
+				if typeof(af[k3]) == TYPE_BOOL:
+					out[k3] = bool(out.get(k3, false)) or bool(af[k3])
+				else:
+					out[k3] = float(out.get(k3, 0.0)) + float(af[k3])
 	return out
 
-## Put `id` from the pack on. Wearables swap with what is in their slot (it goes back to the pack); a trinket takes the
-## first free open trinket slot. "" or why not.
-static func equip(p: Player, id: String) -> String:
+## Put `id` from the pack on. Wearables swap with what is in their slot (it goes back to the pack); a trinket or
+## accessory takes the first free open slot of its kind. `mods` is a reforge affix carried with the instance. "" or why not.
+static func equip(p: Player, id: String, mods: Dictionary = {}) -> String:
 	var ch := p.character
 	if ch == null or not is_gear(id):
 		return "Not wearable"
 	if int(p.inventory.get(id, 0)) <= 0:
 		return "Not in your pack"
+	if mods.is_empty():
+		mods = Pack.peek_mods(p.pack(), id)
 	var kind := String(def(id).slot)
 	var slot := ""
-	if kind == "trinket":
+	if kind == "trinket" or kind == "accessory":
 		if is_worn(ch, id):
 			return "Already wearing one"
-		for i in range(1, trinket_slots(ch) + 1):
-			if String(ch.gear.get("trinket_%d" % i, "")) == "":
-				slot = "trinket_%d" % i
+		var n := trinket_slots(ch) if kind == "trinket" else accessory_slots(ch)
+		for i in range(1, n + 1):
+			var s := "%s_%d" % [kind, i]
+			if String(ch.gear.get(s, "")) == "":
+				slot = s
 				break
 		if slot == "":
-			return "Trinket slots full"
+			return "Trinket slots full" if kind == "trinket" else "Accessory slots full"
 	else:
 		slot = kind
 		var old := String(ch.gear.get(slot, ""))
 		if old != "":
+			var old_mods: Dictionary = (ch.gear_mods.get(slot, {}) as Dictionary).duplicate(true) if ch.gear_mods.has(slot) else {}
+			ch.gear_mods.erase(slot)
 			p.add_item(old, 1)
+			if not old_mods.is_empty():
+				p.pack()
+				Pack.stamp_mods(p.slots, old, old_mods)
+	p.pack()
+	var spend := Pack.find_stack(p.slots, id, mods)
 	p.inventory[id] = int(p.inventory[id]) - 1
 	if int(p.inventory[id]) <= 0:
 		p.inventory.erase(id)
+	p.pack(spend)
 	ch.gear[slot] = id
+	if mods.is_empty():
+		ch.gear_mods.erase(slot)
+	else:
+		ch.gear_mods[slot] = mods.duplicate(true)
 	p.gear_changed()
 	return ""
 
@@ -155,8 +202,42 @@ static func unequip(p: Player, slot: String) -> String:
 	if ch == null or String(ch.gear.get(slot, "")) == "":
 		return "Nothing there"
 	var id := String(ch.gear[slot])
+	var mods: Dictionary = (ch.gear_mods.get(slot, {}) as Dictionary).duplicate(true) if ch.gear_mods.has(slot) else {}
 	ch.gear[slot] = ""
+	ch.gear_mods.erase(slot)
 	p.add_item(id, 1)
+	if not mods.is_empty():
+		p.pack()
+		Pack.stamp_mods(p.slots, id, mods)
+	p.gear_changed()
+	return ""
+
+## Wear `id` in a specific trinket or accessory slot (inventory already holds it). Used by the pack UI.
+static func equip_in(p: Player, id: String, slot: String, mods: Dictionary = {}) -> String:
+	var ch := p.character
+	if ch == null or not is_gear(id):
+		return "Not wearable"
+	if slot_kind(slot) != String(def(id).slot):
+		return "That doesn't go there"
+	if not slot_open(ch, slot):
+		return "Opens after the first boss" if slot_kind(slot) == "trinket" else "Slot closed"
+	if is_worn(ch, id) and String(ch.gear.get(slot, "")) != id:
+		return "Already wearing one"
+	if int(p.inventory.get(id, 0)) <= 0:
+		return "Not in your pack"
+	if mods.is_empty():
+		mods = Pack.peek_mods(p.pack(), id)
+	p.pack()
+	var spend := Pack.find_stack(p.slots, id, mods)
+	p.inventory[id] = int(p.inventory[id]) - 1
+	if int(p.inventory[id]) <= 0:
+		p.inventory.erase(id)
+	p.pack(spend)
+	ch.gear[slot] = id
+	if mods.is_empty():
+		ch.gear_mods.erase(slot)
+	else:
+		ch.gear_mods[slot] = mods.duplicate(true)
 	p.gear_changed()
 	return ""
 

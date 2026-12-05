@@ -33,6 +33,7 @@ var spawn = null
 ## Gear (data/gear.json): slot -> gear id ("" = empty), learned Peddler recipes, bosses this character has beaten.
 ## Old saves have none of these keys and load with every slot empty (Gear.empty()).
 @export var gear := {}
+@export var gear_mods := {}   # slot -> {affix: id} for reforged worn pieces
 @export var gear_recipes: Array = []
 @export var bosses_beaten: Array = []
 @export var visited_biomes: Dictionary = {}   # world_id -> [WorldGen.Biome ints] (Pathfinder Compass "nearest unexplored")
@@ -46,6 +47,7 @@ func _init() -> void:
 	updated_at = created_at
 	appearance = default_appearance()
 	gear = Gear.empty()
+	gear_mods = {}
 
 static func new_uuid() -> String:
 	var b := PackedByteArray()
@@ -164,7 +166,7 @@ func to_dict() -> Dictionary:
 		"deck": deck, "collection": collection, "inventory": inventory, "selected_item": selected_item, "pack_slots": Pack.to_save(pack_slots), "hot_sel": hot_sel,
 		"play_stats": play_stats, "house": house, "last_world_id": last_world_id, "spawn": spawn,
 		"playtime_s": playtime_s, "worlds_visited": worlds_visited,
-		"gear": gear, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
+		"gear": gear, "gear_mods": gear_mods, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
 		"companion_id": companion_id, "mounted_id": mounted_id, "pet_cosmetic": pet_cosmetic,
 	}
 
@@ -221,17 +223,41 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	# gear migration: unknown ids and bad slots are dropped (back to the pack if the id is real), a repeated trinket
 	# keeps its first copy
 	c.gear = Gear.empty()
+	c.gear_mods = {}
 	var g: Dictionary = d.get("gear", {}) if typeof(d.get("gear", {})) == TYPE_DICTIONARY else {}
 	var seen := {}
+	var parked: Array = []   # accessories that were saved in a trinket slot (pre-batch-7)
 	for slot: String in Gear.SLOTS:
 		var gid := String(g.get(slot, ""))
 		if gid == "" or not Gear.is_gear(gid):
 			continue
 		if String(Gear.def(gid).slot) != Gear.slot_kind(slot) or seen.has(gid):
+			if String(Gear.def(gid).slot) == "accessory" and Gear.slot_kind(slot) == "trinket" and not seen.has(gid):
+				parked.append(gid)
+				seen[gid] = true
+				continue
 			c.inventory[gid] = int(c.inventory.get(gid, 0)) + 1
 			continue
 		seen[gid] = true
 		c.gear[slot] = gid
+	for gid2: String in parked:
+		var placed := false
+		for i in range(1, Gear.accessory_slots(c) + 1):
+			var aslot := "accessory_%d" % i
+			if String(c.gear.get(aslot, "")) == "":
+				c.gear[aslot] = gid2
+				placed = true
+				break
+		if not placed:
+			c.inventory[gid2] = int(c.inventory.get(gid2, 0)) + 1
+	var raw_mods: Variant = d.get("gear_mods", {})
+	if raw_mods is Dictionary:
+		for mslot: String in raw_mods:
+			if not Gear.SLOTS.has(mslot) or String(c.gear.get(mslot, "")) == "":
+				continue
+			var md: Variant = raw_mods[mslot]
+			if md is Dictionary and Reforge.is_affix(String((md as Dictionary).get("affix", ""))):
+				c.gear_mods[mslot] = {"affix": String((md as Dictionary).affix)}
 	c.gear_recipes = []
 	for r in d.get("gear_recipes", []):
 		if Gear.is_gear(String(r)) and not c.gear_recipes.has(String(r)):

@@ -21,14 +21,15 @@ const PLATE := Rect2(2, 30, 636, 272)
 const EQUIP_X := 364.0
 const TRINK_X := 408.0
 const CRAFT_X := 456.0
-const CRAFT_W := 176.0
+const CRAFT_W := 132.0   # leaves a 40 px tool column at x=592 (Recipes / Acc-Tri / Compass)
 const CRAFT_ROWS := 3
 const INFO := Rect2(12, 258, 616, 40)
 const LONG_PRESS := 0.45
 const DOUBLE_TAP_MS := 350
-const SLOT_LABEL := {"head": "Head", "body": "Body", "feet": "Feet", "trinket_1": "Trinket 1", "trinket_2": "Trinket 2", "trinket_3": "Trinket 3"}
+const SLOT_LABEL := {"head": "Head", "body": "Body", "feet": "Feet", "trinket_1": "Trinket 1", "trinket_2": "Trinket 2", "trinket_3": "Trinket 3", "accessory_1": "Accessory 1", "accessory_2": "Accessory 2"}
 const EQUIP_POS := {"head": Vector2(EQUIP_X, 80), "body": Vector2(EQUIP_X, 124), "feet": Vector2(EQUIP_X, 168),
-	"trinket_1": Vector2(TRINK_X, 80), "trinket_2": Vector2(TRINK_X, 124), "trinket_3": Vector2(TRINK_X, 168)}
+	"trinket_1": Vector2(TRINK_X, 80), "trinket_2": Vector2(TRINK_X, 124), "trinket_3": Vector2(TRINK_X, 168),
+	"accessory_1": Vector2(TRINK_X, 80), "accessory_2": Vector2(TRINK_X, 124)}
 
 var main: Node
 var msg := ""
@@ -49,6 +50,8 @@ var up_btn: Button
 var down_btn: Button
 var compass_btn: Button       # the Pathfinder Compass arrow (home / new biome / off): shows while it is worn
 var recipes_btn: Button       # arm to inspect a stack in the recipe browser
+var col_btn: Button           # switch the right column between trinkets and accessories
+var acc_page := false
 var _info: Label
 var _craft_lbl: Label
 var _page_lbl: Label
@@ -95,6 +98,9 @@ func _ready() -> void:
 	recipes_btn = _text_button("Reci\npes", Vector2(592, 80), Vector2(40, 40), toggle_recipes)
 	recipes_btn.add_theme_font_size_override("font_size", 8)
 	recipes_btn.tooltip_text = "Recipe browser: arm, then tap a stack to see what makes it and what it makes"
+	col_btn = _text_button("Acc", Vector2(592, 124), Vector2(40, 40), toggle_col)
+	col_btn.add_theme_font_size_override("font_size", 8)
+	col_btn.tooltip_text = "Accessory slots"
 	close_btn = _text_button("", Vector2(592, 36), Vector2(40, 40), close_panel)
 	close_btn.icon = ListPanel.ui_tex("glyph_x")
 	close_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -480,8 +486,8 @@ func quick_equip(i: int) -> void:
 		return
 	var id := String(s.id)
 	var kind := String(Gear.def(id).slot)
-	var old := String(p.character.gear.get(kind, "")) if kind != "trinket" else ""
-	var e := Gear.equip(p, id)
+	var old := String(p.character.gear.get(kind, "")) if kind not in ["trinket", "accessory"] else ""
+	var e := Gear.equip(p, id, Pack.mods_of(s))
 	if e != "":
 		msg = e
 		refresh()
@@ -515,11 +521,13 @@ func tap_equip(slot: String) -> void:
 			refresh()
 			return
 		var was := String(ch.gear.get(slot, ""))
-		if slot.begins_with("trinket") and was != "":
+		var kind := Gear.slot_kind(slot)
+		if kind in ["trinket", "accessory"] and was != "":
 			Gear.unequip(p, slot)
+		var held_mods: Dictionary = Pack.mods_of(cur)
 		p.cursor = {}
-		var e := Gear.equip(p, id) if not slot.begins_with("trinket") else _equip_trinket(p, id, slot)
-		msg = e if e != "" else "Wearing %s. %s" % [Gear.name_of(id), Gear.stat_line(id)]
+		var e := Gear.equip(p, id, held_mods) if kind not in ["trinket", "accessory"] else Gear.equip_in(p, id, slot, held_mods)
+		msg = e if e != "" else "Wearing %s. %s" % [Gear.name_of(id), Gear.stat_line(id, held_mods)]
 		_done(p.pack())
 		return
 	var worn := String(ch.gear.get(slot, ""))
@@ -593,6 +601,10 @@ func toggle_split() -> void:
 	if split_armed:
 		recipes_armed = false
 	msg = "Split: tap a stack to take half" if split_armed else ""
+	refresh()
+
+func toggle_col() -> void:
+	acc_page = not acc_page
 	refresh()
 
 func toggle_recipes() -> void:
@@ -698,8 +710,12 @@ func refresh() -> void:
 		var id := String(ch.gear.get(s2, "")) if ch else ""
 		var open := ch != null and Gear.slot_open(ch, s2)
 		var state := "locked" if not open else ("filled" if id != "" else "empty")
-		(equip_btns[s2] as Button).tooltip_text = SLOT_LABEL[s2] + (": " + Gear.name_of(id) + "  ·  " + Gear.stat_line(id) if id != "" else (" (opens after the first boss)" if not open else ": empty"))
+		var mods: Dictionary = ch.gear_mods.get(s2, {}) if ch else {}
+		(equip_btns[s2] as Button).tooltip_text = SLOT_LABEL[s2] + (": " + Gear.name_of(id) + "  ·  " + Gear.stat_line(id, mods) if id != "" else (" (opens after the first boss)" if not open else ": empty"))
+		(equip_btns[s2] as Button).visible = (s2.begins_with("accessory") and acc_page) or (s2.begins_with("trinket") and not acc_page) or (not s2.begins_with("accessory") and not s2.begins_with("trinket"))
 		_paint(equip_btns[s2], s2, state, id, 0)
+	col_btn.text = "Tri" if acc_page else "Acc"
+	col_btn.tooltip_text = "Trinket slots" if acc_page else "Accessory slots"
 	_paint(trash_btn, "body", "filled", "" if p.trash.is_empty() else String(p.trash.id), 0 if p.trash.is_empty() else int(p.trash.n), "" if not p.trash.is_empty() else "Trash")
 	_paint(held_btn, "body", "selected" if not p.cursor.is_empty() else "filled", "" if p.cursor.is_empty() else String(p.cursor.id), 0 if p.cursor.is_empty() else int(p.cursor.n), "" if not p.cursor.is_empty() else "Held")
 	split_btn.add_theme_color_override("font_color", Color8(246, 224, 138) if split_armed else Color(0.9, 0.88, 0.82))

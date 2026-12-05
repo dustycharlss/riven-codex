@@ -86,3 +86,14 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Shots (docs/shots/render/batch7/): palefen.png 157,127; mist.png 157,656; veilwick.png 128,354; fen_foes.png 181,544; fenling.png 197,835; reedskulk.png 198,452; brumemite.png 197,990. All max channel 246, under 200 KB.
 
 - LIVE OK c33bbba at 7:51 PM CST. APK 77,052,302 bytes uploaded 7:51 PM CST.
+
+## 2) Accessories and reforging: done (pending live)
+- Two always-open accessory slots on a second page of the PACK trinket column (40 px Acc / Tri toggle at (592, 124)). Craft column narrowed to 132 px so the toggle does not overlap the recipe list. Head / body / feet and the trinket slots stay as they were.
+- 16 original accessories, including Palewick Charm and Rimecoil Charm (folded in from the trinket slot; old saves that wore them as trinkets move them across on load). The other fourteen: Veilfrond Pin, Fenpearl Loop, Palegleam Lens, Brumethread Band, Reedwhistle Charm, Ashcoil Ring, Rillbind Locket, Naveshade Clasp (Peddler recipe), Cutstone Signet, Glasschoir Bead, Hollowwake Token, Lodegrub Signet, Mistveil Hook, Stilliron Seal.
+- The Latchwright shop has a Reforge tab. Pick a worn or packed piece, read a steady before/after affix panel (no pulse), Confirm spends Gulth (20 + 10×tier, plus one ember resin on tier 2) and writes one affix onto that instance. Affixes save on the worn slot or the pack stack.
+- GEN_VERSION stays 11. Seed 4242 checksum is still `0e851dd2079656e98817969512abfedb`.
+- Tests: 786/786 twice (and a third time after a Reforge-panel overlap fix). Highlights OK (max 246). HUD cover 21,884. check.sh PASS.
+- Perf (5-run medians): walk 22.3% (mobile 11.12 / low 9.09 ms) on a quieter rerun after a noisier 28.0% first official; stress 14.7% (mobile 12.26 / low 10.69 ms). Stress under 25%.
+- Pixel diff vs e58ad95: forest, overview, frost_cave, cave, palefen all 0 px. Mist 0 px on retake (25 px mist-mote flake on the first render). Details: `docs/perf/batch7_accessories_pixel_diff.json`.
+- Shots (docs/shots/render/batch7/): accessories.png 113,207; reforge.png 151,681. Both max channel 246, under 200 KB.
+- Design: `docs/design/ACCESSORIES.md`.

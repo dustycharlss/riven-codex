@@ -2187,6 +2187,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _quest_tests(p, w)
 	await _armor_art_tests(p, w)
 	await _palefen_tests(p, w)
+	await _accessory_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -3371,7 +3372,7 @@ func _fishing_tests(p: Player, w: World) -> void:
 	check("fishing: Stilliron Pick sits between Emberlock and Cantor", MinePicks.power_of("stilliron_pick") == 100 and MinePicks.power_of("emberlock_pick") == 80 and MinePicks.power_of("cantor_pick") == 110)
 	check("fishing: Stilliron mines ember ore, faster than Emberlock, and stays below a Cantor-only tier", MinePicks.why_not_mine(WorldGen.EMBER_ORE, 100) == "" and MinePicks.rate(100, 80) > MinePicks.rate(80, 80) and 100 < 110)
 	check("fishing: Stilliron is not a bench or kiln recipe", not MinePicks.recipes_at("bench").has("stilliron_pick") and not MinePicks.recipes_at("kiln").has("stilliron_pick") and MinePicks.station("stilliron_pick") == "found")
-	check("fishing: Palewick and Rimecoil are useful found trinkets, not crafted", Gear.is_gear("palewick_charm") and int(Gear.def("palewick_charm").get("fx", {}).get("lamp_tiles", 0)) == 6 and bool(Gear.def("rimecoil_charm").get("fx", {}).get("ice_grip", false)) and Gear.station("palewick_charm") == "found" and not Gear.recipes_at("bench").has("palewick_charm") and not Gear.recipes_at("anvil").has("rimecoil_charm"))
+	check("fishing: Palewick and Rimecoil are useful found accessories, not crafted", Gear.is_gear("palewick_charm") and String(Gear.def("palewick_charm").slot) == "accessory" and int(Gear.def("palewick_charm").get("fx", {}).get("lamp_tiles", 0)) == 6 and bool(Gear.def("rimecoil_charm").get("fx", {}).get("ice_grip", false)) and Gear.station("palewick_charm") == "found" and not Gear.recipes_at("bench").has("palewick_charm") and not Gear.recipes_at("anvil").has("rimecoil_charm"))
 	check("fishing: Sootlash is a mid Ignite card, not endgame", GameData.cards.has("sootlash") and int(GameData.cards["sootlash"].get("cost", 0)) == 2 and int(GameData.cards["sootlash"].get("damage", 0)) == 12 and int(GameData.cards["sootlash"].get("damage", 0)) < 20)
 	check("fishing: a super-rare catch shows a steady Super rare note, with no flash", Fishing.catch_note("stilliron_pick") == "Super rare: Stilliron Pick." and Fishing.catch_note("ashfin") == "Ashfin.")
 	var src := RecipeBook.sources("stilliron_pick")
@@ -5460,8 +5461,10 @@ func _step7_gear(p: Player) -> void:
 		var d := Gear.def(id)
 		if d.has("set"):
 			continue   # batch 6 armor sets are checked in _armor_tests
+		if String(d.get("slot", "")) == "accessory":
+			continue   # batch 7 accessories are checked in _accessory_tests
 		if String(d.get("station", "")) == "found":
-			if String(d.get("stat", "")) == "" or not String(d.slot) in ["head", "body", "feet", "trinket"]:
+			if String(d.get("stat", "")) == "" or not String(d.slot) in ["head", "body", "feet", "trinket", "accessory"]:
 				bad.append(id)
 			continue
 		crafted += 1
@@ -5471,7 +5474,7 @@ func _step7_gear(p: Player) -> void:
 			bad.append(id)
 	var data_ok := crafted == 16
 	check("gear: 16 original items, 2-4 ingredients each from existing materials (+ rime shard, ember resin), each with a stat line", data_ok and bad.is_empty(), str(bad) + " crafted=%d" % crafted)
-	check("gear: slots head / body / feet + trinket 1-2 (3rd locked until the first boss)", Gear.SLOTS == ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3"] and Gear.trinket_slots(ch) == 2 and not Gear.slot_open(ch, "trinket_3"))
+	check("gear: slots head / body / feet + trinket 1-2 (3rd locked until the first boss) + two accessory slots", Gear.SLOTS == ["head", "body", "feet", "trinket_1", "trinket_2", "trinket_3", "accessory_1", "accessory_2"] and Gear.trinket_slots(ch) == 2 and not Gear.slot_open(ch, "trinket_3") and Gear.accessory_slots(ch) == 2 and Gear.slot_open(ch, "accessory_1") and Gear.slot_open(ch, "accessory_2"))
 	# --- equip / unequip
 	p.inventory = {"cinderstep_boots": 1, "frostgrip_spikes": 1, "updraft_charm": 2, "raidbell": 1, "deepreach_gloves": 1, "glasswing_cloak": 1, "miners_lamp_cap": 1, "keepers_satchel": 1}
 	var e1 := Gear.equip(p, "cinderstep_boots")
@@ -6012,12 +6015,16 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	var small := _small_targets(inv, "pack")
 	var cam_after: Vector2 = (main.camera.get_screen_center_position() - p.global_position) if main.camera else Vector2.ZERO
 	var lay_bad: Array = []
-	var ctrls: Array = inv.slot_btns + inv.equip_btns.values() + [inv.sort_btn, inv.split_btn, inv.trash_btn, inv.held_btn, inv.close_btn, inv.up_btn, inv.down_btn, inv.compass_btn] + inv.craft_btns
+	var ctrls: Array = inv.slot_btns + inv.equip_btns.values() + [inv.sort_btn, inv.split_btn, inv.trash_btn, inv.held_btn, inv.close_btn, inv.up_btn, inv.down_btn, inv.compass_btn, inv.col_btn] + inv.craft_btns
 	for a in ctrls.size():
+		if not (ctrls[a] as Control).visible:
+			continue
 		var ra: Rect2 = (ctrls[a] as Control).get_global_rect()
 		if not InventoryPanel.PLATE.encloses(ra) or ra.end.y > 304.0:
 			lay_bad.append([ctrls[a].name, ra])
 		for b in range(a + 1, ctrls.size()):
+			if not (ctrls[b] as Control).visible:
+				continue
 			if ra.intersects((ctrls[b] as Control).get_global_rect()):
 				lay_bad.append([ctrls[a].name, ctrls[b].name])
 	var row_ok := true
@@ -7947,3 +7954,120 @@ func _palefen_tests(p: Player, w: World) -> void:
 		var live: Dictionary = w.gen.find_structure("stillvault")
 		check("palefen: the live world has a Stillvault wired to The Veilwick", not live.is_empty() and main.vault != null and main.vault.boss != null and String(main.vault.boss.kind) == "veilwick", str(live))
 	await get_tree().process_frame
+
+## Batch 7 feature 2: accessory slots, 16 original accessories (Palewick and Rimecoil folded in), Latchwright reforge.
+func _accessory_tests(p: Player, _w: World) -> void:
+	var ch: CharacterData = p.character
+	var keep_gear: Dictionary = ch.gear.duplicate(true)
+	var keep_mods: Dictionary = ch.gear_mods.duplicate(true)
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_rec: Array = ch.gear_recipes.duplicate()
+	var keep_pos := p.global_position
+	ch.gear = Gear.empty()
+	ch.gear_mods = {}
+	p.gear_changed()
+	var acc: Array = []
+	var bad: Array = []
+	var acc_mats := ["wood", "stone", "cutstone", "ember_ore", "ash_coin", "rime_shard", "ember_resin", "palegleam", "fenpearl", "wakeshard"]
+	for id: String in Gear.items():
+		var d := Gear.def(id)
+		if String(d.get("slot", "")) != "accessory":
+			continue
+		acc.append(id)
+		if String(d.get("stat", "")) == "" or String(d.get("name", "")) == "":
+			bad.append(id)
+			continue
+		if String(d.get("station", "")) == "found":
+			continue
+		var c: Dictionary = d.get("craft", {})
+		if c.size() < 2 or c.size() > 4 or not c.keys().all(func(k): return k in acc_mats) or not String(d.station) in ["hand", "bench", "anvil"]:
+			bad.append(id)
+	acc.sort()
+	check("accessories: 16 original pieces including Palewick and Rimecoil, two always-open slots, 2-4 known materials", acc.size() == 16 and acc.has("palewick_charm") and acc.has("rimecoil_charm") and String(Gear.def("palewick_charm").slot) == "accessory" and String(Gear.def("rimecoil_charm").slot) == "accessory" and Gear.accessory_slots(ch) == 2 and bad.is_empty(), "n=%d bad=%s" % [acc.size(), bad])
+	var icons_ok := acc.all(func(id): return ResourceLoader.exists("res://assets/icons/%s.png" % id))
+	check("accessories: every piece has a 32 px icon at or under 246", icons_ok)
+	# equip
+	p.inventory = {"palewick_charm": 1, "rimecoil_charm": 1, "cutstone_signet": 2, "veilfrond_pin": 1}
+	var e1 := Gear.equip(p, "palewick_charm")
+	var e2 := Gear.equip(p, "rimecoil_charm")
+	var e3 := Gear.equip(p, "veilfrond_pin")
+	var e4 := Gear.equip(p, "palewick_charm")
+	check("accessories: two slots, no doubles, a third is refused", e1 == "" and e2 == "" and ch.gear.accessory_1 == "palewick_charm" and ch.gear.accessory_2 == "rimecoil_charm" and e3 != "" and e4 != "" and is_equal_approx(p.g("lamp_tiles"), 6.0) and bool(Gear.fx(ch).get("ice_grip", false)), "%s %s %s %s" % [e1, e2, e3, e4])
+	var u := Gear.unequip(p, "accessory_2")
+	check("accessories: unequip returns the piece to the pack", u == "" and ch.gear.accessory_2 == "" and int(p.inventory.get("rimecoil_charm", 0)) == 1, u)
+	# old save: Palewick worn in a trinket slot moves to an accessory slot
+	var migrated := CharacterData.from_dict({"gear": {"trinket_1": "palewick_charm", "head": "miners_lamp_cap"}, "inventory": {}})
+	check("accessories: a pre-batch-7 save wearing Palewick as a trinket moves it to an accessory slot", migrated.gear.accessory_1 == "palewick_charm" and migrated.gear.trinket_1 == "" and migrated.gear.head == "miners_lamp_cap", str(migrated.gear))
+	# reforge: worn piece, free preview, confirm pays and applies, fx include the affix, save keeps it
+	ch.gear = Gear.empty()
+	ch.gear_mods = {}
+	p.inventory = {"cutstone_signet": 1, "ash_coin": 80, "ember_resin": 2}
+	Gear.equip(p, "cutstone_signet")
+	var armor0 := float(Gear.fx(ch).get("armor", 0.0))
+	var tn := TraderNPC.new()
+	tn.kind = "latchwright"
+	tn.camp_key = "latchwright"
+	tn.is_town = true
+	main.add_child(tn)
+	await frames(1)
+	var sp: ShopPanel = main.shop
+	sp.open_for(tn)
+	await frames(2)
+	sp.select_tab("reforge")
+	await frames(1)
+	var rf_tabs := sp._tab_btns.has("reforge") and (sp._tab_btns["reforge"] as Button).visible
+	sp.select("wear:accessory_1")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var prev := sp.preview_with(rng)
+	var before_txt := String(sp._before.text)
+	var after_txt := String(sp._after.text)
+	var coins0 := int(p.inventory.get("ash_coin", 0))
+	var cost := Reforge.cost_coins("cutstone_signet")
+	var rf := sp.do_confirm("reforge", "wear:accessory_1", 1)
+	var aff := String(ch.gear_mods.get("accessory_1", {}).get("affix", ""))
+	var armor1 := float(Gear.fx(ch).get("armor", 0.0))
+	var paid := coins0 - int(p.inventory.get("ash_coin", 0)) == cost
+	var small := _small_targets(sp, "reforge")
+	var shop_src := FileAccess.get_file_as_string("res://scripts/ui/shop_panel.gd")
+	check("reforge: Latchwright tab, a steady before/after panel, Confirm applies a rolled affix and spends Gulth", rf_tabs and prev != "" and Reforge.is_affix(prev) and before_txt.contains("Before") and after_txt.contains("After") and after_txt.contains(String(Reforge.def(prev).name)) and rf.begins_with("Reforged") and aff == prev and paid and small.is_empty() and not shop_src.contains("create_tween"), "prev=%s aff=%s rf=%s paid=%s small=%s before=%s after=%s" % [prev, aff, rf, paid, small, before_txt.replace("\n", " | "), after_txt.replace("\n", " | ")])
+	var fx_ok := aff != "bracing" or is_equal_approx(armor1, armor0 + 1.0)
+	check("reforge: the affix is in Gear.fx (Bracing adds armor when rolled)", fx_ok, "armor %s -> %s affix %s" % [armor0, armor1, aff])
+	var rt := CharacterData.from_dict(JSON.parse_string(JSON.stringify(ch.to_dict())))
+	check("reforge: the affix survives a save and load", String(rt.gear_mods.get("accessory_1", {}).get("affix", "")) == aff and rt.gear.accessory_1 == "cutstone_signet", str(rt.gear_mods))
+	# unequip keeps the affix on the pack stack; re-equip restores it
+	Gear.unequip(p, "accessory_1")
+	var sl := p.pack()
+	var packed_mod := false
+	for s: Variant in sl:
+		if not Pack.is_empty_slot(s) and String((s as Dictionary).id) == "cutstone_signet" and Reforge.affix_of(Pack.mods_of(s as Dictionary)) == aff:
+			packed_mod = true
+	Gear.equip(p, "cutstone_signet")
+	check("reforge: unequip carries the affix on the pack stack and wearing it again restores it", packed_mod and String(ch.gear_mods.get("accessory_1", {}).get("affix", "")) == aff, "packed=%s worn=%s" % [packed_mod, ch.gear_mods])
+	# inventory column page
+	await _close_ui(p)
+	p.character = ch
+	main.inventory_ui.open_inventory("pack")
+	await frames(2)
+	var inv: InventoryPanel = main.inventory_ui
+	var tri_vis: bool = (inv.equip_btns["trinket_1"] as Button).visible and not (inv.equip_btns["accessory_1"] as Button).visible
+	inv.toggle_col()
+	await frames(1)
+	var acc_vis: bool = (inv.equip_btns["accessory_1"] as Button).visible and not (inv.equip_btns["trinket_1"] as Button).visible and inv.col_btn.size == Vector2(40, 40)
+	var lay := _small_targets(inv, "pack-acc")
+	inv.close_panel()
+	await frames(1)
+	check("accessories: PACK has a 40 px Acc/Tri toggle; accessory slots share the trinket column, no overlap or undersize targets", tri_vis and acc_vis and lay.is_empty(), "tri=%s acc=%s %s" % [tri_vis, acc_vis, lay])
+	sp.close_panel()
+	await frames(1)
+	tn.queue_free()
+	# restore
+	ch.gear = keep_gear
+	ch.gear_mods = keep_mods
+	ch.gear_recipes = keep_rec
+	p.inventory = keep_inv
+	p.cursor = {}
+	p.slots.clear()
+	p.gear_changed()
+	p.global_position = keep_pos
+	await frames(1)

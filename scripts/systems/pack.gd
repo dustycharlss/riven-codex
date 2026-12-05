@@ -22,11 +22,60 @@ static func blank() -> Array:
 		out.append({})
 	return out
 
+
 static func is_empty_slot(s: Variant) -> bool:
 	return not (s is Dictionary) or (s as Dictionary).is_empty() or int((s as Dictionary).get("n", 0)) <= 0
 
+static func mods_of(s: Dictionary) -> Dictionary:
+	var m: Variant = s.get("mods", {})
+	return (m as Dictionary).duplicate(true) if m is Dictionary else {}
+
+static func with_mods(id: String, n: int, mods: Dictionary = {}) -> Dictionary:
+	var d := {"id": id, "n": n}
+	if not mods.is_empty():
+		d["mods"] = mods.duplicate(true)
+	return d
+
+## First pack stack of `id` (modded stacks preferred), or {}.
+static func peek_mods(slots: Array, id: String) -> Dictionary:
+	var plain := {}
+	for s: Variant in slots:
+		if is_empty_slot(s) or String((s as Dictionary).id) != id:
+			continue
+		var m := mods_of(s as Dictionary)
+		if not m.is_empty():
+			return m
+		plain = m
+	return plain
+
+## Attach `mods` to the first unmodded stack of `id` (after a just-added piece lands in the grid).
+static func stamp_mods(slots: Array, id: String, mods: Dictionary) -> void:
+	if mods.is_empty():
+		return
+	for i in slots.size():
+		var s: Variant = slots[i]
+		if is_empty_slot(s) or String((s as Dictionary).id) != id:
+			continue
+		if mods_of(s as Dictionary).is_empty():
+			slots[i] = with_mods(id, int((s as Dictionary).n), mods)
+			return
+
 ## Sort / migration order: blocks first (placeables in data order), back walls, kits & furniture, consumables and
 ## everything else, materials, coins, gear last; ties by id.
+## Index of the pack stack that should be spent for this instance (`mods` empty = first unmodded).
+static func find_stack(slots: Array, id: String, mods: Dictionary = {}) -> int:
+	var fallback := -1
+	for i in slots.size():
+		if is_empty_slot(slots[i]) or String((slots[i] as Dictionary).id) != id:
+			continue
+		var m := mods_of(slots[i] as Dictionary)
+		if m == mods or (mods.is_empty() and m.is_empty()):
+			return i
+		if fallback < 0:
+			fallback = i
+	return fallback
+
+
 static func category(id: String) -> int:
 	if Gear.is_gear(id):
 		return 6
@@ -73,7 +122,7 @@ static func sync(inv: Dictionary, slots: Array, cursor: Dictionary = {}, prefer 
 		var id := String(s.id)
 		var n := mini(int(s.n), cap(id))
 		if n != int(s.n):
-			slots[i] = {"id": id, "n": n}
+			slots[i] = with_mods(id, n, mods_of(s as Dictionary))
 		have[id] = int(have.get(id, 0)) + n
 	if not cursor.is_empty():
 		have[String(cursor.id)] = int(have.get(String(cursor.id), 0)) + int(cursor.n)
@@ -86,7 +135,10 @@ static func sync(inv: Dictionary, slots: Array, cursor: Dictionary = {}, prefer 
 		if prefer >= 0 and prefer < SIZE:
 			order.append(prefer)
 		for i in range(SIZE - 1, -1, -1):
-			if i != prefer:
+			if i != prefer and (is_empty_slot(slots[i]) or String((slots[i] as Dictionary).id) != id or mods_of(slots[i] as Dictionary).is_empty()):
+				order.append(i)
+		for i in range(SIZE - 1, -1, -1):
+			if i != prefer and not order.has(i):
 				order.append(i)
 		for i: int in order:
 			if extra <= 0:
@@ -96,7 +148,7 @@ static func sync(inv: Dictionary, slots: Array, cursor: Dictionary = {}, prefer 
 				continue
 			var take := mini(extra, int(s.n))
 			extra -= take
-			slots[i] = {} if int(s.n) - take <= 0 else {"id": id, "n": int(s.n) - take}
+			slots[i] = {} if int(s.n) - take <= 0 else with_mods(id, int(s.n) - take, mods_of(s))
 		if extra > 0 and not cursor.is_empty() and String(cursor.id) == id:
 			cursor.n = int(cursor.n) - extra
 			if int(cursor.n) <= 0:
@@ -112,16 +164,16 @@ static func sync(inv: Dictionary, slots: Array, cursor: Dictionary = {}, prefer 
 			if miss <= 0:
 				break
 			var s: Dictionary = slots[i]
-			if not s.is_empty() and String(s.id) == id and int(s.n) < c:
+			if not s.is_empty() and String(s.id) == id and int(s.n) < c and mods_of(s).is_empty():
 				var add := mini(miss, c - int(s.n))
-				slots[i] = {"id": id, "n": int(s.n) + add}
+				slots[i] = with_mods(id, int(s.n) + add, {})
 				miss -= add
 		for i in SIZE:
 			if miss <= 0:
 				break
 			if (slots[i] as Dictionary).is_empty():
 				var add2 := mini(miss, c)
-				slots[i] = {"id": id, "n": add2}
+				slots[i] = with_mods(id, add2, {})
 				miss -= add2
 
 ## How many of `id` still fit in the grid (stacks of that id + empty slots).
@@ -153,17 +205,27 @@ static func overflow(inv: Dictionary, slots: Array, cursor: Dictionary = {}) -> 
 ## Sort the four backpack rows (the hotbar stays as you set it): same ids merge into full stacks, sort order.
 static func sort_backpack(slots: Array) -> void:
 	var tot := {}
+	var inst: Array = []
 	for i in range(HOT, SIZE):
 		var s: Dictionary = slots[i]
 		if not s.is_empty():
-			tot[s.id] = int(tot.get(s.id, 0)) + int(s.n)
+			var m := mods_of(s)
+			if m.is_empty():
+				tot[s.id] = int(tot.get(s.id, 0)) + int(s.n)
+			else:
+				inst.append(with_mods(String(s.id), int(s.n), m))
 		slots[i] = {}
 	var i := HOT
+	for rec: Dictionary in inst:
+		if i >= SIZE:
+			break
+		slots[i] = rec
+		i += 1
 	for id: String in sorted_ids(tot.keys()):
 		var left := int(tot[id])
 		while left > 0 and i < SIZE:
 			var n := mini(left, cap(id))
-			slots[i] = {"id": id, "n": n}
+			slots[i] = with_mods(id, n, {})
 			left -= n
 			i += 1
 
@@ -171,7 +233,11 @@ static func sort_backpack(slots: Array) -> void:
 static func to_save(slots: Array) -> Array:
 	var out: Array = []
 	for s: Variant in slots:
-		out.append([] if is_empty_slot(s) else [String(s.id), int(s.n)])
+		if is_empty_slot(s):
+			out.append([])
+		else:
+			var m := mods_of(s as Dictionary)
+			out.append([String(s.id), int(s.n)] if m.is_empty() else [String(s.id), int(s.n), m])
 	return out
 
 static func from_save(raw: Variant, inv: Dictionary) -> Array:
@@ -181,7 +247,10 @@ static func from_save(raw: Variant, inv: Dictionary) -> Array:
 	var a: Array = raw
 	for i in mini(a.size(), SIZE):
 		var e: Variant = a[i]
-		if e is Array and (e as Array).size() == 2 and int(inv.get(String(e[0]), 0)) > 0 and int(e[1]) > 0:
-			slots[i] = {"id": String(e[0]), "n": mini(int(e[1]), cap(String(e[0])))}
+		if e is Array and (e as Array).size() >= 2 and int(inv.get(String(e[0]), 0)) > 0 and int(e[1]) > 0:
+			var rec := with_mods(String(e[0]), mini(int(e[1]), cap(String(e[0]))), {})
+			if (e as Array).size() >= 3 and e[2] is Dictionary:
+				rec = with_mods(String(e[0]), int(rec.n), e[2] as Dictionary)
+			slots[i] = rec
 	sync(inv, slots)
 	return slots

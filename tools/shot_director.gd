@@ -1486,6 +1486,92 @@ func _physics_process(_d: float) -> void:
 				main.light_tint.color = main.light_want()
 			if frame == 70:
 				_save()
+		"accessories":   # batch 7 feature 2: accessory slots on the PACK Acc page, Palewick and Rimecoil worn
+			var gacc: WorldGen = main.world.gen
+			var acx: int = gacc.spawn_cell.x + 6
+			var acy: int = main.world.surface_y(acx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var wac: World = main.world
+				for x in range(acx - 8, acx + 10):
+					wac.set_tile(Vector2i(x, acy), WorldGen.CUTSTONE if wac.get_tile(Vector2i(x, acy)) == WorldGen.AIR else wac.get_tile(Vector2i(x, acy)))
+					for dy in range(1, 10):
+						wac.set_tile(Vector2i(x, acy - dy), WorldGen.AIR)
+				p.character.gear = Gear.empty()
+				p.character.gear_mods = {}
+				p.character.bosses_beaten = ["embercantor"]
+				p.inventory = {"palewick_charm": 1, "rimecoil_charm": 1, "veilfrond_pin": 1, "cutstone_signet": 1, "reedwhistle_charm": 1, "ashcoil_ring": 1, "lodegrub_signet": 1, "dirt": 40, "ash_coin": 80}
+				p.slots.clear()
+				p.cursor = {}
+				Gear.equip(p, "palewick_charm")
+				Gear.equip(p, "rimecoil_charm")
+				p.pack()
+				p.global_position = World.cell_center(Vector2i(acx, acy - 1)) + Vector2(0, 14)
+				p.facing = 1
+				wac.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 30:
+				main.open_inventory()
+			if frame == 34:
+				main.inventory_ui.toggle_col()
+			if frame == 50:
+				_save()
+		"reforge":   # batch 7 feature 2: Latchwright Reforge tab, steady before/after affix panel
+			var grf: WorldGen = main.world.gen
+			var rx: int = grf.spawn_cell.x + 6
+			var ry: int = main.world.surface_y(rx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var wr: World = main.world
+				for x in range(rx - 8, rx + 10):
+					wr.set_tile(Vector2i(x, ry), WorldGen.CUTSTONE if wr.get_tile(Vector2i(x, ry)) == WorldGen.AIR else wr.get_tile(Vector2i(x, ry)))
+					for dy in range(1, 10):
+						wr.set_tile(Vector2i(x, ry - dy), WorldGen.AIR)
+				p.character.gear = Gear.empty()
+				p.character.gear_mods = {}
+				p.inventory = {"cutstone_signet": 1, "ash_coin": 80, "ember_resin": 2}
+				p.slots.clear()
+				p.cursor = {}
+				Gear.equip(p, "cutstone_signet")
+				p.global_position = World.cell_center(Vector2i(rx, ry - 1)) + Vector2(0, 14)
+				p.facing = 1
+				var tn := TraderNPC.new()
+				tn.kind = "latchwright"
+				tn.camp_key = "latchwright"
+				tn.is_town = true
+				tn.position = p.global_position + Vector2(36, 0)
+				main.add_child(tn)
+				wr.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 30:
+				var latch: TraderNPC = null
+				for t in get_tree().get_nodes_in_group("traders"):
+					if t is TraderNPC and String((t as TraderNPC).camp_key) == "latchwright":
+						latch = t
+						break
+				if latch:
+					main.shop.open_for(latch)
+			if frame == 34:
+				main.shop.select_tab("reforge")
+			if frame == 36:
+				main.shop.select("wear:accessory_1")
+				var rng := RandomNumberGenerator.new()
+				rng.seed = 4242
+				main.shop.preview_with(rng)
+			if frame == 50:
+				_save()
 		"lineup", "lineup_night":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle
 			var gl: WorldGen = main.world.gen
 			var lx: int = gl.spawn_cell.x + 30
