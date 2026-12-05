@@ -39,3 +39,4 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Pixel-diff vs 9910b74: 16 existing shots, all 0 px (armor-worn is new).
 - Perf (5-run medians): first official walk 27.9% on a busy host; rerun walk 13.6% (mobile 11.48 / low 10.11 ms). Stress 18.4% (mobile 14.37 / low 12.14). Both well under 25%.
 - Shot: `docs/shots/render/batch7/armor_worn.png` (55,737 bytes, quantized to 256 colours; max channel 246). The player wears Ashiron; Emberlock, Cantor, Stillplate and Rillwader stand to the right.
+- LIVE OK a5657b6 at 6:31 PM CST. APK 76,363,716 bytes uploaded 6:32 PM CST.
