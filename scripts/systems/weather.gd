@@ -27,6 +27,9 @@ const RAIN_FALL := 32.0
 const SNOW_FALL := 18.0
 const STORM_FALL := 40.0
 const STORM_DRIFT := 10.0
+const MIST_MAX := 8
+const MIST_FALL := 16.0
+const MIST_DRIFT := 8.0
 const CRITTER_MAX := 2
 
 var sky_state := "clear"
@@ -178,8 +181,11 @@ func precip() -> String:
 
 func kind_at(w: World, c: Vector2i) -> String:
 	var p := precip()
-	if p == "rain" and w != null and w.gen != null and w.gen.biome_at(c.x) == WorldGen.Biome.FROST:
-		return "snow"
+	if p == "rain" or p == "storm":
+		if w != null and w.gen != null and w.gen.biome_at(c.x) == WorldGen.Biome.FROST:
+			return "snow"
+		if w != null and w.gen != null and w.gen.biome_at(c.x) == WorldGen.Biome.PALEFEN:
+			return "mist"
 	return p
 
 func kind_around_player() -> String:
@@ -201,6 +207,8 @@ static func name_of(kind: String) -> String:
 			return "Snow"
 		"storm":
 			return "Storm"
+		"mist":
+			return "Mist"
 		_:
 			return ""
 
@@ -219,8 +227,12 @@ func forecast_text() -> String:
 				main_n = main_n.get_parent()
 			var p = main_n.get("player") if main_n else null
 			if p and kind_at(world, World.to_cell(p.global_position)) == "clear":
-				if world.gen and world.gen.biome_at(World.to_cell(p.global_position).x) == WorldGen.Biome.FROST:
-					due = "snow"
+				if world.gen:
+					var bx := world.gen.biome_at(World.to_cell(p.global_position).x)
+					if bx == WorldGen.Biome.FROST:
+						due = "snow"
+					elif bx == WorldGen.Biome.PALEFEN:
+						due = "mist"
 		return "%s due" % name_of(due)
 	return ""
 
@@ -240,6 +252,8 @@ func tint() -> Color:
 	var sw := sky_weight("storm")
 	if k == "snow":
 		c = c.lerp(c * snow_t, rw)
+	elif k == "mist":
+		c = c.lerp(c * Color(0.88, 0.92, 0.86), rw)
 	else:
 		c = c.lerp(c * rain_t, rw)
 	c = c.lerp(c * storm_t, sw)
@@ -283,6 +297,8 @@ func _drop_caps() -> Vector3:
 	var k := kind_around_player()
 	if k == "snow":
 		return Vector3(SNOW_MAX, SNOW_FALL, 4.0)
+	if k == "mist":
+		return Vector3(MIST_MAX, MIST_FALL, MIST_DRIFT)
 	if k == "storm":
 		return Vector3(STORM_MAX, STORM_FALL, STORM_DRIFT)
 	return Vector3(RAIN_MAX, RAIN_FALL, 2.0)
@@ -417,6 +433,8 @@ func _draw() -> void:
 		var at: Vector2 = Vector2(floorf(d[0].x), floorf(d[0].y))
 		if k == "snow":
 			draw_rect(Rect2(at, Vector2(2, 2)), Color(0.86, 0.88, 0.90, a))
+		elif k == "mist":
+			draw_rect(Rect2(at, Vector2(3, 3)), Color(0.80, 0.86, 0.78, a * 0.85))
 		elif k == "storm":
 			draw_rect(Rect2(at, Vector2(2, 6)), Color(0.58, 0.64, 0.70, a))
 		else:

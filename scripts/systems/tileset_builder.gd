@@ -12,10 +12,11 @@ const BACKWALL_FROST := 14   # dug back wall per biome (Squid refine step 2): fr
 const BACKWALL_ASH := 15     # Cutstone / ash soil
 const BACKWALL_ICE := 16     # behind dug ice
 const RUIN_COL := 17         # not a block id: Cutstone-biome surface ruins drawn in the user's tan cobble (visual only)
-const ATLAS_COUNT := 18
+const ATLAS_COUNT := 21
 const VARIANTS := 10         # rows 0-5 as before; 6-9 = Squid's refine variants (EXTRA)
 const TERRAIN := "res://assets/tiles/riven_tiles_32.png"
 const HOUSE := "res://assets/house/house_32.png"
+const PALEFEN := "res://assets/tiles/palefen_32.png"
 ## id -> [fill A, fill B, top] as [sheet, col, row] (sheet "t" terrain / "h" house); null = procedural.
 const MAP := {
 	1: [["t", 0, 0], ["t", 1, 0], ["t", 0, 0]],      # dirt: forest fill (dug tops stay plain)
@@ -35,6 +36,9 @@ const MAP := {
 	15: [["t", 0, 32], ["t", 1, 32], ["t", 0, 32]],  # dug back wall, Cutstone: bg/ash_a, _b
 	16: [["t", 2, 32], ["t", 2, 32], ["t", 2, 32]],  # dug back wall behind ice: bg/ice_a
 	17: [["t", 0, 37], ["t", 1, 37], ["t", 2, 37]],  # RUIN_COL: the user's tan cobble ruin/fill_a, fill_b, edge_n (rows 37-39)
+	18: [["p", 0, 0], ["p", 1, 0], ["p", 2, 0]],     # fen grass
+	19: [["p", 0, 1], ["p", 1, 1], ["p", 2, 1]],     # fen peat
+	20: [["p", 0, 2], ["p", 1, 2], ["p", 2, 2]],     # palegleam ore
 }
 ## Squid's refine variants (REFINE_STEP2.md, new rows 29-32 of riven_tiles_32) composed into atlas rows 6-9:
 ## id -> {atlas row: [sheet, col, row]}. FILL_ROWS / TOP_ROWS below say which rows the position hash picks from.
@@ -52,7 +56,7 @@ const EXTRA := {
 	12: {6: ["t", 2, 31], 7: ["t", 3, 31], 8: ["t", 3, 32]},     # bg/forest_soil_b, _c, forest_roots_b
 	13: {6: ["t", 4, 31], 7: ["t", 5, 31]},                      # bg/cave_rock_c, _d
 }
-const HAS_TOP := [2, 3, 6, 9, 10, 11]   # ids whose row 2 differs (only used when the cell above is open)
+const HAS_TOP := [2, 3, 6, 9, 10, 11, 18, 19, 20]   # ids whose row 2 differs (only used when the cell above is open)
 
 static func build() -> TileSet:
 	var tex: Texture2D = ImageTexture.create_from_image(atlas_image())
@@ -454,11 +458,11 @@ static func atlas_image(normals := false, emissive := false) -> Image:
 	var img := Image.create(T * ATLAS_COUNT, T * VARIANTS, false, Image.FORMAT_RGBA8)
 	if normals:
 		img.fill(FLAT_NORMAL)
-	var sheets := {"t": _sheet(TERRAIN), "h": _sheet(HOUSE)}
+	var sheets := {"t": _sheet(TERRAIN), "h": _sheet(HOUSE), "p": _sheet(PALEFEN)}
 	if normals:
-		sheets = {"t": _sheet(RenderFX.normal_path(TERRAIN)), "h": _sheet(RenderFX.normal_path(HOUSE))}
+		sheets = {"t": _sheet(RenderFX.normal_path(TERRAIN)), "h": _sheet(RenderFX.normal_path(HOUSE)), "p": _sheet(RenderFX.normal_path(PALEFEN))}
 	elif emissive:   # the _e masks composed in the same layout (black = not emissive)
-		sheets = {"t": _sheet(emissive_path(TERRAIN)), "h": _sheet(emissive_path(HOUSE))}
+		sheets = {"t": _sheet(emissive_path(TERRAIN)), "h": _sheet(emissive_path(HOUSE)), "p": null}
 		img.fill(Color.BLACK)
 		normals = true   # same skip rules as the normal atlas: no bedrock darkening, no procedural paint
 	var rng := RandomNumberGenerator.new()

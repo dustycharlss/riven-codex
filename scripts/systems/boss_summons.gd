@@ -5,7 +5,8 @@ extends RefCounted
 
 const NAVES := "navechime"
 const CISTERN := "cistern_chime"
-const IDS := [NAVES, CISTERN]
+const VAULT := "stillvault_chime"
+const IDS := [NAVES, CISTERN, VAULT]
 
 static func is_chime(id: String) -> bool:
 	return id in IDS
@@ -23,11 +24,16 @@ static func try_use(p: Player) -> bool:
 			why = "No nave in this world"
 		else:
 			why = main.arena.summon_from_chime()
-	else:
+	elif id == CISTERN:
 		if main == null or main.cistern == null:
 			why = "No cistern in this world"
 		else:
 			why = main.cistern.summon_from_chime()
+	else:
+		if main == null or main.get("vault") == null or main.vault == null:
+			why = "No Stillvault in this world"
+		else:
+			why = main.vault.summon_from_chime()
 	if why != "":
 		p.feedback.emit(why, Color8(170, 170, 170), p.global_position + Vector2(0, -26))
 		return false

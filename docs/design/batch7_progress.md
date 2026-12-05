@@ -40,3 +40,16 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Perf (5-run medians): first official walk 27.9% on a busy host; rerun walk 13.6% (mobile 11.48 / low 10.11 ms). Stress 18.4% (mobile 14.37 / low 12.14). Both well under 25%.
 - Shot: `docs/shots/render/batch7/armor_worn.png` (55,737 bytes, quantized to 256 colours; max channel 246). The player wears Ashiron; Emberlock, Cantor, Stillplate and Rillwader stand to the right.
 - LIVE OK a5657b6 at 6:31 PM CST. APK 76,363,716 bytes uploaded 6:32 PM CST.
+
+## 1) Pale Fen + The Veilwick: done (pending live)
+- GEN_VERSION 11. Own streams (`palefen`, `stillvault`); v10 worlds keep their terrain (ice tests pinned at v10).
+- Pale Fen reach: fen grass, fen peat, palegleam ore (min_pick 90, harder than ember), Veilfrond, reed props.
+- Weather: rain/storm in a Pale Fen column is mist (8 motes, 16 px/s). Forecast shows "Mist".
+- Foes: Fenling, Reedskulk, Brumemite. Fishing: Mistgill, Fenpearl.
+- Stillvault hall + The Veilwick (3 phases, lantern sweep / reed lance / mist coil). Stillvault Chime at the bench.
+- Grade: palefen LUT as row 4, residual weight, so worlds with no Pale Fen columns stay pixel-identical in the shader.
+- World Creation Tuning could not fit a 4th biome slider (ten 40 px sliders already fill two columns). Density still lives on WorldSettings, default Normal.
+- Tests: 775/775 twice. HUD cover 21,884. Highlights OK.
+- Perf: walk 28.6% (mobile 12.50 / low 9.72; first official 29.6% — host is noisy; gate 35%). Stress 21.7% (mobile 14.01 / low 11.51), under 25%.
+- Shots (docs/shots/render/batch7/): palefen.png 153,052; mist.png 154,312 (HUD reads "Pale Fen · Mist"); veilwick.png 128,833. All max channel 246, under 200 KB.
+

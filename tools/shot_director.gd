@@ -1376,6 +1376,40 @@ func _physics_process(_d: float) -> void:
 				print("[shot] cutstone at ", bx, " biome cols ", bs)
 			if frame == 70:
 				_save()
+		"palefen", "mist", "veilwick":   # batch 7: Pale Fen surface, mist, and The Veilwick in the Stillvault
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if e is Boss or e is Rimelock or e is Veilwick:
+						continue
+					e.queue_free()
+				var wv: World = main.world
+				var hall: Dictionary = wv.gen.find_structure("stillvault")
+				var fx := int(wv.gen.spawn_cell.x)
+				for x in wv.gen.width:
+					if wv.gen.biome[x] == WorldGen.Biome.PALEFEN and not wv.gen.ice_clear(x):
+						fx = x
+						break
+				if shot == "veilwick" and not hall.is_empty():
+					fx = int(hall.center_x)
+					p.global_position = World.cell_center(Vector2i(fx, int(hall.floor_y) - 2))
+					if main.vault:
+						main.camera.lock_to(main.vault.framing_point())
+				else:
+					p.global_position = World.cell_center(Vector2i(fx, wv.surface_y(fx) - 2))
+					main.camera.snap_to_target()
+				wv.update_streaming(p.global_position, true)
+				if shot == "mist":
+					Settings.weather_enabled = true
+					Settings.weather_visuals = true
+					Settings.reduce_motion = false
+					if main.weather:
+						main.weather.world = wv; main.weather.set_sky("rain", true)
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 70:
+				_save()
 		"armor_worn":   # batch 7: Squid's armor paper-doll layers, all five sets worn (hero = Ashiron, then the other four)
 			var ga: WorldGen = main.world.gen
 			var ax: int = ga.spawn_cell.x + 30

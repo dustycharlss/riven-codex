@@ -17,6 +17,7 @@ const HERB_NAMES := {
 	"ashsprig": "Ashsprig",
 	"rimefrond": "Rimefrond",
 	"cinderspore": "Cinderspore",
+	"veilfrond": "Veilfrond",
 	"stillflask": "Stillflask",
 }
 const VEIN_COLOR := Color8(200, 180, 106)   # #c8b46a, cap 246
@@ -25,6 +26,7 @@ const COL := {
 	"ashsprig": Color8(122, 138, 70),
 	"rimefrond": Color8(170, 210, 230),
 	"cinderspore": Color8(170, 86, 44),
+	"veilfrond": Color8(110, 140, 100),
 }
 
 static func is_draught(id: String) -> bool:

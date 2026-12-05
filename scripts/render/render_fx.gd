@@ -11,7 +11,7 @@
 class_name RenderFX
 extends RefCounted
 
-const BIOME_LUTS := ["ashwood", "cutstone", "frost", "caves"]   # rows 0-2 follow WorldGen.Biome order; 3 = caves (by depth)
+const BIOME_LUTS := ["ashwood", "cutstone", "frost", "caves", "palefen"]   # rows 0-2 follow WorldGen.Biome 0-2; 3 = caves; 4 = Pale Fen (residual weight)
 const CAVE_GRADE_FROM := 3   # cells below the column's surface where the caves grade starts / is full
 const CAVE_GRADE_FULL := 8
 ## The caves LUT ("indigo shadows") at full strength read bluer than Squid's cave previews (frost_cave B/R 1.45 vs
@@ -248,7 +248,9 @@ static func biome_weights(gen: WorldGen) -> Image:
 		var n := 0
 		for dx in range(-BLEND_COLS, BLEND_COLS + 1):
 			var xx := clampi(x + dx, 0, w - 1)
-			acc[clampi(int(gen.biome[xx]), 0, 2)] += 1.0
+			var b := int(gen.biome[xx])
+			if b >= 0 and b <= 2:   # Pale Fen is the residual 1-(R+G+B); do not fold it into Frost
+				acc[b] += 1.0
 			n += 1
 		img.set_pixel(x, 0, Color(acc[0] / n, acc[1] / n, acc[2] / n, clampf(gen.surface[x] / 255.0, 0.0, 1.0)))
 	return img

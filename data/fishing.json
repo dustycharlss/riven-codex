@@ -218,6 +218,24 @@
         "#c89a4a",
         "#5a3a1e"
       ]
+    },
+    "mistgill": {
+      "name": "Mistgill",
+      "kind": "catch",
+      "sell": 6,
+      "icon": [
+        "#96aa96",
+        "#465850"
+      ]
+    },
+    "fenpearl": {
+      "name": "Fenpearl",
+      "kind": "catch",
+      "sell": 14,
+      "icon": [
+        "#c8d2b4",
+        "#5a6450"
+      ]
     }
   },
   "tables": {
@@ -240,6 +258,11 @@
       "common": "sootscale",
       "uncommon": "cinder_eel",
       "super_rare": "sootlash"
+    },
+    "palefen": {
+      "common": "mistgill",
+      "uncommon": "fenpearl",
+      "super_rare": "fenpearl"
     }
   },
   "rares": [

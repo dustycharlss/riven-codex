@@ -98,6 +98,8 @@ static func table_of(w: World, c: Vector2i) -> String:
 		return "forest"
 	if _near_blight(w, c):
 		return "cinderblight"
+	if w.gen.biome_at(c.x) == WorldGen.Biome.PALEFEN:
+		return "palefen"
 	if w.gen.biome_at(c.x) == WorldGen.Biome.FROST or _pool_water(w, c):
 		return "frost"
 	if c.y >= w.surface_y(c.x) + 3:

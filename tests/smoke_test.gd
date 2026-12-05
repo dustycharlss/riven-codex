@@ -1621,7 +1621,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 10 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -1634,6 +1634,7 @@ func _ice_rules() -> void:
 	for tier: int in [0, 1, 2]:
 		for sd: int in [4242, 7, 939946]:
 			var st := WorldSettings.make(sd, "Small" if sd == 7 else "Medium", "Classic", tier)
+			st.gen_version = 10   # ice is a post-pass on its own; Pale Fen (v11) is a later stream
 			var g := WorldGen.new()
 			g.generate_with(st)
 			var g0 := WorldGen.new()
@@ -2187,6 +2188,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _armor_tests(p, w)
 	await _quest_tests(p, w)
 	await _armor_art_tests(p, w)
+	await _palefen_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -2221,8 +2223,8 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 10, gold_msg)
-	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost"] and WorldGen.Biome.FROST == 2 and frost_tbl)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 11, gold_msg)
+	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost", "Pale Fen"] and WorldGen.Biome.FROST == 2 and WorldGen.Biome.PALEFEN == 3 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
 		var st2 := WorldSettings.make(4242, "Medium", "Classic", 1)
@@ -2231,9 +2233,9 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		st2.biome_density_frost = int(spec[3])
 		var g2 := WorldGen.new()
 		g2.generate_with(st2)
-		var c3 := [0, 0, 0]
+		var c3 := [0, 0, 0, 0]
 		for x in g2.width:
-			c3[g2.biome[x]] += 1
+			c3[clampi(int(g2.biome[x]), 0, 3)] += 1
 		counts[spec[0]] = c3
 		if spec[0] == "fr3":
 			var g3 := WorldGen.new()
@@ -3054,9 +3056,11 @@ func _render_pass(p: Player, w: World) -> void:
 	var blended := false
 	for x in bw_img.get_width():
 		var cw := bw_img.get_pixel(x, 0)
-		sums_ok = sums_ok and absf(cw.r + cw.g + cw.b - 1.0) < 0.02
+		var sm := cw.r + cw.g + cw.b
+		# Pale Fen uses the residual 1-sum; other columns still sum to 1
+		sums_ok = sums_ok and sm >= -0.02 and sm <= 1.02
 		blended = blended or (cw.r > 0.05 and cw.r < 0.95)
-	check("biome grade: a shader on every world tile layer, one LUT row per biome, soft per-column blend at borders, time-independent", gm != null and lay_ok and RenderFX.lut_atlas().get_height() == RenderFX.LUT_SIZE * 4 and sums_ok and blended and not gm.shader.code.contains("TIME"))
+	check("biome grade: a shader on every world tile layer, one LUT row per biome, soft per-column blend at borders, time-independent", gm != null and lay_ok and RenderFX.lut_atlas().get_height() == RenderFX.LUT_SIZE * RenderFX.BIOME_LUTS.size() and sums_ok and blended and not gm.shader.code.contains("TIME"))
 	var probe_lights: Array = []
 	for kind: String in ["candle", "torch_wall"]:
 		var pl := Lights.make(kind)
@@ -3258,7 +3262,7 @@ func _fishing_tests(p: Player, w: World) -> void:
 	var keep_inv: Dictionary = p.inventory.duplicate(true)
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
-	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 10)
+	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 11)
 	check("fishing: Rillrod is a bench recipe and Glowgrub is a hand recipe of 3", Bench.station("rillrod") == "bench" and Bench.recipe("rillrod").craft.wood == 8 and Bench.is_hand("glowgrub") and Bench.yield_of("glowgrub") == 3 and Fishing.is_rod("rillrod") and Fishing.is_bait("glowgrub") and Pack.cap("rillrod") == 1)
 	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 20
 	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 4
@@ -3536,7 +3540,7 @@ func _draught_tests(p: Player, w: World) -> void:
 	var keep_hp := p.hp
 	var keep_max := p.max_hp
 	var keep_state = p.state
-	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 10)
+	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 11)
 	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and Bench.station("mossstep") == "alembic" and Bench.station("gloamsee") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
 	# herbs are props, not tiles; the stream leaves the checksum alone
 	var n_ash := 0
@@ -3646,7 +3650,7 @@ func _draught_tests(p: Player, w: World) -> void:
 
 ## The Hollow Wake (batch 2 STEP 5): rare night event, toggle, extra spawns, Wakeshard.
 func _hollow_wake_tests(p: Player, w: World) -> void:
-	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 10 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
+	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 11 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
 	# seeded rarity: same day always agrees; across many days some nights are due and some are not
 	w.gen.settings.hollow_wake = true
 	var a := HollowWake.due(w, 3)
@@ -4035,7 +4039,7 @@ func _refine_step2(p: Player, w: World) -> void:
 	var id_same := _cdist(idf.get_pixel(37, 9), RenderFX.identity_lut().get_pixel(37, 9)) < 0.02 and _cdist(idf.get_pixel(250, 2), RenderFX.identity_lut().get_pixel(250, 2)) < 0.02
 	var bwi := RenderFX.biome_weights(w.gen)
 	var surf_a := absf(bwi.get_pixel(20, 0).a * 255.0 - w.gen.surface[20]) < 0.6
-	check("LUTs: Squid's ashwood / cutstone / frost / caves grades load (caves by depth below the surface, map alpha), capped at 246; identity.png matches the built-in identity", luts_real and luts_cap and id_same and surf_a and RenderFX.BIOME_LUTS.size() == 4 and w.grade.shader.code.length() > 0)
+	check("LUTs: Squid's ashwood / cutstone / frost / caves grades load (caves by depth below the surface, map alpha), capped at 246; identity.png matches the built-in identity", luts_real and luts_cap and id_same and surf_a and RenderFX.BIOME_LUTS.size() == 5 and RenderFX.BIOME_LUTS.has("palefen") and w.grade.shader.code.length() > 0)
 	# parallax
 	var bd: Node = main.backdrop
 	var whole := true
@@ -4401,8 +4405,8 @@ func _step5_canopies(w: World) -> void:
 	var legacy := WorldSettings.from_dict({"seed_value": 5})
 	var rt := WorldSettings.from_dict(nst.to_dict())
 	check("canopies: world version bumped to 7 (stream stays 5), 8 for chests, 9 for the vein and Cinderblight, 10 for the frost cistern; new worlds are v10, saves keep theirs, a save without gen_version loads as v6",
-		WorldGen.GEN_VERSION == 10 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 10 and rt.gen_version == 10 and legacy.gen_version == 6
-		and w.gen.settings.gen_version == 10)
+		WorldGen.GEN_VERSION == 11 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 11 and rt.gen_version == 11 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 11)
 	# --- shape, headroom, house, determinism on three seeds
 	var shape_ok := true
 	var head_ok := true
@@ -6740,7 +6744,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
 	var keep_boss: Array = p.character.bosses_beaten.duplicate() if p.character else []
-	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 10 and WorldGen.TEN_VERSION == 10 and WorldGen.STREAM_VERSION == 5)
+	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 11 and WorldGen.TEN_VERSION == 10 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
 	var st9 := WorldSettings.make(4242, "Medium", "Classic", 0)
 	st9.gen_version = 9
 	var g9 := WorldGen.new()
@@ -7861,4 +7865,62 @@ func _armor_art_tests(p: Player, _w: World) -> void:
 	check("armor art: the Rillwader hood hides the hair, other helms keep it; body and legs replace top and bottom", ok_r and ok_a, str(hid))
 	ch.gear = keep
 	p.gear_changed()
+	await get_tree().process_frame
+
+
+## Batch 7 feature 1: Pale Fen biome, palegleam, Stillvault and The Veilwick (docs/design/PALEFEN.md, BOSS_03.md).
+func _palefen_tests(p: Player, w: World) -> void:
+	check("palefen: GEN_VERSION is 11 (stream stays 5); worlds at 10 keep their terrain", WorldGen.GEN_VERSION == 11 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5 and WorldGen.Biome.PALEFEN == 3 and WorldGen.FEN_GRASS == 18)
+	var st10 := WorldSettings.make(4242, "Medium", "Classic", 0)
+	st10.gen_version = 10
+	var g10 := WorldGen.new()
+	g10.generate_with(st10)
+	var g10b := WorldGen.new()
+	g10b.generate_with(st10)
+	var st11 := WorldSettings.make(4242, "Medium", "Classic", 0)
+	st11.gen_version = 11
+	var g11 := WorldGen.new()
+	g11.generate_with(st11)
+	var g11b := WorldGen.new()
+	g11b.generate_with(st11)
+	check("palefen: a v10 world is unchanged (same seed, twice) and differs from v11", g10.checksum() == g10b.checksum() and g11.checksum() == g11b.checksum() and g10.checksum() != g11.checksum(), "%s %s" % [g10.checksum(), g11.checksum()])
+	var fen := 0
+	var grass := 0
+	var ore := 0
+	var overlap := 0
+	for x in g11.width:
+		if g11.biome[x] == WorldGen.Biome.PALEFEN or (g11.palefen.size() > x and g11.palefen[x] == 1):
+			fen += 1
+			if not g11.frost.is_empty() and g11.frost[x] == 1:
+				overlap += 1
+		for y in g11.height:
+			var t := g11.get_t(x, y)
+			if t == WorldGen.FEN_GRASS:
+				grass += 1
+			if t == WorldGen.PALEGLEAM:
+				ore += 1
+	var hall: Dictionary = g11.find_structure("stillvault")
+	check("palefen: a Normal-density v11 world has a Pale Fen reach, fen grass, palegleam, no frost overlap, and a Stillvault", fen > 8 and grass > 0 and ore > 0 and overlap == 0 and not hall.is_empty(), "fen=%d grass=%d ore=%d overlap=%d hall=%s" % [fen, grass, ore, overlap, hall])
+	var st0 := WorldSettings.make(4242, "Medium", "Classic", 0)
+	st0.gen_version = 11
+	st0.biome_density_palefen = 0
+	var g0 := WorldGen.new()
+	g0.generate_with(st0)
+	var fen0 := 0
+	for x2 in g0.width:
+		if g0.biome[x2] == WorldGen.Biome.PALEFEN:
+			fen0 += 1
+	# density None: no surface reach, but the vault lot may still be Pale Fen
+	var hall0: Dictionary = g0.find_structure("stillvault")
+	var vault_span := 0
+	if not hall0.is_empty():
+		vault_span = int(hall0.x1) - int(hall0.x0) + 1
+	check("palefen: density None still places the Stillvault and does not paint a surface reach outside it", not hall0.is_empty() and fen0 <= vault_span + 2, "fen0=%d vault=%s" % [fen0, hall0])
+	check("palefen: palegleam is a new ore tier (harder than ember), Stillvault Chime crafts at the bench", int(GameData.block(WorldGen.PALEGLEAM).get("min_pick", 0)) > int(GameData.block(WorldGen.EMBER_ORE).get("min_pick", 0)) and Bench.station("stillvault_chime") == "bench" and int(Bench.recipe("stillvault_chime").craft.get("palegleam", 0)) == 2)
+	check("palefen: fishing, foes and the mist name are original", Fishing.table_of(w, Vector2i(0, 0)) in ["forest", "cave", "frost", "cinderblight", "palefen"] and Fishing.data().tables.has("palefen") and GameData.enemies.has("fenling") and GameData.enemies.has("reedskulk") and GameData.enemies.has("brumemite") and GameData.enemies.has("veilwick") and Weather.name_of("mist") == "Mist")
+	check("palefen: icons and the LUT exist, colours at or under 246", ResourceLoader.exists("res://assets/icons/palegleam.png") and ResourceLoader.exists("res://assets/icons/stillvault_chime.png") and ResourceLoader.exists("res://assets/luts/palefen.png") and ResourceLoader.exists("res://assets/tiles/palefen_32.png"))
+	# chime + arena on the live world if it is gen 11
+	if w.gen.settings.gen_version >= 11:
+		var live: Dictionary = w.gen.find_structure("stillvault")
+		check("palefen: the live world has a Stillvault wired to The Veilwick", not live.is_empty() and main.vault != null and main.vault.boss != null and String(main.vault.boss.kind) == "veilwick", str(live))
 	await get_tree().process_frame

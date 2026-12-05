@@ -48,6 +48,7 @@ func setup_with(st: WorldSettings) -> void:
 	latchwright_freed = false
 	gen9_note_shown = false
 	gen10_note_shown = false
+	gen11_note_shown = false
 	chart_bits = PackedByteArray()
 	chart_img = null
 	chart_tex = null
@@ -226,6 +227,7 @@ var blight_t := 10.0
 var latchwright_freed := false
 var gen9_note_shown := false
 var gen10_note_shown := false
+var gen11_note_shown := false   # v11 Pale Fen / Stillvault note for older worlds
 var chart_bits: PackedByteArray = PackedByteArray()
 var chart_img: Image
 var chart_tex: ImageTexture
@@ -600,7 +602,7 @@ func _load_chunk(k: Vector2i) -> void:
 	for y in range(y0, mini(y0 + CHUNK, gen.height)):
 		for x in range(x0, mini(x0 + CHUNK, gen.width)):
 			var id := gen.tiles[y * gen.width + x]
-			if id != WorldGen.AIR or holes.has(Vector2i(x, y)) or gen.pool.has(Vector2i(x, y)) or gen.frost_props.has(Vector2i(x, y)) \
+			if id != WorldGen.AIR or holes.has(Vector2i(x, y)) or gen.pool.has(Vector2i(x, y)) or gen.frost_props.has(Vector2i(x, y)) or gen.palefen_props.has(Vector2i(x, y)) \
 					or twig_art(Vector2i(x, y), id).x >= 0:
 				_paint_cell(fg, Vector2i(x, y), id)
 			if house_back.has(Vector2i(x, y)) or back_walls.has(Vector2i(x, y)):
@@ -974,6 +976,18 @@ func _draw_herbs() -> void:
 			herb_fx.draw_texture(tex, at)
 		else:
 			herb_fx.draw_rect(Rect2(at + Vector2(12, 20), Vector2(8, 12)), Draughts.COL.get(id, Color(0.6, 0.7, 0.4)))
+	# Pale Fen reeds (decor, passable, not gathered)
+	if gen.palefen_props:
+		for c2: Vector2i in gen.palefen_props.keys():
+			var at2 := Vector2(c2 * TILE)
+			if origin != Vector2.ZERO and at2.distance_squared_to(origin) > (TILE * 28.0) * (TILE * 28.0):
+				continue
+			var stem := Color8(74, 92, 56)
+			var tip := Color8(138, 154, 116)
+			herb_fx.draw_rect(Rect2(at2 + Vector2(14, 6), Vector2(3, 26)), stem)
+			herb_fx.draw_rect(Rect2(at2 + Vector2(10, 8), Vector2(3, 14)), stem)
+			herb_fx.draw_rect(Rect2(at2 + Vector2(18, 10), Vector2(2, 12)), stem)
+			herb_fx.draw_rect(Rect2(at2 + Vector2(12, 4), Vector2(4, 5)), tip)
 	# Cinderblight: steady rust veil, no pulse
 	var tint := Color8(110, 62, 44)
 	var fill_b := Color(tint, 0.50)

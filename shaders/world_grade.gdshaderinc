@@ -43,6 +43,9 @@ void fragment() {
 	if (w.r > 0.0) graded += lut(col.rgb, 0.0) * w.r;
 	if (w.g > 0.0) graded += lut(col.rgb, 1.0) * w.g;
 	if (w.b > 0.0) graded += lut(col.rgb, 2.0) * w.b;
+	// Pale Fen (batch 7): residual weight 1-(ash+cut+frost). Zero on worlds with no Palefen columns (same colour).
+	float p = max(1.0 - (w.r + w.g + w.b), 0.0);
+	if (p > 0.0) { graded += lut(col.rgb, 4.0) * p; sum += p; }
 	graded /= sum;
 	float surf_px = bm.a * 255.0 * tile_px;
 	float cave_w = smoothstep(surf_px + cave_from * tile_px, surf_px + cave_full * tile_px, world_pos.y);

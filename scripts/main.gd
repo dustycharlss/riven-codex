@@ -16,6 +16,7 @@ var backdrop: Node2D
 var light_tint: CanvasModulate
 var arena: NaveArena
 var cistern: CisternArena
+var vault: StillvaultArena
 var raids: RaidDirector
 var clock: WorldClock
 var weather: Weather
@@ -263,7 +264,9 @@ func _clear_world_entities() -> void:
 	if cistern:
 		cistern.queue_free()
 		cistern = null
-		cistern = null
+	if vault:
+		vault.queue_free()
+		vault = null
 	if raids:
 		raids.cleanup()
 		raids.queue_free()
@@ -303,6 +306,7 @@ func _after_world_ready(ms: int) -> void:
 	old_world_chest_note()
 	if not old_world_gen9_note():
 		old_world_gen10_note()
+		old_world_gen11_note()
 	for stc in world.gen.structures:
 		if stc.type == "trader_camp":
 			var tn := TraderNPC.new()
@@ -329,6 +333,11 @@ func _after_world_ready(ms: int) -> void:
 		cistern = CisternArena.new()
 		add_child(cistern)
 		cistern.setup(self, world, cs)
+	var vs := world.gen.find_structure("stillvault")
+	if not vs.is_empty():
+		vault = StillvaultArena.new()
+		add_child(vault)
+		vault.setup(self, world, vs)
 	if not home.is_empty():
 		raids = RaidDirector.new()
 		add_child(raids)
@@ -865,6 +874,7 @@ func old_world_gen9_note() -> bool:
 
 
 const GEN10_NOTE := "New worlds may have a frost cistern for the Rimelock."
+const GEN11_NOTE := "New worlds may have a Pale Fen reach and a Stillvault for The Veilwick."
 func old_world_gen10_note() -> bool:
 	if world == null or world.gen == null or world.gen10_note_shown or world.gen.settings.gen_version >= WorldGen.TEN_VERSION:
 		return false
@@ -873,6 +883,16 @@ func old_world_gen10_note() -> bool:
 	world.gen10_note_shown = true
 	if hud:
 		hud.show_note(GEN10_NOTE, 6.0)
+	return true
+
+func old_world_gen11_note() -> bool:
+	if world == null or world.gen == null or world.gen11_note_shown or world.gen.settings.gen_version >= WorldGen.ELEVEN_VERSION:
+		return false
+	if world.gen.settings.gen_version < WorldGen.TEN_VERSION and not world.gen10_note_shown:
+		return false
+	world.gen11_note_shown = true
+	if hud:
+		hud.show_note(GEN11_NOTE, 6.0)
 	return true
 
 func spawn_world_chests() -> void:

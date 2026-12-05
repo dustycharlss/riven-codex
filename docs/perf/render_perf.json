@@ -1,15 +1,15 @@
 {
  "scenario": "walk",
  "full": {
-  "avg_ms": 10.96,
+  "avg_ms": 12.23,
   "chart": {
-   "commit_ms": 1.1,
+   "commit_ms": 1.04,
    "commits": 22,
-   "draw_ms": 1.44,
+   "draw_ms": 1.34,
    "hud_draws": 23,
-   "hud_ms": 21.24,
+   "hud_ms": 23.56,
    "marks": 1189,
-   "reveal_ms": 50.2,
+   "reveal_ms": 51.83,
    "reveal_work": 13,
    "reveals": 691
   },
@@ -22,32 +22,32 @@
    "sun": true,
    "tier": "full"
   },
-  "frames": 914,
+  "frames": 817,
   "graded": true,
   "halos": 10,
-  "max_ms": 63.13,
-  "p95_ms": 13.34,
+  "max_ms": 76.72,
+  "p95_ms": 16.26,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "full",
   "runs_avg_ms": [
-   10.96,
-   10.92,
-   12.4,
-   12.13,
-   10.87
+   10.97,
+   12.23,
+   12.76,
+   12.27,
+   11.89
   ]
  },
  "mobile": {
-  "avg_ms": 11.48,
+  "avg_ms": 12.5,
   "chart": {
-   "commit_ms": 1.14,
+   "commit_ms": 1.12,
    "commits": 22,
    "draw_ms": 1.48,
    "hud_draws": 23,
-   "hud_ms": 23.65,
+   "hud_ms": 21.94,
    "marks": 1189,
-   "reveal_ms": 52.9,
+   "reveal_ms": 51.7,
    "reveal_work": 13,
    "reveals": 691
   },
@@ -60,32 +60,32 @@
    "sun": true,
    "tier": "mobile"
   },
-  "frames": 872,
+  "frames": 799,
   "graded": true,
   "halos": 10,
-  "max_ms": 31.63,
-  "p95_ms": 14.1,
+  "max_ms": 72.69,
+  "p95_ms": 15.72,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "mobile",
   "runs_avg_ms": [
-   11.48,
-   11.81,
-   12.05,
-   11.46,
-   11.02
+   11.98,
+   12.95,
+   12.5,
+   13.14,
+   12.12
   ]
  },
  "low": {
-  "avg_ms": 10.11,
+  "avg_ms": 9.72,
   "chart": {
-   "commit_ms": 4.8,
+   "commit_ms": 6.03,
    "commits": 22,
-   "draw_ms": 5.35,
+   "draw_ms": 6.5,
    "hud_draws": 23,
-   "hud_ms": 25.71,
+   "hud_ms": 27.28,
    "marks": 1189,
-   "reveal_ms": 53.95,
+   "reveal_ms": 52.39,
    "reveal_work": 13,
    "reveals": 691
   },
@@ -98,23 +98,23 @@
    "sun": false,
    "tier": "low"
   },
-  "frames": 990,
+  "frames": 1028,
   "graded": false,
   "halos": 10,
-  "max_ms": 69.13,
-  "p95_ms": 12.99,
+  "max_ms": 59.59,
+  "p95_ms": 11.82,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "low",
   "runs_avg_ms": [
-   10.11,
-   10.35,
-   10.14,
-   9.56,
-   9.01
+   9.18,
+   10.61,
+   9.72,
+   9.37,
+   9.83
   ]
  },
- "mobile_overhead_vs_low": 0.136,
+ "mobile_overhead_vs_low": 0.286,
  "budget_ms": 16.7,
  "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement"
 }

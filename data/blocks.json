@@ -1,18 +1,136 @@
 {
   "_doc": "Tile ids are indices into the generated atlas. solid=collides. hardness=seconds to mine at Splinter Pick power (35); min_pick is the lowest pick_power that can break the tile (0 = bare hands). drop=item id.",
   "blocks": [
-    {"id": 0, "key": "air", "solid": false},
-    {"id": 1, "key": "dirt", "solid": true, "hardness": 0.25, "drop": "dirt", "color": "#5b3f2c"},
-    {"id": 2, "key": "ash_grass", "solid": true, "hardness": 0.25, "drop": "dirt", "color": "#4f5a3a"},
-    {"id": 3, "key": "stone", "solid": true, "hardness": 0.6, "min_pick": 35, "drop": "stone", "color": "#55565f"},
-    {"id": 4, "key": "cutstone", "solid": true, "hardness": 0.8, "min_pick": 55, "drop": "cutstone", "color": "#8a8173"},
-    {"id": 5, "key": "trunk", "solid": false, "hardness": 0.4, "drop": "wood", "color": "#3a2a22", "flammable": true},
-    {"id": 6, "key": "leaves", "solid": false, "hardness": 0.1, "drop": "", "color": "#6b3d2a", "flammable": true},
-    {"id": 7, "key": "ember_ore", "solid": true, "hardness": 1.0, "min_pick": 80, "drop": "ember_ore", "color": "#c2552b"},
-    {"id": 8, "key": "bedrock", "solid": true, "hardness": -1, "drop": "", "color": "#1d1a22"},
-    {"id": 9, "key": "ice", "solid": true, "hardness": 0.15, "drop": "", "color": "#8fd3ff", "friction": 0.15},
-    {"id": 10, "key": "plank", "solid": true, "hardness": 0.35, "drop": "wood", "color": "#9c6b3d", "flammable": true},
-    {"id": 11, "key": "ash_soil", "solid": true, "hardness": 0.3, "drop": "dirt", "color": "#3d3330"}
+    {
+      "id": 0,
+      "key": "air",
+      "solid": false
+    },
+    {
+      "id": 1,
+      "key": "dirt",
+      "solid": true,
+      "hardness": 0.25,
+      "drop": "dirt",
+      "color": "#5b3f2c"
+    },
+    {
+      "id": 2,
+      "key": "ash_grass",
+      "solid": true,
+      "hardness": 0.25,
+      "drop": "dirt",
+      "color": "#4f5a3a"
+    },
+    {
+      "id": 3,
+      "key": "stone",
+      "solid": true,
+      "hardness": 0.6,
+      "min_pick": 35,
+      "drop": "stone",
+      "color": "#55565f"
+    },
+    {
+      "id": 4,
+      "key": "cutstone",
+      "solid": true,
+      "hardness": 0.8,
+      "min_pick": 55,
+      "drop": "cutstone",
+      "color": "#8a8173"
+    },
+    {
+      "id": 5,
+      "key": "trunk",
+      "solid": false,
+      "hardness": 0.4,
+      "drop": "wood",
+      "color": "#3a2a22",
+      "flammable": true
+    },
+    {
+      "id": 6,
+      "key": "leaves",
+      "solid": false,
+      "hardness": 0.1,
+      "drop": "",
+      "color": "#6b3d2a",
+      "flammable": true
+    },
+    {
+      "id": 7,
+      "key": "ember_ore",
+      "solid": true,
+      "hardness": 1.0,
+      "min_pick": 80,
+      "drop": "ember_ore",
+      "color": "#c2552b"
+    },
+    {
+      "id": 8,
+      "key": "bedrock",
+      "solid": true,
+      "hardness": -1,
+      "drop": "",
+      "color": "#1d1a22"
+    },
+    {
+      "id": 9,
+      "key": "ice",
+      "solid": true,
+      "hardness": 0.15,
+      "drop": "",
+      "color": "#8fd3ff",
+      "friction": 0.15
+    },
+    {
+      "id": 10,
+      "key": "plank",
+      "solid": true,
+      "hardness": 0.35,
+      "drop": "wood",
+      "color": "#9c6b3d",
+      "flammable": true
+    },
+    {
+      "id": 11,
+      "key": "ash_soil",
+      "solid": true,
+      "hardness": 0.3,
+      "drop": "dirt",
+      "color": "#3d3330"
+    },
+    {
+      "id": 18,
+      "key": "fen_grass",
+      "solid": true,
+      "hardness": 0.25,
+      "drop": "dirt",
+      "color": "#5a7250"
+    },
+    {
+      "id": 19,
+      "key": "fen_peat",
+      "solid": true,
+      "hardness": 0.3,
+      "drop": "dirt",
+      "color": "#4a3a30"
+    },
+    {
+      "id": 20,
+      "key": "palegleam",
+      "solid": true,
+      "hardness": 1.15,
+      "min_pick": 90,
+      "drop": "palegleam",
+      "color": "#c8c478"
+    }
   ],
-  "placeable": {"dirt": 1, "stone": 3, "cutstone": 4, "wood": 10}
+  "placeable": {
+    "dirt": 1,
+    "stone": 3,
+    "cutstone": 4,
+    "wood": 10
+  }
 }

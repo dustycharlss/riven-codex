@@ -3,18 +3,23 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 10  # 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 11  # 11: Pale Fen reach + Stillvault for The Veilwick (own streams; older worlds keep their terrain); 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
 const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
 const CHEST_VERSION := 8    # first gen_version with worldgen chests (older worlds keep their terrain and get none)
 const NINE_VERSION := 9     # first-cave Scarce vein + Cinderblight crater (older worlds keep their terrain)
 const TEN_VERSION := 10     # frost cistern for the Rimelock (older worlds keep their terrain)
+const ELEVEN_VERSION := 11  # Pale Fen + Stillvault (older worlds keep their terrain)
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
 const K := 2
 enum { AIR, DIRT, ASH_GRASS, STONE, CUTSTONE, TRUNK, LEAVES, EMBER_ORE, BEDROCK, ICE, PLANK, ASH_SOIL }
-enum Biome { ASHWOOD, CUTSTONE, FROST }
-const BIOME_NAMES := ["Ashwood", "Cutstone", "Frost"]
+# Pale Fen tiles sit after the back-wall / ruin atlas ids (12-17) so existing tile ids stay put.
+const FEN_GRASS := 18
+const FEN_PEAT := 19
+const PALEGLEAM := 20
+enum Biome { ASHWOOD, CUTSTONE, FROST, PALEFEN }
+const BIOME_NAMES := ["Ashwood", "Cutstone", "Frost", "Pale Fen"]
 ## Per-biome density (World Creation): None / Low / Normal / High. Normal (2) reproduces the classic mix exactly:
 ## Ashwood / Cutstone scale their band widths after the same rng draws; Frost scales the reach count and width.
 const DENSITY_NAMES := ["None", "Low", "Normal", "High"]
@@ -30,11 +35,13 @@ var biome := PackedByteArray()      # per column
 var spawn_cell := Vector2i.ZERO
 var settings: WorldSettings
 var frost := PackedByteArray()      # per column: 1 = frost reach (Chaz: ice post-pass; no separate biome band)
+var palefen := PackedByteArray()    # per column: 1 = Pale Fen reach (batch 7; gen 11+)
 var ice_report := {}
 var ice_pass := true
 var pool := {}                      # Vector2i -> "top" | "body" | "sheet_e" | "sheet_w" | "water_top" | "water_body"
 var pool_join := {}                 # cave wall cell beside a pool row -> "l" | "l_low" | "r" | "r_low"
 var frost_props := {}               # air cell -> "icicles_small" | "icicles_large" | "shrub" | "rime_rock" (decor, passable)
+var palefen_props := {}             # air cell -> "reeds" | "veil_moss" (decor, passable)
 var herb_props := {}                # air cell -> ashsprig | rimefrond | cinderspore (gatherable, passable)
 var blight_cells := {}              # surface cells marked Cinderblight at gen (overlay; spread is saved on the world)
 var latchwright_cell := Vector2i(-1, -1)  # bound Latchwright air cell (prop, no tile write)
@@ -77,6 +84,9 @@ func generate_with(st: WorldSettings) -> void:
 	tiles.resize(width * height)
 	surface.resize(width)
 	biome.resize(width)
+	palefen.resize(width)
+	palefen.fill(0)
+	palefen_props.clear()
 	structures.clear()
 	_place_biomes(_rng("biomes"))
 	_shape_surface()
@@ -99,6 +109,11 @@ func generate_with(st: WorldSettings) -> void:
 		_place_cistern(_rng("cistern"))    # mandatory frost cistern, own stream; older worlds keep their terrain
 		if settings.gen_version >= CANOPY_VERSION:
 			_prune_canopies()              # the cistern lot may have cut a crown the earlier prune missed
+	if settings.gen_version >= ELEVEN_VERSION:
+		_place_palefen(_rng("palefen"))        # Pale Fen reach, own stream; older worlds keep their terrain
+		_place_vault(_rng("stillvault"))       # mandatory Stillvault, own stream
+		if settings.gen_version >= CANOPY_VERSION:
+			_prune_canopies()
 	chests.clear()
 	if settings.gen_version >= CHEST_VERSION:
 		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
@@ -463,6 +478,138 @@ func _place_cistern(rng: RandomNumberGenerator) -> void:
 		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
 		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
 
+
+## Pale Fen reach (docs/design/PALEFEN.md): one band of columns, width scaled by density, never on frost,
+## the spawn lot, house, nave or cistern. Surface becomes fen grass / peat; some stone under it becomes palegleam.
+## Own stream; only gen 11+.
+func _place_palefen(rng: RandomNumberGenerator) -> void:
+	palefen.resize(width)
+	palefen.fill(0)
+	palefen_props.clear()
+	var fd := clampi(settings.biome_density_palefen, 0, 3)
+	if fd == 0:
+		return
+	var scale := float(FROST_WIDTH[fd])
+	var bw := maxi(int(48.0 * settings.biome_size * scale * (width / 500.0 if width < 500 else 1.0)), 16)
+	# Find clear runs first so a wide reach still fits between the house, nave and cistern.
+	var runs: Array = []   # [start, length]
+	var run_a := -1
+	for x in range(4, width - 4):
+		if ice_clear(x):
+			if run_a >= 0:
+				runs.append([run_a, x - run_a])
+				run_a = -1
+		elif run_a < 0:
+			run_a = x
+	if run_a >= 0:
+		runs.append([run_a, width - 4 - run_a])
+	var starts: Array = []
+	var use_w := bw
+	for r: Array in runs:
+		if int(r[1]) >= 16:
+			use_w = mini(use_w, int(r[1])) if starts.is_empty() else use_w
+	use_w = maxi(mini(use_w, bw), 16)
+	for r: Array in runs:
+		if int(r[1]) < use_w:
+			continue
+		var last := int(r[0]) + int(r[1]) - use_w
+		var x := int(r[0])
+		while x <= last:
+			starts.append(x)
+			x += 3
+	if starts.is_empty():
+		return
+	bw = use_w
+	var a: int = int(starts[rng.randi_range(0, starts.size() - 1)])
+	var ore := _noise(_sseed("palefen_ore"), 0.14, 1)
+	for xx in range(a, mini(a + bw, width)):
+		if ice_clear(xx) or (not frost.is_empty() and frost[xx] == 1):
+			continue
+		palefen[xx] = 1
+		biome[xx] = Biome.PALEFEN
+		var s := int(surface[xx])
+		var top := get_t(xx, s)
+		if top in [ASH_GRASS, CUTSTONE, DIRT, ASH_SOIL]:
+			set_t(xx, s, FEN_GRASS)
+		for dy in range(1, 4):
+			var t := get_t(xx, s + dy)
+			if t in [DIRT, ASH_SOIL, CUTSTONE]:
+				set_t(xx, s + dy, FEN_PEAT)
+		# palegleam: a new ore tier, only in stone under the reach (not the starter crust)
+		for y in range(s + 8, height - 2):
+			if get_t(xx, y) == STONE and ore.get_noise_2d(xx * K, y * K) > 0.58:
+				set_t(xx, y, PALEGLEAM)
+		# reeds on the surface (passable props)
+		if get_t(xx, s) == FEN_GRASS and get_t(xx, s - 1) == AIR and rng.randf() < 0.22:
+			palefen_props[Vector2i(xx, s - 1)] = "reeds"
+			if get_t(xx, s - 2) == AIR and rng.randf() < 0.5:
+				palefen_props[Vector2i(xx, s - 2)] = "reeds"
+
+## Stillvault for The Veilwick (docs/design/BOSS_03.md). Reserved peat hall, own stream, always on gen 11+.
+## Prefers the Pale Fen reach; falls back to any clear band. Same ArenaSpec family as the nave and cistern.
+func _place_vault(rng: RandomNumberGenerator) -> void:
+	var sp := ArenaSpec.for_tile(World.TILE)
+	var inner := int(sp.inner_w)
+	var clear := int(sp.clear)
+	var span := inner + 2
+	var fen: Array = []
+	var anyp: Array = []
+	var x := 3
+	while x < width - span - 3:
+		var blocked := false
+		var fen_n := 0
+		for k in span:
+			if ice_clear(x + k):
+				blocked = true
+				break
+			if palefen.size() > x + k and palefen[x + k] == 1:
+				fen_n += 1
+		if not blocked:
+			if fen_n >= int(span * 0.5):
+				fen.append(x)
+			anyp.append(x)
+		x += 2
+	var pool: Array = fen if not fen.is_empty() else anyp
+	if pool.is_empty():
+		var cs := find_structure("cistern")
+		var fb := 3
+		if not cs.is_empty():
+			fb = clampi(int(cs.x1) + 8, 3, width - span - 3)
+		pool = [fb]
+	var x0: int = int(pool[rng.randi_range(0, pool.size() - 1)])
+	var acc := 0
+	for k in span:
+		acc += surface[x0 + k]
+	var floor_y := clampi(int(round(acc / float(span))), clear + 2, height - 15)
+	for k in span:
+		var xx := x0 + k
+		for y in range(floor_y - clear - 2, floor_y):
+			set_t(xx, y, AIR)
+		for y in range(floor_y, floor_y + 2):
+			set_t(xx, y, FEN_PEAT)
+		var y2 := floor_y + 2
+		while y2 < height and get_t(xx, y2) == AIR and y2 < floor_y + 15:
+			set_t(xx, y2, STONE)
+			y2 += 1
+		surface[xx] = floor_y
+		set_t(xx, floor_y - clear - 1, FEN_PEAT)
+		palefen.resize(width)
+		palefen[xx] = 1
+		biome[xx] = Biome.PALEFEN
+	var gate_h := int(sp.gate_h)
+	for wx: int in [x0, x0 + span - 1]:
+		for y in range(floor_y - clear - 1, floor_y - gate_h):
+			set_t(wx, y, FEN_PEAT)
+	var pw := int(sp.platform_w)
+	var ptop := int(sp.platform_top)
+	for px: int in sp.platform_x:
+		for dx in pw:
+			for dy in 2:
+				set_t(x0 + px + dx, floor_y - ptop + dy, FEN_PEAT)
+	structures.append({"type": "stillvault", "cell": Vector2i(x0 + int(span / 2.0), floor_y - 1),
+		"door": Vector2i(x0, floor_y - 1), "center_x": x0 + int(span / 2.0), "x0": x0, "x1": x0 + span - 1,
+		"floor_y": floor_y, "clear": clear, "gate_h": gate_h, "tile_px": World.TILE})
+
 ## Starter house: 8x5 plank room (256x160 px, Squid's house8x5 layout), 2-tile door facing east toward spawn under
 ## a lintel, bed + chest + crafting bench inside on Squid's floor row. West wall: the 2 floor-level tiles are the
 ## breachable column for raids from the west (Chaz option B); east raiders break the door.
@@ -748,6 +895,8 @@ func _over_structure(c: Vector2i) -> bool:
 			return true
 		if ty == "nave" and c.x >= int(st["x0"]) - 2 and c.x <= int(st["x1"]) + 2:
 			return true
+		if ty in ["cistern", "stillvault"] and st.has("x0") and c.x >= int(st["x0"]) - 2 and c.x <= int(st["x1"]) + 2:
+			return true
 	return false
 
 func _pillar(rng: RandomNumberGenerator, x: int, s: int) -> void:
@@ -805,6 +954,8 @@ func ice_clear(x: int) -> bool:
 	if _near(x, "nave", nave_half_w() + 3):
 		return true
 	if _near(x, "cistern", nave_half_w() + 3):
+		return true
+	if _near(x, "stillvault", nave_half_w() + 3):
 		return true
 	for st: Dictionary in structures:
 		if st.type == "trader_camp" and absi(x - int(st.center_x)) <= 6:
@@ -992,13 +1143,13 @@ func biome_at(x: int) -> int:
 ## cave floor), plus a rarer deep-cave chest (40 % of stretches, the bottom third). Never near the starter house, the
 ## nave, a trader camp or the spawn; never in water. Contents are rolled here from the seed, so a seed always hides the
 ## same chests with the same loot; each opens once per world (World.opened_chests).
-const CHEST_FLOOR := [DIRT, ASH_GRASS, STONE, CUTSTONE, EMBER_ORE, ICE, BEDROCK, PLANK, ASH_SOIL]
+const CHEST_FLOOR := [DIRT, ASH_GRASS, STONE, CUTSTONE, EMBER_ORE, ICE, BEDROCK, PLANK, ASH_SOIL, FEN_GRASS, FEN_PEAT, PALEGLEAM]
 func _place_chests(rng: RandomNumberGenerator) -> void:
 	var avoid: Array = [[spawn_cell.x, 10]]
 	for st: Dictionary in structures:
 		var t := String(st.type)
-		if t in ["house", "nave", "cistern", "trader_camp"]:
-			avoid.append([int((st.cell as Vector2i).x), {"house": 10, "nave": 22, "cistern": 22, "trader_camp": 8}[t]])
+		if t in ["house", "nave", "cistern", "stillvault", "trader_camp"]:
+			avoid.append([int((st.cell as Vector2i).x), {"house": 10, "nave": 22, "cistern": 22, "stillvault": 22, "trader_camp": 8}[t]])
 	var x := rng.randi_range(8, 24)
 	while x < width - 8:
 		var x1 := mini(x + rng.randi_range(60, 80), width - 8)
@@ -1093,6 +1244,8 @@ func _place_herbs(rng: RandomNumberGenerator) -> void:
 					herb_props[ground] = "ashsprig"
 				elif (biome[x] == Biome.FROST or (not frost.is_empty() and frost[x] != 0)) and rng.randf() < 0.05:
 					herb_props[ground] = "rimefrond"
+				elif biome[x] == Biome.PALEFEN and rng.randf() < 0.10:
+					herb_props[ground] = "veilfrond"
 		# cave floors: well below the surface, solid under an air cell
 		var y := s + 6
 		while y < height - 3:

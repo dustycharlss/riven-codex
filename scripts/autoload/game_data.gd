@@ -31,7 +31,16 @@ func reload() -> void:
 	enemies = ed.get("enemies", {})
 	spawn_tables = ed.get("spawn_tables", {})
 	var b := _load_json("res://data/blocks.json")
-	blocks = b.get("blocks", [])
+	var raw: Array = b.get("blocks", [])
+	var mx := 0
+	for e in raw:
+		mx = maxi(mx, int(e.get("id", 0)))
+	blocks = []
+	blocks.resize(mx + 1)
+	for i in mx + 1:
+		blocks[i] = {}
+	for e in raw:
+		blocks[int(e.id)] = e
 	placeable = b.get("placeable", {})
 	var o := _load_json("res://data/origins.json")
 	origins = o.get("origins", {})
@@ -42,7 +51,7 @@ func reload() -> void:
 	tools = _load_json("res://data/tools.json")
 
 func block(id: int) -> Dictionary:
-	if id >= 0 and id < blocks.size():
+	if id >= 0 and id < blocks.size() and typeof(blocks[id]) == TYPE_DICTIONARY:
 		return blocks[id]
 	return {}
 

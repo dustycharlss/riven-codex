@@ -34,7 +34,7 @@ static func category(id: String) -> int:
 		return 5
 	if GameData.placeable.has(id):
 		return 0
-	if id in Gear.MATERIALS or id == "ember_ore":
+	if id in Gear.MATERIALS or id == "ember_ore" or id == "palegleam":
 		return 4
 	if World.BACK_WALL_ITEMS.has(id):
 		return 1

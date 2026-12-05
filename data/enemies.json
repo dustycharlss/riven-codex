@@ -1000,6 +1000,387 @@
           5
         ]
       }
+    },
+    "fenling": {
+      "name": "Fenling",
+      "theme": "Pale Fen walker",
+      "role": "Striker",
+      "hp": 32,
+      "poise": 14,
+      "speed": 42,
+      "aggro_range": 160,
+      "attack_range": 22,
+      "size": [
+        18,
+        16
+      ],
+      "body": "mite",
+      "biomes": [
+        "Pale Fen"
+      ],
+      "ai": {
+        "pattern": "rusher",
+        "band": [
+          0,
+          20
+        ],
+        "rest": 0.55,
+        "note": "Pale Fen only"
+      },
+      "color": "#4a5a3e",
+      "glow": "#8aaa7a",
+      "attacks": {
+        "nibble": {
+          "windup": 0.45,
+          "delay_chance": 0.2,
+          "delay": 0.25,
+          "active": 0.12,
+          "recovery": 0.65,
+          "damage": 9,
+          "reach": 22,
+          "low": false,
+          "weight": 1.0,
+          "tell": "gathers, then darts",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear"
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          2,
+          5
+        ],
+        "palegleam": [
+          0,
+          1
+        ]
+      }
+    },
+    "reedskulk": {
+      "name": "Reedskulk",
+      "theme": "Pale Fen lurker",
+      "role": "Striker",
+      "hp": 38,
+      "poise": 16,
+      "speed": 36,
+      "aggro_range": 150,
+      "attack_range": 24,
+      "size": [
+        20,
+        18
+      ],
+      "body": "mite",
+      "biomes": [
+        "Pale Fen"
+      ],
+      "ai": {
+        "pattern": "rusher",
+        "band": [
+          0,
+          24
+        ],
+        "rest": 0.7,
+        "note": "Pale Fen only"
+      },
+      "color": "#3a4a32",
+      "glow": "#7a9a68",
+      "attacks": {
+        "pike": {
+          "windup": 0.5,
+          "delay_chance": 0.15,
+          "delay": 0.3,
+          "active": 0.14,
+          "recovery": 0.7,
+          "damage": 11,
+          "reach": 24,
+          "low": true,
+          "weight": 1.0,
+          "tell": "lowers a reed pike",
+          "answer": "jump",
+          "glyph": "chevron_down",
+          "pose": "rear"
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          3,
+          6
+        ]
+      }
+    },
+    "brumemite": {
+      "name": "Brumemite",
+      "theme": "Pale Fen mist mite",
+      "role": "Striker",
+      "hp": 22,
+      "poise": 8,
+      "speed": 56,
+      "aggro_range": 140,
+      "attack_range": 18,
+      "size": [
+        14,
+        12
+      ],
+      "body": "mite",
+      "biomes": [
+        "Pale Fen"
+      ],
+      "ai": {
+        "pattern": "rusher",
+        "band": [
+          0,
+          16
+        ],
+        "rest": 0.4,
+        "note": "Pale Fen only"
+      },
+      "color": "#6a7a62",
+      "glow": "#b0c8a0",
+      "attacks": {
+        "sting": {
+          "windup": 0.35,
+          "delay_chance": 0.2,
+          "delay": 0.2,
+          "active": 0.1,
+          "recovery": 0.55,
+          "damage": 7,
+          "reach": 18,
+          "low": false,
+          "weight": 1.0,
+          "tell": "hovers, then darts",
+          "answer": "parry (or dodge)",
+          "glyph": "diamond",
+          "pose": "rear"
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          2,
+          4
+        ]
+      }
+    },
+    "veilwick": {
+      "name": "The Veilwick",
+      "theme": "Reed-and-lantern warden of the Stillvault. Spec: docs/design/BOSS_03.md",
+      "role": "Boss",
+      "boss": true,
+      "hp": 520,
+      "poise": 70,
+      "speed": 18,
+      "aggro_range": 9999,
+      "attack_range": 9999,
+      "size": [
+        44,
+        84
+      ],
+      "color": "#3a4a32",
+      "glow": "#c8c478",
+      "body": "boss",
+      "biomes": [],
+      "speeds": {
+        "1": 0,
+        "2": 22,
+        "3": 20
+      },
+      "idle_gap": [
+        1.1,
+        1.5
+      ],
+      "facing_min": 0.4,
+      "band_tiles": 14,
+      "phase_hp": {
+        "2": 0.6,
+        "3": 0.3
+      },
+      "transition_time": 1.6,
+      "heart_window": 3.0,
+      "phase_tint": {
+        "1": "#dce6d8",
+        "2": "#d0dcc8",
+        "3": "#c4d4b8"
+      },
+      "attacks": {},
+      "phases": {
+        "1": {
+          "lantern_sweep": {
+            "windup": 0.7,
+            "delay_chance": 0.25,
+            "delay": 0.3,
+            "active": 0.18,
+            "recovery": 0.8,
+            "damage": 14,
+            "reach": 40,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "raises the lantern",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear"
+          },
+          "reed_lance": {
+            "windup": 0.65,
+            "delay_chance": 0.2,
+            "delay": 0.28,
+            "active": 0.16,
+            "recovery": 0.85,
+            "damage": 13,
+            "reach": 36,
+            "low": true,
+            "parryable": false,
+            "weight": 0.8,
+            "tell": "lowers a reed lance",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear"
+          }
+        },
+        "2": {
+          "lantern_sweep": {
+            "windup": 0.62,
+            "delay_chance": 0.2,
+            "delay": 0.26,
+            "active": 0.16,
+            "recovery": 0.7,
+            "damage": 16,
+            "reach": 42,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "raises the lantern",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear"
+          },
+          "reed_lance": {
+            "windup": 0.58,
+            "delay_chance": 0.2,
+            "delay": 0.24,
+            "active": 0.15,
+            "recovery": 0.75,
+            "damage": 15,
+            "reach": 38,
+            "low": true,
+            "parryable": false,
+            "weight": 0.9,
+            "tell": "lowers a reed lance",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear"
+          },
+          "mist_coil": {
+            "windup": 0.8,
+            "delay_chance": 0.15,
+            "delay": 0.35,
+            "active": 0.2,
+            "recovery": 0.9,
+            "damage": 15,
+            "reach": 44,
+            "low": false,
+            "parryable": false,
+            "weight": 0.7,
+            "tell": "gathers a coil of mist",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear"
+          }
+        },
+        "3": {
+          "lantern_sweep": {
+            "windup": 0.55,
+            "delay_chance": 0.15,
+            "delay": 0.22,
+            "active": 0.15,
+            "recovery": 0.62,
+            "damage": 18,
+            "reach": 44,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "raises the lantern",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear"
+          },
+          "reed_lance": {
+            "windup": 0.5,
+            "delay_chance": 0.15,
+            "delay": 0.2,
+            "active": 0.14,
+            "recovery": 0.65,
+            "damage": 17,
+            "reach": 40,
+            "low": true,
+            "parryable": false,
+            "weight": 1.0,
+            "tell": "lowers a reed lance",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear"
+          },
+          "mist_coil": {
+            "windup": 0.7,
+            "delay_chance": 0.12,
+            "delay": 0.3,
+            "active": 0.18,
+            "recovery": 0.8,
+            "damage": 17,
+            "reach": 46,
+            "low": false,
+            "parryable": false,
+            "weight": 0.9,
+            "tell": "gathers a coil of mist",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear"
+          }
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          50,
+          70
+        ],
+        "palegleam": [
+          3,
+          6
+        ]
+      },
+      "arena": {
+        "view_px": [
+          640,
+          360
+        ],
+        "floor_screen_y": 304,
+        "by_tile_px": {
+          "16": {
+            "inner_w": 32,
+            "clear": 12,
+            "platform_x": [
+              8,
+              24
+            ],
+            "platform_w": 3,
+            "platform_top": 4,
+            "gate_h": 4,
+            "band_tiles": 20
+          },
+          "32": {
+            "inner_w": 18,
+            "clear": 9,
+            "platform_x": [
+              4,
+              11
+            ],
+            "platform_w": 3,
+            "platform_top": 3,
+            "gate_h": 3,
+            "band_tiles": 10
+          }
+        }
+      }
     }
   },
   "spawn_tables": {
@@ -1011,6 +1392,11 @@
       "keywarden": 0.35,
       "glasschoir": 0.4,
       "cinderhide": 0.25
+    },
+    "Pale Fen": {
+      "fenling": 0.45,
+      "reedskulk": 0.35,
+      "brumemite": 0.2
     }
   }
 }

@@ -768,6 +768,17 @@
    }
   },
   {
+   "id": "stillvault_chime",
+   "name": "Stillvault Chime",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "palegleam": 2,
+    "fenpearl": 1,
+    "ash_coin": 4
+   }
+  },
+  {
    "id": "giltstrand",
    "name": "Giltstrand",
    "tab": "house",
@@ -1088,7 +1099,8 @@
    "glowgrub": 1,
    "stillplate": 8,
    "navechime": 12,
-   "cistern_chime": 12
+   "cistern_chime": 12,
+   "stillvault_chime": 12
   },
   "markup": 3
  }
