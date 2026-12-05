@@ -688,6 +688,8 @@ func _update_light(delta: float) -> void:
 	light_tint.color = light_tint.color.lerp(light_want(), 1.0 - exp(-2.0 * delta))
 	if sun:
 		sun.energy = lerpf(sun.energy, sun_want(), 1.0 - exp(-2.0 * delta))   # slow, steady ease, in step with the tint
+		# perf (batch 7): a sun with no energy left (caves, night) adds nothing, so skip its light pass entirely
+		sun.visible = render_tier != "low" and RenderFX.features().sun and sun.energy > 0.0005
 
 ## The CanvasModulate the light lerps toward at the player's spot. Clock (+ Relentless weather) lights the surface;
 ## caves keep their own dark. min() so night never multiplies cave dark a second time (SLICE_GAPS §3.3), and the cave

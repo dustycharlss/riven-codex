@@ -17,8 +17,9 @@ run_scenario() {
   local tmp
   tmp=$(mktemp -d)
   local t r
-  for t in full mobile low; do
-    for r in $(seq 1 "$RUNS"); do
+  # batch 7: interleave the tiers run by run, so a busy stretch on the shared host hits every tier alike
+  for r in $(seq 1 "$RUNS"); do
+    for t in full mobile low; do
       xvfb-run -a -s "-screen 0 1280x720x24" timeout 240 godot --path . res://scenes/main.tscn --rendering-driver opengl3 \
         -- --seed=4242 --perf="$t" --perf-scenario="$scenario" --out="$tmp/$t-$r.json" >/dev/null 2>&1
       if [ ! -s "$tmp/$t-$r.json" ]; then

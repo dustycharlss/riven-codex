@@ -1,0 +1,96 @@
+{
+ "method": "each shot rendered at HEAD b1e570a (worktree) and with the trim, seed 4242, 640x360; changed_px = pixels with any channel different",
+ "shots": [
+  {
+   "shot": "forest",
+   "changed_px": 0,
+   "bbox": null,
+   "note": "first take differed by 29 px in one minimap row (y 90-91); the retake matches HEAD exactly, and a second HEAD take also matched, so the first take was a flaky minimap frame"
+  },
+  {
+   "shot": "frost_cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "torch_room",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "lineup",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "lineup_night",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "chars_cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "overview",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "veinlight",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "cinderblight",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "latchwright_bound",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "starter_vein",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "rain",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "snow",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "storm",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "armor",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "quests",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "quest_rewards",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "gloamsee",
+   "changed_px": 0,
+   "bbox": null
+  }
+ ]
+}
