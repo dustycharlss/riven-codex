@@ -53,3 +53,4 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Perf: walk 28.6% (mobile 12.50 / low 9.72; first official 29.6% — host is noisy; gate 35%). Stress 21.7% (mobile 14.01 / low 11.51), under 25%.
 - Shots (docs/shots/render/batch7/): palefen.png 153,052; mist.png 154,312 (HUD reads "Pale Fen · Mist"); veilwick.png 128,833. All max channel 246, under 200 KB.
 
+- LIVE OK 4479ead at 7:00 PM CST. APK 76,390,093 bytes uploaded 7:00 PM CST.
