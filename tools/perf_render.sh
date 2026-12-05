@@ -54,19 +54,20 @@ if scenario == "stress":
     out["wake"] = bool(m.get("wake", False))
     out["veinlight"] = bool(m.get("veinlight", False))
     out["gloamsee"] = bool(m.get("gloamsee", False))
+    out["minions"] = int(m.get("minions", 0))
 for t in ["full", "mobile", "low"]:
     o = out[t]
     print(f"{scenario:6s} {t:6s} avg {o['avg_ms']:6.2f} ms  p95 {o['p95_ms']:6.2f} ms  max {o['max_ms']:6.2f} ms  halos {o['halos']}  graded {o['graded']}  ({o['frames']} frames, runs {o['runs_avg_ms']})")
 extra = ""
 if scenario == "stress":
-    extra = f"  housed {out['housed']}  blight {out['blight_cells']}  enemies {out['enemies']}  wake {out['wake']}  veinlight {out['veinlight']}  gloamsee {out['gloamsee']}"
+    extra = f"  housed {out['housed']}  blight {out['blight_cells']}  enemies {out['enemies']}  wake {out['wake']}  veinlight {out['veinlight']}  gloamsee {out['gloamsee']}  minions {out.get('minions', 0)}"
 print(f"{scenario} mobile overhead vs low: {over*100:.1f} %  (limit {maxo*100:.0f} %)  renderer {out['mobile']['renderer']}{extra}")
 # Stress is a heavier scene; the 35 % ratio is the required budget. The 16.7 ms cap stays on the official walk.
 ok = over <= maxo
 if scenario == "walk":
     ok = ok and out["low"]["avg_ms"] <= 16.7
 if scenario == "stress":
-    ok = ok and out["housed"] >= 4 and out["wake"] and out["veinlight"] and out["gloamsee"] and out["blight_cells"] > 0
+    ok = ok and out["housed"] >= 4 and out["wake"] and out["veinlight"] and out["gloamsee"] and out["blight_cells"] > 0 and out.get("minions", 0) >= 1
 name = "render_perf" if scenario == "walk" else "stress_perf"
 # Only a passing run replaces the committed record the smoke test reads.
 json.dump(out, open(f"docs/perf/{name}.json" if ok else f"docs/perf/{name}_last_fail.json", "w"), indent=1)

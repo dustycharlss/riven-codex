@@ -308,6 +308,7 @@ func _physics_process(delta: float) -> void:
 	if not status.fx.is_empty():
 		status.tick(delta)
 		Farming.tick_well_fed(self, delta)
+		Summons.tick(self, delta)
 		if status.has("regen") and state != S.DEAD and hp < max_hp:
 			hp = minf(max_hp, hp + StatusSet.REGEN_PER * status.stacks("regen") * delta)
 			hp_changed.emit(hp, max_hp)
@@ -1153,6 +1154,11 @@ func try_place(c: Vector2i) -> bool:
 		return true
 	if Fishing.is_rod(selected_item):
 		return Fishing.try_start(self, c)
+	if Summons.is_staff(selected_item):
+		var used := Summons.try_use(self)
+		if farm_note != "":
+			feedback.emit(farm_note, Color("#c8b46a"), global_position + Vector2(0, -26))
+		return used
 	if BossSummons.is_chime(selected_item):
 		return BossSummons.try_use(self)
 	if Farming.is_food(selected_item) or Farming.is_farm_tool(selected_item) or Farming.is_seed(selected_item):

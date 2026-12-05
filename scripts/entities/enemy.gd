@@ -433,6 +433,10 @@ func _resolve_attack(p: Player) -> void:
 	if hit:
 		attack_resolved = true
 		last_outcome = p.receive_attack({"damage": float(attack.damage) * out_mult(), "low": low, "parryable": bool(attack.get("parryable", true))}, self)
+	# A swing can also clip a minion (they are not townsfolk).
+	for n: Node in get_tree().get_nodes_in_group("minions"):
+		if n is Minion and is_instance_valid(n) and not (n as Minion).dead and r.intersects((n as Minion).hurtbox()):
+			(n as Minion).take_hit(float(attack.damage) * out_mult())
 
 ## pitch_glob: slow moving hurtbox from the mouth (4 px/frame). Not parryable: the dodge lesson.
 func _fire_projectile() -> void:

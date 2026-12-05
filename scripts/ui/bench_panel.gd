@@ -56,6 +56,12 @@ func gear_rows() -> Array:
 		var info2 := MinePicks.stat_line(id2) if why2 == "" or why2.begins_with("Need ") else why2
 		out.append({"id": id2, "name": MinePicks.name_of(id2) + (" (have %d)" % have2 if have2 > 0 else ""), "info": info2,
 			"price": MinePicks.cost_text(id2), "enabled": why2 == "", "color": String((MinePicks.def(id2).get("icon", ["#6b5a48"]) as Array)[0])})
+	for id3: String in Summons.recipes_at(gear_station()):
+		var why3 := Summons.why_not(main, id3, gear_station())
+		var have3 := int(main.player.inventory.get(id3, 0))
+		var info3 := String(Summons.def(id3).get("stat", "")) if why3 == "" or why3.begins_with("Need ") else why3
+		out.append({"id": id3, "name": Summons.name_of(id3) + (" (have %d)" % have3 if have3 > 0 else ""), "info": info3,
+			"price": Summons.cost_text(id3), "enabled": why3 == "", "color": "#8a6a4a"})
 	return out
 
 func rows() -> Array:
@@ -74,7 +80,7 @@ func rows() -> Array:
 	return out
 
 func _max_qty(id: String) -> int:
-	if id == "" or Gear.is_gear(id) or MinePicks.is_pick(id) or Bench.recipe(id).has("unlocks"):
+	if id == "" or Gear.is_gear(id) or MinePicks.is_pick(id) or Summons.is_staff(id) or Bench.recipe(id).has("unlocks"):
 		return 1
 	var n := 1
 	while n < 20 and Bench.why_not(main, id, n + 1) == "":
@@ -84,6 +90,9 @@ func _max_qty(id: String) -> int:
 func do_confirm(_t: String, id: String, q: int) -> String:
 	if MinePicks.is_pick(id):
 		return MinePicks.craft(main, id, gear_station())
+	if Summons.is_staff(id):
+		var es := Summons.craft(main, id, gear_station())
+		return es if es != "" else "Made %s — raise a minion with R / USE." % Summons.name_of(id)
 	if Gear.is_gear(id):
 		var eg := Gear.craft(main, id, gear_station())
 		return eg if eg != "" else "Made %s — wear it from the Inventory (V / PACK)." % Gear.name_of(id)

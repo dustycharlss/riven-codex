@@ -396,9 +396,10 @@
       "tier": 1,
       "station": "found",
       "fx": {
-        "lamp_tiles": 6
+        "lamp_tiles": 6,
+        "minion_slots": 1
       },
-      "stat": "Steady light, 6-tile radius · found in still cave water (super rare)",
+      "stat": "Steady light, 6-tile radius · found in still cave water (super rare) · +1 minion roost",
       "from": "still cave water (super rare)",
       "icon": [
         "#d0c090",
@@ -1093,9 +1094,10 @@
       },
       "fx": {
         "armor": 1,
-        "thorns": 1
+        "thorns": 1,
+        "minion_slots": 1
       },
-      "stat": "+1 armor · +1 thorns",
+      "stat": "+1 armor · +1 thorns · +1 minion roost",
       "icon": [
         "#786898",
         "#2a2438"
@@ -1221,9 +1223,10 @@
       ],
       "bonus": "Choirward",
       "fx": {
-        "charge_gain": 0.2
+        "charge_gain": 0.2,
+        "minion_slots": 1
       },
-      "stat": "+20% Charge gain"
+      "stat": "+20% Charge gain · +1 minion roost"
     },
     "stillplate": {
       "name": "Stillplate",

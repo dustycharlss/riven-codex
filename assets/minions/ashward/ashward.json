@@ -1,0 +1,61 @@
+{
+ "id": "ashward",
+ "name": "Ashward",
+ "frame_size": [
+  32,
+  32
+ ],
+ "pivot": [
+  16,
+  16
+ ],
+ "facing": "right",
+ "minion": {
+  "staff": "ashiron_crozier",
+  "staff_name": "Ashiron Crozier",
+  "design": "Iron kettle-helm with a swept fin and a visor slit; sturdy, matches the Ashiron armour.",
+  "hit_radius_px": 8,
+  "lit_scale": 0.72,
+  "note": "pivot = frame centre; art is ~20 px, about 0.6 tile"
+ },
+ "anims": {
+  "idle": {
+   "fps": 8,
+   "loop": true,
+   "frames": 12,
+   "strip": "384x32"
+  },
+  "dash": {
+   "fps": 10,
+   "loop": false,
+   "seg": {
+    "windup": [
+     0,
+     1
+    ],
+    "active": [
+     2,
+     3
+    ],
+    "recovery": [
+     4,
+     5
+    ]
+   },
+   "tell_frame": 1,
+   "timing": {
+    "windup": 0.2,
+    "active": 0.2,
+    "recovery": 0.3
+   },
+   "frames": 6,
+   "strip": "192x32"
+  },
+  "vanish": {
+   "fps": 10,
+   "loop": false,
+   "frames": 8,
+   "strip": "256x32"
+  }
+ }
+}

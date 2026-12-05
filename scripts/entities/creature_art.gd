@@ -4,7 +4,7 @@
 class_name CreatureArt
 extends RefCounted
 
-const ROOTS := ["res://assets/enemies/", "res://assets/boss/", "res://assets/npc/"]
+const ROOTS := ["res://assets/enemies/", "res://assets/boss/", "res://assets/npc/", "res://assets/minions/"]
 const GLYPH_DIR := "res://assets/enemies/glyphs/"
 static var _cache: Dictionary = {}
 

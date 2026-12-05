@@ -94,6 +94,8 @@ func selected_label() -> String:
 		return Fishing.name_of(it)
 	if Farming.is_item(it):
 		return Farming.name_of(it)
+	if Summons.is_staff(it):
+		return Summons.name_of(it)
 	return it
 
 const NOTE_COL := Color("#f1e4c4")

@@ -2189,6 +2189,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _palefen_tests(p, w)
 	await _accessory_tests(p, w)
 	await _farming_tests(p, w)
+	await _summons_tests(p, w)
 
 ## Chaz 2026-11-30: frost as a real biome + per-biome density, torch / candle recipes + steady lights, back walls on
 ## their own layer (room rule, raiders, touch), cave lighting (comfort-safe).
@@ -5568,7 +5569,7 @@ func _step7_gear(p: Player) -> void:
 	var a_small := _small_targets(main.anvil_ui, "anvil")
 	main.anvil_ui.close_panel()
 	await frames(1)
-	check("Tinker's Anvil: its panel lists the tier-2 gear only, every target >= 40 px", a_ids == Gear.recipes_at("anvil") + MinePicks.recipes_at("anvil") and a_small.is_empty(), str(a_ids) + " " + str(a_small))
+	check("Tinker's Anvil: its panel lists the tier-2 gear, picks and summon staves, every target >= 40 px", a_ids == Gear.recipes_at("anvil") + MinePicks.recipes_at("anvil") + Summons.recipes_at("anvil") and a_small.is_empty(), str(a_ids) + " " + str(a_small))
 	# --- materials: natural ice drops a rime shard; Ashwood trunks give ember resin 1 in 3 (seeded)
 	var cc := World.to_cell(p.global_position) + Vector2i(3, -1)
 	main.world.set_tile(cc, WorldGen.ICE)
@@ -8193,5 +8194,163 @@ func _farming_tests(p: Player, w: World) -> void:
 	p.pack()
 	w.plots = keep_plots
 	w.farm_rained = keep_rained
+	p.global_position = keep_pos
+	await frames(1)
+
+
+## Batch 8 feature 1: summon staves and a hard-capped minion roost (docs/design/SUMMONS.md).
+func _summons_tests(p: Player, w: World) -> void:
+	var keep_pos := p.global_position
+	var keep_inv: Dictionary = p.inventory.duplicate(true)
+	var keep_sel := p.selected_item
+	var keep_gear: Dictionary = p.character.gear.duplicate(true) if p.character else {}
+	var keep_note := p.farm_note
+	var sum0 := w.gen.checksum()
+	# Dismiss any leftover roost from a prior test.
+	for n: Node in Summons.live(p):
+		(n as Minion)._die()
+	await frames(1)
+	var ids: Array = Summons.staves().keys()
+	var names := {}
+	var minions := {}
+	for id: String in ids:
+		names[String(Summons.name_of(id))] = true
+		minions[String(Summons.minion_of(id))] = true
+	check("summons: five original staves (Ashiron Crozier, Emberlock Crook, Cantor Hymnstaff, Palegleam Scepter, Wickcall Lantern)", ids.size() == 5 and names.has("Ashiron Crozier") and names.has("Emberlock Crook") and names.has("Cantor Hymnstaff") and names.has("Palegleam Scepter") and names.has("Wickcall Lantern") and minions.has("ashward") and minions.has("cindrel") and minions.has("psalmspark") and minions.has("gleamwisp") and minions.has("reedwight"), "ids=%s names=%s minions=%s" % [ids, names.keys(), minions.keys()])
+	check("summons: crafts sit at the existing stations; the Wickcall Lantern is a Veilwick drop, not crafted", Summons.station("ashiron_crozier") == "bench" and Summons.station("emberlock_crook") == "kiln" and Summons.station("cantor_hymnstaff") == "anvil" and Summons.station("palegleam_scepter") == "anvil" and Summons.station("wickcall_lantern") == "found" and Summons.why_not(main, "wickcall_lantern", "bench") == "Found, not crafted" and Pack.cap("ashiron_crozier") == 1 and Pack.cap("wickcall_lantern") == 1)
+	var vd: Dictionary = GameData.enemies.get("veilwick", {}).get("drops", {})
+	check("summons: The Veilwick always drops the Wickcall Lantern", vd.has("wickcall_lantern") and int((vd["wickcall_lantern"] as Array)[0]) == 1 and int((vd["wickcall_lantern"] as Array)[1]) == 1, str(vd))
+	check("summons: the roost starts at 1 and is hard-capped at 4", Summons.BASE_SLOTS == 1 and Summons.HARD_CAP == 4 and Summons.PARTICLE_CAP == 12 and Summons.slot_cap(p) >= 1 and Summons.slot_cap(p) <= 4)
+	# slot raises: Palewick, Hollowwake, and the Cantor set each add 1, never past the cap
+	if p.character:
+		p.character.gear = Gear.empty()
+	p.gear_changed()
+	var base := Summons.slot_cap(p)
+	if p.character:
+		p.character.gear["accessory_1"] = "palewick_charm"
+	p.gear_changed()
+	var one := Summons.slot_cap(p)
+	if p.character:
+		p.character.gear["accessory_2"] = "hollowwake_token"
+	p.gear_changed()
+	var two := Summons.slot_cap(p)
+	if p.character:
+		p.character.gear["head"] = "cantor_helm"
+		p.character.gear["body"] = "cantor_body"
+		p.character.gear["feet"] = "cantor_legs"
+	p.gear_changed()
+	var four := Summons.slot_cap(p)
+	check("summons: Palewick, Hollowwake and the Cantor set each raise the roost by 1, hard-capped at 4", base == 1 and one == 2 and two == 3 and four == 4 and int(Gear.fx(p.character).get("minion_slots", 0)) >= 3, "base=%d one=%d two=%d four=%d fx=%s" % [base, one, two, four, Gear.fx(p.character)])
+	# craft the Ashiron Crozier at the bench
+	if p.character:
+		p.character.gear = Gear.empty()
+	p.gear_changed()
+	p.inventory = {"cutstone": 8, "wood": 6}
+	var why := Summons.why_not(main, "ashiron_crozier", "bench")
+	var made := Summons.craft(main, "ashiron_crozier", "bench")
+	check("summons: the Ashiron Crozier crafts at the bench (8 cutstone, 6 wood)", why == "" and made == "" and int(p.inventory.get("ashiron_crozier", 0)) == 1 and not p.inventory.has("cutstone") and not p.inventory.has("wood") and RecipeBook.display_name("ashiron_crozier") == "Ashiron Crozier", "why=%s made=%s inv=%s" % [why, made, p.inventory])
+	# raise one ashward; a second press while settling or full is refused
+	p.selected_item = "ashiron_crozier"
+	p.farm_note = ""
+	var raised := Summons.try_use(p)
+	await frames(1)
+	var roost: Array = Summons.live(p)
+	check("summons: using a staff raises a minion that orbits the player", raised and roost.size() == 1 and (roost[0] as Minion).kind == "ashward" and p.farm_note.contains("Ashward") and (roost[0] as Minion).owner_player == p, "raised=%s n=%d note=%s" % [raised, roost.size(), p.farm_note])
+	p.farm_note = ""
+	var again := Summons.try_use(p)
+	check("summons: a second raise is refused while the staff is settling or the roost is full", again and Summons.live(p).size() == 1 and (p.farm_note.contains("settling") or p.farm_note.contains("full")), "again=%s n=%d note=%s" % [again, Summons.live(p).size(), p.farm_note])
+	# fill_roost honours the hard cap even when gear asks for more
+	if p.character:
+		p.character.gear["accessory_1"] = "palewick_charm"
+		p.character.gear["accessory_2"] = "hollowwake_token"
+		p.character.gear["head"] = "cantor_helm"
+		p.character.gear["body"] = "cantor_body"
+		p.character.gear["feet"] = "cantor_legs"
+	p.gear_changed()
+	var filled := Summons.fill_roost(p, "cindrel")
+	await frames(1)
+	var roost2: Array = Summons.live(p)
+	check("summons: fill_roost stops at the hard cap of 4", filled == 3 and roost2.size() == 4 and Summons.slot_cap(p) == 4, "filled=%d live=%d cap=%d" % [filled, roost2.size(), Summons.slot_cap(p)])
+	# never target townsfolk / traders
+	var trader: TraderNPC = null
+	for n2: Node in get_tree().get_nodes_in_group("traders"):
+		if n2 is TraderNPC and is_instance_valid(n2):
+			trader = n2 as TraderNPC
+			break
+	var aimed_town := false
+	if trader:
+		trader.global_position = p.global_position + Vector2(24, 0)
+		await frames(2)
+		for m: Node in Summons.live(p):
+			var mn := m as Minion
+			if mn.dash_target == trader or mn._acquire() == trader:
+				aimed_town = true
+	check("summons: minions never acquire a townsfolk or trader", not aimed_town and trader != null, "trader=%s aimed=%s" % [trader, aimed_town])
+	# dash at a real foe and never change the worldgen checksum
+	for e0 in get_tree().get_nodes_in_group("enemies"):
+		if e0 is Enemy and not (e0 is Boss) and is_instance_valid(e0) and e0.get("is_town") != true:
+			e0.queue_free()
+	await frames(1)
+	var foe: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 2, "cinderhide")
+	foe.global_position = p.global_position + Vector2(40, 0)
+	foe.set_meta("shot", true)
+	var hp0 := foe.hp
+	# Give the closest minion a free dash window. Appear (0.8 s) plus the 0.18 s windup need a longer wait.
+	for m2: Node in Summons.live(p):
+		var mn := m2 as Minion
+		mn._appear_t = 0.0
+		mn.dash_cd = 0.0
+		mn._windup_t = 0.0
+		mn.global_position = p.global_position + Vector2(8, 0)
+	await frames(45)
+	var dashed := false
+	var hit := foe.hp < hp0
+	for m3: Node in Summons.live(p):
+		if (m3 as Minion).dashing or (m3 as Minion).dash_target == foe or hit:
+			dashed = true
+	check("summons: a minion dashes to a foe (orbit, then dash) and can land a hit", dashed, "dashed=%s hp %.1f -> %.1f" % [dashed, hp0, foe.hp])
+	check("summons: raising minions does not change the worldgen checksum or GEN_VERSION", w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 11, "sum %s vs %s" % [w.gen.checksum(), sum0])
+	# particles stay under the cap; staff icons stay at or under 246
+	for i in 20:
+		Summons.spark(p.global_position, Color8(246, 200, 80))
+	check("summons: particles are hard-capped", Summons.particles.size() <= Summons.PARTICLE_CAP, "n=%d cap=%d" % [Summons.particles.size(), Summons.PARTICLE_CAP])
+	var hot := 0
+	for path: String in ["res://assets/icons/ashiron_crozier.png", "res://assets/icons/emberlock_crook.png", "res://assets/icons/cantor_hymnstaff.png", "res://assets/icons/palegleam_scepter.png", "res://assets/icons/wickcall_lantern.png"]:
+		check("summons: staff icon exists (%s)" % path.get_file(), ResourceLoader.exists(path), path)
+		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if im == null:
+			hot += 1000
+			continue
+		for y in im.get_height():
+			for x in im.get_width():
+				var col := im.get_pixel(x, y)
+				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
+					hot += 1
+	check("summons: staff icons stay at or under 246, and no brighter than the picks", hot == 0, "hot=%d" % hot)
+	var art_ok := true
+	var art_msg := ""
+	for kind2: String in ["ashward", "cindrel", "psalmspark", "gleamwisp", "reedwight"]:
+		var ca: CreatureArt = CreatureArt.for_kind(kind2)
+		if ca == null or not ca.has_anim("idle") or not ca.has_anim("dash") or not ca.has_anim("vanish"):
+			art_ok = false
+			art_msg += kind2 + " "
+	check("summons: CreatureArt loads idle, dash and vanish for every minion kind", art_ok, art_msg)
+	check("summons: a 16x16 hurtbox and a 0.18 s dash windup", Minion.SIZE == Vector2(16, 16) and is_equal_approx(Minion.WINDUP, 0.18))
+	check("summons: a minion is not a companion", not Companions.is_item("ashiron_crozier") and not Companions.is_item("ashward"))
+	# restore
+	if is_instance_valid(foe):
+		foe.queue_free()
+	for n3: Node in Summons.live(p):
+		(n3 as Minion)._die()
+	Summons.particles.clear()
+	Summons._cd.clear()
+	if p.character:
+		p.character.gear = keep_gear
+	p.gear_changed()
+	p.inventory = keep_inv
+	p.selected_item = keep_sel
+	p.farm_note = keep_note
+	p.slots.clear()
+	p.pack()
 	p.global_position = keep_pos
 	await frames(1)

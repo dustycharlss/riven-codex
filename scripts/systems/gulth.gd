@@ -32,6 +32,8 @@ static func label(id: String) -> String:
 		return Fishing.name_of(id)
 	if Farming.is_item(id):
 		return Farming.name_of(id)
+	if Summons.is_staff(id):
+		return Summons.name_of(id)
 	return id.replace("_", " ")
 
 static func count(p: Player) -> int:

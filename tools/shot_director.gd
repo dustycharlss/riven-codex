@@ -1659,6 +1659,76 @@ func _physics_process(_d: float) -> void:
 				main.hearth_ui.select("emberloaf")
 			if frame == 50:
 				_save()
+		"summons":   # batch 8: all five minion kinds, Ashiron Crozier in hand, Reedwight mid-dash at a foe
+			var gs: WorldGen = main.world.gen
+			var sx: int = gs.spawn_cell.x + 8
+			var sy: int = main.world.surface_y(sx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for n in get_tree().get_nodes_in_group("minions"):
+					n.queue_free()
+				var ws: World = main.world
+				for x in range(sx - 8, sx + 10):
+					if ws.get_tile(Vector2i(x, sy)) == WorldGen.AIR:
+						ws.set_tile(Vector2i(x, sy), WorldGen.ASH_GRASS)
+					for dy in range(1, 10):
+						ws.set_tile(Vector2i(x, sy - dy), WorldGen.AIR)
+				p.character.gear = Gear.empty()
+				p.character.gear["accessory_1"] = "palewick_charm"
+				p.character.gear["accessory_2"] = "hollowwake_token"
+				p.inventory = {"ashiron_crozier": 1}
+				if p.character:
+					p.character.inventory = p.inventory.duplicate()
+				p.slots = Pack.blank()
+				p.cursor = {}
+				p.trash = {}
+				p.slots[0] = {"id": "ashiron_crozier", "n": 1}
+				p.hot_sel = 0
+				p.selected_item = "ashiron_crozier"
+				p.gear_changed()
+				p.global_position = World.cell_center(Vector2i(sx, sy - 1)) + Vector2(0, 14)
+				p.facing = 1
+				# Posed lineup of all five kinds (the live roost cap stays 4). Appear is skipped so the shot shows idle and a mid-dash tell.
+				for n0 in get_tree().get_nodes_in_group("minions"):
+					n0.queue_free()
+				var foe: Enemy = main.spawn_enemy_at(sx + 3, "cinderhide")
+				foe.global_position = World.cell_center(Vector2i(sx + 4, sy - 1)) + Vector2(0, 8)
+				foe.set_meta("shot", true)
+				foe.set_physics_process(false)
+				foe.facing = -1
+				var kinds := ["ashward", "cindrel", "psalmspark", "gleamwisp", "reedwight"]
+				var spots: Array = [Vector2(-80, -8), Vector2(-54, -8), Vector2(-28, -8), Vector2(28, -8), Vector2(58, -8)]
+				var roost: Array = []
+				for i in 5:
+					var m := Minion.new()
+					m.kind = kinds[i]
+					m.owner_player = p
+					m.world = p.world
+					p.get_parent().add_child(m)
+					m._appear_t = 0.0
+					m.set_physics_process(false)
+					m.global_position = p.global_position + spots[i]
+					m.orbit_angle = TAU * float(i) / 5.0
+					m.face = 1
+					m.queue_redraw()
+					roost.append(m)
+				var lead: Minion = roost[roost.size() - 1]
+				lead.dashing = true
+				lead.dash_target = foe
+				lead._windup_t = 0.0
+				lead._dash_t = 0.28   # past the windup, on the lunge frame
+				lead.face = 1
+				lead.queue_redraw()
+				ws.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 50:
+				_save()
 		"lineup", "lineup_night":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle
 			var gl: WorldGen = main.world.gen
 			var lx: int = gl.spawn_cell.x + 30

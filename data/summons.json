@@ -1,0 +1,155 @@
+{
+  "_doc": "Summon staves and minion kinds (docs/design/SUMMONS.md). Five original staves: four crafted, one Veilwick drop. Slot count is base + gear, hard-capped.",
+  "base_slots": 1,
+  "hard_cap": 4,
+  "particle_cap": 12,
+  "summon_cooldown": 1.2,
+  "staves": {
+    "ashiron_crozier": {
+      "name": "Ashiron Crozier",
+      "minion": "ashward",
+      "station": "bench",
+      "craft": {
+        "cutstone": 8,
+        "wood": 6
+      },
+      "stat": "Raises an Ashward. The roost starts at one.",
+      "line": "A cutstone crook that calls an Ashward to walk with you."
+    },
+    "emberlock_crook": {
+      "name": "Emberlock Crook",
+      "minion": "cindrel",
+      "station": "kiln",
+      "craft": {
+        "ember_ore": 8,
+        "cutstone": 4
+      },
+      "stat": "Raises a Cindrel.",
+      "line": "A kiln-fired crook. A Cindrel keeps a steady ember, no flare."
+    },
+    "cantor_hymnstaff": {
+      "name": "Cantor Hymnstaff",
+      "minion": "psalmspark",
+      "station": "anvil",
+      "craft": {
+        "ember_ore": 8,
+        "cutstone": 6,
+        "ember_resin": 2
+      },
+      "stat": "Raises a Psalmspark.",
+      "line": "A hymned staff. A Psalmspark keeps the measure."
+    },
+    "palegleam_scepter": {
+      "name": "Palegleam Scepter",
+      "minion": "gleamwisp",
+      "station": "anvil",
+      "craft": {
+        "palegleam": 4,
+        "cutstone": 4,
+        "rime_shard": 2
+      },
+      "stat": "Raises a Gleamwisp.",
+      "line": "A pale scepter. A Gleamwisp holds a still light."
+    },
+    "wickcall_lantern": {
+      "name": "Wickcall Lantern",
+      "minion": "reedwight",
+      "station": "found",
+      "craft": {},
+      "stat": "Raises a Reedwight. A Veilwick keeps one.",
+      "line": "The Veilwick's spare lantern. A Reedwight answers the wick."
+    }
+  },
+  "minions": {
+    "ashward": {
+      "name": "Ashward",
+      "hp": 28,
+      "damage": 6,
+      "duration": 40.0,
+      "orbit": 30,
+      "dash": 130,
+      "body": [
+        64,
+        60,
+        54
+      ],
+      "mark": [
+        126,
+        119,
+        105
+      ]
+    },
+    "cindrel": {
+      "name": "Cindrel",
+      "hp": 18,
+      "damage": 8,
+      "duration": 36.0,
+      "orbit": 34,
+      "dash": 140,
+      "body": [
+        74,
+        49,
+        24
+      ],
+      "mark": [
+        171,
+        102,
+        43
+      ]
+    },
+    "psalmspark": {
+      "name": "Psalmspark",
+      "hp": 20,
+      "damage": 7,
+      "duration": 40.0,
+      "orbit": 36,
+      "dash": 135,
+      "body": [
+        137,
+        117,
+        61
+      ],
+      "mark": [
+        154,
+        133,
+        77
+      ]
+    },
+    "gleamwisp": {
+      "name": "Gleamwisp",
+      "hp": 16,
+      "damage": 7,
+      "duration": 42.0,
+      "orbit": 38,
+      "dash": 140,
+      "body": [
+        63,
+        80,
+        78
+      ],
+      "mark": [
+        106,
+        115,
+        100
+      ]
+    },
+    "reedwight": {
+      "name": "Reedwight",
+      "hp": 22,
+      "damage": 8,
+      "duration": 44.0,
+      "orbit": 34,
+      "dash": 140,
+      "body": [
+        44,
+        57,
+        33
+      ],
+      "mark": [
+        169,
+        141,
+        72
+      ]
+    }
+  }
+}

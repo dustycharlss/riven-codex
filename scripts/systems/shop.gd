@@ -48,6 +48,8 @@ static func display_name(item: String) -> String:
 		return Fishing.name_of(item)
 	if Farming.is_item(item):
 		return Farming.name_of(item)
+	if Summons.is_staff(item):
+		return Summons.name_of(item)
 	if item == Gulth.ID:
 		return Gulth.NAME
 	return item.capitalize()

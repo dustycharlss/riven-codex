@@ -36,6 +36,15 @@ static func all_recipes() -> Array:
 		seen[id2] = true
 		out.append({"id": id2, "name": MinePicks.name_of(id2), "station": MinePicks.station(id2),
 			"craft": d2.get("craft", {}), "yield": 1, "kind": "tool"})
+	for id3: String in Summons.staves():
+		if seen.has(id3):
+			continue
+		var d3: Dictionary = Summons.def(id3)
+		if String(d3.get("station", "")) == "found" or (d3.get("craft", {}) as Dictionary).is_empty():
+			continue
+		seen[id3] = true
+		out.append({"id": id3, "name": Summons.name_of(id3), "station": Summons.station(id3),
+			"craft": d3.get("craft", {}), "yield": 1, "kind": "staff"})
 	return out
 
 static func recipe(id: String) -> Dictionary:
@@ -60,6 +69,8 @@ static func display_name(id: String) -> String:
 		return Companions.name_of(id)
 	if Farming.is_item(id):
 		return Farming.name_of(id)
+	if Summons.is_staff(id):
+		return Summons.name_of(id)
 	if Fishing.is_item(id):
 		return Fishing.name_of(id)
 	if Gear.is_gear(id) or id in Gear.MATERIALS:

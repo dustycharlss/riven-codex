@@ -78,6 +78,19 @@ func _setup_stress() -> void:
 	w.hollow_wake_noted = true
 	p.status.apply("veinlight", 600.0)
 	p.status.apply("gloamsee", 600.0)
+	# Batch 8: minions are part of the official stress roost (hard-capped).
+	p.inventory["ashiron_crozier"] = int(p.inventory.get("ashiron_crozier", 0)) + 1
+	if p.character:
+		p.character.gear = p.character.gear if p.character.gear else Gear.empty()
+	# Palewick + Hollowwake + base = 3 slots (still under the hard cap of 4).
+	if p.character:
+		p.character.gear["accessory_1"] = "palewick_charm"
+		p.character.gear["accessory_2"] = "hollowwake_token"
+		p.inventory["palewick_charm"] = int(p.inventory.get("palewick_charm", 0)) + 1
+		p.inventory["hollowwake_token"] = int(p.inventory.get("hollowwake_token", 0)) + 1
+		p.gear_changed()
+	Summons.fill_roost(p, "ashward")
+	Summons.fill_roost(p, "cindrel")
 	w._herb_fx_maybe_redraw(p.global_position, true)
 	# Prime a spread tick early in the walk (High interval is 8 s).
 	w.blight_t = 0.15
@@ -108,7 +121,8 @@ func _setup_stress() -> void:
 		Settings.weather_visuals = true
 		Settings.reduce_motion = false
 		main.weather.set_sky("storm", true)
-	print("[perf-stress] housed=%d blight=%d enemies=%d wake=%s crater_x=%d start_x=%d weather=%s" % [_housed, _blight, _enemies, str(HollowWake.is_active(w)), blight_x, start_x, main.weather.precip() if main.weather else "off"])
+	var minions_n := Summons.live(p).size()
+	print("[perf-stress] housed=%d blight=%d enemies=%d wake=%s crater_x=%d start_x=%d weather=%s minions=%d" % [_housed, _blight, _enemies, str(HollowWake.is_active(w)), blight_x, start_x, main.weather.precip() if main.weather else "off", minions_n])
 
 ## Four (or more) valid rooms along the east approach, with the Peddler plus three town NPCs housed.
 func _house_townsfolk() -> int:
@@ -226,6 +240,7 @@ func _write() -> void:
 		res["wake"] = HollowWake.is_active(main.world)
 		res["veinlight"] = main.player.status.has("veinlight")
 		res["gloamsee"] = main.player.status.has("gloamsee")
+		res["minions"] = Summons.live(main.player).size()
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(res))
 	f.close()
