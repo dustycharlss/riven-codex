@@ -99,3 +99,16 @@ The armor paper-doll art arrived and is wired in as its own small commit. Comfor
 - Design: `docs/design/ACCESSORIES.md`.
 
 - LIVE OK 75f742a at 8:25 PM CST. APK 77,088,273 bytes uploaded 8:25 PM CST.
+
+## 3) Farming and cooking: done
+- Tillable plot overlay on ASH_GRASS, DIRT, FEN_GRASS and ASH_SOIL (air above). Plots are a saved world overlay, not worldgen tiles. GEN_VERSION stays 11. Seed 4242 checksum is still `0e851dd2079656e98817969512abfedb`.
+- Rillhoe tills; Rillcan waters (8 uses, refill at pool / sheet / cistern water, not open air over grass). Rain, storm, mist or snow during the day also waters. Growth ticks at dawn only if the plot was watered; unwatered plots stay put. Harvest leaves the soil tilled.
+- Five original crops: Embergrain (2 days, ashsprig), Rimeleek (2, rimefrond), Cinderpod (2, cinderspore), Veilshoot (3, veilfrond), Siltgrain (2, fishing). Seeds also come from a chance on herb gather, a low extra chance on a fishing catch (the catch itself is unchanged), the Peddler, a Peddler quest, and a 1:1 bench recipe from the matching herb.
+- Ashhearth is a 1×1 house kit (bench recipe, one per lot). Use opens the Cook panel (40 px rows, confirm is "Cook"). Five dishes: Emberloaf, Rimebroth, Cinderpie, Veilstew, Siltcake. Food buffs sit in a separate well-fed HUD plate so a draught can stay on at the same time. Eating another dish replaces the current one. Steady shortening bar, no pulse.
+- Tests: 800/800 twice. Highlights OK (max 246). HUD cover 21,884. check.sh PASS.
+- Perf (5-run medians): walk 21.4% (mobile 11.01 / low 9.07 ms), stress 12.1% (mobile 13.06 / low 11.65 ms). Both under 25%.
+- Pixel diff vs 7fc0dd4: forest, overview, frost_cave, cave, palefen all 0 px. Details: `docs/perf/batch7_farming_pixel_diff.json`.
+- Shots (docs/shots/render/batch7/): farm.png 196,549; cook.png 141,618. Both max channel 246, under 200 KB.
+- Design: `docs/design/FARMING.md`.
+
+- LIVE OK 2342cb9 at 8:56 PM CST. APK 77,129,425 bytes uploaded 8:56 PM CST.
