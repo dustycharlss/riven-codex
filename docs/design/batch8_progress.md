@@ -1,0 +1,35 @@
+# Batch 8 progress
+
+Started Fri Dec 4, 2026 at 9:06 PM CST. The plan:
+
+1. Summoner (five original staves, a hard-capped roost, orbit-then-dash AI).
+2. Achievements and bestiary.
+3. Refined sprites from `/workspace/assets-incoming/riven-refine/`, each delivery wired as its own commit. If nothing has arrived after 1 and 2 ship, report and stop.
+
+Comfort rules stay as they are: original designs, camera follow at or under 150 px/s, zoom 1, no shake, no flashing or pulsing, brightness 246 max, 40 px UI targets. Stress stays under 25% (trim within a feature if it goes over). Each feature ships live with the APK through all gates. Version stays 0.2.0-beta. GEN_VERSION stays 11. Official walk is seed 4242 Medium Classic.
+
+## 1) Summoner + official minion art: done
+
+Squid's minion strips and staff icons arrived while this feature was still unshipped, so they shipped together.
+
+- Five staves: Ashiron Crozier (bench), Emberlock Crook (kiln), Cantor Hymnstaff (anvil), Palegleam Scepter (anvil), Wickcall Lantern (Veilwick drop, `[1,1]`).
+- Base roost 1; Palewick Charm, Hollowwake Token and the Cantor set each add 1; hard cap 4. Particle cap 12.
+- AI: orbit the player at 90 px/s, 0.18 s windup hold, then dash to a foe. Never targets townsfolk or traders. Hurtbox 16×16.
+- Official art copied from `/workspace/assets-incoming/riven-refine/` (never edited). Appear plays `vanish` backwards. Staff icons were toned so they sit at or under the matching pick (max 220 / sibling pick). Roost sparks use the darkened (lit) strip colours, capped at 246.
+- Minions added to the official stress scenario (3 live under Palewick + Hollowwake).
+- Design: `docs/design/SUMMONS.md`.
+- Tests: 822/822 twice. CHECK PASS. HUD cover 21,884. Highlights OK. World checksum unchanged (`0e851dd2079656e98817969512abfedb`). GEN_VERSION 11.
+- Pixel diff vs 7d3fefe: forest, overview, frost_cave, cave, palefen all 0 px (`docs/perf/batch8_summons_pixel_diff.json`).
+- Official perf (5-run medians):
+  - Walk: 22.7% (mobile 12.39 / low 10.10 ms).
+  - Stress: 18.2% (mobile 14.83 / low 12.55 ms), housed 5, minions 3. Both under 25%.
+- Shot: `docs/shots/render/batch8/summons.png` (51,985 bytes, 640×360, max channel 246). All five kinds posed; Reedwight mid-dash; Ashiron Crozier in the hotbar.
+
+- LIVE OK 2a0283e at 9:44 PM CST. APK 77,248,291 bytes, uploaded 9:45 PM CST. Live `version.txt` is `2a0283e`.
+
+## 2) Achievements and bestiary: not started
+
+## 3) Refined sprites
+
+- Minion strips and staff icons: shipped with (1).
+- Hero base, townsfolk, early foes, Embercantor, Rimelock and item icons: hero + icons next (townsfolk approved, ships after hero/icons as its own commit).
