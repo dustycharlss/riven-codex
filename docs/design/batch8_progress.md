@@ -68,4 +68,6 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - CHECK PASS, checksum `0e851dd2079656e98817969512abfedb`. HUD cover overview 21,729 <= 22,141. Highlights OK, max 246.
 - Official perf (5-run medians): walk 24.3% (mobile 11.57 / low 9.31 ms); earlier runs of this tree were 26.0% and 25.5%, so the spread is host noise and nothing was trimmed. Stress 19.5% (mobile 15.46 / low 12.94 ms).
 - Pixel diff vs 3beacfe9: lineup 4,058 px (the foes and Embercantor in the lineup); forest, overview, frost_cave, cave, palefen, trader 0 px.
-- Shots in `docs/shots/render/batch8/`: foes_roster.png, foes_chars_cave.png, foes_boss.png, foes_boss_p2.png, foes_boss_p3.png, foes_rimelock.png.
+- Shots in `docs/shots/render/batch8/` (640×360, max 246): foes_roster.png 204,699; foes_chars_cave.png 258,175; foes_boss.png 93,514; foes_boss_p2.png 113,631; foes_boss_p3.png 100,280; foes_rimelock.png 80,566.
+
+- LIVE OK 6919ae3c at 8:19 PM CST. APK 77,847,521 bytes, uploaded 8:19 PM CST to v0.2.0-beta-android. Live `version.txt` is `6919ae3c`.
