@@ -207,7 +207,7 @@ func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 			if t == null:
 				return
 			var gx := layer_offset(camera.global_position.x if camera else 0.0, "near")
-			var gvs := get_viewport_rect().size
+			var gvs := HD.view_size(get_viewport())
 			while gx < gvs.x:
 				_glow.draw_texture(t, Vector2(gx, gvs.y - BG_H), Color(NEAR_GLOW, 1.0))
 				gx += BG_W)
@@ -218,7 +218,7 @@ func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 		_glow.queue_redraw()
 
 func _draw() -> void:
-	var vs := get_viewport_rect().size
+	var vs := HD.view_size(get_viewport())
 	var cam := camera.global_position if camera else Vector2.ZERO
 	var depth := 0.0
 	if world:

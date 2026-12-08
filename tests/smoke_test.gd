@@ -634,7 +634,7 @@ func _run() -> void:
 	bs.gap_t = 99.0
 	await frames(240)
 	var cam: CameraRig = main.camera
-	check("fixed arena camera: no follow, zoom 1", cam.fixed and cam.zoom == Vector2.ONE and cam.global_position.distance_to(ar.framing_point()) < 20.0, "%s vs %s" % [cam.global_position, ar.framing_point()])
+	check("fixed arena camera: no follow, zoom 1", cam.fixed and cam.zoom == HD.zoom() and cam.global_position.distance_to(ar.framing_point()) < 20.0, "%s vs %s" % [cam.global_position, ar.framing_point()])
 	check("arena floor framed at ~y 304 (above the card hand)", absf(float(ar.floor_y * World.TILE) - (cam.get_screen_center_position().y - 180.0) - 304.0) < 24.0)
 	var cam_before := cam.global_position
 	p.inject_hold("move_right", true)
@@ -4789,15 +4789,15 @@ func _step6_plate(p: Player) -> void:
 func _touch(idx: int, pos: Vector2, down: bool) -> void:
 	var e := InputEventScreenTouch.new()
 	e.index = idx
-	e.position = pos
+	e.position = pos * HD.s()   # tests speak old units; the viewport is HD.s() times larger
 	e.pressed = down
 	get_viewport().push_input(e, true)
 
 func _drag(idx: int, pos: Vector2, rel: Vector2) -> void:
 	var e := InputEventScreenDrag.new()
 	e.index = idx
-	e.position = pos
-	e.relative = rel
+	e.position = pos * HD.s()
+	e.relative = rel * HD.s()
 	get_viewport().push_input(e, true)
 
 func _step6_touch(p: Player) -> void:
@@ -5675,7 +5675,7 @@ func _step7_gear(p: Player) -> void:
 			var d: float = main.camera.exact.distance_to(c0)
 			cam_spd = maxf(cam_spd, d / dt)
 			c0 = main.camera.exact
-			if main.camera.zoom != Vector2.ONE:
+			if main.camera.zoom != HD.zoom():
 				cam_z = false
 			if not p.grapple_on:
 				break
@@ -5897,7 +5897,7 @@ func _pack_reset(p: Player, inv: Dictionary) -> void:
 	p.pack()
 
 func _slot_click(btn: Control, right := false, shift := false, hold_frames := 0) -> void:
-	var at := btn.get_global_rect().get_center()
+	var at := btn.get_global_transform_with_canvas() * (btn.size * 0.5)   # viewport px (the UI layer is scaled by HD.s())
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_RIGHT if right else MOUSE_BUTTON_LEFT
 	e.position = at
@@ -6841,7 +6841,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 		w.update_streaming(p.global_position, true)
 		await frames(10)
 		var cam: CameraRig = main.camera
-		check("boss2: entering the cistern seals the gates and locks a zoom-1 camera", ar.sealed and ar.gates_closed() and ar.boss.armed and cam.fixed and cam.zoom == Vector2.ONE and cam._shake == 0.0, "sealed=%s gates=%s armed=%s fixed=%s zoom=%s shake=%s" % [ar.sealed, ar.gates_closed(), ar.boss.armed, cam.fixed, cam.zoom, cam._shake])
+		check("boss2: entering the cistern seals the gates and locks a zoom-1 camera", ar.sealed and ar.gates_closed() and ar.boss.armed and cam.fixed and cam.zoom == HD.zoom() and cam._shake == 0.0, "sealed=%s gates=%s armed=%s fixed=%s zoom=%s shake=%s" % [ar.sealed, ar.gates_closed(), ar.boss.armed, cam.fixed, cam.zoom, cam._shake])
 		# defeat: unique drops include stillplate
 		var before: Dictionary = p.inventory.duplicate(true)
 		# drops spawn as world drops at the plinth; collect after _die
@@ -6871,7 +6871,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 		await frames(2)
 		var used := BossSummons.try_use(p)
 		await frames(8)
-		check("boss2: a Cistern Chime starts a rematch and spends the chime", used and ar.sealed and ar.boss != null and not ar.boss.is_dead() and int(p.inventory.get("cistern_chime", 0)) == 0 and main.camera.zoom == Vector2.ONE, "used=%s sealed=%s chime=%s" % [used, ar.sealed, p.inventory.get("cistern_chime", 0)])
+		check("boss2: a Cistern Chime starts a rematch and spends the chime", used and ar.sealed and ar.boss != null and not ar.boss.is_dead() and int(p.inventory.get("cistern_chime", 0)) == 0 and main.camera.zoom == HD.zoom(), "used=%s sealed=%s chime=%s" % [used, ar.sealed, p.inventory.get("cistern_chime", 0)])
 		# leave the rematch unsealed so later tests are not stuck in a locked camera
 		if ar.sealed:
 			ar.unseal()
@@ -7131,7 +7131,7 @@ func _companion_tests(p: Player, w: World) -> void:
 			var d: float = main.camera.exact.distance_to(c0)
 			cam_spd = maxf(cam_spd, d / dt)
 			c0 = main.camera.exact
-			if main.camera.zoom != Vector2.ONE:
+			if main.camera.zoom != HD.zoom():
 				cam_z = false
 			if main.camera._shake > 0.0:
 				cam_shake = false

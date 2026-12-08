@@ -31,7 +31,7 @@ func setup(p_main: Node, p_world: World, p_hall: Dictionary) -> void:
 	clear = int(hall.get("clear", 11))
 	gate_h = int(hall.get("gate_h", 4))
 	won = bool(hall.get("defeated", false))
-	ui = CanvasLayer.new()
+	ui = HD.layer(CanvasLayer.new())
 	ui.layer = 6
 	add_child(ui)
 	bar = Control.new()

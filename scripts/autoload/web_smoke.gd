@@ -40,7 +40,7 @@ func snapshot() -> Dictionary:
 	for b: Node in get_tree().root.find_children("*", "BaseButton", true, false):
 		var bb := b as BaseButton
 		if bb.is_visible_in_tree() and not bb.disabled:
-			var c := st * (bb.get_global_rect().get_center())
+			var c := st * (bb.get_global_transform_with_canvas() * (bb.size * 0.5))
 			out.buttons.append({"text": (bb as Button).text if bb is Button and (bb as Button).text != "" else String(bb.name), "x": c.x, "y": c.y})
 	for t: Node in get_tree().root.find_children("*", "TouchScreenButton", true, false):
 		var tb := t as TouchScreenButton

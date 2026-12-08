@@ -57,7 +57,7 @@ func _ready() -> void:
 	if Session.character == null:
 		Session.character = CharacterData.from_origin(String(args.get("origin", "emberborn")), "Wanderer")
 
-	var bg_layer := CanvasLayer.new()
+	var bg_layer := HD.layer(CanvasLayer.new())
 	bg_layer.layer = -10
 	add_child(bg_layer)
 	backdrop = preload("res://scripts/ui/backdrop.gd").new()
@@ -79,7 +79,7 @@ func _ready() -> void:
 	add_child(clock)
 	clock.day_began.connect(_on_day_began)
 	clock.dusk_began.connect(_on_dusk_began)
-	var cap_layer := CanvasLayer.new()   # highlight cap over world + backdrop, under the weather sheets and the UI
+	var cap_layer := HD.layer(CanvasLayer.new())   # highlight cap over world + backdrop, under the weather sheets and the UI
 	cap_layer.layer = 3
 	cap_layer.name = "HighlightCap"
 	add_child(cap_layer)
@@ -92,7 +92,7 @@ func _ready() -> void:
 	capm.set_shader_parameter("cap", RenderFX.HIGHLIGHT_CAP / 255.0)
 	highlight_cap.material = capm
 	cap_layer.add_child(highlight_cap)
-	var wx_layer := CanvasLayer.new()
+	var wx_layer := HD.layer(CanvasLayer.new())
 	wx_layer.layer = 4
 	add_child(wx_layer)
 	weather = Weather.new()
@@ -120,7 +120,7 @@ func _ready() -> void:
 	backdrop.world = world
 	backdrop.clock = clock
 
-	var ui := CanvasLayer.new()
+	var ui := HD.layer(CanvasLayer.new())
 	ui.layer = 10
 	add_child(ui)
 	hud = preload("res://scripts/ui/hud.gd").new()
@@ -753,7 +753,7 @@ func _cull_lights() -> void:
 	var vp := get_viewport()
 	if vp == null or player == null:
 		return
-	var half := vp.get_visible_rect().size * 0.5
+	var half := HD.view_size(vp) * 0.5
 	Lights.cull(get_tree(), player.global_position, half)
 
 func settle_light() -> void:

@@ -131,11 +131,14 @@ static func lit(tex: Texture2D, path: String) -> Texture2D:
 	var np := normal_path(path)
 	if np == "" or not ResourceLoader.exists(np):
 		return tex
+	if HD.hits.has(path):   # a 2x diffuse takes only a 2x normal map (the 1x one would misalign); none = flat
+		if HD.hd_path(np) == "":
+			return tex
 	var key := path
 	if not _lit_cache.has(key):
 		var ct := CanvasTexture.new()
 		ct.diffuse_texture = tex
-		ct.normal_texture = load(np)
+		ct.normal_texture = HD.tex(np) if HD.hits.has(path) else load(np)
 		ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		ct.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 		_lit_cache[key] = ct
@@ -159,8 +162,9 @@ static func load_emissive(path: String) -> Texture2D:
 		var ct: CanvasTexture = null
 		if ResourceLoader.exists(path) and ResourceLoader.exists(ep):
 			ct = CanvasTexture.new()
-			ct.diffuse_texture = load(path)
-			ct.specular_texture = load(ep)
+			var hd := HD.hd_path(path) != "" and HD.hd_path(ep) != ""   # 2x art pairs only with a 2x mask
+			ct.diffuse_texture = HD.tex(path) if hd else load(path)
+			ct.specular_texture = HD.tex(ep) if hd else load(ep)
 			ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			ct.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 		_em_cache[path] = ct
@@ -177,7 +181,7 @@ static func emissive_material() -> ShaderMaterial:
 static func load_lit(path: String) -> Texture2D:
 	if path == "" or not ResourceLoader.exists(path):
 		return null
-	return lit(load(path), path)
+	return lit(HD.tex(path), path)
 
 ## The plain diffuse texture behind lit() (low tier swaps back to these).
 static func flat(t: Texture2D) -> Texture2D:

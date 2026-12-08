@@ -73,6 +73,7 @@ var hidden_by_device := false    # a key / pad was used: hide until the next tou
 
 func _ready() -> void:
 	layer = 50
+	HD.layer(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root = Node2D.new()
 	root.name = "TouchRoot"
@@ -306,7 +307,7 @@ func _input(event: InputEvent) -> void:
 	var p := _player()
 	if p == null or p.input_locked:
 		return
-	var pos: Vector2 = event.position
+	var pos: Vector2 = event.position / HD.s()   # viewport px -> old units (the layer is scaled by HD.s())
 	var idx: int = event.index
 	if event is InputEventScreenTouch:
 		if (event as InputEventScreenTouch).pressed:
@@ -344,7 +345,7 @@ func _input(event: InputEvent) -> void:
 		_update_stick()
 
 func _world_cell(screen: Vector2) -> Vector2i:
-	return World.to_cell(get_viewport().get_canvas_transform().affine_inverse() * screen)
+	return World.to_cell(get_viewport().get_canvas_transform().affine_inverse() * (screen * HD.s()))
 
 ## The stick's held directions for a push vector (px from where the thumb landed): [left, right, up, down].
 static func stick_dirs(d: Vector2) -> Array:

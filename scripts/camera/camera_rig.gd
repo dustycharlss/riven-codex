@@ -46,7 +46,7 @@ func unlock() -> void:
 func _ready() -> void:
 	position_smoothing_enabled = false
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
-	zoom = Vector2.ONE
+	zoom = HD.zoom()   # a render scale (batch 9 HD): the same tiles on screen as zoom 1 at 640x360
 
 func snap_to_target() -> void:
 	if target:
@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 		var nf := cf.lerp(fixed_point, kf)
 		_place(Vector2(settle(cf.x, nf.x, fixed_point.x), settle(cf.y, nf.y, fixed_point.y)))
 		offset = Vector2.ZERO
-		zoom = Vector2.ONE
+		zoom = HD.zoom()   # a render scale (batch 9 HD): the same tiles on screen as zoom 1 at 640x360
 		return
 	var facing := 0.0
 	if "facing" in target:
@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	if step.length() > max_step and max_step > 0.0:
 		next = cur + step.normalized() * max_step
 	_place(next)
-	zoom = Vector2.ONE
+	zoom = HD.zoom()   # a render scale (batch 9 HD): the same tiles on screen as zoom 1 at 640x360
 	if _shake > 0.0:
 		offset = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 3.0).round()
 		_shake = maxf(_shake - delta * 2.0, 0.0)

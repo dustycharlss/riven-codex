@@ -345,7 +345,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 		next_raid_in_s = 10.0
 	if not enabled:
 		next_raid_in_s = -1.0
-	ui = CanvasLayer.new()
+	ui = HD.layer(CanvasLayer.new())
 	ui.layer = 6
 	add_child(ui)
 	hud = Control.new()

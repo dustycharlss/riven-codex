@@ -498,7 +498,7 @@ func _draw() -> void:
 	if player == null:
 		return
 	var _hud_t0 := Time.get_ticks_usec() if Chart.prof_on else 0
-	var vs := get_viewport_rect().size
+	var vs := HD.view_size(get_viewport())
 	# HP
 	draw_texture(_ui("hud_hp_frame_104x8"), Vector2(8, 8))   # Squid step 4
 	var hpw := int(round(100.0 * player.hp / player.max_hp))
