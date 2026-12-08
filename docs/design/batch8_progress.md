@@ -32,7 +32,7 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 ## 3) Refined sprites
 
 - Minion strips and staff icons: shipped with (1).
-- Hero + icons (pass 1, pass 2, steady accent halos, fixed 2 px eye-glow trail): ready to ship as its own commit. Townsfolk approved, ships next as its own commit. Foes and bosses after that.
+- Hero + icons (pass 1, pass 2, steady accent halos, fixed 2 px eye-glow trail): live as bd35e49. Townsfolk approved, ships next as its own commit. Foes and bosses after that.
 
 ### (a) Hero + icons
 
@@ -44,3 +44,5 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Official perf (5-run medians): walk 25.1% (mobile 11.88 / low 9.50 ms), an earlier run of the same tree was 29.1%. Stress 13.0% (mobile 13.61 / low 12.04 ms). Stress is under 25%. Walk is at the 25% line and under the 35% script gate.
 - Shots: `docs/shots/render/batch8/hero_refine.png` (188,101 bytes, 640×360, max 246), `docs/shots/render/batch8/icons_refine.png` (118,490 bytes, 640×360, max 246). Both are idle / pack views, so the cast/parry trail does not show.
 - Pixel diff vs 7f5f612: `docs/perf/batch8_hero_icons_pixel_diff.json`.
+
+- LIVE OK bd35e49 at 6:36 PM CST. APK 77,326,115 bytes, uploaded 6:36 PM CST to v0.2.0-beta-android. Live `version.txt` is `bd35e492`.
