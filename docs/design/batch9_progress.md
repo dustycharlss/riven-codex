@@ -76,3 +76,19 @@ Master, the live web root and the v0.2.0-beta-android release stay untouched. Br
 - `publish_web.sh` force-pushes a fresh gh-pages with only the live build. The preview script instead clones gh-pages, replaces
   `preview/hd/` only, aborts if anything outside `preview/` would change, pushes without force, and compares sha256 of the live
   root files over HTTP before and after. Caveat: the next live `publish_web.sh` drops `preview/` (re-run the preview script).
+
+### 4b) Preview published (16d26f1e), 22:5x CST
+- https://dustycharlss.github.io/riven-codex/preview/hd/ serves `16d26f1e hd-preview (test slice, not live)`; local + live web
+  smoke PASS. gh-pages commit 9fb81c56 touches only preview/hd/ (10 files).
+- Live root sha256 (index.html / .wasm / .pck / .js / version.txt) byte-identical before and after; live version.txt still
+  6f0bd2b7; master still 8390b212; v0.2.0-beta-android APK untouched (78,024,689 bytes, uploaded 21:27 CST before batch 9).
+  No preview APK (skipped).
+- Found by the web smoke: the frontend and character creator (root Controls, no CanvasLayer) drew at 640x360 in the top-left
+  quarter. Fixed with `HD.root_ui()` (old-unit layout, scale 2); the touch-target test reads scaled roots in old units.
+- The 2x build's IndexedDB save sync lands later on software GL: `web_smoke.js` takes SMOKE_SYNC_MS (default 1500, preview 8000).
+- Caveat: the next live `tools/publish_web.sh` force-pushes gh-pages and drops preview/; re-run `tools/publish_preview.sh`.
+
+## Still waiting on Squid
+- 2x for other body types (only `standard` exists; others fall back to 1x upscaled nearest).
+- `hud_gulth_24`, `hud_slot_80_*` have no 1x twin in the live HUD (not used); tell us where they go or drop them.
+- Art outside the slice (other biomes' tiles, stone/plank walls, other foes / townsfolk / armor) is the 1x fallback.
