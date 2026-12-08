@@ -3,6 +3,7 @@
 ## Scenarios: walk (default) = day surface past ten steady lights, enemies cleared, clock frozen.
 ##            stress = High Cinderblight world, Hollow Wake night with roaming spawns, Gloamsee +
 ##            Veinlight on, 4+ townsfolk housed, an active storm, walk toward the blight crater.
+##            torches (batch 12) = 60 placed torches on screen in a dark rock chamber, enemies cleared, walk inside it.
 ## Tiers: full / mobile = every new feature on (Bloom forced to 100 % as the worst case, haze on,
 ## LUT, sun, normals where art exists); low = the phone fallback (no normal maps, bloom or LUT).
 extends Node
@@ -42,6 +43,8 @@ func _physics_process(_d: float) -> void:
 		Engine.max_fps = 0
 		if scenario == "stress":
 			_setup_stress()
+		elif scenario == "torches":
+			_setup_torches()
 		else:
 			_setup_walk()
 		main.apply_comfort()
@@ -67,6 +70,49 @@ func _setup_walk() -> void:
 		var l := Lights.make(kinds[i % kinds.size()])
 		l.position = p.global_position + Vector2(-200 + i * 48, -40 - (i % 3) * 12)
 		main.world.add_child(l)
+
+## Batch 12: 60 placed torches (all four looks) in one rock chamber on screen, in the dark cave tint, 22 x 11 tiles = the whole view:
+## floor torches along the floor, left / right wall torches up both end walls, back-wall torches in a grid. Every light overlaps
+## its neighbours, the worst case for the additive lights. Enemies off, clock frozen, player walks the chamber.
+var _torches := 0
+func _setup_torches() -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	main.auto_spawn = false
+	main.clock.clock_s = 300.0
+	main.clock.set_physics_process(false)
+	var w: World = main.world
+	var rd: RaidDirector = main.raids
+	var p: Player = main.player
+	var x0 := w.gen.spawn_cell.x + 30
+	var y0 := w.surface_y(x0) + 16   # floor row of the chamber (solid under it)
+	for x in range(x0 - 13, x0 + 14):
+		for y in range(y0 - 13, y0 + 3):
+			w.set_tile(Vector2i(x, y), WorldGen.STONE)
+			w.built.erase(Vector2i(x, y))
+	for x in range(x0 - 11, x0 + 12):
+		for y in range(y0 - 11, y0):
+			w.set_tile(Vector2i(x, y), WorldGen.AIR)
+	var cells: Array = []
+	for x in range(x0 - 10, x0 + 11, 2):
+		cells.append(Vector2i(x, y0 - 1))               # floor torches (1x2)
+	for y in range(y0 - 10, y0 - 1):
+		cells.append(Vector2i(x0 - 10, y))              # left-wall looks (wall on the left)
+		cells.append(Vector2i(x0 + 10, y))              # right-wall looks
+	for y in range(y0 - 9, y0 - 2, 2):
+		for x in range(x0 - 8, x0 + 9, 2):
+			cells.append(Vector2i(x, y))                # back-wall grid (cave rock)
+	for c: Vector2i in cells:
+		if _torches >= 60:
+			break
+		if rd.place_light("torch", c) == "":
+			_torches += 1
+	p.global_position = World.cell_center(Vector2i(x0, y0 - 1)) + Vector2(0, -6)
+	p.velocity = Vector2.ZERO
+	w.update_streaming(p.global_position, true)
+	if main.camera:
+		main.camera.snap_to_target()
+	print("[perf-torches] torches=%d lights_on=%d" % [_torches, get_tree().get_nodes_in_group("steady_lights").filter(func(l): return l.enabled).size()])
 
 func _setup_stress() -> void:
 	var p: Player = main.player
@@ -233,6 +279,9 @@ func _write() -> void:
 		"renderer": RenderingServer.get_video_adapter_name()}
 	if Chart.prof_on:
 		res["chart"] = Chart.prof_dict()
+	if scenario == "torches":
+		res["torches"] = _torches
+		res["lights_on"] = get_tree().get_nodes_in_group("steady_lights").filter(func(l): return l.enabled).size()
 	if scenario == "stress":
 		res["housed"] = _housed
 		res["blight_cells"] = _blight

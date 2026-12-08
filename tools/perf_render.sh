@@ -68,7 +68,12 @@ if scenario == "walk":
     ok = ok and out["low"]["avg_ms"] <= 16.7
 if scenario == "stress":
     ok = ok and out["housed"] >= 4 and out["wake"] and out["veinlight"] and out["gloamsee"] and out["blight_cells"] > 0 and out.get("minions", 0) >= 1
-name = "render_perf" if scenario == "walk" else "stress_perf"
+name = "render_perf" if scenario == "walk" else ("torch_perf" if scenario == "torches" else "stress_perf")
+if scenario == "torches":
+    m = out["mobile"]
+    out["torches"] = int(m.get("torches", 0)); out["lights_on"] = int(m.get("lights_on", 0))
+    ok = ok and out["torches"] >= 60
+    print(f"torches placed {out['torches']}  lights on {out['lights_on']}")
 # Only a passing run replaces the committed record the smoke test reads.
 json.dump(out, open(f"docs/perf/{name}.json" if ok else f"docs/perf/{name}_last_fail.json", "w"), indent=1)
 print(("PERF OK" if ok else "PERF FAIL") + f" ({scenario}; record kept" + (")" if ok else f"; this run in docs/perf/{name}_last_fail.json)"))

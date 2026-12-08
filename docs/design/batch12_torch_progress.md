@@ -14,3 +14,20 @@ Dustin (via Chaz): "We need placeable torches that are easy to craft with materi
 5. Light: Squid's glow, (246,214,160), energy 1.3, ADD, no shadows, static, no halo; dark walls unchanged (see decisions).
 6. Tests, shots (docs/shots/render/batch12/), perf (60 torches), gates, publish.
 ## Status
+- [x] 1 assets: tools/torch_assets.py (copy only; 1x = 2x2 box average); icon assets/(hd/)icons/torch.png; ICON_ALIAS torch->torch_wall removed.
+- [x] 2 recipe (data/slice.json): 1 wood + 1 stone -> 4, hand, no unlock. CHOICE: stone, not ember_ore. Wood = any tree (bare hands);
+  stone = the first block under the grass, a Splinter Pick (the starting pick, power 35) breaks it in ~0.6 s. ember_ore needs pick power 80, so it was NOT early.
+  (Dirt is even easier to get but makes no sense as torch fuel; a one-word change in the recipe if Dustin prefers it.) Pack.cap("torch") = 99.
+- [x] 3 poses: torch_ground (floor, 1x2), torch_wall_left / torch_wall_right (new), torch_wall (= back wall). RaidDirector.torch_variant order:
+  floor (solid below, 2 high air) -> solid left (also when both) -> solid right -> back wall (player/house back wall OR the cave's own rock below the surface, World.back_support).
+  Old saves' "torch_wall" beside a wall load as the side look (torch_migrate). Hotbar torch + place button: Torches.try_use -> RaidDirector.place_kit (G still works).
+- [x] 4 support: RaidDirector listens to World.tile_changed + new World.back_wall_changed; a torch whose floor / wall / back wall goes (or a block put in its cell)
+  drops as a "torch" item. The pick lifts a torch straight back (Torches.mine, 0.2 s, keyboard: the cell one step ahead only). Hold E pack-up still works.
+- [x] 5 light: Lights.DEFS torch kinds -> Squid's 512 glow (1x file 256), energy 1.3 (x0.9 SCALE = 1.17, under CAP 2.0), colour (246,214,160), ADD, no shadow, no halo.
+  Pieces do no per-frame work (set_process(false) in _ready), poses are not in FLAME_KINDS, so the flicker toggle never touches them.
+- DECISION dark walls: torchlight does NOT lift the wall darkness. DarkWalls is a tile-distance rule on an opaque overlay (z 1, under the torch pieces at z 2),
+  the 2D light only adds to the overlay's own near-black, so rock 3+ tiles from air stays black next to a torch. A torch lights the air, the floor and the first layers.
+- [x] 6 tests (_batch12_torch): recipe, placement order, hotbar placement, art, light + cap + steady, dark walls, support drops, cave rock, mining, save/load (+ legacy).
+- [x] 7 craft list: a long cost goes on the info line (bench_panel rows) because list rows overflowed past ~12 chars of price.
+- [x] 8 shots: tools/batch12_shots.sh -> docs/shots/render/batch12/ (cave before/after/compare, poses, craft menu, 1x), strict cap json (no flame allowance).
+- [x] 9 perf scenario "torches" (tools/perf_director.gd + perf_render.sh): 60 torches on screen, 2x mobile.

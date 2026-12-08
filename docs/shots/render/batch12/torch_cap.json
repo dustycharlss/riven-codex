@@ -1,0 +1,15 @@
+{
+ "clean_torch_cave": {
+  "max_channel": 246,
+  "pixels_over_246": 0
+ },
+ "clean_torch_room": {
+  "max_channel": 246,
+  "pixels_over_246": 0
+ },
+ "clean_cave_poses": {
+  "max_channel": 246,
+  "pixels_over_246": 0
+ },
+ "ok": true
+}

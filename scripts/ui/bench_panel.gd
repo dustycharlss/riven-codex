@@ -73,8 +73,14 @@ func rows() -> Array:
 			continue
 		var why := Bench.why_not(main, String(r.id))
 		var have := int(main.player.inventory.get(String(r.id), 0))
-		out.append({"id": r.id, "name": Bench.name_of(String(r.id)), "info": "known" if why == "Known" else ("pack %d" % have if have > 0 else ""),
-			"price": Bench.cost_text(r), "enabled": why == "", "color": "#ffe08a" if tab == "page" else "#8a6a4a"})
+		var info := "known" if why == "Known" else ("pack %d" % have if have > 0 else "")
+		var price := Bench.cost_text(r)
+		if price.length() > 12:   # batch 12: a long cost ("1 wood, 1 stone → 4") overflows the price column; it goes on the info line, the yield stays on the right
+			var y := Bench.yield_of(String(r.id))
+			info = price.split(" → ")[0] + ("  ·  " + info if info != "" else "")
+			price = "→ %d" % y if y > 1 else ""
+		out.append({"id": r.id, "name": Bench.name_of(String(r.id)), "info": info,
+			"price": price, "enabled": why == "", "color": "#ffe08a" if tab == "page" else "#8a6a4a"})
 	if hand_only:   # tier-1 gear you can make by hand (data/gear.json station "hand")
 		out.append_array(gear_rows())
 	return out
