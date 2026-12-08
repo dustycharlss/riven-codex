@@ -6,6 +6,7 @@
 # Only from the hd-preview branch. NOTE: the next tools/publish_web.sh run force-pushes gh-pages and drops preview/;
 # re-run this script after a live publish to bring the preview back.
 set -euo pipefail
+export SMOKE_SYNC_MS=${SMOKE_SYNC_MS:-8000}   # the 2x build's save sync lands later on software GL
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 BR=$(git rev-parse --abbrev-ref HEAD)

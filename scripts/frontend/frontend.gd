@@ -34,6 +34,7 @@ func _ready() -> void:
 	args = UiKit.user_args()
 	if embedded:
 		return
+	HD.root_ui(self)   # batch 9 HD
 	Sfx.set_weather_bed(0.0)
 	var shot := String(args.get("shot", ""))
 	if shot == "":   # screenshot runs stay silent: a real audio driver could still hold the loop's playback at quit

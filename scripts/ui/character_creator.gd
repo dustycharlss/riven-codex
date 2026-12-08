@@ -28,6 +28,7 @@ var args: Dictionary = {}
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	HD.root_ui(self)   # batch 9 HD
 	theme = UiKit.make_theme()
 	args = UiKit.user_args()
 	if Session.character and Session.get_meta("edit_character", false):

@@ -33,6 +33,16 @@ static func layer(cl: CanvasLayer) -> CanvasLayer:
 	cl.scale = zoom()
 	return cl
 
+## A full-screen root Control (frontend, character creator: scenes without a CanvasLayer): lay it out in old units and
+## scale it by s(), so menus fill the 1280x720 screen exactly as they filled 640x360.
+static func root_ui(c: Control) -> void:
+	if s() <= 1.0:
+		return
+	c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	c.position = Vector2.ZERO
+	c.scale = zoom()
+	c.size = view_size(c.get_viewport())
+
 ## The visible size in old units (640x360 on a 16:9 screen).
 static func view_size(vp: Viewport) -> Vector2:
 	return vp.get_visible_rect().size / s()

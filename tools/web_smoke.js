@@ -102,7 +102,7 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   });
   await waitFor('autosave on tab hidden', s => s.last_save === 'hidden' && s.autosaves >= 1);
   await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); });
-  await p.waitForTimeout(1500);   // let the IndexedDB sync land
+  await p.waitForTimeout(Number(process.env.SMOKE_SYNC_MS || 1500));   // let the IndexedDB sync land (batch 9 HD preview: 8000, the 2x build runs slower on software GL)
   if (errors.length) await fail('console error: ' + errors[0]);
   await p.reload({ waitUntil: 'load' });
   await waitFor('title after reload', s => s.buttons.some(x => x.text.trim() === 'Play'));
