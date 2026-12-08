@@ -45,7 +45,7 @@
    "cue_bar": {
     "glyph": "glyph_cue_bar.png",
     "at_windup_frame": 20,
-    "note": "pulse once (fade in 6 f, out 10 f) at frame 20 of the windup, above the staff lantern; HUD colour #ffe08a"
+    "note": "refined: ease in over 6 f at windup frame 20, hold steady until ACTIVE ends, ease out over 10 f (no pulse; see patches/code/boss_cue_bar.diff), above the staff lantern"
    },
    "frames": 9,
    "strip": "2016x200",
@@ -187,7 +187,7 @@
    "cue_bar": {
     "glyph": "glyph_cue_bar.png",
     "at_windup_frame": 20,
-    "note": "pulse once (fade in 6 f, out 10 f) at frame 20 of the windup, above the staff lantern; HUD colour #ffe08a"
+    "note": "refined: ease in over 6 f at windup frame 20, hold steady until ACTIVE ends, ease out over 10 f (no pulse; see patches/code/boss_cue_bar.diff), above the staff lantern"
    },
    "frames": 9,
    "strip": "2016x200",
@@ -406,7 +406,7 @@
    "cue_bar": {
     "glyph": "glyph_cue_bar.png",
     "at_windup_frame": 20,
-    "note": "pulse once (fade in 6 f, out 10 f) at frame 20 of the windup, above the staff lantern; HUD colour #ffe08a"
+    "note": "refined: ease in over 6 f at windup frame 20, hold steady until ACTIVE ends, ease out over 10 f (no pulse; see patches/code/boss_cue_bar.diff), above the staff lantern"
    },
    "frames": 9,
    "strip": "2016x200",

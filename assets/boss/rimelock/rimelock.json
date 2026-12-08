@@ -1,0 +1,291 @@
+{
+ "id": "rimelock",
+ "name": "The Rimelock",
+ "frame_size": [
+  192,
+  176
+ ],
+ "pivot": [
+  96,
+  170
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "strip": "1152x176"
+  },
+  "move": {
+   "fps": 6,
+   "loop": true,
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "rime_lance": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "jump",
+   "timing": {
+    "windup": 0.6,
+    "active": 0.4,
+    "recovery": 0.5
+   },
+   "fx": "fx_rime_lance",
+   "note": "phase 1; spike(s) at the lance cells",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_down",
+   "glyph_anchor": [
+    24,
+    -109
+   ]
+  },
+  "lock_sweep": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "dodge",
+   "timing": {
+    "windup": 0.55,
+    "active": 0.15,
+    "recovery": 0.6
+   },
+   "note": "phases 1-2 (phase 2: windup 0.5, recovery 0.55)",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_side",
+   "glyph_anchor": [
+    -13,
+    -131
+   ]
+  },
+  "twin_lances": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "jump",
+   "timing": {
+    "windup": 0.6,
+    "active": 0.4,
+    "recovery": 0.5
+   },
+   "fx": "fx_rime_lance",
+   "note": "phases 2-3 (phase 3: windup 0.55); two spikes",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_down",
+   "glyph_anchor": [
+    -5,
+    -115
+   ]
+  },
+  "cistern_tide": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "jump",
+   "low": true,
+   "both_ways": true,
+   "reach_px": 128,
+   "timing": {
+    "windup": 0.55,
+    "active": 0.3,
+    "recovery": 0.6
+   },
+   "note": "phases 2-3 (phase 3: windup 0.5, recovery 0.55); floor line both ways; the tide itself is the existing projectile",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_down",
+   "glyph_anchor": [
+    1,
+    -116
+   ],
+   "floor_line": "cistern_tide_floorline.png"
+  },
+  "rime_veil": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "dodge",
+   "timing": {
+    "windup": 0.65,
+    "active": 0.4,
+    "recovery": 0.7
+   },
+   "fx": "fx_rime_veil",
+   "note": "phase 3; fx_rime_veil in front during ACTIVE",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_side",
+   "glyph_anchor": [
+    -34,
+    -134
+   ]
+  },
+  "hurt": {
+   "fps": 10,
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "stagger": {
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "strip": "768x176"
+  },
+  "transition": {
+   "fps": 5.33,
+   "note": "phase change: play the 8 frames evenly over transition_time (1.5 s); super armour",
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "heart_open": {
+   "fps": 5,
+   "note": "Open Lock (phase 3, once): frame 0->2 over 12 f when heart_t starts, hold frame 2 (steady) for heart_window, 2->0 over the last 12 f",
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "death": {
+   "fps": 6,
+   "note": "once; hold the last frame (ice heap, open shackle, dim keyhole; steady)",
+   "frames": 10,
+   "strip": "1920x176"
+  }
+ },
+ "fx": {
+  "fx_rime_lance": {
+   "frames": 5,
+   "frame_size": [
+    32,
+    64
+   ],
+   "fps": 10,
+   "pivot": [
+    16,
+    63
+   ],
+   "note": "lance cells: frame 0 while the lance record is \"tell\" (marks the cell on the floor, <= 6 px tall), frames 1-4 spread over ACTIVE, hold 4. Pivot = the floor point of the cell (cell.x*TILE+16, (cell.y+1)*TILE): the spike covers the cell and the one above (2 tiles)."
+  },
+  "fx_rime_veil": {
+   "frames": 4,
+   "frame_size": [
+    96,
+    48
+   ],
+   "fps": 8,
+   "pivot": [
+    0,
+    24
+   ],
+   "note": "rime_veil ACTIVE: frames 0-3 spread over the active time, then hold 3; in front of the boss (flip with facing), apex at anchors.veil_anchor. Straight (not pre-multiplied) steady alpha 150 -> 90, no flicker; not a screen overlay."
+  }
+ },
+ "anchors": {
+  "keyhole": [
+   -4,
+   -72
+  ],
+  "veil_anchor": [
+   24,
+   -56
+  ],
+  "note": "pixels from the pivot (+x = facing). keyhole = the lock face / heart (aim the Open Lock hit marker here). fx_rime_veil attaches its left-middle pivot at veil_anchor."
+ },
+ "hurtbox_note": "data/enemies.json size [48, 80] stays the code hurtbox (centred, bottom on the floor). Art: about 125 px tall with the shackle, about 100 px wide across the pauldrons (62 px at the case); the crouched lance tells about 100 px tall; Open Lock shackle up about 135 px. A box that fits the art at TILE 32 would be about 64x112; the 48x80 placeholder is kept (see README-foes-bosses.md, open questions).",
+ "phases": {
+  "1": "same strips; rooted (speed 0)",
+  "2": "same strips + move",
+  "3": "same strips; Open Lock uses heart_open"
+ },
+ "tells": {
+  "rime_lance": "JUMP: fists overhead, then driven into the floor ahead (silhouette drops ~30 px), keyhole light eases to mint; fx_rime_lance frame 0 marks the cell(s)",
+  "twin_lances": "JUMP: low straddle, fists planted wide to both sides, light eases to mint",
+  "cistern_tide": "JUMP: full kneel, arms flat along the floor both ways, light eases to mint; floor line both ways",
+  "lock_sweep": "DODGE: twists back, near arm drawn back level, shackle tilts back, light eases to cool blue",
+  "rime_veil": "DODGE: leans back, keyhole door slides half open, arms drawn out behind, light eases to cool blue; fx_rime_veil on ACTIVE"
+ },
+ "comfort": "No flashing or pulsing: the keyhole colour moves one way over a windup, holds through ACTIVE and eases back over the recovery (max channel <= 230, no halo, no _e). Phase tint is the existing data phase_tint (arena side). No camera effects."
+}

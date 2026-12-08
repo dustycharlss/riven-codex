@@ -57,3 +57,15 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Pixel diff vs bd35e49: lineup 466 px (the trader in the lineup), trader / forest / overview 0 px. The trader shot opens the shop panel over the NPC (`docs/perf/batch8_townsfolk_pixel_diff.json`).
 
 - LIVE OK 1fb6c31e at 7:05 PM CST. APK 77,271,442 bytes, uploaded 7:05 PM CST to v0.2.0-beta-android. Live `version.txt` is `1fb6c31e`.
+
+### (c) Foes and bosses
+
+- `apply_refine_foes.py --all --optional`: refined Cinderhide, Pitchurn, Glasschoir, Keywarden and Embercantor, plus the new Rimelock strip set. 138 stale foe/boss `_e` files removed (69 png + 69 .import). Code: Rimelock draws from strips, the lance hitbox moves up a tile, the Embercantor cue bar eases in and holds (no pulse).
+- Rimelock body hurtbox 48×80 → 64×112.
+- Glow colours capped at 246: `#ff7a2f` → `#f67a2f`, `#ff9a3c` → `#f69a3c`, `#e8d6ff` → `#e8d6f6` in `data/enemies.json` and the matching script fallbacks. The 4 glyph PNGs clamped to 246. The pitch projectile halo is the same glow colour at 0.35 alpha, so it is capped with it.
+- Boss bar text "The Embercantor" and the phase banner were 255; capped to 246 (hue kept).
+- Smoke: the Rimelock drop check used `String()` on a missing `id` and aborted the rest of the boss2 checks (817 passed). Switched to `str()`, which reads null safely. Now 822/822 twice.
+- CHECK PASS, checksum `0e851dd2079656e98817969512abfedb`. HUD cover overview 21,729 <= 22,141. Highlights OK, max 246.
+- Official perf (5-run medians): walk 24.3% (mobile 11.57 / low 9.31 ms); earlier runs of this tree were 26.0% and 25.5%, so the spread is host noise and nothing was trimmed. Stress 19.5% (mobile 15.46 / low 12.94 ms).
+- Pixel diff vs 3beacfe9: lineup 4,058 px (the foes and Embercantor in the lineup); forest, overview, frost_cave, cave, palefen, trader 0 px.
+- Shots in `docs/shots/render/batch8/`: foes_roster.png, foes_chars_cave.png, foes_boss.png, foes_boss_p2.png, foes_boss_p3.png, foes_rimelock.png.

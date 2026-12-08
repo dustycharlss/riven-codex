@@ -227,7 +227,7 @@ func _tick_lances(delta: float) -> void:
 			rec.state = "up"
 		if rec.state == "up" and p and not attack_resolved:
 			var rp := Vector2(Vector2i(rec.cell) * World.TILE)
-			var box := Rect2(rp, Vector2(World.TILE, World.TILE * 2))
+			var box := Rect2(rp - Vector2(0, World.TILE), Vector2(World.TILE, World.TILE * 2))   # the 2 tiles above the floor (matches fx_rime_lance)
 			if box.intersects(p.hurtbox()):
 				attack_resolved = true
 				p.receive_attack({"damage": float(attack.get("damage", 12)) * out_mult(), "low": false, "parryable": false, "glyph": "chevron_down"}, self)
@@ -290,6 +290,8 @@ func reset_fight() -> void:
 		global_position.y = arena.floor_y * World.TILE - SIZE.y * 0.5
 
 func _draw() -> void:
+	if art != null and _draw_strip():
+		return
 	# lock-shaped body of packed rime and still plates (no strip, no pulse)
 	var s := SIZE
 	var origin := -s * 0.5
@@ -318,3 +320,57 @@ func _draw() -> void:
 		var reach := float(attack.get("reach", 80))
 		var box := Rect2(Vector2(0 if facing > 0 else -reach, -20), Vector2(reach, 40))
 		draw_rect(box, Color(GLOW, 0.35))
+
+# --- strips (assets/boss/rimelock/) -------------------------------------------------------
+## Transition / heart window clips on top of Enemy._draw_art, then the rime_lance and rime_veil fx. Returns false if
+## the art is missing (the rect placeholder above draws instead). Steady colours only: no modulate pulses here.
+func _draw_strip() -> bool:
+	var at := art_pivot()
+	if trans_t >= 0.0 and art.has_anim("transition"):
+		var n := int(art.anim("transition").get("frames", 8))
+		var need := float(def.get("transition_time", 1.5))
+		art.draw_frame(self, "transition", clampi(int(trans_t / need * n), 0, n - 1), at, facing)
+	elif heart_open() and state == S.CHASE and art.has_anim("heart_open"):
+		var hw := float(def.get("heart_window", 3.0))
+		var open_t := hw - heart_t                      # 0 -> hw
+		var ramp := 0.2                                  # door slides open over 12 frames at 60 fps, held, closes the same way
+		var f := 2
+		if open_t < ramp:
+			f = int(open_t / ramp * 2.0)
+		elif heart_t < ramp:
+			f = int(heart_t / ramp * 2.0)
+		art.draw_frame(self, "heart_open", clampi(f, 0, 2), at, facing)
+	elif not _draw_art():
+		return false
+	_draw_lance_fx()
+	_draw_veil_fx(at)
+	_draw_status()
+	return true
+
+## fx_rime_lance at each lance cell: frame 0 (a flat frost star on the floor) while "tell", frames 1-4 over ACTIVE
+## (hold 4). Pivot = floor point of the cell (the spike stands on the floor, 2 tiles tall).
+func _draw_lance_fx() -> void:
+	var d := art.fx("fx_rime_lance")
+	if lances.is_empty() or d.is_empty():
+		return
+	var fs: Array = d.get("frame_size", [32, 64])
+	var pv: Array = d.get("pivot", [16, 63])
+	var act := maxf(float(attack.get("active", 0.15)), 0.01)
+	for rec: Dictionary in lances:
+		var c := Vector2i(rec.cell)
+		var foot := Vector2(c.x * World.TILE + World.TILE * 0.5, (c.y + 1) * World.TILE) - global_position
+		var f := 0
+		if rec.state == "up":
+			f = 1 + clampi(int(state_t / act * 4.0), 0, 3) if state == S.ACTIVE else 4
+		art.draw_frame(self, "fx_rime_lance", f, foot, 1, Color.WHITE, Vector2(float(fs[0]), float(fs[1])), Vector2(float(pv[0]), float(pv[1]) + 1.0))
+
+## fx_rime_veil in front during rime_veil ACTIVE, anchored at meta anchors.veil_anchor (flips with facing).
+func _draw_veil_fx(at: Vector2) -> void:
+	var d := art.fx("fx_rime_veil")
+	if state != S.ACTIVE or not bool(attack.get("veil", false)) or d.is_empty():
+		return
+	var fs: Array = d.get("frame_size", [96, 48])
+	var pv: Array = d.get("pivot", [0, 24])
+	var act := maxf(float(attack.get("active", 0.2)), 0.01)
+	var anc: Array = (art.meta.get("anchors", {}) as Dictionary).get("veil_anchor", [24, -56])
+	art.draw_frame(self, "fx_rime_veil", clampi(int(state_t / act * 4.0), 0, 3), CreatureArt.anchor(at, anc, facing), facing, Color.WHITE, Vector2(float(fs[0]), float(fs[1])), Vector2(float(pv[0]), float(pv[1])))

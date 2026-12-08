@@ -20,7 +20,7 @@
         "note": "stalker: its pattern is to keep pressing in"
       },
       "color": "#5a3a33",
-      "glow": "#ff7a2f",
+      "glow": "#f67a2f",
       "attacks": {
         "maul": {
           "windup": 0.55,
@@ -93,7 +93,7 @@
         "note": "keeps 48-80 px (glob reach 72), backs off when you close in, stomps only when cornered"
       },
       "color": "#4a3a32",
-      "glow": "#ff9a3c",
+      "glow": "#f69a3c",
       "attacks": {
         "pitch_glob": {
           "windup": 0.7,
@@ -257,7 +257,7 @@
         "note": "hovers to its reach, dives, drifts back"
       },
       "color": "#3a3044",
-      "glow": "#e8d6ff",
+      "glow": "#e8d6f6",
       "attacks": {
         "glass_dive": {
           "windup": 0.45,
@@ -324,7 +324,7 @@
         80
       ],
       "color": "#3a2a2c",
-      "glow": "#ff7a2f",
+      "glow": "#f67a2f",
       "body": "boss",
       "biomes": [],
       "speeds": {
@@ -659,8 +659,8 @@
       "aggro_range": 9999,
       "attack_range": 9999,
       "size": [
-        48,
-        80
+        64,
+        112
       ],
       "color": "#3a4650",
       "glow": "#9eb8c8",

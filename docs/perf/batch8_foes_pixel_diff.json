@@ -1,0 +1,45 @@
+{
+ "method": "each shot rendered at 3beacfe9 (worktree) and with the refined foes + bosses (no _e), Rimelock strips, capped glows/glyphs, seed 4242, 640x360, --after-fade.",
+ "shots": [
+  {
+   "shot": "forest",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "overview",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "frost_cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "cave",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "palefen",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "lineup",
+   "changed_px": 4058,
+   "bbox": [
+    144,
+    81,
+    531,
+    205
+   ]
+  },
+  {
+   "shot": "trader",
+   "changed_px": 0,
+   "bbox": null
+  }
+ ]
+}

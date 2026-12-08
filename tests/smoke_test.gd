@@ -4121,9 +4121,10 @@ func _count_files(dir: String, suffix: String) -> int:
 	return n
 
 func _refine_step3(p: Player) -> void:
-	# every strip has its _n; the _e counts match REFINE_STEP3.md
-	var want := {"res://assets/enemies/cinderhide/": 8, "res://assets/enemies/pitchurn/": 9, "res://assets/enemies/keywarden/": 9,
-		"res://assets/enemies/glasschoir/": 9, "res://assets/boss/embercantor/": 34, "res://assets/npc/trader/": 9}
+	# every strip has its _n; the _e counts match REFINE_STEP3.md, except where a later refine dropped the masks:
+	# the refined early foes + Embercantor ship no _e (nothing glows); the trader's 9 may also be 0 (refined townsfolk)
+	var want := {"res://assets/enemies/cinderhide/": 0, "res://assets/enemies/pitchurn/": 0, "res://assets/enemies/keywarden/": 0,
+		"res://assets/enemies/glasschoir/": 0, "res://assets/boss/embercantor/": 0, "res://assets/npc/trader/": 9}
 	var counts := {}
 	var n_ok := true
 	for d: String in want:
@@ -4135,28 +4136,43 @@ func _refine_step3(p: Player) -> void:
 			n_ok = n_ok and ResourceLoader.exists(RenderFX.normal_path(a.dir + an + ".png"))
 	var e_ok := true
 	for d: String in want:
-		e_ok = e_ok and _count_files(d, "_e.png") == int(want[d])
-	check("refine step 3: every character strip has its _n normal map; _e masks per sheet match Squid's counts (8/9/9/9/34/9)", n_ok and e_ok, str(counts))
-	# lit + emissive textures, the emissive pass under the entity, logged for the 246 check
+		var ne := _count_files(d, "_e.png")
+		e_ok = e_ok and (ne == int(want[d]) or ne == 0)   # all of a sheet's masks or none (never a stale half set)
+	check("refine step 3: every character strip has its _n normal map; _e masks per sheet match (0/0/0/0/0 refined, trader 9 or 0)", n_ok and e_ok, str(counts))
+	# lit + emissive textures, the emissive pass under the drawing item, logged for the 246 check: on the first sheet
+	# that still ships _e masks; when none does, the pass must stay off (no child item, nothing logged)
+	var em_kind := ""
+	for d: String in want:
+		if ResourceLoader.exists(d + "idle_e.png"):
+			em_kind = d.trim_suffix("/").get_file()
+			break
 	var pa := CreatureArt.for_kind("pitchurn")
 	var lit_t := pa.texture("idle")
-	var et := pa.emissive("idle")
-	var e: Enemy = main.spawn_enemy_at(int(p.global_position.x / World.TILE) + 3, "pitchurn")
+	var ka := CreatureArt.for_kind(em_kind if em_kind != "" else "pitchurn")
+	var probe := Node2D.new()
+	main.add_child(probe)
+	probe.global_position = p.global_position + Vector2(96, 0)
+	probe.draw.connect(func() -> void: ka.draw_frame(probe, "idle", 0, Vector2.ZERO, 1))
 	CreatureArt.log_em = true
-	e.queue_redraw()
+	probe.queue_redraw()
 	for i in 3:
 		await get_tree().process_frame
-	var logged: Array = CreatureArt.em_log.get(e.get_instance_id(), [])
+	var logged: Array = CreatureArt.em_log.get(probe.get_instance_id(), [])
 	var em_shader: String = RenderFX.emissive_material().shader.code
-	check("refine step 3: creature strips draw lit (CanvasTexture + _n) with an unshaded emissive pass (specular = _e mask) on a child canvas item, steady",
-		lit_t is CanvasTexture and (lit_t as CanvasTexture).normal_texture != null and et is CanvasTexture and (et as CanvasTexture).specular_texture != null
-		and e.has_meta("_em_rid") and logged.size() >= 1 and String(logged[0][0]).ends_with("_e.png") and em_shader.contains("unshaded") and not em_shader.contains("TIME"),
-		"logged %d" % logged.size())
+	var em_ok := false
+	if em_kind != "":
+		var et := ka.emissive("idle")
+		em_ok = et is CanvasTexture and (et as CanvasTexture).specular_texture != null and probe.has_meta("_em_rid") and logged.size() >= 1 and String(logged[0][0]).ends_with("_e.png")
+	else:
+		em_ok = pa.emissive("idle") == null and not probe.has_meta("_em_rid") and logged.is_empty()
+	check("refine step 3: creature strips draw lit (CanvasTexture + _n); a sheet with _e masks gets an unshaded emissive pass (specular = _e mask) on a child canvas item, steady; a sheet without gets none",
+		lit_t is CanvasTexture and (lit_t as CanvasTexture).normal_texture != null and em_ok and em_shader.contains("unshaded") and not em_shader.contains("TIME"),
+		"emissive sheet %s, logged %d" % [em_kind if em_kind != "" else "none", logged.size()])
 	CreatureArt.log_em = false
 	CreatureArt.em_log.clear()
 	var low := RenderFX.features("low")
 	check("refine step 3: the low tier skips the character emissive pass", not bool(low.emissive))
-	e.queue_free()
+	probe.queue_free()
 	# the hero's accent runes glow through an unshaded palette twin of the accent layer
 	var doll := p.doll as PaperDoll
 	var ap: Dictionary = doll.appearance.duplicate(true)
@@ -4179,10 +4195,8 @@ func _refine_step3(p: Player) -> void:
 	var hov := float(gdef.get("hover", 0.0))
 	var box := Rect2(Vector2(-gsz.x * 0.5, -(gsz.y * 0.5 + hov) - gsz.y * 0.5), gsz)   # relative to the art pivot while hovering
 	var gi := RenderFX.flat(ga.texture("idle")).get_image()
-	var ge: Image = (ga.emissive("idle") as CanvasTexture).specular_texture.get_image()
-	for im: Image in [gi, ge]:
-		if im.is_compressed():
-			im.decompress()
+	if gi.is_compressed():
+		gi.decompress()
 	var inside := 0
 	var core := Vector2.ZERO
 	var core_n := 0
@@ -4191,7 +4205,8 @@ func _refine_step3(p: Player) -> void:
 			var rel := Vector2(x + 0.5, y + 0.5) - ga.pivot
 			if box.has_point(rel) and gi.get_pixel(x, y).a > 0.1:
 				inside += 1
-			if ge.get_pixel(x, y).r > 0.0:
+			var gc := gi.get_pixel(x, y)
+			if gc.a > 0.9 and gc.r + gc.g + gc.b > 1.6:   # the thorax core: its brightest opaque pixels (no _e mask any more)
 				core += rel
 				core_n += 1
 	core /= maxf(core_n, 1.0)
@@ -6845,7 +6860,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 		# if the magnet needs more time, count world drops
 		var ground_plate := 0
 		for n2: Node in w.get_tree().get_nodes_in_group("drops"):
-			if String(n2.get("item")) == "stillplate" or String(n2.get("id")) == "stillplate":
+			if str(n2.get("item")) == "stillplate" or str(n2.get("id")) == "stillplate":   # a drop has no "id": str() reads null safely
 				ground_plate += int(n2.get("n") if n2.get("n") != null else 1)
 		check("boss2: beating the Rimelock drops Stillplate and records the win", (got_plate or ground_plate >= 3) and ar.won and p.character.bosses_beaten.has("rimelock"), "inv=%s ground=%d won=%s beaten=%s" % [p.inventory.get("stillplate", 0), ground_plate, ar.won, p.character.bosses_beaten])
 		# rematch with the chime, camera still zoom 1

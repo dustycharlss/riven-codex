@@ -184,8 +184,8 @@ func _draw_ui() -> void:
 		for g: float in [0.6, 0.3]:   # phase gates
 			bar.draw_rect(Rect2(x + w * g, y - 1, 1, 6), Color(1, 1, 1, 0.6))
 		var f := ThemeDB.fallback_font
-		bar.draw_string(f, Vector2(x, y - 4), "The Embercantor", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.9, 0.8))
+		bar.draw_string(f, Vector2(x, y - 4), "The Embercantor", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.965, 0.868, 0.772))   # capped at 246 (hue kept)
 	if banner_t > 0.0:
 		var f2 := ThemeDB.fallback_font
 		var a := clampf(banner_t / 0.5, 0.0, 1.0)
-		bar.draw_string(f2, Vector2(0, 120), banner_text, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 16, Color(1, 0.93, 0.7, a))
+		bar.draw_string(f2, Vector2(0, 120), banner_text, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 16, Color(0.965, 0.897, 0.675, a))   # capped at 246 (hue kept)

@@ -9,7 +9,7 @@ var speed := 240.0
 var radius := 4.0
 var life := 0.6
 var atk: Dictionary = {}
-var glow := Color("#ff9a3c")
+var glow := Color("#f69a3c")
 var done := false
 
 func _ready() -> void:

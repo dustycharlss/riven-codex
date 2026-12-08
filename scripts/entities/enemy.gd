@@ -448,7 +448,7 @@ func _fire_projectile() -> void:
 	b.radius = float(pd.get("radius", 4.0))
 	b.life = float(pd.get("life", 0.6))
 	b.atk = {"damage": float(attack.damage) * out_mult(), "low": false, "parryable": bool(attack.get("parryable", false))}
-	b.glow = Color(def.get("glow", "#ff9a3c"))
+	b.glow = Color(def.get("glow", "#f69a3c"))
 	b.world = world
 	b.position = global_position + Vector2(facing * (SIZE.x * 0.5 + 2), -SIZE.y * 0.25)
 	get_parent().add_child(b)
@@ -556,7 +556,7 @@ func windup_progress() -> float:
 
 func _draw() -> void:
 	var body := Color(def.get("color", "#5a3a33"))
-	var glow := Color(def.get("glow", "#ff7a2f"))
+	var glow := Color(def.get("glow", "#f67a2f"))
 	if art != null and _draw_art():
 		_draw_status()
 		return

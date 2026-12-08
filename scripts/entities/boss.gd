@@ -26,6 +26,7 @@ var downbeat_checked := true
 var downbeat_cues := 0
 var hint_played := false
 var hint_t := -1.0          # gold bar fade timer
+var hint_out := -1.0        # gold bar ease-out timer (starts once the downbeat leaves ACTIVE)
 var columns: Array = []     # [{"x": tile x, "state": "up"/"cracking"/"gone"/"reform", "t": float}]
 var shatter_col := -1
 
@@ -57,10 +58,14 @@ func _physics_process(delta: float) -> void:
 	_tick_ignite(delta)
 	_tick_heart(delta)
 	_tick_columns(delta)
-	if hint_t >= 0.0:
+	if hint_t >= 0.0:   # gold bar: eases in, holds through the downbeat's ACTIVE, eases out once (no pulse)
 		hint_t += delta
-		if hint_t > 0.3:
-			hint_t = -1.0
+		var live: bool = state in [S.WINDUP, S.HOLD, S.ACTIVE] and bool(attack.get("downbeat", false))
+		if not live:
+			hint_out = 0.0 if hint_out < 0.0 else hint_out + delta
+			if hint_out > 0.17:
+				hint_t = -1.0
+				hint_out = -1.0
 	var p := _player()
 	if not armed and trans_t < 0.0:
 		velocity = Vector2.ZERO   # parked on its dais: no physics while the nave's chunks may be unloaded
@@ -194,6 +199,7 @@ func _tick_hint() -> void:
 	if state_t * 60.0 >= float(attack.get("hint_frame", 20)):
 		hint_played = true
 		hint_t = 0.0
+		hint_out = -1.0
 		Sfx.play("boss_embercantor_downbeat_hint")
 
 func _go_active() -> void:
@@ -444,7 +450,7 @@ func _fire_shards(i: int) -> void:
 		b.radius = 4.0
 		b.life = 2.0
 		b.atk = {"damage": float(attack.damage) * out_mult(), "low": false, "parryable": false}
-		b.glow = Color("#e8d6ff")
+		b.glow = Color("#e8d6f6")
 		b.world = arena.world   # the other (intact) column is real cover
 		b.position = Vector2(col_px + dir * (float(sp.column_w) * World.TILE * 0.5 + 4 + k * 18), float(arena.floor_y) * World.TILE - 1.5 * World.TILE - k * 4)
 		get_parent().add_child(b)
@@ -536,7 +542,7 @@ func _draw() -> void:
 					fr = art.clip_frame(name, anim_t)
 	var a := art.anim(name)
 	if phase == 3 and trans_t < 0.0 and state != S.DEAD:
-		_draw_cone("fx_furnace_cone", int(anim_t * 4.0) % 4, Color(1, 1, 1, 0.45))
+		_draw_cone("fx_furnace_cone", 0, Color(1, 1, 1, 0.45))   # steady cone (refined strip: 4 identical frames)
 	if state == S.WINDUP and attack.get("low", false):
 		_draw_floor_lines(at)
 	art.draw_frame(self, name, fr, at, facing)
@@ -551,11 +557,13 @@ func _draw() -> void:
 			if arena:   # keep the glyph inside the nave's clear height
 				ga.y = maxf(ga.y, at.y - float(arena.clear) * World.TILE + 10.0)
 			draw_texture_rect(g, Rect2(ga - g.get_size() * 0.5, g.get_size()), false)
-	# gold downbeat bar: one soft pulse (fade in ~6 f, out ~10 f), never a loop
+	# gold downbeat bar: eases in (~6 f), holds steady until the downbeat's ACTIVE ends, eases out (~10 f); never a loop
 	if hint_t >= 0.0:
 		var bar := CreatureArt.glyph("cue_bar")
 		if bar:
-			var al := clampf(hint_t / 0.1, 0.0, 1.0) if hint_t < 0.1 else clampf(1.0 - (hint_t - 0.1) / 0.17, 0.0, 1.0)
+			var al := clampf(hint_t / 0.1, 0.0, 1.0)
+			if hint_out >= 0.0:
+				al *= clampf(1.0 - hint_out / 0.17, 0.0, 1.0)
 			var bp := CreatureArt.anchor(at, a.get("glyph_anchor", [0, -180]), facing) + Vector2(0, 14)
 			draw_texture_rect(bar, Rect2(bp - bar.get_size() * 0.5, bar.get_size()), false, Color(1, 1, 1, al))
 	_draw_status()
