@@ -4,6 +4,7 @@ class_name World
 extends Node2D
 
 signal tile_changed(cell: Vector2i, old_id: int, new_id: int)
+signal back_wall_changed(cell: Vector2i)   # batch 12: a back wall was placed or taken down (torches hang on them)
 
 const TILE := 32   # Squid 32 px atlas (was 16 until 2026-11-30; old saves migrate in Saves)
 const LEGACY_TILE := 16
@@ -388,6 +389,12 @@ func house_back_src() -> int:
 func has_back_wall(c: Vector2i) -> bool:
 	return back_walls.has(c) or house_back.has(c)
 
+## Something to hang a back-wall torch on: a back wall, or the cave's own rock below the surface (every underground cell has it).
+func back_support(c: Vector2i) -> bool:
+	if has_back_wall(c):
+		return true
+	return c.x >= 0 and c.y >= 0 and c.x < gen.width and c.y < gen.height and c.y > gen.surface[c.x]
+
 ## Place a back wall ("wood" / "stone") at `c`: "" or why not. Any non-solid cell; solid cells hide it anyway.
 func place_back_wall(c: Vector2i, mat: String) -> String:
 	if c.x < 0 or c.y < 0 or c.x >= gen.width or c.y >= gen.height:
@@ -401,6 +408,7 @@ func place_back_wall(c: Vector2i, mat: String) -> String:
 	back_walls[c] = mat
 	_fish_water_stamp += 1
 	_repaint(c)
+	back_wall_changed.emit(c)
 	return ""
 
 ## Remove a player back wall: its material, or "" if there was none (the starter house's own wall stays).
@@ -411,6 +419,7 @@ func remove_back_wall(c: Vector2i) -> String:
 	back_walls.erase(c)
 	_fish_water_stamp += 1
 	_repaint(c)
+	back_wall_changed.emit(c)
 	return mat
 
 ## Back-wall art piece name at `c` (floor row = wainscot), for the bw layer.

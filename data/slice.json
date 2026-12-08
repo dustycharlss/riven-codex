@@ -620,11 +620,11 @@
    "tab": "house",
    "craft": {
     "wood": 1,
-    "ember_ore": 1
+    "stone": 1
    },
-   "yield": 3,
+   "yield": 4,
    "hand": true,
-   "note": "hand-crafted, no bench; a floor torch or a wall torch, whichever fits where you place it"
+   "note": "hand-crafted, no bench, from the start: 1 wood (any tree) + 1 stone (the first block under the grass) -> 4 torches. Placed on a floor, a wall side or a back wall, whichever fits"
   },
   {
    "id": "candle",

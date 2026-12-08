@@ -1594,6 +1594,7 @@ func _run() -> void:
 	rd.state = "idle"
 	await _batch10_blend(p, w)
 	await _batch11_dark(p, w)
+	await _batch12_torch(p, w)
 	await _late_features(p, w)
 	if main:
 		main.queue_free()
@@ -2028,7 +2029,7 @@ func _late_features(p: Player, w: World) -> void:
 	check("housing: a valid room needs full back-wall coverage: one missing cell still says 'Missing: back wall'", String(lamp_r.reason) == "Missing: back wall" and bw_place_ok and String(gap1_r.reason) == "Missing: back wall" and not bool(gap1_r.back_wall), "%s | %s" % [lamp_r.reason, gap1_r.reason])
 	w.place_back_wall(Vector2i(cx, top + 1), "stone")
 	var ok_r := Housing.check(w, inside)
-	check("housing: a lantern inside makes it a valid room (light = lantern, wall / ground torch or candle)", lamp_why == "" and bool(ok_r.ok) and String(ok_r.reason) == "Valid room" and bool(ok_r.back_wall) and Housing.LIGHT_KINDS == ["wall_lantern", "torch_wall", "torch_ground", "candle"], "%s %s" % [lamp_why, ok_r.reason])
+	check("housing: a lantern inside makes it a valid room (light = lantern, wall / ground torch or candle)", lamp_why == "" and bool(ok_r.ok) and String(ok_r.reason) == "Valid room" and bool(ok_r.back_wall) and Housing.LIGHT_KINDS == ["wall_lantern", "torch_wall", "torch_ground", "torch_wall_left", "torch_wall_right", "candle"], "%s %s" % [lamp_why, ok_r.reason])
 	var sm: Array = []   # too small: a 3x2 pocket
 	for x in range(cx + 10, cx + 15):
 		for y in range(top, top + 4):
@@ -2273,14 +2274,14 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 			break
 	check("frost biome: HUD says Frost reach, spawns use Ashwood's table, ambience stays calm", fx >= 0 and w.biome_name_at(World.cell_center(Vector2i(fx, 10))) == "Frost reach" and Main.pick_kind(WorldGen.Biome.FROST, 0.1) in ["cinderhide", "pitchurn"])
 	# --- recipes ---
-	p.inventory = {"wood": 1, "ember_ore": 1}
+	p.inventory = {"wood": 1, "stone": 1}
 	var t_why := Bench.craft(main, "torch")
-	var t_ok := t_why == "" and int(p.inventory.get("torch", 0)) == 3 and not p.inventory.has("wood") and not p.inventory.has("ember_ore")
+	var t_ok := t_why == "" and int(p.inventory.get("torch", 0)) == 4 and not p.inventory.has("wood") and not p.inventory.has("stone")
 	p.inventory = {"cutstone": 1, "ember_ore": 1}
 	var c_ok := Bench.craft(main, "candle") == "" and int(p.inventory.get("candle", 0)) == 1 and p.inventory.size() == 1
 	p.inventory = {"wood": 1, "cutstone": 1}
 	var bw_ok := Bench.craft(main, "backwall_wood") == "" and Bench.craft(main, "backwall_stone") == "" and int(p.inventory.get("backwall_wood", 0)) == 4 and int(p.inventory.get("backwall_stone", 0)) == 4
-	check("recipes: torch 1 wood + 1 ember -> 3, candle 1 cutstone + 1 ember -> 1, wood back wall 1 wood -> 4, stone back wall 1 cutstone -> 4; lantern unchanged", t_ok and c_ok and bw_ok and int(Bench.recipe("wall_lantern").craft.cutstone) == 3 and int(Bench.recipe("wall_lantern").craft.ember_ore) == 1 and Bench.recipe("wall_lantern").craft.size() == 2, t_why)
+	check("recipes: torch 1 wood + 1 stone -> 4 (batch 12), candle 1 cutstone + 1 ember -> 1, wood back wall 1 wood -> 4, stone back wall 1 cutstone -> 4; lantern unchanged", t_ok and c_ok and bw_ok and int(Bench.recipe("wall_lantern").craft.cutstone) == 3 and int(Bench.recipe("wall_lantern").craft.ember_ore) == 1 and Bench.recipe("wall_lantern").craft.size() == 2, t_why)
 	var hand_why: String = main.open_hand_craft()
 	await frames(1)
 	var hand_ids: Array = (main.bench_ui.rows() as Array).map(func(r: Dictionary) -> String: return String(r.id))
@@ -2312,7 +2313,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var ch: RaidPiece = rd.chest
 	var on_chest := rd.candle_ok(ch.cell + Vector2i(0, -1)) if ch and not ch.removed else true
 	check("candle: on a floor or a furniture top (chest / bed / bench), not in mid-air", candle_air_why != "" and candle_why == "" and pcs.has("candle") and on_chest, candle_air_why)
-	var sq := {"torch_wall": ["res://assets/house/lights/light_torch_wall_256.png", 2.0, 1.0, Vector2(0, -8)], "torch_ground": ["res://assets/house/lights/light_torch_ground_256.png", 2.2, 1.15, Vector2(0, -36)], "candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)]}
+	var sq := {"torch_wall": ["res://assets/torch/light/torch_glow_512.png", 1.3, 1.0, Vector2(0, -6.75)], "torch_ground": ["res://assets/torch/light/torch_glow_512.png", 1.3, 1.0, Vector2(0, -35)], "candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)]}
 	var lt_ok := true
 	var lt_msg := ""
 	for k: String in sq.keys():
@@ -2320,11 +2321,11 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight") if pc else null
 		var mat := pc.material as CanvasItemMaterial if pc else null
 		if l == null or l.texture == null or l.texture.resource_path.get_file() != String(sq[k][0]).get_file() or not is_equal_approx(l.texture_scale, float(sq[k][2])) \
-				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != Color.WHITE \
+				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != (Lights.TORCH_COLOUR if k.begins_with("torch") else Color.WHITE) \
 				or l.energy > Lights.CAP or not is_equal_approx(l.energy, minf(float(sq[k][1]) * Lights.SCALE, Lights.CAP)) or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
 			lt_ok = false
 			lt_msg += k + " "
-	check("lights: Squid's textures, scale and offsets; Add, white, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
+	check("lights: Squid's textures, scale and offsets (torches: the 512 glow, energy 1.3, colour capped at 246); Add, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
 	var e0: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
 	var steady := true
 	var frames_seen := {}
@@ -2344,15 +2345,15 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	Settings.light_flicker = false
 	main.apply_comfort()
 	check("lights stay steady: flicker toggle defaults off (still _0 frame); on, only the 1 px flame lean alternates (0.7 s), never the light", off_frames.keys() == [0] and steady and frames_seen.size() == 2 and "light_flicker" in Settings.SAVED, "%s %s %s" % [off_frames, steady, frames_seen])
-	var e_off := (pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy
+	var e_off := (pcs.candle.get_node("SteadyLight") as PointLight2D).energy
 	Settings.bloom = 1.0
 	main.apply_comfort()
-	var e_bloom := (pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy
-	var halo := pcs.torch_ground.get_node("SteadyLight/Bloom") as Sprite2D
+	var e_bloom := (pcs.candle.get_node("SteadyLight") as PointLight2D).energy
+	var halo := pcs.candle.get_node("SteadyLight/Bloom") as Sprite2D
 	var glow_on: bool = halo.visible and halo.modulate.a > 0.3 and not main.env.environment.glow_enabled
 	Settings.bloom = 0.0
 	main.apply_comfort()
-	check("lights respect Bloom: off = no halo at all; on, a steady emissive halo and energies trim a little so nothing passes the cap", e_bloom < e_off and e_off <= Lights.CAP and glow_on and not halo.visible and not main.env.environment.glow_enabled and is_equal_approx((pcs.torch_ground.get_node("SteadyLight") as PointLight2D).energy, e_off), "%f %f" % [e_off, e_bloom])
+	check("lights respect Bloom: off = no halo at all; on, a steady emissive halo and energies trim a little so nothing passes the cap", e_bloom < e_off and e_off <= Lights.CAP and glow_on and not halo.visible and not main.env.environment.glow_enabled and is_equal_approx((pcs.candle.get_node("SteadyLight") as PointLight2D).energy, e_off) and pcs.torch_ground.get_node_or_null("SteadyLight/Bloom") == null, "%f %f" % [e_off, e_bloom])
 	# --- back walls: own layer, art, room rule, save ---
 	var floor_c := Vector2i(rx + 2, flo)
 	var up_c := Vector2i(rx + 2, flo - 1)
@@ -3085,7 +3086,7 @@ func _render_pass(p: Player, w: World) -> void:
 		blended = blended or (cw.r > 0.05 and cw.r < 0.95)
 	check("biome grade: a shader on every world tile layer, one LUT row per biome, soft per-column blend at borders, time-independent", gm != null and lay_ok and RenderFX.lut_atlas().get_height() == RenderFX.LUT_SIZE * RenderFX.BIOME_LUTS.size() and sums_ok and blended and not gm.shader.code.contains("TIME"))
 	var probe_lights: Array = []
-	for kind: String in ["candle", "torch_wall"]:
+	for kind: String in ["candle", "wall_lantern"]:
 		var pl := Lights.make(kind)
 		pl.position = p.global_position + Vector2(40 * probe_lights.size(), -40)
 		w.add_child(pl)
@@ -4317,7 +4318,7 @@ func _refine_gaps(p: Player, w: World) -> void:
 	# halos: the flame's own pixels through house_32_e, steady, on the flame only
 	var hk_ok := true
 	var info := ""
-	for kind: String in ["torch_wall", "torch_ground", "candle", "wall_lantern"]:
+	for kind: String in ["candle", "wall_lantern"]:   # batch 12: the torches carry no halo
 		var fh := RenderFX.flame_halo(kind)
 		if fh.is_empty():
 			hk_ok = false
@@ -4331,11 +4332,11 @@ func _refine_gaps(p: Player, w: World) -> void:
 					lit += 1
 		info += "%s %d px  " % [kind, lit]
 		hk_ok = hk_ok and lit > 0 and lit <= 90
-	var lt := Lights.make("torch_ground")
+	var lt := Lights.make("candle")
 	var hs: Sprite2D = lt.get_node("Bloom")
-	var want: Vector2 = (RenderFX.flame_halo("torch_ground").centre as Vector2) - (Lights.DEFS.torch_ground[3] as Vector2)
+	var want: Vector2 = (RenderFX.flame_halo("candle").centre as Vector2) - (Lights.DEFS.candle[3] as Vector2)
 	check("halos: Squid's house _e masks over each flame's own pixels (no soft disc), placed on the art, steady (frame 0 unless the flicker toggle is on)",
-		hk_ok and hs.texture == RenderFX.flame_halo("torch_ground").frames[0] and hs.position == want and hs.scale == Vector2.ONE and not (hs.material as CanvasItemMaterial == null), info)
+		hk_ok and hs.texture == RenderFX.flame_halo("candle").frames[0] and hs.position == want and hs.scale == Vector2.ONE and not (hs.material as CanvasItemMaterial == null), info)
 	lt.free()
 	var gm := RenderFX.grade_material(w.gen)
 	check("caves grade: the caves LUT at 0.4 strength (closer to Squid's ungraded cave previews); point lights at height 160",
@@ -6193,7 +6194,7 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	inv.refresh()
 	check("pack: the Pathfinder Compass arrow toggle (home / new / off) sits in the grid while the compass is worn, 40 px", cmp_ok and not inv.compass_btn.visible)
 	# --- crafting at the stations in reach (hand here)
-	_pack_reset(p, {"wood": 3, "ember_ore": 2})
+	_pack_reset(p, {"wood": 3, "stone": 2})
 	inv.refresh()
 	var st: Array = inv.stations()
 	var cr: Array = inv.craftable()
@@ -8854,3 +8855,300 @@ func _batch11_dark(p: Player, w: World) -> void:
 		layers == w.chunks.size() and no_col and not DarkWalls.new().has_method("_process") and maxc * 255.0 <= 246.5 and is_equal_approx(DarkWalls.DIM_ALPHA, 0.5), "layers %d / %d" % [layers, w.chunks.size()])
 	await frames(2)
 
+## Batch 12: craftable, placeable torches (floor / left / right / back wall), support drops, mining, saves, light.
+func _batch12_torch(p: Player, w: World) -> void:
+	var rd: RaidDirector = main.raids
+	var keep_pos := p.global_position
+	var keep_facing := p.facing
+	var keep_sel := p.selected_item
+	var keep_hot := p.hot_sel
+	# --- recipe: 1 wood + 1 stone, by hand, 4 per craft, stacks of 99, no unlock ---
+	var r := Bench.recipe("torch")
+	var recipe_ok: bool = int(r.craft.get("wood", 0)) == 1 and int(r.craft.get("stone", 0)) == 1 and r.craft.size() == 2 and Bench.yield_of("torch") == 4 and Bench.is_hand("torch") and Bench.station("torch") == "hand" \
+		and not r.has("unlocks") and not r.has("once_per_character") and Pack.cap("torch") == 99 and Pack.cap("stone") == 999
+	var keep_inv := p.inventory.duplicate()
+	p.inventory = {"wood": 2, "stone": 1}
+	var cr_why := Bench.craft(main, "torch")
+	var crafted_ok: bool = cr_why == "" and int(p.inventory.get("torch", 0)) == 4 and int(p.inventory.get("wood", 0)) == 1 and not p.inventory.has("stone")
+	p.inventory = {"wood": 1}
+	var need_why := Bench.why_not(main, "torch")
+	p.inventory = {"torch": 120}
+	var stacks: Array = []
+	for sl: Dictionary in p.pack():
+		if not sl.is_empty() and String(sl.id) == "torch":
+			stacks.append(int(sl.n))
+	stacks.sort()
+	check("torch recipe: 1 wood + 1 stone (tree + first block under the grass), hand craft, no unlock, 4 per craft; torches stack to 99 (120 = 99 + 21)",
+		recipe_ok and crafted_ok and need_why == "Need 1 stone" and stacks == [21, 99], "%s %s %s %s %s %s %s" % [recipe_ok, cr_why, need_why, stacks, Bench.yield_of("torch"), Bench.station("torch"), Pack.cap("torch")])
+	p.inventory = keep_inv
+	# --- a test box in the sky (no cave rock behind it): floor, both walls, a ceiling stub ---
+	var rx := w.gen.spawn_cell.x + 70
+	var top := w.surface_y(rx) - 30
+	var saved: Array = []
+	for x in range(rx - 2, rx + 14):
+		for y in range(top - 2, top + 9):
+			saved.append([Vector2i(x, y), w.get_tile(Vector2i(x, y)), w.edits.get(Vector2i(x, y), null), w.built.has(Vector2i(x, y))])
+			w.set_tile(Vector2i(x, y), WorldGen.AIR)
+			w.built.erase(Vector2i(x, y))
+	w.update_streaming(World.cell_center(Vector2i(rx + 6, top + 3)), true)
+	var fl := top + 6                      # floor row
+	for x in range(rx, rx + 12):
+		w.set_tile(Vector2i(x, fl), WorldGen.STONE)
+	for y in range(top, fl):
+		w.set_tile(Vector2i(rx, y), WorldGen.STONE)          # left wall
+		w.set_tile(Vector2i(rx + 11, y), WorldGen.STONE)     # right wall
+	w.set_tile(Vector2i(rx + 5, top + 1), WorldGen.STONE)    # a ceiling stub: no floor torch right under it
+	var air := Vector2i(rx + 4, top + 2)
+	var v_air := rd.torch_variant(air)
+	var v_floor := rd.torch_variant(Vector2i(rx + 4, fl - 1))
+	var v_left := rd.torch_variant(Vector2i(rx + 1, top + 2))
+	var v_right := rd.torch_variant(Vector2i(rx + 10, top + 2))
+	var v_under := rd.torch_variant(Vector2i(rx + 5, top + 2))   # solid above, air below it: no floor, no side, no back wall
+	var v_floor_wall := rd.torch_variant(Vector2i(rx + 1, fl - 1))   # floor beats the wall beside it
+	w.place_back_wall(Vector2i(rx + 1, top + 3), "wood")
+	var v_side_back := rd.torch_variant(Vector2i(rx + 1, top + 3))   # side wall beats the back wall
+	w.place_back_wall(air, "stone")
+	var v_back := rd.torch_variant(air)
+	var v_solid := rd.torch_variant(Vector2i(rx, top + 2))
+	# one cell between two walls: left wins
+	for yy in range(top, fl):
+		w.set_tile(Vector2i(rx + 8, yy), WorldGen.AIR)
+	w.set_tile(Vector2i(rx + 7, top + 2), WorldGen.STONE)
+	w.set_tile(Vector2i(rx + 9, top + 2), WorldGen.STONE)
+	var v_both := rd.torch_variant(Vector2i(rx + 8, top + 2))
+	var order_ok: bool = v_air == "" and v_floor == "torch_ground" and v_left == "torch_wall_left" and v_right == "torch_wall_right" and v_floor_wall == "torch_ground" \
+		and v_side_back == "torch_wall_left" and v_back == "torch_wall" and v_solid == "" and v_both == "torch_wall_left" and v_under == ""
+	var no_air_why := rd.place_light("torch", Vector2i(rx + 3, top + 4))   # mid-air, no back wall, above the surface
+	var rules_ok: bool = no_air_why != "" and rd.torch_variant(Vector2i(rx + 3, top + 4)) == ""
+	check("torch placement rules: order is floor, then side wall (left first), then back wall; nothing in mid-air, under a ceiling stub or in stone",
+		order_ok and rules_ok, "air %s floor %s left %s right %s under %s floor+wall %s side+back %s back %s solid %s both %s | %s" % [v_air, v_floor, v_left, v_right, v_under, v_floor_wall, v_side_back, v_back, v_solid, v_both, no_air_why])
+	# --- hotbar placement: the place button with a torch selected; aiming at a wall hangs it on the player's side ---
+	p.inventory["torch"] = 8
+	p.hot_select(0)
+	p.selected_item = "torch"
+	p.facing = 1
+	var n0 := p.inventory.get("torch", 0) as int
+	var t_floor := Torches.try_use(p, Vector2i(rx + 3, fl - 1))
+	var t_wall := Torches.try_use(p, Vector2i(rx + 11, top + 1))   # aimed INTO the right wall: the cell in front of it, hung on its left face
+	var t_none := Torches.try_use(p, Vector2i(rx + 3, top + 4))
+	var kinds: Dictionary = {}
+	for pc: RaidPiece in rd.room_pieces:
+		if RaidPiece.is_torch(pc.kind):
+			kinds[pc.kind] = pc
+	var place_ok: bool = t_floor == "" and t_wall == "" and t_none != "" and int(p.inventory.get("torch", 0)) == n0 - 2 and kinds.has("torch_ground") and kinds.has("torch_wall_right") \
+		and (kinds.torch_ground as RaidPiece).size_tiles == Vector2i(1, 2) and (kinds.torch_ground as RaidPiece).cell == Vector2i(rx + 3, fl - 1) and (kinds.torch_wall_right as RaidPiece).cell == Vector2i(rx + 10, top + 1)
+	check("torch from the hotbar: the place button puts a floor torch down, hangs one on the wall you aim into, and refuses mid-air with a reason (one torch each)",
+		place_ok, "%s | %s | %s %s" % [t_floor, t_wall, t_none, kinds.keys()])
+	# the other two looks, and the occupied cell
+	var why_l := rd.place_light("torch", Vector2i(rx + 1, top + 2))
+	var why_b := rd.place_light("torch", air)
+	var why_dup := rd.place_light("torch", Vector2i(rx + 3, fl - 1))
+	for pc: RaidPiece in rd.room_pieces:
+		if RaidPiece.is_torch(pc.kind):
+			kinds[pc.kind] = pc
+	check("torch looks: left-wall and back-wall torches place; a cell with a torch is Occupied", why_l == "" and why_b == "" and why_dup == "Occupied" and kinds.has("torch_wall_left") and kinds.has("torch_wall"), "%s %s %s" % [why_l, why_b, why_dup])
+	# --- art: the four looks use Squid's 2x files (copy), 1x fallback of half the size, normal maps, one static frame ---
+	var art_ok := true
+	var art_msg := ""
+	var want_sz := {"torch_ground": Vector2(32, 64), "torch_wall_left": Vector2(32, 32), "torch_wall_right": Vector2(32, 32), "torch_wall": Vector2(32, 32)}
+	for k: String in want_sz:
+		var pc: RaidPiece = kinds[k]
+		var ar := pc.art_region()
+		var f2 := "res://assets/hd/torch/world/%s.png" % RaidPiece.TORCH_ART[k]
+		var f1 := "res://assets/torch/world/%s.png" % RaidPiece.TORCH_ART[k]
+		var img2 := Image.load_from_file(f2)
+		var img1 := Image.load_from_file(f1)
+		var ok_k: bool = not ar.is_empty() and (ar[1] as Rect2).size == want_sz[k] and ResourceLoader.exists(f2.replace(".png", "_n.png")) and ResourceLoader.exists(f1.replace(".png", "_n.png")) \
+			and img2 != null and img1 != null and Vector2(img2.get_size()) == want_sz[k] * 2.0 and Vector2(img1.get_size()) == want_sz[k] and pc.flame_frame() == 0 and not pc.is_processing() and not k in RaidPiece.FLAME_KINDS
+		var over := 0
+		for im: Image in [img2, img1]:
+			for y in im.get_height():
+				for x in im.get_width():
+					var px := im.get_pixel(x, y)
+					if px.a > 0.0 and maxf(px.r, maxf(px.g, px.b)) * 255.0 > 246.5:
+						over += 1
+		if not ok_k or over > 0:
+			art_ok = false
+			art_msg += "%s(%s,%d ar=%s %s %s %s %s %s) " % [k, ok_k, over, ar.size(), (ar[1] as Rect2).size if not ar.is_empty() else "-", img2 != null, img1 != null, pc.is_processing(), pc.flame_frame()]
+	var icon2 := Image.load_from_file("res://assets/hd/icons/torch.png")
+	var icon1 := Image.load_from_file("res://assets/icons/torch.png")
+	var icon_ok: bool = icon2 != null and icon1 != null and icon2.get_size() == Vector2i(64, 64) and icon1.get_size() == Vector2i(32, 32) and ListPanel.ICON_ALIAS.get("torch", "torch") == "torch"
+	check("torch art: floor 32x64, left / right / back wall 32x32 (2x files from Squid's drop, 1x fallback, normal maps), one static frame (out of the flicker list), icon torch.png, every pixel <= 246",
+		art_ok and icon_ok, art_msg)
+	# --- light: warm, steady, 8 tiles, capped colour; no halo, no shadow ---
+	var lg := Image.load_from_file("res://assets/hd/torch/light/torch_glow_512.png")
+	var max_a := 0.0
+	var max_c := 0.0
+	for y in lg.get_height():
+		for x in lg.get_width():
+			var gp := lg.get_pixel(x, y)
+			max_a = maxf(max_a, gp.a)
+			max_c = maxf(max_c, maxf(gp.r, maxf(gp.g, gp.b)))
+	var light_ok := true
+	var light_msg := ""
+	var en0: Array = []
+	for k: String in want_sz:
+		var pc: RaidPiece = kinds[k]
+		var l: PointLight2D = pc.get_node_or_null("SteadyLight")
+		var okl: bool = l != null and l.blend_mode == Light2D.BLEND_MODE_ADD and not l.shadow_enabled and l.color == Color8(246, 214, 160) \
+			and maxf(l.color.r, maxf(l.color.g, l.color.b)) * 255.0 <= 246.5 and l.energy <= Lights.CAP and is_equal_approx(l.energy, 1.3 * Lights.SCALE) \
+			and is_equal_approx(l.texture.get_size().x * l.texture_scale, 8.0 * World.TILE) and l.get_node_or_null("Bloom") == null and l.texture.resource_path.ends_with("torch_glow_512.png")
+		if not okl:
+			light_ok = false
+			light_msg += k + " "
+		en0.append(l.energy if l else -1.0)
+	Settings.light_flicker = true
+	main.apply_comfort()
+	var steady_t := true
+	for i in 90:
+		await frames(1)
+		var en1: Array = []
+		for k: String in want_sz:
+			var l2: PointLight2D = (kinds[k] as RaidPiece).get_node_or_null("SteadyLight")
+			en1.append(l2.energy if l2 else -1.0)
+			if (kinds[k] as RaidPiece).flame_frame() != 0:
+				steady_t = false
+		if en1 != en0:
+			steady_t = false
+	Settings.light_flicker = false
+	main.apply_comfort()
+	check("torch light: Squid's static glow (alpha <= 96, channels <= 236), colour (246,214,160) capped at 246, energy 1.3, 8 tiles across, Add, no shadow, no halo; steady for 90 frames even with the flame-flicker comfort toggle on",
+		light_ok and steady_t and max_a <= 96.5 / 255.0 and max_c * 255.0 <= 246.5, "%s %s a %f c %f" % [light_msg, steady_t, max_a, max_c])
+	# --- dark walls: torchlight does not lift the wall darkness (it is a tile-distance rule, not a light) ---
+	var dk_cell := Vector2i(rx + 1, fl)   # the floor under the left wall: a solid cell
+	var lv_before := DarkWalls.level_at(w.gen, dk_cell.x, dk_cell.y)
+	var shown_before := DarkWalls.shown_level(w, dk_cell)
+	check("torch + dark walls: a lit torch changes no wall level (levels come from the tiles only; light cannot reveal a wall beyond its second layer); the overlay is under the torch pieces (z 1 < 2)",
+		lv_before == shown_before and DarkWalls.Z < RaidPiece.new().z_index + 2 and (kinds.torch_ground as RaidPiece).z_index == 2 and DarkWalls.Z == 1, "%d %d" % [lv_before, shown_before])
+	# --- support removed: the torch drops as an item (floor, side wall, back wall, a block put into its cell) ---
+	var d0 := _count_drops("torch")
+	var f_cell: Vector2i = (kinds.torch_ground as RaidPiece).cell
+	w.break_tile(f_cell + Vector2i(0, 1), false)   # the floor under the ground torch
+	var gone_floor: bool = not is_instance_valid(kinds.torch_ground) or (kinds.torch_ground as RaidPiece).is_queued_for_deletion() or (kinds.torch_ground as RaidPiece).removed
+	var in_list_floor := rd.torch_at(f_cell) == null
+	await frames(1)
+	var d1 := _count_drops("torch")
+	w.set_tile(Vector2i(rx, top + 2), WorldGen.AIR)   # the wall behind the left torch (left wall cell next to (rx+1, top+2))
+	await frames(1)
+	var d2 := _count_drops("torch")
+	var left_gone: bool = rd.torch_at(Vector2i(rx + 1, top + 2)) == null
+	w.remove_back_wall(air)   # the back-wall torch hung on a player back wall above the surface
+	await frames(1)
+	var d3 := _count_drops("torch")
+	var back_gone: bool = rd.torch_at(air) == null
+	# a block placed into a torch cell lifts the torch off
+	var why_x := rd.place_light("torch", Vector2i(rx + 6, fl - 1))
+	var d_pre := _count_drops("torch")
+	w.set_tile(Vector2i(rx + 6, fl - 1), WorldGen.STONE)
+	await frames(1)
+	var d4 := _count_drops("torch")
+	check("torch support: floor broken, wall dug away, back wall taken down, or a block put in its cell: the torch comes off as one 'torch' item each (none lost, none doubled)",
+		gone_floor and in_list_floor and d1 == d0 + 1 and d2 == d1 + 1 and left_gone and d3 == d2 + 1 and back_gone and why_x == "" and d4 == d_pre + 1, "%s %s | %d %d %d %d %d" % [gone_floor, in_list_floor, d0, d1, d2, d3, d4])
+	# --- a torch on the cave's own rock (below the surface) needs no back wall, and a player back wall below it changes nothing ---
+	var cx := w.gen.spawn_cell.x + 90
+	var cy := w.surface_y(cx) + 12
+	var cave_keep: Array = []
+	for dx in range(-2, 3):
+		for dy in range(-2, 3):
+			var cc := Vector2i(cx + dx, cy + dy)
+			cave_keep.append([cc, w.get_tile(cc), w.edits.get(cc, null), w.built.has(cc)])
+			w.set_tile(cc, WorldGen.AIR)
+	var cave_v := rd.torch_variant(Vector2i(cx, cy))
+	var cave_place := rd.place_light("torch", Vector2i(cx, cy))
+	var cave_pc := rd.torch_at(Vector2i(cx, cy))
+	w.place_back_wall(Vector2i(cx, cy), "stone")
+	w.remove_back_wall(Vector2i(cx, cy))   # the cave's own rock is still behind it
+	var cave_stays: bool = rd.torch_at(Vector2i(cx, cy)) != null
+	w.set_tile(Vector2i(cx, cy + 1), WorldGen.STONE)   # a floor under it: it stays a back-wall torch (placed look), nothing drops
+	var cave_stays2: bool = rd.torch_at(Vector2i(cx, cy)) != null
+	check("torch in a cave: on the cave's own rock below the surface a mid-air cell takes a back-wall torch with no player back wall; taking a player back wall down does not drop it",
+		cave_v == "torch_wall" and cave_place == "" and cave_pc != null and cave_pc.kind == "torch_wall" and cave_stays and cave_stays2, "%s %s %s %s" % [cave_v, cave_place, cave_stays, cave_stays2])
+	# --- mining: the pick lifts a torch back into the pack (no drop) ---
+	p.inventory = {}
+	var tc := cave_pc.cell if cave_pc != null else Vector2i(cx, cy)
+	var mined_ok := Torches.mine(p, tc) and int(p.inventory.get("torch", 0)) == 1 and rd.torch_at(tc) == null
+	# keyboard aim: the torch next to the player (one step in the aim direction) is the target; nothing else is
+	rd.place_light("torch", Vector2i(cx, cy))
+	var tpc := rd.torch_at(Vector2i(cx, cy))
+	p.global_position = World.cell_center(Vector2i(cx - 1, cy)) + Vector2(0, 8)
+	p.facing = 1
+	var aim_ok: bool = tpc != null and Torches.target(p) == Vector2i(cx, cy)
+	p.facing = -1
+	var aim_away: bool = Torches.target(p) == Vector2i(-1, -1)
+	check("torch mining: the pick lifts a placed torch straight back into the pack; with keyboard aim the torch one step ahead is targeted, never one you only stand in",
+		mined_ok and aim_ok and aim_away, "%s %s %s" % [mined_ok, aim_ok, aim_away])
+	# --- save and load: all four looks come back where they were; an old "torch_wall" beside a wall becomes the side look ---
+	var before := {}
+	for pc2: RaidPiece in rd.room_pieces:
+		if RaidPiece.is_torch(pc2.kind):
+			before[pc2.cell] = pc2.kind
+	var legacy_cell := Vector2i(rx + 1, top + 4)
+	rd.place_light("torch", Vector2i(rx + 3, fl - 1))   # all four looks are in the save
+	rd.place_light("torch", Vector2i(rx + 1, top + 3))
+	rd.place_light("torch", legacy_cell)
+	var lp := rd.torch_at(legacy_cell)
+	var lk := lp.kind if lp else ""
+	var n_expect := 0
+	for pd: Dictionary in rd.to_dict().pieces:
+		if String(pd.kind).begins_with("torch"):
+			n_expect += 1
+	var sd2 := rd.to_dict()
+	for pd: Dictionary in sd2.pieces:
+		if Vector2i((pd.cell as Array)[0], (pd.cell as Array)[1]) == legacy_cell:
+			pd["kind"] = "torch_wall"   # what a pre-batch-12 save holds
+	var house: Dictionary = rd.house
+	var diff := rd.difficulty
+	rd.cleanup()
+	rd.queue_free()
+	w.raid_state = JSON.parse_string(JSON.stringify(sd2))
+	var rd2 := RaidDirector.new()
+	main.add_child(rd2)
+	rd2.setup(main, w, house, diff)
+	main.raids = rd2
+	var after := {}
+	for pc3: RaidPiece in rd2.room_pieces:
+		if RaidPiece.is_torch(pc3.kind):
+			after[pc3.cell] = pc3.kind
+	var same := true
+	for c: Vector2i in before:
+		if after.get(c, "") != before[c]:
+			same = false
+	check("torch save / load: every placed torch returns at its cell with its look (floor, left, right, back wall); an old save's torch_wall beside a wall loads as the side look",
+		same and lk == "torch_wall_left" and after.get(legacy_cell, "") == "torch_wall_left" and after.size() == n_expect and n_expect >= 4, "%s %s %d/%d" % [lk, after.get(legacy_cell, ""), after.size(), n_expect])
+	# --- restore the world ---
+	for pc4: RaidPiece in rd2.room_pieces.duplicate():
+		if RaidPiece.is_torch(pc4.kind):
+			rd2.room_pieces.erase(pc4)
+			pc4.queue_free()
+	for e: Array in cave_keep + saved:
+		w.set_tile(e[0], int(e[1]))
+		if e[2] == null:
+			w.edits.erase(e[0])
+		else:
+			w.edits[e[0]] = e[2]
+		if bool(e[3]):
+			w.built[e[0]] = true
+		else:
+			w.built.erase(e[0])
+	for k2: Vector2i in w.back_walls.keys():
+		if absi(k2.x - rx) < 20 and absi(k2.y - top) < 20 or absi(k2.x - cx) < 4 and absi(k2.y - cy) < 4:
+			w.remove_back_wall(k2)
+	for dd: Node in get_tree().get_nodes_in_group("drops"):
+		if "item" in dd and String(dd.item) == "torch":
+			dd.queue_free()
+	p.inventory = keep_inv
+	p.global_position = keep_pos
+	p.velocity = Vector2.ZERO
+	p.facing = keep_facing
+	p.hot_sel = keep_hot
+	p.selected_item = keep_sel
+	w.update_streaming(p.global_position, true)
+	main.camera.snap_to_target()
+	await frames(2)
+
+func _count_drops(item: String) -> int:
+	var n := 0
+	for d: Node in get_tree().get_nodes_in_group("drops"):
+		if "item" in d and String(d.item) == item and not d.is_queued_for_deletion():
+			n += 1
+	return n

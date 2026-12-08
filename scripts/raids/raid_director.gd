@@ -272,6 +272,10 @@ static func tier_loot_mult(tier: int) -> float:
 func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: String) -> void:
 	main = p_main
 	world = p_world
+	if not world.tile_changed.is_connected(_on_tile_changed):
+		world.tile_changed.connect(_on_tile_changed)   # batch 12: a torch whose support goes drops as an item
+	if not world.back_wall_changed.is_connected(_on_back_wall_changed):
+		world.back_wall_changed.connect(_on_back_wall_changed)
 	house = p_house
 	difficulty = p_difficulty
 	rules = _rules()
@@ -296,6 +300,7 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 		var cell := Vector2i(int(c[0]), int(c[1]))
 		var pc: RaidPiece
 		if bool(pd.get("room", false)):
+			k = torch_migrate(k, cell)   # batch 12: an old "torch_wall" beside a wall becomes the matching side look
 			pc = _add_piece(k, cell)
 			pc.room = true
 			room_pieces.append(pc)
@@ -1010,14 +1015,99 @@ func place_room_piece(kind: String, cell: Vector2i) -> String:
 	room_pieces.append(pc2)
 	return ""
 
-## Which piece a torch item becomes at `cell`: on a floor (solid below, 2 air tall) a standing ground torch; up on a
-## back wall or beside a wall a wall torch; "" if neither fits. (One "torch" item, Squid's two looks.)
+## Which piece a torch item becomes at `cell` (batch 12): the order is floor, then a solid wall side, then a back wall.
+##   floor      solid below, the cell and the one above empty           -> torch_ground (1x2, standing)
+##   side wall  solid to the left (also when both sides are solid)      -> torch_wall_left
+##              solid to the right only                                 -> torch_wall_right
+##   back wall  a back wall behind the cell: the player's, the house's or the cave's own rock below the surface -> torch_wall
+## "" if none fits. (One "torch" item, Squid's four looks.)
 func torch_variant(cell: Vector2i) -> String:
-	var floor_ok := world.is_solid_cell(cell + Vector2i(0, 1)) and not world.is_solid_cell(cell) and not world.is_solid_cell(cell + Vector2i(0, -1))
-	if floor_ok:
+	if world.is_solid_cell(cell):
+		return ""
+	if world.is_solid_cell(cell + Vector2i(0, 1)) and not world.is_solid_cell(cell + Vector2i(0, -1)):
 		return "torch_ground"
-	if not world.is_solid_cell(cell) and (world.has_back_wall(cell) or world.is_solid_cell(cell + Vector2i(1, 0)) or world.is_solid_cell(cell + Vector2i(-1, 0))):
+	if world.is_solid_cell(cell + Vector2i(-1, 0)):
+		return "torch_wall_left"
+	if world.is_solid_cell(cell + Vector2i(1, 0)):
+		return "torch_wall_right"
+	if world.back_support(cell):
 		return "torch_wall"
+	return ""
+
+## True while the thing a placed torch hangs on is still there (and its own cells are still empty).
+func torch_supported(pc: RaidPiece) -> bool:
+	var c := pc.cell
+	if world.is_solid_cell(c):
+		return false
+	match pc.kind:
+		"torch_ground":
+			return world.is_solid_cell(c + Vector2i(0, 1)) and not world.is_solid_cell(c + Vector2i(0, -1))
+		"torch_wall_left":
+			return world.is_solid_cell(c + Vector2i(-1, 0))
+		"torch_wall_right":
+			return world.is_solid_cell(c + Vector2i(1, 0))
+		"torch_wall":
+			return world.back_support(c)
+	return true
+
+## Saves from before batch 12 hold "torch_wall" for both back-wall and beside-a-wall torches.
+func torch_migrate(k: String, cell: Vector2i) -> String:
+	if k != "torch_wall" or world.back_support(cell):
+		return k
+	if world.is_solid_cell(cell + Vector2i(-1, 0)):
+		return "torch_wall_left"
+	if world.is_solid_cell(cell + Vector2i(1, 0)):
+		return "torch_wall_right"
+	return k
+
+## The placed torch covering `cell` (a floor torch covers its cell and the one above), or null.
+func torch_at(cell: Vector2i) -> RaidPiece:
+	var pt := World.cell_center(cell)
+	for pc: RaidPiece in room_pieces:
+		if pc != null and is_instance_valid(pc) and not pc.removed and RaidPiece.is_torch(pc.kind) and pc.rect().has_point(pt):
+			return pc
+	return null
+
+func _on_tile_changed(c: Vector2i, _old: int, _new: int) -> void:
+	_check_torches_near(c)
+
+func _on_back_wall_changed(c: Vector2i) -> void:
+	_check_torches_near(c)
+
+## Every torch next to a changed cell is checked; one that lost its support drops as an item (no refund loss).
+func _check_torches_near(c: Vector2i) -> int:
+	if room_pieces.is_empty():
+		return 0
+	var lost: Array = []
+	for pc: RaidPiece in room_pieces:
+		if pc == null or not is_instance_valid(pc) or pc.removed or not RaidPiece.is_torch(pc.kind):
+			continue
+		if absi(pc.cell.x - c.x) > 1 or pc.cell.y - c.y > 1 or c.y - pc.cell.y > 2:
+			continue
+		if not torch_supported(pc):
+			lost.append(pc)
+	for pc: RaidPiece in lost:
+		_drop_torch(pc)
+	return lost.size()
+
+## The torch comes off the wall as a ground item.
+func _drop_torch(pc: RaidPiece) -> void:
+	var at := pc.rect().get_center()
+	room_pieces.erase(pc)
+	pc.removed = true
+	pc.queue_free()
+	world.spawn_drop("torch", at, 1)
+	Sfx.cue("torch_pack", "pack_up")
+
+## Mining a torch with the pick (or any held tool): it comes back into the pack at once. "" or why not.
+func take_torch(pc: RaidPiece, inv: Dictionary) -> String:
+	if pc == null or pc.removed or not RaidPiece.is_torch(pc.kind):
+		return "Nothing to take"
+	room_pieces.erase(pc)
+	pc.removed = true
+	pc.queue_free()
+	inv["torch"] = int(inv.get("torch", 0)) + 1
+	Sfx.cue("torch_pack", "pack_up")
 	return ""
 
 ## A candle sits on a floor or on a furniture top (bed / bench / chest).
@@ -1041,8 +1131,8 @@ func place_light(item: String, cell: Vector2i) -> String:
 		return "Needs a floor or a table top"
 	return place_room_piece(k, cell)
 
-## The pack item a placed light gives back when packed (1 for 1; the torch's 3-for-1 craft is not undone).
-const LIGHT_ITEM := {"torch_wall": "torch", "torch_ground": "torch", "candle": "candle"}
+## The pack item a placed light gives back when packed (1 for 1; the torch's 4-for-1 craft is not undone).
+const LIGHT_ITEM := {"torch_wall": "torch", "torch_ground": "torch", "torch_wall_left": "torch", "torch_wall_right": "torch", "candle": "candle"}
 
 ## Place a kit from the pack at `cell` (G). Walls / windows look for a house wall cell near `cell`.
 
@@ -1205,7 +1295,8 @@ static func is_stone_piece(kind: String) -> bool:
 
 func _play_place(kind: String) -> void:
 	var fb := "pack_place_stone" if is_stone_piece(kind) else "pack_place"
-	if (Sfx.cue(String(LIGHT_ITEM[kind]) + "_place", fb) if LIGHT_ITEM.has(kind) else Sfx.play(fb)) < 0:
+	var light := String(LIGHT_ITEM.get(kind, "torch" if kind == "torch" else ""))   # the "torch" item places a torch_* piece
+	if (Sfx.cue(light + "_place", fb) if light != "" else Sfx.play(fb)) < 0:
 		Sfx.play("defence_barricade_arm")
 
 func _wall_cell_near(cell: Vector2i, plank_only: bool) -> Vector2i:

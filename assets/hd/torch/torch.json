@@ -1,0 +1,37 @@
+{
+ "id": "torch",
+ "note": "Craftable torch, 2x clean art. One static frame per pose (no flame animation). No _e. All coordinates in 2x pixels (1x = half).",
+ "tile_2x": 64,
+ "icon": {"file": "icon/torch_64.png", "size": [64, 64]},
+ "poses": {
+  "floor": {
+   "file": "world/torch_floor.png", "normal": "world/torch_floor_n.png", "size": [64, 128], "footprint_cells": [1, 2],
+   "pivot": [32, 128], "pivot_1x": [16, 64],
+   "anchor": "bottom centre of the sprite = bottom centre of the lower cell, on the floor line (same as live decor/torch_ground: 1x2, bottom-left anchored, painted on the air cell above a floor)",
+   "flame_centre": [32, 26]
+  },
+  "wall_side_left": {
+   "file": "world/torch_wall_side_left.png", "normal": "world/torch_wall_side_left_n.png", "size": [64, 64], "footprint_cells": [1, 1],
+   "pivot": [0, 32], "pivot_1x": [0, 16],
+   "anchor": "left edge, vertical centre of the cell: the wall is the solid cell to the LEFT; the iron plate sits on that edge (1 px inset by the frame padding)",
+   "flame_centre": [27, 16.5]
+  },
+  "wall_side_right": {
+   "file": "world/torch_wall_side_right.png", "normal": "world/torch_wall_side_right_n.png", "size": [64, 64], "footprint_cells": [1, 1],
+   "pivot": [64, 32], "pivot_1x": [32, 16],
+   "anchor": "right edge, vertical centre of the cell: the wall is the solid cell to the RIGHT",
+   "flame_centre": [37, 16.5]
+  },
+  "back_wall": {
+   "file": "world/torch_back_wall.png", "normal": "world/torch_back_wall_n.png", "size": [64, 64], "footprint_cells": [1, 1],
+   "pivot": [32, 32], "pivot_1x": [16, 16],
+   "anchor": "cell centre: the cell is air with a back wall behind it",
+   "flame_centre": [32, 18.5]
+  }
+ },
+ "light": {
+  "file": "light/torch_glow_512.png", "size": [512, 512], "covers": "8x8 cells at 2x (4x4 1x cells = 128 1x px), same footprint as live light_torch_*_256",
+  "colour_core": [236, 168, 96], "max_alpha": 96,
+  "suggested_pointlight": {"color": [255, 214, 160], "energy": 1.3, "texture_scale": 1.0, "blend": "ADD", "shadow": false, "static": true}
+ }
+}

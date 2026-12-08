@@ -11,11 +11,17 @@ const SCALE := 0.9            # Squid tuned for CanvasModulate ~(0.45, 0.45, 0.5
 const BLOOM_TRIM := 0.2       # energy x (1 - 0.2 x bloom)
 const GROUP := "steady_lights"
 ## kind -> halo scale (the 32 px soft disc, or the _e mask at 1:1 when Squid ships one)
-const HALO := {"torch_wall": 0.75, "torch_ground": 0.85, "candle": 0.4, "wall_lantern": 0.6, "rillwood_lamp": 0.55, "emberhearth_lamp": 0.6, "rimecrest_lamp": 0.5, "cutarch_lamp": 0.55, "haven_beacon": 0.45}
+const TORCH_GLOW := "res://assets/torch/light/torch_glow_512.png"
+const TORCH_COLOUR := Color8(246, 214, 160)   # Squid's (255, 214, 160) capped at 246: no light colour channel above 246
+const HALO := {"candle": 0.4, "wall_lantern": 0.6, "rillwood_lamp": 0.55, "emberhearth_lamp": 0.6, "rimecrest_lamp": 0.5, "cutarch_lamp": 0.55, "haven_beacon": 0.45}
 ## kind -> [texture, energy, texture_scale, offset from the painted cell centre]
 const DEFS := {
-	"torch_wall": ["res://assets/house/lights/light_torch_wall_256.png", 2.0, 1.0, Vector2(0, -8)],
-	"torch_ground": ["res://assets/house/lights/light_torch_ground_256.png", 2.2, 1.15, Vector2(0, -36)],
+	# Batch 12 torches (Squid's torch drop): the static 512 glow disc (8x8 tiles), energy 1.3 before SCALE, ADD, no shadow, no halo.
+	# Offsets are from the painted (foot) cell centre to each pose's flame centre (torch.json flame_centre, 1x).
+	"torch_wall": [TORCH_GLOW, 1.3, 1.0, Vector2(0, -6.75)],
+	"torch_ground": [TORCH_GLOW, 1.3, 1.0, Vector2(0, -35)],
+	"torch_wall_left": [TORCH_GLOW, 1.3, 1.0, Vector2(-2.5, -7.75)],
+	"torch_wall_right": [TORCH_GLOW, 1.3, 1.0, Vector2(2.5, -7.75)],
 	"candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)],
 	"wall_lantern": ["res://assets/house/lights/light_torch_wall_256.png", 1.5, 0.9, Vector2(0, -2)],
 	"rillwood_lamp": ["res://assets/house/lights/light_torch_wall_256.png", 1.4, 0.85, Vector2(0, -8)],
@@ -42,12 +48,14 @@ static func make(kind: String) -> PointLight2D:
 	l.texture = HD.tex(String(d[0])) if ResourceLoader.exists(String(d[0])) else FX.radial_texture(128)
 	l.texture_scale = float(d[2])
 	l.position = d[3]
-	l.color = Color.WHITE          # the warmth is in the texture
+	l.color = TORCH_COLOUR if RaidPiece.is_torch(kind) else Color.WHITE   # lamps: the warmth is in the texture
 	l.blend_mode = Light2D.BLEND_MODE_ADD
 	l.shadow_enabled = false
 	l.energy = energy_for(kind)
 	l.set_meta("kind", kind)
 	l.add_to_group(GROUP)
+	if RaidPiece.is_torch(kind):
+		return l   # batch 12: the torches carry no bloom halo, no _e mask: the light is the whole effect
 	var fh := RenderFX.flame_halo(kind)
 	# Squid's house _e mask over the piece's own art (same rect, so the halo covers the flame pixels only); the soft
 	# disc, scaled, only if a piece has no mask

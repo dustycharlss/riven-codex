@@ -15,7 +15,7 @@ extends RefCounted
 
 const MIN_CELLS := 12
 const MAX_CELLS := 150
-const LIGHT_KINDS := ["wall_lantern", "torch_wall", "torch_ground", "candle"]   # Squid's art; all steady (Lights)
+const LIGHT_KINDS := ["wall_lantern", "torch_wall", "torch_ground", "torch_wall_left", "torch_wall_right", "candle"]   # Squid's art; all steady (Lights)
 
 ## Live door / light pieces in w's tree (house door included). Broken or packed doors are holes, not walls.
 static func _pieces(w: World) -> Array:

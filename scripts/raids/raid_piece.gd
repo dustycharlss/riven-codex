@@ -9,12 +9,18 @@ signal broke(piece: RaidPiece)
 
 var kind := "plank_door"            # plank_door | stone_door | barricade | ward_totem | spike_trap | chest
                                      # | plank_wall | stone_wall (breach) | bed | crafting_bench | window | wall_lantern | banner | potted_fern
-const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "ashhearth", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "candle"]
+const FURNITURE := ["bed", "crafting_bench", "tinker_anvil", "emberkiln", "wortalembic", "ashhearth", "window", "wall_lantern", "banner", "potted_fern", "chest", "torch_wall", "torch_ground", "torch_wall_left", "torch_wall_right", "candle"]
+## Batch 12: the four torch looks (Squid's 2x torch drop, one static frame each). torch_wall = the back-wall look.
+const TORCH_KINDS := ["torch_ground", "torch_wall_left", "torch_wall_right", "torch_wall"]
+const TORCH_ART := {"torch_ground": "torch_floor", "torch_wall_left": "torch_wall_side_left", "torch_wall_right": "torch_wall_side_right", "torch_wall": "torch_back_wall"}
+static func is_torch(k: String) -> bool:
+	return k in TORCH_KINDS
 static func is_furniture(k: String) -> bool:
 	return k in FURNITURE or FurnitureSets.is_piece(k) or Wiring.is_device(k) or BaseBuild.is_device(k)
 ## Squid's 2-frame flames (house_32 row 9-10): the _0 frame is a complete still; the 1 px lean (frame _1, 0.7 s)
 ## only runs behind Settings.light_flicker (comfort, default off). The light itself never changes.
-const FLAME_KINDS := ["torch_wall", "torch_ground", "candle"]
+## Batch 12: the torches are NOT here: their poses are single static images, never in the flicker-toggle frame swap.
+const FLAME_KINDS := ["candle"]
 const FLAME_FRAME_S := 0.7
 var removed := false                 # packed door / chest slot: invisible, passable, keeps its place for a new kit
 var room := false                    # a trader-room door / light placed off the lot (saved with "room": true)
@@ -96,6 +102,10 @@ func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
 		material = m
 	set_process(kind in FLAME_KINDS)
 	return self
+
+func _ready() -> void:
+	if is_torch(kind):
+		set_process(false)   # batch 12: a torch is one static image and one static light: no per-frame work at all
 
 ## Flame frame: 0 always, unless the comfort flicker toggle is on (then the calm 0.7 s lean).
 func flame_frame() -> int:
@@ -358,6 +368,9 @@ static func sheet(name: String) -> Texture2D:
 
 ## [texture, region] for this piece's current state, or [] (no art: draw the placeholder).
 func art_region() -> Array:
+	if is_torch(kind):
+		var tt := RenderFX.load_lit("res://assets/torch/world/%s.png" % String(TORCH_ART[kind]))
+		return [tt, Rect2(Vector2.ZERO, tt.get_size())] if tt != null else []
 	if FurnitureSets.is_piece(kind):
 		return FurnitureSets.art_region(kind, "open" if is_door() and is_open else "intact")
 	if Wiring.is_device(kind):

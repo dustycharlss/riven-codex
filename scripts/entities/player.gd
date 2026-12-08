@@ -871,6 +871,21 @@ func _handle_building(delta: float) -> void:
 	if target != mine_cell:
 		mine_cell = target
 		mine_t = 0.0
+	var torch_c := Torches.target(self)   # batch 12: a pick lifts a placed torch (it comes straight back)
+	if torch_c.x >= 0:
+		if torch_c != back_cell:
+			back_cell = torch_c
+			back_t = 0.0
+		world.set_highlight(torch_c, true, back_t)
+		if mining:
+			back_t += delta / Torches.MINE_S * (1.0 + g("mine_speed"))
+			if back_t >= 1.0:
+				Torches.mine(self, torch_c)
+				back_t = 0.0
+		else:
+			back_t = 0.0
+		_place_input()
+		return
 	var ok := target.x >= 0 and world.get_tile(target) != WorldGen.AIR
 	if not ok:
 		var fxt := fixture_target()
@@ -1140,6 +1155,11 @@ func try_place(c: Vector2i) -> bool:
 			return true
 		feedback.emit(why_f, Color("#aaaaaa"), global_position + Vector2(0, -26))
 		return true
+	if Torches.is_item(selected_item):
+		var why_t := Torches.try_use(self, c)
+		if why_t != "":
+			feedback.emit(why_t, Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return why_t == ""
 	if Wiring.is_item(selected_item):
 		var why_w := Wiring.try_use(self, c)
 		if why_w == "":

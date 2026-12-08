@@ -53,6 +53,7 @@ func _draw() -> void:
 		"ash_coin": col = Color("#f2d16b")
 		"rime_shard": col = Color("#bfe6f6")
 		"ember_resin": col = Color("#e8803a")
+		"torch": col = Color("#e0a050")
 	if item == Gulth.ID:   # a Gulth coin: Squid's coin face (frame 0 only, one painted glint; no spin, no bob, no blink)
 		var ct := Gulth.tex(Gulth.PICKUP)
 		if ct:

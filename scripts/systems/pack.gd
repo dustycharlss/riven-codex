@@ -3,7 +3,7 @@
 ## shop, raids, saves); the slot grid is the layout of those counts and is reconciled with `sync` whenever it is read:
 ## new counts top up the stacks of that id, then fill the first empty slot (hotbar first, like Terraria); spent counts
 ## come off the slot in use first (the selected hotbar slot), then from the back. Stacks: 999 for blocks / materials /
-## everything else, 1 for gear. Counts with no free slot stay in the pack total (overflow), and ground drops wait
+## everything else, 99 for torches, 1 for gear. Counts with no free slot stay in the pack total (overflow), and ground drops wait
 ## (Drop asks `Player.room_for`).
 class_name Pack
 
@@ -12,9 +12,10 @@ const COLS := 8
 const ROWS := 5          # hotbar row + 4 backpack rows
 const SIZE := HOT * ROWS
 const MAX_STACK := 999
+const TORCH_STACK := 99   # batch 12: torches stack to 99
 
 static func cap(id: String) -> int:
-	return 1 if Gear.is_gear(id) or MinePicks.is_pick(id) or Fishing.is_rod(id) or Hammer.is_mallet(id) or Companions.is_item(id) or Farming.is_farm_tool(id) or Summons.is_staff(id) or id == "trace_frame" or id == "filament_spool" else MAX_STACK
+	return 1 if Gear.is_gear(id) or MinePicks.is_pick(id) or Fishing.is_rod(id) or Hammer.is_mallet(id) or Companions.is_item(id) or Farming.is_farm_tool(id) or Summons.is_staff(id) or id == "trace_frame" or id == "filament_spool" else (TORCH_STACK if id == "torch" else MAX_STACK)
 
 static func blank() -> Array:
 	var out: Array = []

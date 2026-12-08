@@ -26,7 +26,7 @@ const NAMES := {
 const DEVICE_IDS := ["latch", "tread_plate", "tock_relay", "plank_hatch", "quillport", "ember_vent"]
 const TOOL_IDS := ["filament_spool", "giltstrand"]
 const TRAPS := ["spike_trap", "quillport", "ember_vent"]
-const LIGHT_KINDS := ["wall_lantern", "torch_wall", "torch_ground", "candle"]
+const LIGHT_KINDS := ["wall_lantern", "torch_wall", "torch_ground", "torch_wall_left", "torch_wall_right", "candle"]
 const _NEI := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 static func is_device(id: String) -> bool:
