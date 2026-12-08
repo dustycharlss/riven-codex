@@ -32,7 +32,7 @@ A 2x file is drawn at half size in world units, so every one of its pixels is vi
 ## The slice (what to deliver first)
 | What | 1x path (source of sizes) | 2x frame |
 |---|---|---|
-| Hero base: body standard, all 8 clips (idle, run, jump, dodge, light_attack, parry, cast, turn) + default head/face/eyes/hair/top/bottom/boots/cape (the Oathbound default outfit) | `assets/player/layers/...` 64×64 frames | 128×128 |
+| Hero base: body standard, all 8 clips (idle, run, jump, dodge, light_attack, parry, cast, turn) + default head/face/eyes/hair/top/bottom/boots/cape (the default adept outfit: adept_coat and its matching pieces) | `assets/player/layers/...` 64×64 frames | 128×128 |
 | One armor set: Ashiron (helm, body, legs) | `assets/player/layers/{headwear/ashiron_helm,top/ashiron_body,bottom/ashiron_legs}` | 128×128 |
 | Forest / Ashwood tiles | `assets/tiles/riven_tiles_32.png` (rows 0–2 forest, plus row 6 ores, row 7 back walls) | 64×64 tile |
 | Ashwood background | `assets/bg/ashwood_{far,mid,near}.png` 640×360 | 1280×720 |

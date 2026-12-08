@@ -26,8 +26,9 @@ This page has two halves. **Engine side** (Fern, below) says what the engine doe
   out in the old 640x360 units; `riven/render/canvas_scale = 2` scales the camera (render scale, not a zoom) and every CanvasLayer.
 - **Art scale:** `riven/render/art_scale = 2` loads `assets/hd/<same path>` (exactly 2x pixel size) when present. Missing 2x art
   falls back to the 1x file, nearest-neighbour. The full file spec is `docs/design/batch9_squid_2x_spec.md`.
-- **Filtering:** nearest everywhere (`default_texture_filter=0`), no mipmaps, no smoothing. Sprites and the camera snap to whole old
-  units, so motion feels the same as at 640x360 and 1x art never shows half-pixel seams.
+- **Filtering:** nearest everywhere (`default_texture_filter=0`), no mipmaps, no smoothing. The camera snaps to whole old units, so
+  motion and scroll feel the same as at 640x360; sprites keep their old-unit positions (a 2x sprite may land on a half old unit,
+  which is a whole 2x pixel). Tile atlases run without texture padding at 2x (padding rebuilds a 2x sheet in 1x coords).
 - **Comfort, unchanged:** camera follow <= 150 old px/s, perceived zoom 1, shake 0, bloom off by default, no flash, no pulse.
 - **Checks:** the highlight gate (max 246, shots at 1280x720) covers the HD art. The HUD cover limit scales with canvas_scale
   squared (88,564 px at 2x = the same 9.61 % of the screen). Touch targets stay >= 40 old px (80 device px at 1280x720).

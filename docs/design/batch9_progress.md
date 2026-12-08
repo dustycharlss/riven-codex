@@ -40,6 +40,23 @@ Master, the live web root and the v0.2.0-beta-android release stay untouched. Br
   a builder change when they arrive (not done yet).
 - `CreatureArt.max_art_height` and the shot lineup stage measure art in 1x units for 2x strips.
 
+### 3b) Full slice installed (315123f3)
+- Drop now complete: + tiles (`riven_tiles_64_ashwood.png` 512x832, 97 cells with live_atlas_coords), bg 1280x720, HUD
+  (ui / icons / cards), NOTES-FOR-FERN.md, STYLE-GUIDE.md, VALIDATION-2x.json (0 errors). 237 files copied to `assets/hd/`.
+- Skipped (no 1x twin): `hud_gulth_24`, `hud_slot_80_*`. Only the standard body type exists at 2x (other body types use the
+  1x fallback, upscaled nearest).
+- Tiles: `apply_hd_slice.py` upscales the 1x sheet 2x nearest and pastes Squid's cells at live_atlas_coords x 64 into
+  `assets/hd/tiles/riven_tiles_32[_n].png`; `TilesetBuilder.atlas_texture()` composes the 2x atlas (size override = 1x size).
+  Bug found + fixed: TileSetAtlasSource texture padding rebuilt the 2x sheet in 1x region coords (each tile a magnified
+  quarter of the wrong cell); padding is off for HD sources. No shader change needed.
+- Squid's notes suggest doubling the world (TILE 64, hitboxes x2): not needed, our units stay 1x (size override).
+- Tests 837/837 twice (smoke step-6 HUD cover check now accepts the canvas_scale-scaled limit); check PASS; highlights OK;
+  HUD cover overview 86,746 <= 88,564.
+
+### Shots (cb118920), docs/shots/render/batch9/, all 1280x720 (phone size); compare = before over after, 1280x1448
+- before = the same commit with override.cfg (640x360, canvas_scale 1, art_scale 1), upscaled 2x nearest.
+- forest_walk, hero (+ hero_close 4x crop), foes, townsperson, hud: `_before.png`, `_after.png`, `_compare.png`.
+
 ## 4) Preview publish: script written (`tools/publish_preview.sh`)
 - `publish_web.sh` force-pushes a fresh gh-pages with only the live build. The preview script instead clones gh-pages, replaces
   `preview/hd/` only, aborts if anything outside `preview/` would change, pushes without force, and compares sha256 of the live
