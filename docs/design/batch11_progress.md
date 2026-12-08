@@ -22,4 +22,4 @@ Squid's blend drop stays NOT installed (he wants blending changes first); can't 
 - [x] check.sh PASS (HUD cover 87013 <= 88564); check_highlights.sh OK.
 - [x] perf (2x mobile tier, llvmpipe, 5-run medians): walk mobile 34.24 ms vs low 28.62 = +19.6 % (limit 35); stress mobile 45.02 vs low 37.38 = +20.4 % (target 25).
   The walk "PERF FAIL" is only the llvmpipe low-tier 16.7 ms rule, as in batches 9 and 10. Logs in docs/perf/batch11/; master perf records restored.
-- [ ] publish via tools/publish_preview.sh, record gh-pages sha
+- [x] published via tools/publish_preview.sh (build f3657151): gh-pages 9408eb01. The script was cut off while waiting for Pages; verified by hand: live root files byte-identical to the "before" hashes, preview/hd index.pck + index.html match the export.
