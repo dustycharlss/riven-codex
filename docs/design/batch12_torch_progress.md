@@ -31,3 +31,8 @@ Dustin (via Chaz): "We need placeable torches that are easy to craft with materi
 - [x] 7 craft list: a long cost goes on the info line (bench_panel rows) because list rows overflowed past ~12 chars of price.
 - [x] 8 shots: tools/batch12_shots.sh -> docs/shots/render/batch12/ (cave before/after/compare, poses, craft menu, 1x), strict cap json (no flame allowance).
 - [x] 9 perf scenario "torches" (tools/perf_director.gd + perf_render.sh): 60 torches on screen, 2x mobile.
+
+## Status: gates done (preview only)
+- tests: 861 passed, 0 failed, twice. check.sh PASS (HUD cover 87,013 <= 88,564). check_highlights OK. Strict torch cap (clean shots, no flame allowance): max channel 246, 0 pixels over (docs/shots/render/batch12/torch_cap.json).
+- perf (5-run medians, llvmpipe, logs docs/perf/batch12/): 60 torches, 39 lights on: mobile 56.24 ms vs low 46.54 ms = +20.8 % (limit 35 %, stress target 25 %: met).
+  walk +21.3 %, stress +23.1 % (regression ok). The walk "PERF FAIL" is the known 16.7 ms low-tier absolute rule on llvmpipe.
