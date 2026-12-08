@@ -1,0 +1,120 @@
+{
+ "scenario": "walk",
+ "full": {
+  "avg_ms": 28.32,
+  "chart": {
+   "commit_ms": 1.12,
+   "commits": 22,
+   "draw_ms": 1.18,
+   "hud_draws": 23,
+   "hud_ms": 21.66,
+   "marks": 1189,
+   "reveal_ms": 51.75,
+   "reveal_work": 13,
+   "reveals": 691
+  },
+  "features": {
+   "bloom": true,
+   "cap": true,
+   "emissive": true,
+   "lut": true,
+   "normals": true,
+   "sun": true,
+   "tier": "full"
+  },
+  "frames": 353,
+  "graded": true,
+  "halos": 10,
+  "max_ms": 76.61,
+  "p95_ms": 34.13,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "walk",
+  "tier": "full",
+  "runs_avg_ms": [
+   29.58,
+   28.32,
+   29.42,
+   28.09,
+   27.29
+  ]
+ },
+ "mobile": {
+  "avg_ms": 28.44,
+  "chart": {
+   "commit_ms": 1.16,
+   "commits": 22,
+   "draw_ms": 1.05,
+   "hud_draws": 23,
+   "hud_ms": 21.67,
+   "marks": 1189,
+   "reveal_ms": 52.59,
+   "reveal_work": 13,
+   "reveals": 691
+  },
+  "features": {
+   "bloom": true,
+   "cap": true,
+   "emissive": true,
+   "lut": true,
+   "normals": true,
+   "sun": true,
+   "tier": "mobile"
+  },
+  "frames": 352,
+  "graded": true,
+  "halos": 10,
+  "max_ms": 110.23,
+  "p95_ms": 34.54,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "walk",
+  "tier": "mobile",
+  "runs_avg_ms": [
+   32.31,
+   27.38,
+   30.28,
+   27.51,
+   28.44
+  ]
+ },
+ "low": {
+  "avg_ms": 22.94,
+  "chart": {
+   "commit_ms": 6.46,
+   "commits": 22,
+   "draw_ms": 5.7,
+   "hud_draws": 23,
+   "hud_ms": 27.87,
+   "marks": 1189,
+   "reveal_ms": 58.19,
+   "reveal_work": 13,
+   "reveals": 691
+  },
+  "features": {
+   "bloom": false,
+   "cap": false,
+   "emissive": false,
+   "lut": false,
+   "normals": false,
+   "sun": false,
+   "tier": "low"
+  },
+  "frames": 436,
+  "graded": false,
+  "halos": 10,
+  "max_ms": 43.99,
+  "p95_ms": 28.52,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "walk",
+  "tier": "low",
+  "runs_avg_ms": [
+   24.57,
+   23.16,
+   21.58,
+   22.94,
+   22.29
+  ]
+ },
+ "mobile_overhead_vs_low": 0.24,
+ "budget_ms": 16.7,
+ "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement"
+}

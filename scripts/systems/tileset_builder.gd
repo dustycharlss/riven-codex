@@ -59,11 +59,11 @@ const EXTRA := {
 const HAS_TOP := [2, 3, 6, 9, 10, 11, 18, 19, 20]   # ids whose row 2 differs (only used when the cell above is open)
 
 static func build() -> TileSet:
-	var tex: Texture2D = ImageTexture.create_from_image(atlas_image())
+	var tex: Texture2D = atlas_texture()
 	if RenderFX.features().normals and has_normals():
 		var ct := CanvasTexture.new()   # Squid's _n.png sheets composed into the same layout as the diffuse atlas
 		ct.diffuse_texture = tex
-		ct.normal_texture = ImageTexture.create_from_image(atlas_image(true))
+		ct.normal_texture = atlas_texture(true)
 		ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tex = ct
 	var ts := TileSet.new()
@@ -77,6 +77,9 @@ static func build() -> TileSet:
 	var src := TileSetAtlasSource.new()
 	src.texture = tex
 	src.texture_region_size = Vector2i(T, T)
+	# batch 9 HD: the padded runtime texture is rebuilt from the image's real pixels in 1x region coords, which scrambles a
+	# 2x (size-overridden) atlas; nearest filtering + the whole-pixel camera need no padding.
+	src.use_texture_padding = HD.hd_path(TERRAIN) == ""
 	ts.add_source(src, 0)
 	var h := T / 2.0
 	var square := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
@@ -101,6 +104,7 @@ static func build() -> TileSet:
 		var ws := TileSetAtlasSource.new()
 		ws.texture = t if t else ImageTexture.create_from_image(Image.create(T * 8, T * 8, false, Image.FORMAT_RGBA8))
 		ws.texture_region_size = Vector2i(T, T)
+		ws.use_texture_padding = HD.hd_path(String(info.png)) == ""   # batch 9 HD: see source 0
 		ts.add_source(ws, sid)
 		for c: Vector2i in info.solid:
 			ws.create_tile(c)
@@ -145,6 +149,7 @@ static func _add_frost_source(ts: TileSet, square: PackedVector2Array) -> void:
 	var fs := TileSetAtlasSource.new()
 	fs.texture = t if t else ImageTexture.create_from_image(Image.create(T * 8, T * 29, false, Image.FORMAT_RGBA8))
 	fs.texture_region_size = Vector2i(T, T)
+	fs.use_texture_padding = HD.hd_path(TERRAIN) == ""   # batch 9 HD: padding rebuilds a 2x sheet in 1x coords (scrambles)
 	ts.add_source(fs, SRC_FROST)
 	for nm: String in frost_info():
 		var fi: Dictionary = _frost[nm]
@@ -366,7 +371,7 @@ static func apply_tier(ts: TileSet) -> void:
 		if not s0.texture is CanvasTexture:
 			var ct := CanvasTexture.new()
 			ct.diffuse_texture = diffuse
-			ct.normal_texture = ImageTexture.create_from_image(atlas_image(true))
+			ct.normal_texture = atlas_texture(true)
 			ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			s0.texture = ct
 	else:
@@ -452,6 +457,41 @@ static func has_normals() -> bool:
 	return ResourceLoader.exists(RenderFX.normal_path(TERRAIN)) or ResourceLoader.exists(RenderFX.normal_path(HOUSE))
 
 const FLAT_NORMAL := Color(0.5, 0.5, 1.0, 1.0)
+
+## Batch 9 HD: the composed atlas as a texture. With a 2x terrain sheet (assets/hd/tiles/riven_tiles_32[_n].png, same
+## layout), the 1x composition is upscaled 2x nearest and every terrain-sheet cell is re-blitted from the 2x sheet; the
+## texture keeps the 1x size (size override) so the TileSet grid, regions and collision stay in 32 px tiles.
+## A 2x diffuse without a 2x normal sheet gets a flat 2x normal atlas (the 1x one would still line up, but stays 1x).
+static func atlas_texture(normals := false) -> Texture2D:
+	var img := atlas_image(normals)
+	var hd := HD.hd_path(TERRAIN) != ""
+	if not hd:
+		return ImageTexture.create_from_image(img)
+	var k := HD.art_scale()
+	var big := img.duplicate() as Image
+	big.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+	var sp := RenderFX.normal_path(TERRAIN) if normals else TERRAIN
+	var hp := HD.hd_path(sp)
+	if hp != "":
+		var sh2 := _sheet(hp)
+		var T2 := T * k
+		for id in ATLAS_COUNT:
+			for v in VARIANTS:
+				var m: Array = MAP.get(id, [])
+				var cell: Array = m[v] if v < m.size() else (EXTRA.get(id, {}) as Dictionary).get(v, [])
+				if cell.is_empty() or String(cell[0]) != "t":
+					continue
+				var dst := Vector2i(id * T2, v * T2)
+				big.blit_rect(sh2, Rect2i(int(cell[1]) * T2, int(cell[2]) * T2, T2, T2), dst)
+				if id == WorldGen.BEDROCK and not normals:
+					for y in T2:
+						for x in T2:
+							big.set_pixelv(dst + Vector2i(x, y), big.get_pixelv(dst + Vector2i(x, y)).darkened(0.55))
+	var it := ImageTexture.create_from_image(big)
+	it.set_size_override(img.get_size())
+	return it
+
+
 ## The composed terrain atlas; normals = true composes the matching _n.png sheets (flat normal where a sheet or a
 ## procedural cell has none), so the CanvasTexture's two images line up cell for cell.
 static func atlas_image(normals := false, emissive := false) -> Image:

@@ -4781,7 +4781,7 @@ func _step6_plate(p: Player) -> void:
 			worst = minf(worst, _contrast(tc, under))
 	check("step 6: plate text stays readable over the brightest scene pixel (WCAG contrast >= 4.5:1, worst %.1f:1)" % worst, worst >= 4.5)
 	check("step 6: the hide-HUD coverage gate exists with Chaz's limit (tools/check_hud_cover.sh, 22,141 px desktop overview)",
-		FileAccess.file_exists("res://tools/check_hud_cover.sh") and FileAccess.get_file_as_string("res://tools/check_hud_cover.sh").contains("LIMIT:-22141"))
+		FileAccess.file_exists("res://tools/check_hud_cover.sh") and FileAccess.get_file_as_string("res://tools/check_hud_cover.sh").contains("22141"))   # batch 9 HD: the base limit, scaled by canvas_scale squared
 
 
 ## Step 6 touch controls: layout / hit areas (48 px, 8 px gaps, 64 px JUMP, 40 px top row), the 18 % dead zone,
