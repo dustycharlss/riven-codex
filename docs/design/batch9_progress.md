@@ -92,3 +92,18 @@ Master, the live web root and the v0.2.0-beta-android release stay untouched. Br
 - 2x for other body types (only `standard` exists; others fall back to 1x upscaled nearest).
 - `hud_gulth_24`, `hud_slot_80_*` have no 1x twin in the live HUD (not used); tell us where they go or drop them.
 - Art outside the slice (other biomes' tiles, stone/plank walls, other foes / townsfolk / armor) is the 1x fallback.
+
+# Batch 9 FULL: whole-game 2x clean redraw (Dec 8, 06:32 CST brief; preview path only, never live)
+Dustin approved the HD look ("Yes, redraw everything in this style", plain redraw: foes stay at Squid's current level).
+Scope: every biome's tiles + bg, all body types, NPCs, foes, bosses, items / icons, armor, pets, mounts, furniture, HUD / UI.
+No publish_web.sh, no master merge, no APK. Squid's drops win over ours (apply_hd_slice.py after every redraw run).
+
+## F0) Plan (06:45 CST)
+- No new Squid drop yet (riven-2x unchanged since 22:08 CST). So: `tools/redraw2x.py` (original code, venv
+  /workspace/riven-tools-venv for scipy) redraws every 1x png into assets/hd/ by rule: calm pass (merge sub-minimum colour
+  regions = no dither / noise), colour merge (fewer colours), Scale2x edge rule (more pixels, same shapes), 1 px dark outline on
+  creature / item silhouettes, max channel 246. _n / _e companions follow the diffuse's Scale2x choices so they stay aligned.
+  Hero layers are palette-index greys: calm only, no colour merge, no outline (layers stack).
+- Skips Squid's files (assets/hd/SQUID_FILES.txt written by apply_hd_slice.py).
+- Wire every remaining texture load through HD.tex (ui_skin, swatches, touch, weather, raids, chests, lights, gulth, cursors,
+  base_build, glyphs, halos) and the house / palefen cells of the composed terrain atlas.
