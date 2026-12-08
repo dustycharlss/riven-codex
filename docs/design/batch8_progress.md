@@ -32,4 +32,15 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 ## 3) Refined sprites
 
 - Minion strips and staff icons: shipped with (1).
-- Hero base, townsfolk, early foes, Embercantor, Rimelock and item icons: hero + icons next (townsfolk approved, ships after hero/icons as its own commit).
+- Hero + icons (pass 1, pass 2, steady accent halos, fixed 2 px eye-glow trail): ready to ship as its own commit. Townsfolk approved, ships next as its own commit. Foes and bosses after that.
+
+### (a) Hero + icons
+
+- Pass 2 hero (face / eyes / accent) and all 211 refined icons, then `apply_refine_hero.py --steady`. The updated `--steady` copies the 18 steady accent cast/parry strips, the 6 eye_glow cast/parry `_n` maps, and the 6 matching eye_glow `_e` masks from `hero-steady-e/`.
+- Confirmed byte for byte: all 18 eye_glow cast/parry files (6 strips, 6 `_n`, 6 `_e`) match Squid's drop. All 211 icons match. All 2,688 hero layer files match pass 2, except the steady accent strips which match `hero-steady/`.
+- The trail behind the near eye is a fixed 2 px in every cast/parry frame. Halo alpha stays one held peak per clip (cast 130, parry 105).
+- Townsfolk `_e` files are still present (45). Step (b) removes them.
+- Tests: 822/822 twice. CHECK PASS, checksum `0e851dd2079656e98817969512abfedb`. HUD cover overview 21,729 <= 22,141 (record left as committed). Highlights OK, max 246.
+- Official perf (5-run medians): walk 25.1% (mobile 11.88 / low 9.50 ms), an earlier run of the same tree was 29.1%. Stress 13.0% (mobile 13.61 / low 12.04 ms). Stress is under 25%. Walk is at the 25% line and under the 35% script gate.
+- Shots: `docs/shots/render/batch8/hero_refine.png` (188,101 bytes, 640×360, max 246), `docs/shots/render/batch8/icons_refine.png` (118,490 bytes, 640×360, max 246). Both are idle / pack views, so the cast/parry trail does not show.
+- Pixel diff vs 7f5f612: `docs/perf/batch8_hero_icons_pixel_diff.json`.

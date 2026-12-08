@@ -1443,7 +1443,50 @@ func _physics_process(_d: float) -> void:
 				main.light_tint.color = main.light_want()
 			if frame == 70:
 				_save()
-		"armor_worn":   # batch 7: Squid's armor paper-doll layers, all five sets worn (hero = Ashiron, then the other four)
+		"icons_refine":   # batch 8: the PACK grid filled with refined pass-1 and pass-2 icons
+			var gi: WorldGen = main.world.gen
+			var ix: int = gi.spawn_cell.x + 6
+			var iy: int = main.world.surface_y(ix)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				var wi: World = main.world
+				for x in range(ix - 8, ix + 10):
+					wi.set_tile(Vector2i(x, iy), WorldGen.CUTSTONE if wi.get_tile(Vector2i(x, iy)) == WorldGen.AIR else wi.get_tile(Vector2i(x, iy)))
+					for dy in range(1, 10):
+						wi.set_tile(Vector2i(x, iy - dy), WorldGen.AIR)
+				var ids := [
+					"dirt", "stone", "wood", "cutstone", "ember_ore", "palegleam", "rime_shard", "ember_bar",
+					"rillhoe", "rillcan", "rillrod", "splinter_pick", "ashiron_pick", "emberkiln", "tinker_anvil", "ashhearth",
+					"ashiron_helm", "ashiron_body", "emberlock_helm", "cantor_body", "stillplate_legs", "rillwader_helm", "ashfin", "mistgill",
+					"reedpace", "emberloaf", "embergrain_seed", "veilshoot", "ashsprig", "ember_page", "palewick_charm", "veilfrond_pin",
+					"glasswing_cloak", "cinderstep_boots", "barricade", "ward_totem", "haven_beacon", "latchwright", "raidbell", "fenpearl_loop",
+				]
+				p.inventory = {}
+				p.slots = Pack.blank()
+				p.cursor = {}
+				p.trash = {}
+				for i in ids.size():
+					var id: String = ids[i]
+					p.inventory[id] = 1
+					if i < p.slots.size():
+						p.slots[i] = {"id": id, "n": 1}
+				p.selected_item = "rillhoe"
+				p.hot_sel = 0
+				p.global_position = World.cell_center(Vector2i(ix, iy - 1)) + Vector2(0, 14)
+				p.facing = 1
+				wi.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 28:
+				main.open_inventory("pack")
+			if frame == 50:
+				_save()
+		"armor_worn", "hero_refine":   # batch 7 armor paper-dolls; batch 8 hero_refine is the same lineup on the refined base
 			var ga: WorldGen = main.world.gen
 			var ax: int = ga.spawn_cell.x + 30
 			var ay: int = main.world.surface_y(ax)

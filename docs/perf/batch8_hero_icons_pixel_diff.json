@@ -1,0 +1,75 @@
+{
+ "method": "each shot rendered at 7f5f612 (worktree) and with pass-2 hero + icons + steady accent halos + fixed 2 px eye-glow trail, seed 4242, 640x360, --after-fade. The trail only changes eye_glow cast/parry (strips, _n, _e), so these idle-hero shots are the same as the steady-halo pass. Townsfolk, foes and bosses are not in this commit.",
+ "shots": [
+  {
+   "shot": "forest",
+   "changed_px": 1645,
+   "bbox": [
+    15,
+    44,
+    618,
+    213
+   ]
+  },
+  {
+   "shot": "overview",
+   "changed_px": 1319,
+   "bbox": [
+    15,
+    44,
+    348,
+    211
+   ]
+  },
+  {
+   "shot": "frost_cave",
+   "changed_px": 1335,
+   "bbox": [
+    0,
+    44,
+    329,
+    233
+   ]
+  },
+  {
+   "shot": "cave",
+   "changed_px": 1270,
+   "bbox": [
+    15,
+    44,
+    328,
+    208
+   ]
+  },
+  {
+   "shot": "palefen",
+   "changed_px": 1476,
+   "bbox": [
+    15,
+    44,
+    329,
+    212
+   ]
+  },
+  {
+   "shot": "lineup",
+   "changed_px": 1590,
+   "bbox": [
+    15,
+    44,
+    579,
+    204
+   ]
+  },
+  {
+   "shot": "trader",
+   "changed_px": 2837,
+   "bbox": [
+    15,
+    44,
+    184,
+    269
+   ]
+  }
+ ]
+}
