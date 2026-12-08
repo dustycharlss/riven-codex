@@ -320,6 +320,7 @@ static func craft(main: Node, id: String, st: String) -> String:
 		if int(p.inventory[k]) <= 0:
 			p.inventory.erase(k)
 	p.add_item(id, 1)
+	Achievements.bump(main, "crafts")
 	if Sfx.play("craft_succeed") < 0:
 		Sfx.play("ui_click")
 	return ""

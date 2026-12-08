@@ -320,6 +320,7 @@ static func harvest(world: World, c: Vector2i, player: Player) -> bool:
 			if sid != "":
 				player.add_item(sid, 1)
 		player.farm_note = "Harvested %s." % name_of(crop)
+		Achievements.bump(player, "harvests")
 	plot["crop"] = ""
 	plot["stage"] = 0
 	plot["watered"] = false
@@ -487,6 +488,7 @@ static func cook(player: Player, id: String) -> String:
 	for k: String in craft.keys():
 		player.add_item(k, -int(craft[k]))
 	player.add_item(id, 1)
+	Achievements.bump(player, "cooks")
 	return ""
 
 

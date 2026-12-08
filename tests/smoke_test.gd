@@ -2185,6 +2185,7 @@ func _late_features(p: Player, w: World) -> void:
 	await _sky_weather_tests(p, w)
 	await _armor_tests(p, w)
 	await _quest_tests(p, w)
+	await _codex_tests(p, w)
 	await _armor_art_tests(p, w)
 	await _palefen_tests(p, w)
 	await _accessory_tests(p, w)
@@ -7897,6 +7898,139 @@ func _quest_tests(p: Player, w: World) -> void:
 	w.trader_homes = keep_homes
 	w.day_index = keep_day
 	await get_tree().process_frame
+
+## Batch 8 step d: achievements, the Bestiary, the toast and the pause-menu pages.
+func _codex_tests(p: Player, w: World) -> void:
+	var ch: CharacterData = p.character
+	var keep_a: Dictionary = ch.achievements.duplicate(true)
+	var keep_s: Dictionary = ch.ach_stats.duplicate(true)
+	var keep_b: Dictionary = ch.bestiary.duplicate(true)
+	var keep_bb: Array = ch.bosses_beaten.duplicate()
+	var keep_meta: Variant = p.get_meta("ach_sync", {})
+	ch.achievements = {}
+	ch.ach_stats = {}
+	ch.bestiary = {}
+	var base: Dictionary = {}
+	for sk: String in Achievements.SYNC.keys():
+		base[sk] = int(p.stats.get(Achievements.SYNC[sk], 0))
+	p.set_meta("ach_sync", base)   # earlier tests already mined, cast and parried: count from here
+	var list: Array = Achievements.list()
+	var ids := {}
+	var kinds_ok := true
+	for a: Dictionary in list:
+		ids[String(a.id)] = true
+		kinds_ok = kinds_ok and String(a.kind) in ["stat", "boss", "bosses", "slain_all", "seen", "slain", "recipes", "worn", "homes", "biomes", "playtime", "companion", "mount"] and String(a.name) != "" and String(a.desc) != ""
+	check("achievements: 30 to 40 of them, unique ids, each with a name, a description and a known kind", list.size() >= 30 and list.size() <= 40 and ids.size() == list.size() and kinds_ok, str(list.size()))
+	var lore_bad: Array = []
+	for k: String in Achievements.kinds():
+		var li: Dictionary = Achievements.lore().get(k, {})
+		if not GameData.enemies.has(k) or String(li.get("lore", "")) == "" or String(li.get("areas", "")) == "" or Achievements.drops_line(k) == "":
+			lore_bad.append(k)
+	check("bestiary: every foe has lore, spawn areas and a drop line (13 pages)", lore_bad.is_empty() and Achievements.kinds().size() == 13, str(lore_bad))
+	# sighting: a foe on screen opens its page; a kill counts and unlocks the first achievement
+	var foe: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 4, "cinderhide")
+	await frames(2)
+	var got0: Array = Achievements.poll(main)
+	check("bestiary: a foe on screen is a sighting (page opens; no kill yet)", Achievements.seen(ch, "cinderhide") and Achievements.kills_of(ch, "cinderhide") == 0 and not Achievements.seen(ch, "rimelock") and not got0.has("first_ash"))
+	Achievements.on_kill(foe, "cinderhide")
+	var got1: Array = Achievements.poll(main)
+	check("achievements: the first kill counts (bestiary and counter) and awards First Ash", Achievements.kills_of(ch, "cinderhide") == 1 and int(ch.ach_stats.get("kills", 0)) == 1 and got1.has("first_ash") and Achievements.earned(ch, "first_ash"))
+	var again: Array = Achievements.poll(main)
+	check("achievements: an award is given once", not again.has("first_ash") and not again.has("seen_5") and Achievements.earned_count(ch) >= 1, str(again))
+	# the real death path counts too
+	var foe2: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 6, "pitchurn")
+	await frames(1)
+	foe2._die()
+	check("bestiary: a foe that really dies is recorded on first kill", Achievements.kills_of(ch, "pitchurn") == 1 and Achievements.seen(ch, "pitchurn") and int(ch.ach_stats.get("kills", 0)) == 2)
+	# counters, session sync, boss, weather group
+	Achievements.bump(main, "crafts", 10)
+	p.stats.parries += 3
+	ch.bosses_beaten.append("embercantor")
+	for wk: String in ["rillskulk", "rimegnat", "galescour"]:
+		Achievements.on_kill(foe, wk)
+	var got2: Array = Achievements.poll(main)
+	check("achievements: counters, session sync, a boss and the three weather foes award their entries", got2.has("craft_1") and got2.has("craft_10") and got2.has("parry_1") and Achievements.earned(ch, "cantor_down") and got2.has("fair_weather") and not got2.has("lock_open") and int(ch.ach_stats.get("parries", 0)) == 3, str(got2) + str(ch.ach_stats))
+	var pr: Vector2i = Achievements.progress(ch, main, list[1])
+	check("achievements: progress reads as current / goal and is clamped", pr.y == 25 and pr.x == 5, str(pr))
+	# save round trip, and an old save with none of the keys
+	var round: CharacterData = CharacterData.from_dict(ch.to_dict())
+	var old: Dictionary = ch.to_dict()
+	old.erase("achievements")
+	old.erase("ach_stats")
+	old.erase("bestiary")
+	var oldc: CharacterData = CharacterData.from_dict(old)
+	check("achievements: saved on the character (earned, counters, bestiary) and an old save loads empty", round.achievements == ch.achievements and round.ach_stats == ch.ach_stats and Achievements.kills_of(round, "pitchurn") == 1 and oldc.achievements.is_empty() and oldc.bestiary.is_empty())
+	# toast: eases in and out over at least 0.3 s, never jumps
+	var tt: AchToast = main.ach_toast
+	tt.queue.clear()
+	tt.text = ""
+	var keep_hold := tt.hold_s
+	tt.hold_s = 10000.0
+	tt.push("Achievement: Test")
+	var held_ok: bool = tt.text == "" and tt.queue.size() == 1   # held back at the start of a session
+	tt.queue.clear()
+	tt.hold_s = 0.0
+	tt.push("Achievement: Test")
+	var mono := true
+	var prev := -1.0
+	var t_cur := 0.0
+	while t_cur < AchToast.FADE_IN:
+		tt.t = t_cur
+		var al := tt.alpha()
+		mono = mono and al >= prev - 0.0001 and al - maxf(prev, 0.0) < 0.35
+		prev = al
+		t_cur += 0.02
+	var jump_out := 0.0
+	var prev_o := 1.0
+	t_cur = AchToast.FADE_IN + AchToast.HOLD
+	while t_cur < AchToast.FADE_IN + AchToast.HOLD + AchToast.FADE_OUT:
+		tt.t = t_cur
+		var ao := tt.alpha()
+		jump_out = maxf(jump_out, prev_o - ao)
+		prev_o = ao
+		t_cur += 0.02
+	check("toast: fades in over at least 0.3 s and out over at least 0.3 s, in small steps (no flash)", AchToast.FADE_IN >= 0.3 and AchToast.FADE_OUT >= 0.3 and mono and jump_out < 0.35 and held_ok and tt.plate().size.x < 400.0 and tt.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	tt.queue.clear()
+	tt.text = ""
+	tt.hold_s = keep_hold
+	# pause menu: two 40 px buttons
+	var pm: PauseMenu = main.pause_menu
+	pm.open_menu()
+	var pb: bool = pm.controls.has("achievements") and pm.controls.has("bestiary") and (pm.controls.achievements as Control).size.y >= 40.0 and (pm.controls.bestiary as Control).size.y >= 40.0
+	pm.close_menu()
+	check("pause menu: Achievements and Bestiary buttons, 40 px tall", pb)
+	# panels
+	var cp: CodexPanel = main.codex_ui
+	cp.open_panel("ach")
+	var tall := true
+	var inside := true
+	for b: Button in cp._btns:
+		tall = tall and b.size.y >= 40.0 and b.size.x >= 40.0
+		inside = inside and Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(Rect2(b.position, b.size))
+	var pages: int = cp.page_count()
+	check("codex: the Achievements page has 40 px buttons inside 640x360 and 8 pages of 5 rows", cp.open and cp.tab == "ach" and tall and inside and pages == 8 and p.input_locked, str(pages))
+	cp._page(1)
+	var pg1 := cp.page
+	cp._set_tab("best")
+	var unseen_label: String = (cp.controls["kind_rimelock"] as Button).text if cp.controls.has("kind_rimelock") else "?"
+	cp._page(1)
+	cp._page(1)
+	var lab: String = (cp.controls["kind_rimelock"] as Button).text if cp.controls.has("kind_rimelock") else "?"
+	var tall2 := true
+	for b2: Button in cp._btns:
+		tall2 = tall2 and b2.size.y >= 40.0 and Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(Rect2(b2.position, b2.size))
+	check("codex: the Bestiary lists foes 40 px tall; unseen ones read ??? and seen ones show their name", pg1 == 1 and cp.tab == "best" and tall2 and cp.page_count() == 3 and lab == "???" and Achievements.kind_name("cinderhide") == "Cinderhide Stalker", lab + "|" + unseen_label)
+	cp.close_panel()
+	check("codex: closing gives the player back control", not cp.open and not cp.visible and not p.input_locked)
+	# restore
+	if is_instance_valid(foe):
+		foe.queue_free()
+	ch.achievements = keep_a
+	ch.ach_stats = keep_s
+	ch.bestiary = keep_b
+	ch.bosses_beaten = keep_bb
+	p.set_meta("ach_sync", keep_meta)
+	await frames(1)
 
 ## Batch 7: Squid's armor paper-doll layers (assets/player/layers/{headwear,top,bottom}, palettes/gear).
 func _armor_art_tests(p: Player, _w: World) -> void:

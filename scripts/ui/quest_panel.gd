@@ -93,6 +93,7 @@ func turn_in(giver: String) -> String:
 	var inv := _inv()
 	var got := Quests.daily_turn_in(main.world, inv) if giver == "daily" else Quests.turn_in(main.world, giver, inv)
 	if got != "":
+		Achievements.bump(main, "quests")
 		if main.player.has_method("pack"):
 			main.player.pack()
 		if main.get("hud"):

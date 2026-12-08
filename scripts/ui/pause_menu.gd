@@ -157,6 +157,14 @@ func show_page(p: String) -> void:
 				close_menu()
 				if main.get("quest_ui"):
 					main.quest_ui.open_board())
+			_btn("achievements", "Achievements: what you have done", func():
+				close_menu()
+				if main.get("codex_ui"):
+					main.codex_ui.open_panel("ach"))
+			_btn("bestiary", "Bestiary: foes you have met", func():
+				close_menu()
+				if main.get("codex_ui"):
+					main.codex_ui.open_panel("best"))
 			_btn("help", "Help: controls", func():
 				if main.get("hud") and main.hud.has_method("show_hints"):
 					main.hud.show_hints()   # the on-screen lines come back for 20 s too

@@ -1,0 +1,365 @@
+{
+ "_doc": "Achievements (batch 8 step d). kind: stat (ach_stats[key] >= n), boss (bosses_beaten has key), bosses (n beaten), slain_all (every kind in key list defeated), seen / slain (n bestiary kinds; 99 = all), recipes, worn, homes, biomes, playtime (seconds), companion, mount. Original names. Saved on the character.",
+ "list": [
+  {
+   "id": "first_ash",
+   "name": "First Ash",
+   "desc": "Defeat a foe.",
+   "kind": "stat",
+   "key": "kills",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "quiet_work",
+   "name": "Quiet Work",
+   "desc": "Defeat 25 foes.",
+   "kind": "stat",
+   "key": "kills",
+   "n": 25,
+   "group": "Combat"
+  },
+  {
+   "id": "hundred_ashes",
+   "name": "A Hundred Ashes",
+   "desc": "Defeat 100 foes.",
+   "kind": "stat",
+   "key": "kills",
+   "n": 100,
+   "group": "Combat"
+  },
+  {
+   "id": "cantor_down",
+   "name": "Hushed the Choir",
+   "desc": "Defeat the Embercantor.",
+   "kind": "boss",
+   "key": "embercantor",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "lock_open",
+   "name": "Lock Turned",
+   "desc": "Defeat the Rimelock.",
+   "kind": "boss",
+   "key": "rimelock",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "wick_snuffed",
+   "name": "Wick Snuffed",
+   "desc": "Defeat the Veilwick.",
+   "kind": "boss",
+   "key": "veilwick",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "three_wardens",
+   "name": "Three Wardens",
+   "desc": "Defeat all three bosses.",
+   "kind": "bosses",
+   "key": "",
+   "n": 3,
+   "group": "Combat"
+  },
+  {
+   "id": "parry_1",
+   "name": "Right on the Beat",
+   "desc": "Parry an attack.",
+   "kind": "stat",
+   "key": "parries",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "parry_25",
+   "name": "Steady Hands",
+   "desc": "Parry 25 attacks.",
+   "kind": "stat",
+   "key": "parries",
+   "n": 25,
+   "group": "Combat"
+  },
+  {
+   "id": "dodge_1",
+   "name": "Not Today",
+   "desc": "Dodge an attack.",
+   "kind": "stat",
+   "key": "dodges",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "dodge_25",
+   "name": "Light Step",
+   "desc": "Dodge 25 attacks.",
+   "kind": "stat",
+   "key": "dodges",
+   "n": 25,
+   "group": "Combat"
+  },
+  {
+   "id": "cast_1",
+   "name": "First Page",
+   "desc": "Cast a spell.",
+   "kind": "stat",
+   "key": "casts",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "fair_weather",
+   "name": "Foul Weather Friend",
+   "desc": "Defeat a Rillskulk, a Rimegnat and a Galescour.",
+   "kind": "slain_all",
+   "key": "rillskulk,rimegnat,galescour",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "seen_5",
+   "name": "Eyes Open",
+   "desc": "Spot 5 kinds of foe.",
+   "kind": "seen",
+   "key": "",
+   "n": 5,
+   "group": "Combat"
+  },
+  {
+   "id": "seen_all",
+   "name": "Field Notes",
+   "desc": "Fill in every Bestiary page.",
+   "kind": "seen",
+   "key": "",
+   "n": 99,
+   "group": "Combat"
+  },
+  {
+   "id": "slain_all",
+   "name": "Last Page Turned",
+   "desc": "Defeat every kind of foe in the Bestiary.",
+   "kind": "slain",
+   "key": "",
+   "n": 99,
+   "group": "Combat"
+  },
+  {
+   "id": "mine_1",
+   "name": "First Swing",
+   "desc": "Mine a block.",
+   "kind": "stat",
+   "key": "blocks_mined",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "mine_100",
+   "name": "Pit Work",
+   "desc": "Mine 100 blocks.",
+   "kind": "stat",
+   "key": "blocks_mined",
+   "n": 100,
+   "group": "Combat"
+  },
+  {
+   "id": "mine_1000",
+   "name": "Deep Vein",
+   "desc": "Mine 1,000 blocks.",
+   "kind": "stat",
+   "key": "blocks_mined",
+   "n": 1000,
+   "group": "Combat"
+  },
+  {
+   "id": "place_1",
+   "name": "First Brick",
+   "desc": "Place a block.",
+   "kind": "stat",
+   "key": "blocks_placed",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "place_100",
+   "name": "Mason's Hand",
+   "desc": "Place 100 blocks.",
+   "kind": "stat",
+   "key": "blocks_placed",
+   "n": 100,
+   "group": "Combat"
+  },
+  {
+   "id": "craft_1",
+   "name": "Made It Myself",
+   "desc": "Craft an item.",
+   "kind": "stat",
+   "key": "crafts",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "craft_10",
+   "name": "Busy Bench",
+   "desc": "Craft 10 items.",
+   "kind": "stat",
+   "key": "crafts",
+   "n": 10,
+   "group": "Combat"
+  },
+  {
+   "id": "recipe_1",
+   "name": "Recipe Swap",
+   "desc": "Learn a recipe from the Peddler.",
+   "kind": "recipes",
+   "key": "",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "worn_5",
+   "name": "Dressed for It",
+   "desc": "Wear gear in 5 slots at once.",
+   "kind": "worn",
+   "key": "",
+   "n": 5,
+   "group": "Combat"
+  },
+  {
+   "id": "harvest_1",
+   "name": "First Crop",
+   "desc": "Harvest a crop.",
+   "kind": "stat",
+   "key": "harvests",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "harvest_25",
+   "name": "Green Thumb",
+   "desc": "Harvest 25 crops.",
+   "kind": "stat",
+   "key": "harvests",
+   "n": 25,
+   "group": "Combat"
+  },
+  {
+   "id": "cook_1",
+   "name": "Hot Meal",
+   "desc": "Cook a dish.",
+   "kind": "stat",
+   "key": "cooks",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "fish_1",
+   "name": "Something on the Line",
+   "desc": "Land a catch.",
+   "kind": "stat",
+   "key": "fish",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "fish_10",
+   "name": "Patient Water",
+   "desc": "Land 10 catches.",
+   "kind": "stat",
+   "key": "fish",
+   "n": 10,
+   "group": "Combat"
+  },
+  {
+   "id": "fish_rare",
+   "name": "One That Got Away",
+   "desc": "Land a super-rare catch.",
+   "kind": "stat",
+   "key": "rare_fish",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "home_1",
+   "name": "A Roof for Someone",
+   "desc": "Give a townsperson a room.",
+   "kind": "homes",
+   "key": "",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "home_3",
+   "name": "Small Village",
+   "desc": "Give 3 townsfolk a room.",
+   "kind": "homes",
+   "key": "",
+   "n": 3,
+   "group": "Combat"
+  },
+  {
+   "id": "quest_1",
+   "name": "Odd Jobs",
+   "desc": "Turn in a quest.",
+   "kind": "stat",
+   "key": "quests",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "quest_10",
+   "name": "Known Around Here",
+   "desc": "Turn in 10 quests.",
+   "kind": "stat",
+   "key": "quests",
+   "n": 10,
+   "group": "Combat"
+  },
+  {
+   "id": "trade_1",
+   "name": "Fair Trade",
+   "desc": "Buy or sell at a trader.",
+   "kind": "stat",
+   "key": "trades",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "biomes_all",
+   "name": "Four Corners",
+   "desc": "Stand in all four biomes: Ashwood, Cutstone, Frost and Pale Fen.",
+   "kind": "biomes",
+   "key": "",
+   "n": 4,
+   "group": "Combat"
+  },
+  {
+   "id": "time_1h",
+   "name": "Settling In",
+   "desc": "Play for one hour.",
+   "kind": "playtime",
+   "key": "",
+   "n": 3600,
+   "group": "Combat"
+  },
+  {
+   "id": "pet_1",
+   "name": "Company",
+   "desc": "Take a companion along.",
+   "kind": "companion",
+   "key": "",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "mount_1",
+   "name": "Off the Ground",
+   "desc": "Ride a mount.",
+   "kind": "mount",
+   "key": "",
+   "n": 1,
+   "group": "Combat"
+  }
+ ]
+}

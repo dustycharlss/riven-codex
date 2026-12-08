@@ -501,6 +501,45 @@ func _physics_process(_d: float) -> void:
 					main.hud.queue_redraw()
 			if frame == 40:
 				_save()
+		"achievements", "achievements_p2", "bestiary", "bestiary_boss", "bestiary_unseen", "ach_toast":   # batch 8 d: the pause-menu pages and the toast
+			if frame == 2:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					e.queue_free()
+				var cx: CharacterData = p.character
+				cx.achievements = {}
+				cx.ach_stats = {"kills": 31, "parries": 9, "dodges": 2, "casts": 4, "blocks_mined": 140, "blocks_placed": 40, "crafts": 7, "harvests": 3, "fish": 4}
+				cx.bestiary = {}
+				for k: String in ["cinderhide", "pitchurn", "keywarden", "glasschoir", "rillskulk", "fenling", "embercantor"]:
+					cx.bestiary[k] = {"seen": 1, "kills": 0 if k in ["fenling"] else (3 if k != "embercantor" else 1)}
+				cx.bosses_beaten = ["embercantor"]
+				p.set_meta("ach_sync", {"parries": int(p.stats.parries), "dodges": int(p.stats.dodges), "casts": int(p.stats.casts), "blocks_mined": int(p.stats.blocks_mined), "blocks_placed": int(p.stats.blocks_placed)})
+				Achievements.poll(main)
+				main.ach_toast.queue.clear()
+				main.ach_toast.text = ""
+				if main.hud:
+					main.hud.hint_t = 30.0
+			if frame == 6:
+				if shot == "ach_toast":
+					main.ach_toast.hold_s = 0.0
+					main.ach_toast.push("Achievement: Hushed the Choir")
+				elif shot.begins_with("achievements"):
+					main.codex_ui.open_panel("ach")
+					if shot == "achievements_p2":
+						main.codex_ui._page(1)
+				else:
+					main.codex_ui.open_panel("best")
+					if shot == "bestiary":
+						main.codex_ui._pick("glasschoir")
+					elif shot == "bestiary_boss":
+						main.codex_ui._page(2)
+						main.codex_ui._pick("embercantor")
+					else:
+						main.codex_ui._page(1)
+						main.codex_ui._pick("rimegnat")
+			if frame == 40:
+				if shot == "ach_toast":
+					main.ach_toast.t = AchToast.FADE_IN + 0.5
+				_save()
 		"lodging":   # batch 5: Lodging Board, rooms and who lives where
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):

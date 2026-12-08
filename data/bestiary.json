@@ -1,0 +1,57 @@
+{
+ "_doc": "Bestiary pages (batch 8 step d). A page opens on first sighting (name, lore, areas) and its drops on the first kill. Original text. Drops come from data/enemies.json.",
+ "entries": {
+  "cinderhide": {
+   "lore": "Ember seams glow under its soot-black hide. It remembers a hearth and keeps circling for one.",
+   "areas": "Ashwood, Cutstone"
+  },
+  "pitchurn": {
+   "lore": "A walking pitch-urn. Its lid tips before every glob, so watch the lid and not the mouth.",
+   "areas": "Ashwood"
+  },
+  "keywarden": {
+   "lore": "A hollow ceremonial husk still walking its last orders: keep the door, keep the key.",
+   "areas": "Cutstone"
+  },
+  "glasschoir": {
+   "lore": "A moth of stained glass. It sings one pane at a time and dives when the note breaks.",
+   "areas": "Cutstone"
+  },
+  "rillskulk": {
+   "lore": "Slips out of the gutters when the rain comes. Dry ground makes it shy.",
+   "areas": "Surface, in rain"
+  },
+  "rimegnat": {
+   "lore": "A frost gnat that rides the snowfall, drifting low. It melts back into the drift when the sky clears.",
+   "areas": "Surface, in snow"
+  },
+  "galescour": {
+   "lore": "Scours the open ground in a storm and is gone by the next calm.",
+   "areas": "Surface, in storms"
+  },
+  "fenling": {
+   "lore": "A pale walker of the fen. It follows lantern light, and never means to catch it.",
+   "areas": "Pale Fen"
+  },
+  "reedskulk": {
+   "lore": "Lies in the reeds so still that the reeds forget it. Hit it before it stands.",
+   "areas": "Pale Fen"
+  },
+  "brumemite": {
+   "lore": "A mist mite no bigger than a lantern. It gathers where the fen breathes out.",
+   "areas": "Pale Fen"
+  },
+  "embercantor": {
+   "lore": "The choirmaster idol of the Cutstone nave. Its halo cracked mid-hymn and has not stopped singing.",
+   "areas": "Cutstone: the Embercantor's nave"
+  },
+  "rimelock": {
+   "lore": "A lock-shaped warden asleep in a frost cistern. It opens for no key but its own.",
+   "areas": "Frost reach: the Rimelock's cistern"
+  },
+  "veilwick": {
+   "lore": "A warden of reed and lantern. The Stillvault's quiet is its doing.",
+   "areas": "Pale Fen: the Stillvault"
+  }
+ }
+}

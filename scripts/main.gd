@@ -33,6 +33,8 @@ var pause_menu: PauseMenu
 var chart_ui: ChartPanel
 var lodging_ui: LodgingPanel
 var quest_ui: QuestPanel
+var codex_ui: CodexPanel        # Achievements + Bestiary (pause menu)
+var ach_toast: AchToast
 var chest_ui: ChestPanel
 var env: WorldEnvironment
 var world_seed := 0
@@ -161,6 +163,11 @@ func _ready() -> void:
 	quest_ui = QuestPanel.new()
 	quest_ui.main = self
 	ui.add_child(quest_ui)
+	codex_ui = CodexPanel.new()
+	codex_ui.main = self
+	ui.add_child(codex_ui)
+	ach_toast = AchToast.new()
+	ui.add_child(ach_toast)
 	chest_ui = ChestPanel.new()
 	chest_ui.main = self
 	ui.add_child(chest_ui)
@@ -584,6 +591,7 @@ func _physics_process(delta: float) -> void:
 	if _town_poll >= 0.5:
 		_town_poll = 0.0
 		TownNpcs.poll(self)
+		Achievements.poll(self)
 		if weather:
 			Farming.apply_rain(world, weather)
 	if Input.is_action_just_pressed("new_world"):

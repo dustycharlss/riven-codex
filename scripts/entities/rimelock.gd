@@ -269,6 +269,7 @@ func _die() -> void:
 				n = int(round(n * RaidDirector.tier_loot_mult(world.gen.settings.tier)))
 			if n > 0:
 				world.spawn_drop(item, global_position + Vector2(0, SIZE.y * 0.5 - 8), n)
+	Achievements.on_kill(self, kind)
 	defeated.emit()
 
 func death_time() -> float:

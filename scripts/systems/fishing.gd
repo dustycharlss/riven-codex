@@ -360,6 +360,9 @@ static func tick(p, delta: float) -> void:
 	else:
 		p.add_item(got, 1)
 		Farming.maybe_seed_from_catch(p, table_of(p.world, p.fish_cell), got)
+		Achievements.bump(p, "fish")
+		if is_super_rare(got):
+			Achievements.bump(p, "rare_fish")
 	p.pack()
 	var col := Color(String(icon_colors(got)[0])) if icon_colors(got).size() > 0 else Color("#c8b46a")
 	p.feedback.emit(name_of(got), col, p.global_position + Vector2(0, -26))

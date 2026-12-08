@@ -112,6 +112,7 @@ static func craft(main: Node, id: String, st: String) -> String:
 		if int(inv[k]) <= 0:
 			inv.erase(k)
 	main.player.add_item(id, 1)
+	Achievements.bump(main, "crafts")
 	return ""
 
 

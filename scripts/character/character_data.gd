@@ -42,6 +42,10 @@ var spawn = null
 @export var pet_cosmetic := ""   # quest-reward pet cosmetic id, or empty
 @export var companion_id := ""   # active cosmetic pet id, or empty (old saves)
 @export var mounted_id := ""     # active mount id, or empty (old saves)
+## Achievements and the Bestiary (batch 8 d, Achievements): id -> true, counter -> int, kind -> {seen, kills}. Old saves load empty.
+@export var achievements := {}
+@export var ach_stats := {}
+@export var bestiary := {}
 
 func _init() -> void:
 	id = new_uuid()
@@ -171,6 +175,7 @@ func to_dict() -> Dictionary:
 		"gear": gear, "gear_mods": gear_mods, "gear_recipes": gear_recipes, "bosses_beaten": bosses_beaten, "visited_biomes": visited_biomes,
 		"companion_id": companion_id, "mounted_id": mounted_id, "pet_cosmetic": pet_cosmetic,
 		"well_fed": well_fed.duplicate(true), "can_charges": can_charges,
+		"achievements": achievements.duplicate(true), "ach_stats": ach_stats.duplicate(true), "bestiary": bestiary.duplicate(true),
 	}
 
 static func from_dict(d: Dictionary) -> CharacterData:
@@ -285,4 +290,18 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var wf: Variant = d.get("well_fed", {})
 	c.well_fed = (wf as Dictionary).duplicate(true) if wf is Dictionary else {}
 	c.can_charges = clampi(int(d.get("can_charges", 8)), 0, Farming.CAN_USES)
+	var ac: Variant = d.get("achievements", {})
+	if ac is Dictionary:
+		for k: String in ac:
+			if bool(ac[k]):
+				c.achievements[k] = true
+	var ast: Variant = d.get("ach_stats", {})
+	if ast is Dictionary:
+		for k: String in ast:
+			c.ach_stats[k] = maxi(int(ast[k]), 0)
+	var bs: Variant = d.get("bestiary", {})
+	if bs is Dictionary:
+		for k: String in bs:
+			if bs[k] is Dictionary:
+				c.bestiary[k] = {"seen": clampi(int((bs[k] as Dictionary).get("seen", 0)), 0, 1), "kills": maxi(int((bs[k] as Dictionary).get("kills", 0)), 0)}
 	return c

@@ -27,7 +27,7 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 
 - LIVE OK 2a0283e at 9:44 PM CST. APK 77,248,291 bytes, uploaded 9:45 PM CST. Live `version.txt` is `2a0283e`.
 
-## 2) Achievements and bestiary: not started
+## 2) Achievements and bestiary: done (see the (d) section below)
 
 ## 3) Refined sprites
 
@@ -82,3 +82,15 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Shots in `docs/shots/render/batch8/` (640×360, max 246), each foe in its weather: rillskulk_rain.png 184,424; rimegnat_snow.png 275,115; galescour_storm.png 183,595.
 
 - LIVE OK 4bc6362f at 8:53 PM CST. APK 77,999,470 bytes, uploaded 8:53 PM CST to v0.2.0-beta-android. Live `version.txt` is `4bc6362f`.
+
+### (d) Achievements and Bestiary
+
+- 40 achievements in `data/achievements.json` (combat, bosses, parry/dodge/cast, mining/building, crafting, farming, cooking, fishing, townsfolk and quests, biomes, playtime, companion, mount, bestiary). 13 Bestiary pages in `data/bestiary.json` (lore + where it spawns; drops come from `data/enemies.json`). Logic in `scripts/systems/achievements.gd`.
+- Saved on the character (`achievements`, `ach_stats`, `bestiary`); old saves load empty. Counters: kills (Enemy and the three boss `_die`), crafts (tools, gear, bench, summons), harvests, cooks, catches (+ super-rare), quests, trades; parries/dodges/casts/mined/placed are synced from the player's session stats. A 0.5 s poll (with the townsfolk poll) awards entries and notes foes on screen. No per-frame cost.
+- Bestiary: a page opens on first sighting (foe within 300x170 px of the player): name, art, lore, where it spawns. Drops open on the first kill. Unseen pages read "???". Bosses fill on kill or sighting in their arena.
+- Pause menu: two new 40 px buttons, Achievements and Bestiary, opening `CodexPanel` (500x316 plate, 2 tabs, Prev / Next paging, nothing scrolls or spills at 640x360, all buttons >= 40 px).
+- Toast (`AchToast`): eases in over 0.4 s, holds 3 s, eases out over 0.6 s, alpha only, no flash, no motion; queues. Held back for the first 10 s of a session so it never sits on the opening view (a sighting toast in the overview raised HUD cover to 25,317 > 22,141 before this).
+- Tests 837/837 twice (14 new checks). CHECK PASS, HUD cover overview 21,729 <= 22,141, highlights OK, max 246.
+- Official perf (5-run medians): walk 20.6% (mobile 11.63 / low 9.64 ms); a first walk run read 31.6% with every tier slower (full 11.45 vs 10.04), so it was host noise, re-run. Stress 20.1% (mobile 14.52 / low 12.09 ms).
+- Pixel diff vs 4bc6362f (`docs/perf/batch8_achievements_pixel_diff.json`): forest, overview, lineup all 0 px.
+- Shots in `docs/shots/render/batch8/` (640x360, max 246): achievements.png 80,751; achievements_p2.png 81,180; bestiary.png 84,930; bestiary_boss.png 84,671; bestiary_unseen.png 74,251; ach_toast.png 188,379.

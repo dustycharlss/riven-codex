@@ -78,6 +78,7 @@ static func craft(main: Node, id: String, qty := 1) -> String:
 		Unlocks.grant_card(main, String(r.unlocks))
 	else:
 		main.player.add_item(id, qty * yield_of(id))
+	Achievements.bump(main, "crafts")
 	if Sfx.play("craft_succeed") < 0:
 		Sfx.play("ui_click")   # Beans' craft_succeed pending
 	return ""

@@ -530,6 +530,7 @@ func _die() -> void:
 	_drop_page()
 	if world and not raider:
 		Quests.note_kill(world, kind)
+	Achievements.on_kill(self, kind)
 	if world:
 		for item in def.get("drops", {}).keys():
 			var r: Array = def.drops[item]

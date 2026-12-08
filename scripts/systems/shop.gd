@@ -171,6 +171,7 @@ static func buy(main: Node, key: String, item: String, qty: int) -> String:
 		p.add_item("stone_door", qty)   # the crafted stone door (placeable kit)
 	else:
 		p.add_item(item, qty)
+	Achievements.bump(main, "trades")
 	if Sfx.play("shop_buy") < 0:
 		Sfx.play("ui_click")
 	return ""
@@ -190,6 +191,7 @@ static func sell(main: Node, key: String, item: String, qty: int) -> String:
 	p.add_item("ash_coin", price * qty)
 	var stock := stock_of(main.world, key)
 	stock[item] = int(stock.get(item, 0)) + qty
+	Achievements.bump(main, "trades")
 	if Sfx.play("shop_sell") < 0:
 		Sfx.play("ui_click")
 	return ""
