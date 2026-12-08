@@ -34,3 +34,4 @@ No live publish, no master, no APK. Publish with tools/publish_preview.sh only. 
   perf (docs/perf/batch10/): walk mobile 38.03 / low 30.74 ms -> 23.7 % (< 35 %; the 16.7 ms low-tier line fails on llvmpipe
   at 2x, as in batch 9); stress mobile 50.21 / low 43.83 ms -> 14.6 % (< 25 %). Master perf records restored.
 - [x] Swap path ready, not run: `tools/apply_hd_slice.py <codex> --blend-approved` (copy only) + godot --import + gates.
+- [x] Preview published de1f607c (gh-pages ad52fa4d); root byte-identical.
