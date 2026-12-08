@@ -55,3 +55,5 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Official perf (5-run medians): walk 23.2% (mobile 11.72 / low 9.51 ms), stress 11.7% (mobile 14.32 / low 12.82 ms). Both under 25%.
 - Shot: `docs/shots/render/batch8/townsfolk_refine.png` (200,906 bytes, 640×360, max 246). Five refined townsfolk idle on cut stone.
 - Pixel diff vs bd35e49: lineup 466 px (the trader in the lineup), trader / forest / overview 0 px. The trader shot opens the shop panel over the NPC (`docs/perf/batch8_townsfolk_pixel_diff.json`).
+
+- LIVE OK 1fb6c31e at 7:05 PM CST. APK 77,271,442 bytes, uploaded 7:05 PM CST to v0.2.0-beta-android. Live `version.txt` is `1fb6c31e`.
