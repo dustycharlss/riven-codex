@@ -2313,7 +2313,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var ch: RaidPiece = rd.chest
 	var on_chest := rd.candle_ok(ch.cell + Vector2i(0, -1)) if ch and not ch.removed else true
 	check("candle: on a floor or a furniture top (chest / bed / bench), not in mid-air", candle_air_why != "" and candle_why == "" and pcs.has("candle") and on_chest, candle_air_why)
-	var sq := {"torch_wall": ["res://assets/torch/light/torch_glow_512.png", 1.3, 1.0, Vector2(0, -6.75)], "torch_ground": ["res://assets/torch/light/torch_glow_512.png", 1.3, 1.0, Vector2(0, -35)], "candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)]}
+	var sq := {"torch_wall": ["res://assets/torch/light/torch_glow_512.png", 3.0, 1.0, Vector2(0, -6.75)], "torch_ground": ["res://assets/torch/light/torch_glow_512.png", 3.0, 1.0, Vector2(0, -35)], "candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)]}
 	var lt_ok := true
 	var lt_msg := ""
 	for k: String in sq.keys():
@@ -2325,7 +2325,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 				or l.energy > Lights.CAP or not is_equal_approx(l.energy, minf(float(sq[k][1]) * Lights.SCALE, Lights.CAP)) or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
 			lt_ok = false
 			lt_msg += k + " "
-	check("lights: Squid's textures, scale and offsets (torches: the 512 glow, energy 1.3, colour capped at 246); Add, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
+	check("lights: Squid's textures, scale and offsets (torches: the 512 glow, raised to the 2.0 energy cap, colour capped at 246); Add, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
 	var e0: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
 	var steady := true
 	var frames_seen := {}
@@ -8991,7 +8991,7 @@ func _batch12_torch(p: Player, w: World) -> void:
 		var pc: RaidPiece = kinds[k]
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight")
 		var okl: bool = l != null and l.blend_mode == Light2D.BLEND_MODE_ADD and not l.shadow_enabled and l.color == Color8(246, 214, 160) \
-			and maxf(l.color.r, maxf(l.color.g, l.color.b)) * 255.0 <= 246.5 and l.energy <= Lights.CAP and is_equal_approx(l.energy, 1.3 * Lights.SCALE) \
+			and maxf(l.color.r, maxf(l.color.g, l.color.b)) * 255.0 <= 246.5 and l.energy <= Lights.CAP and is_equal_approx(l.energy, Lights.CAP) \
 			and is_equal_approx(l.texture.get_size().x * l.texture_scale, 8.0 * World.TILE) and l.get_node_or_null("Bloom") == null and l.texture.resource_path.ends_with("torch_glow_512.png")
 		if not okl:
 			light_ok = false
@@ -9012,7 +9012,7 @@ func _batch12_torch(p: Player, w: World) -> void:
 			steady_t = false
 	Settings.light_flicker = false
 	main.apply_comfort()
-	check("torch light: Squid's static glow (alpha <= 96, channels <= 236), colour (246,214,160) capped at 246, energy 1.3, 8 tiles across, Add, no shadow, no halo; steady for 90 frames even with the flame-flicker comfort toggle on",
+	check("torch light: Squid's static glow (alpha <= 96, channels <= 236), colour (246,214,160) capped at 246, energy raised to the 2.0 cap (was Squid's 1.3), 8 tiles across, Add, no shadow, no halo; steady for 90 frames even with the flame-flicker comfort toggle on",
 		light_ok and steady_t and max_a <= 96.5 / 255.0 and max_c * 255.0 <= 246.5, "%s %s a %f c %f" % [light_msg, steady_t, max_a, max_c])
 	# --- dark walls: torchlight does not lift the wall darkness (it is a tile-distance rule, not a light) ---
 	var dk_cell := Vector2i(rx + 1, fl)   # the floor under the left wall: a solid cell

@@ -16,12 +16,12 @@ const TORCH_COLOUR := Color8(246, 214, 160)   # Squid's (255, 214, 160) capped a
 const HALO := {"candle": 0.4, "wall_lantern": 0.6, "rillwood_lamp": 0.55, "emberhearth_lamp": 0.6, "rimecrest_lamp": 0.5, "cutarch_lamp": 0.55, "haven_beacon": 0.45}
 ## kind -> [texture, energy, texture_scale, offset from the painted cell centre]
 const DEFS := {
-	# Batch 12 torches (Squid's torch drop): the static 512 glow disc (8x8 tiles), energy 1.3 before SCALE, ADD, no shadow, no halo.
-	# Offsets are from the painted (foot) cell centre to each pose's flame centre (torch.json flame_centre, 1x).
-	"torch_wall": [TORCH_GLOW, 1.3, 1.0, Vector2(0, -6.75)],
-	"torch_ground": [TORCH_GLOW, 1.3, 1.0, Vector2(0, -35)],
-	"torch_wall_left": [TORCH_GLOW, 1.3, 1.0, Vector2(-2.5, -7.75)],
-	"torch_wall_right": [TORCH_GLOW, 1.3, 1.0, Vector2(2.5, -7.75)],
+	# Batch 12 torches (Squid's torch drop): the static 512 glow disc (8x8 tiles), ADD, no shadow, no halo.
+	# Follow-up: raised from Squid's 1.3 (x0.9 = 1.17) to the 2.0 energy cap (3.0 x0.9 = 2.7, clamped by CAP). Offsets are from the painted (foot) cell centre to each pose's flame centre (torch.json flame_centre, 1x).
+	"torch_wall": [TORCH_GLOW, 3.0, 1.0, Vector2(0, -6.75)],
+	"torch_ground": [TORCH_GLOW, 3.0, 1.0, Vector2(0, -35)],
+	"torch_wall_left": [TORCH_GLOW, 3.0, 1.0, Vector2(-2.5, -7.75)],
+	"torch_wall_right": [TORCH_GLOW, 3.0, 1.0, Vector2(2.5, -7.75)],
 	"candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)],
 	"wall_lantern": ["res://assets/house/lights/light_torch_wall_256.png", 1.5, 0.9, Vector2(0, -2)],
 	"rillwood_lamp": ["res://assets/house/lights/light_torch_wall_256.png", 1.4, 0.85, Vector2(0, -8)],

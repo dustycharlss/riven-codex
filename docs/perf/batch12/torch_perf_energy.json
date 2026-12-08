@@ -1,0 +1,128 @@
+{
+ "scenario": "torches",
+ "full": {
+  "avg_ms": 45.5,
+  "chart": {
+   "commit_ms": 1.81,
+   "commits": 35,
+   "draw_ms": 1.15,
+   "hud_draws": 35,
+   "hud_ms": 31.56,
+   "marks": 2160,
+   "reveal_ms": 53.86,
+   "reveal_work": 24,
+   "reveals": 691
+  },
+  "features": {
+   "bloom": true,
+   "cap": true,
+   "emissive": true,
+   "lut": true,
+   "normals": true,
+   "sun": true,
+   "tier": "full"
+  },
+  "frames": 219,
+  "graded": true,
+  "halos": 0,
+  "lights_on": 39,
+  "max_ms": 139.51,
+  "p95_ms": 52.28,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "torches",
+  "tier": "full",
+  "torches": 60,
+  "runs_avg_ms": [
+   49.62,
+   45.5,
+   44.33,
+   46.0,
+   43.7
+  ]
+ },
+ "mobile": {
+  "avg_ms": 47.03,
+  "chart": {
+   "commit_ms": 1.88,
+   "commits": 35,
+   "draw_ms": 1.35,
+   "hud_draws": 35,
+   "hud_ms": 31.74,
+   "marks": 2160,
+   "reveal_ms": 52.21,
+   "reveal_work": 24,
+   "reveals": 691
+  },
+  "features": {
+   "bloom": true,
+   "cap": true,
+   "emissive": true,
+   "lut": true,
+   "normals": true,
+   "sun": true,
+   "tier": "mobile"
+  },
+  "frames": 213,
+  "graded": true,
+  "halos": 0,
+  "lights_on": 39,
+  "max_ms": 157.75,
+  "p95_ms": 54.82,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "torches",
+  "tier": "mobile",
+  "torches": 60,
+  "runs_avg_ms": [
+   47.03,
+   47.07,
+   43.25,
+   45.49,
+   47.72
+  ]
+ },
+ "low": {
+  "avg_ms": 38.36,
+  "chart": {
+   "commit_ms": 11.11,
+   "commits": 35,
+   "draw_ms": 7.26,
+   "hud_draws": 35,
+   "hud_ms": 37.64,
+   "marks": 2160,
+   "reveal_ms": 61.16,
+   "reveal_work": 24,
+   "reveals": 691
+  },
+  "features": {
+   "bloom": false,
+   "cap": false,
+   "emissive": false,
+   "lut": false,
+   "normals": false,
+   "sun": false,
+   "tier": "low"
+  },
+  "frames": 261,
+  "graded": false,
+  "halos": 0,
+  "lights_on": 39,
+  "max_ms": 137.14,
+  "p95_ms": 43.19,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scenario": "torches",
+  "tier": "low",
+  "torches": 60,
+  "runs_avg_ms": [
+   39.1,
+   36.74,
+   35.6,
+   38.36,
+   40.64
+  ]
+ },
+ "mobile_overhead_vs_low": 0.226,
+ "budget_ms": 16.7,
+ "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement",
+ "torches": 60,
+ "lights_on": 39
+}

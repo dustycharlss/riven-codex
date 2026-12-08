@@ -1,0 +1,7 @@
+torches full   avg  45.50 ms  p95  52.28 ms  max 139.51 ms  halos 0  graded True  (219 frames, runs [49.62, 45.5, 44.33, 46.0, 43.7])
+torches mobile avg  47.03 ms  p95  54.82 ms  max 157.75 ms  halos 0  graded True  (213 frames, runs [47.03, 47.07, 43.25, 45.49, 47.72])
+torches low    avg  38.36 ms  p95  43.19 ms  max 137.14 ms  halos 0  graded False  (261 frames, runs [39.1, 36.74, 35.6, 38.36, 40.64])
+torches mobile overhead vs low: 22.6 %  (limit 35 %)  renderer llvmpipe (LLVM 19.1.7, 256 bits)
+torches placed 60  lights on 39
+PERF OK (torches; record kept)
+done

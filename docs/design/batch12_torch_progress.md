@@ -36,3 +36,10 @@ Dustin (via Chaz): "We need placeable torches that are easy to craft with materi
 - tests: 861 passed, 0 failed, twice. check.sh PASS (HUD cover 87,013 <= 88,564). check_highlights OK. Strict torch cap (clean shots, no flame allowance): max channel 246, 0 pixels over (docs/shots/render/batch12/torch_cap.json).
 - perf (5-run medians, llvmpipe, logs docs/perf/batch12/): 60 torches, 39 lights on: mobile 56.24 ms vs low 46.54 ms = +20.8 % (limit 35 %, stress target 25 %: met).
   walk +21.3 %, stress +23.1 % (regression ok). The walk "PERF FAIL" is the known 16.7 ms low-tier absolute rule on llvmpipe.
+
+## Follow-up (Dec 8, 4:34 PM CT): raise torch energy
+- Sweep (clean shots, full + low tier): full tier max 246 / 0 over at 1.3, 1.8 and the 2.0 cap. So the strongest allowed = the 2.0 cap (DEFS 3.0 x SCALE 0.9 -> clamped by CAP).
+- Low tier skips the highlight-cap shader (pre-existing): player / rock pixels read 255 already at 1.3 (810 px in clean_torch_cave).
+- FINAL: torch light energy = 2.0 (the cap). Strict torch_cap (clean, no flame allowance): max 246, 0 over, all 3 scenes. Tests 861/0 twice. check.sh PASS (87,026). Highlights OK.
+  Lift vs no-torch cave (same measure, before -> now): full frame mean +3.16 -> +5.12; tunnel y150-560 +5.51 -> +8.93; tunnel y220-480 +7.81 -> +12.58 (x1.61).
+  60-torch perf: mobile 47.03 vs low 38.36 = +22.6 % (log docs/perf/batch12/perf_render_energy.log).
