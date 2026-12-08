@@ -142,3 +142,9 @@ No publish_web.sh, no master merge, no APK. Squid's drops win over ours (apply_h
 ## F3) Shots (tools/batch9_full_shots.sh) docs/shots/render/batch9/full/: <scene>_{before,after,compare}.png + _compare_small.jpg
 - Biomes: forest (Ashwood), cave, cutstone, frost_surface, palefen; extras: overview, boss, pets, mount, furniture, armor_worn,
   lineup, town_rooms. Pixel diff: docs/perf/batch9_full_pixel_diff.json (max channel 246 in every after shot).
+
+## F4) Perf, 2x full art (docs/perf/batch9/perf_2x_full.log; 5-run medians; master records restored)
+- walk: full 33.69, mobile 34.77, low 27.78 ms -> mobile overhead 25.2 % (< 35 %). "PERF FAIL" line = only the llvmpipe
+  low-tier 16.7 ms rule (software GL; same at every 2x run).
+- stress: full 48.52, mobile 48.43, low 41.41 ms -> overhead 17.0 % (< 25 % target). PERF OK.
+- Absolute ms are up vs the slice run (walk mobile 26.36) on a shared box; the tier ratio is the gate.
