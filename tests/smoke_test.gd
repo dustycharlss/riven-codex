@@ -2941,6 +2941,8 @@ func _small_targets(root: Control, where: String) -> Array:
 		if not c.is_visible_in_tree() or not (c is BaseButton or c is LineEdit):
 			continue
 		var r := c.get_global_rect()
+		var sc := root.get_global_transform().get_scale().x   # batch 9 HD: a 2x-scaled menu root -> old units
+		r = Rect2(root.global_position + (r.position - root.global_position) / sc, r.size / sc)
 		var in_scroll := false
 		var q := c.get_parent()
 		while q and q != root:
