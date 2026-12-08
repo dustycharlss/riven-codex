@@ -80,3 +80,5 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Official perf (5-run medians): walk 20.9% (mobile 10.59 / low 8.76 ms), stress 16.6% (mobile 13.28 / low 11.39 ms). An earlier stress run was interrupted by my own edits to the tree and discarded; this stress run is on the clean (c2) tree.
 - Pixel diff vs 6919ae3c (`docs/perf/batch8_weather_foes_pixel_diff.json`): forest, overview, lineup all 0 px, as expected since no weather foe spawns in those scenes.
 - Shots in `docs/shots/render/batch8/` (640×360, max 246), each foe in its weather: rillskulk_rain.png 184,424; rimegnat_snow.png 275,115; galescour_storm.png 183,595.
+
+- LIVE OK 4bc6362f at 8:53 PM CST. APK 77,999,470 bytes, uploaded 8:53 PM CST to v0.2.0-beta-android. Live `version.txt` is `4bc6362f`.
