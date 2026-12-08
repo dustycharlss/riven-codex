@@ -61,6 +61,46 @@ const GEAR_AFTER := {"pack": "top", "headwear": "hair"}
 var gear_layers: Array = []   # [{sprite, glow, layer, variant, id}]
 var hidden_by_gear: Array = []   # creator layers a worn piece replaces
 
+## Batch 9 HD: Squid's HeroColourCap keeps a loaded outfit at <= 12 on-screen colours (extra layers merge first; base layers
+## keep their stops). 2x art only: the 1x look is unchanged.
+func _cap_colours() -> void:
+	if HD.art_scale() < 2:
+		return
+	var items: Array = []
+	for c: Node in _root.get_children():
+		if not (c is AnimatedSprite2D) or not (c as CanvasItem).visible or not ((c as CanvasItem).material is ShaderMaterial):
+			continue
+		var lname := ""
+		var variant := ""
+		for k: String in layers:
+			if layers[k] == c:
+				lname = k
+				variant = String(c.get_meta("variant", ""))
+		for gl: Dictionary in gear_layers:
+			if gl.sprite == c:
+				lname = String(gl.layer)
+				variant = String(gl.variant)
+		if lname == "":
+			continue
+		var m := (c as CanvasItem).material as ShaderMaterial
+		var st: Array = []
+		for i in 4:
+			st.append(m.get_shader_parameter("c%d" % i))
+		items.append({"layer": lname, "variant": variant, "stops": st, "node": c})
+	if items.is_empty():
+		return
+	var capped := HeroColourCap.cap(items)
+	for i in capped.size():
+		var mats: Array = [(items[i].node as CanvasItem).material]
+		if String(items[i].layer) == GLOW_LAYER and layers.get(GLOW_LAYER) == items[i].node:
+			mats.append(glow.material)   # the unshaded rune twin keeps the same stops
+		for gl: Dictionary in gear_layers:
+			if gl.sprite == items[i].node and gl.glow:
+				mats.append((gl.glow as CanvasItem).material)
+		for m: ShaderMaterial in mats:
+			for j in 4:
+				m.set_shader_parameter("c%d" % j, capped[i].stops[j])
+
 func set_gear(ovs: Array) -> void:
 	for gl: Dictionary in gear_layers:
 		(gl.sprite as Node).queue_free()
@@ -86,6 +126,7 @@ func set_gear(ovs: Array) -> void:
 				hidden_by_gear.append(h)
 		gear_layers.append({"sprite": sp, "glow": gsp, "layer": layer, "variant": String(ov.variant), "id": String(ov.id)})
 	_refresh_replaced()
+	_cap_colours()
 	_ensure_clip(anim)   # a creator layer that just came back needs its clip
 	_ensure_gear_clip(anim)
 	_apply_frame()
@@ -162,6 +203,7 @@ func apply(ap: Dictionary) -> void:
 		(gl.sprite as AnimatedSprite2D).sprite_frames = SpriteFrames.new()
 		(gl.glow as AnimatedSprite2D).sprite_frames = SpriteFrames.new()
 	_refresh_replaced()
+	_cap_colours()
 	_ensure_gear_clip(anim)
 	_apply_frame()
 

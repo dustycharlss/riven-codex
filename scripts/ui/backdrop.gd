@@ -67,6 +67,9 @@ static func biome_key(bio: int) -> String:
 	match bio:
 		WorldGen.Biome.CUTSTONE: return "cutstone"
 		WorldGen.Biome.FROST: return "frost"
+		WorldGen.Biome.PALEFEN:   # batch 9 HD: Squid's new Pale Fen backdrop exists at 2x only
+			if HD.hd_path(BG_DIR + "palefen_far.png") != "":
+				return "palefen"
 	return "ashwood"
 
 func has_bg() -> bool:
@@ -195,7 +198,7 @@ func _update_sun_glow(sun_a: float) -> void:
 
 ## Glow-moss halo on the caves near layer (caves_near_e): additive, steady, Bloom-only, off on the low tier.
 func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
-	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and depth > 0.0 and ResourceLoader.exists(BG_DIR + "caves_near_e.png")
+	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and depth > 0.0 and ResourceLoader.exists(BG_DIR + "caves_near_e.png") and HD.hd_path(BG_DIR + "caves_near.png") == ""   # 2x moss is dull: no halo
 	if _glow == null:
 		_glow = Node2D.new()
 		_glow.name = "NearGlow"

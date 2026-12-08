@@ -160,7 +160,9 @@ static func load_emissive(path: String) -> Texture2D:
 	if not _em_cache.has(path):
 		var ep := emissive_path(path)
 		var ct: CanvasTexture = null
-		if ResourceLoader.exists(path) and ResourceLoader.exists(ep):
+		# batch 9 HD: 2x art without a 2x mask has no glow (Squid's clean art ships no _e); never a 1x glow over 2x art
+		var off2x := HD.hd_path(path) != "" and HD.hd_path(ep) == ""
+		if ResourceLoader.exists(path) and ResourceLoader.exists(ep) and not off2x:
 			ct = CanvasTexture.new()
 			var hd := HD.hd_path(path) != "" and HD.hd_path(ep) != ""   # 2x art pairs only with a 2x mask
 			ct.diffuse_texture = HD.tex(path) if hd else load(path)

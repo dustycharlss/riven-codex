@@ -68,7 +68,22 @@ static func swatches(group: String) -> Dictionary:
 	return opts().get("palette_groups", {}).get(group, {}).get("swatches", {})
 
 ## Four shader stops for a swatch: authored stops4 if present, else derived from a base colour.
+## Batch 9 HD: Squid's 2x palettes (index 0 = the shared ink #120c18), assets/hd/player/palettes_2x.json; {} at 1x.
+static var _pal2: Variant = null
+static func palettes_2x() -> Dictionary:
+	if _pal2 == null:
+		_pal2 = {}
+		var p := "res://assets/hd/player/palettes_2x.json"
+		if HD.art_scale() >= 2 and FileAccess.file_exists(p):
+			var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if typeof(v) == TYPE_DICTIONARY:
+				_pal2 = v
+	return _pal2
+
 static func stops4(group: String, swatch_id: String) -> Array:
+	var p2: Array = ((palettes_2x().get("groups", {}) as Dictionary).get(group, {}) as Dictionary).get(swatch_id, [])
+	if p2.size() == 4:
+		return p2.map(func(h): return Color(String(h)))
 	var sw: Dictionary = swatches(group).get(swatch_id, {})
 	if sw.has("stops4"):
 		return (sw.stops4 as Array).map(func(h): return Color(String(h)))

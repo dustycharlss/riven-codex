@@ -1,0 +1,124 @@
+{
+ "id": "ridgeback",
+ "frame_size": [
+  48,
+  32
+ ],
+ "frame_size_2x": [
+  96,
+  64
+ ],
+ "pivot": [
+  24,
+  31
+ ],
+ "pivot_2x": [
+  48,
+  62
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "rider_anchor": [
+    [
+     23,
+     18
+    ],
+    [
+     23,
+     18
+    ],
+    [
+     23,
+     18
+    ],
+    [
+     23,
+     18
+    ]
+   ],
+   "rider_anchor_2x": [
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     36
+    ]
+   ],
+   "note": "steady idle: only the tail moves"
+  },
+  "walk": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "rider_anchor": [
+    [
+     23,
+     18
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     23,
+     18
+    ],
+    [
+     23,
+     18
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     23,
+     18
+    ]
+   ],
+   "rider_anchor_2x": [
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     34
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     34
+    ],
+    [
+     46,
+     36
+    ]
+   ],
+   "note": "walk: play at 10 fps up to the 150 px/s cap; scale fps with speed, never past 12"
+  }
+ },
+ "rider_lift_px": 13,
+ "note": "pivot = ground point under the player centre (player origin + (0, 13)). rider_anchor = where the player doll's foot-plant goes (frame px, 1x); lift the doll by pivot.y - anchor.y (= rider_lift_px) plus the per-frame bob. Hurtbox, speed cap (150 px/s) and camera unchanged."
+}

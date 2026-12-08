@@ -4,20 +4,30 @@ Mapping: foes/<id>/ -> assets/hd/enemies/<id>/, townsfolk/<id>/ -> assets/hd/npc
 tiles/ -> assets/hd/tiles/, bg/ -> assets/hd/bg/, ui/ -> assets/hd/ui/. Only .png files whose 1x twin exists and is exactly half
 the size are copied (json meta stays 1x; palettes are shared and must match). Refuses the live repo on master.
 Usage: apply_hd_slice.py <codex> [--dry]"""
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
 from PIL import Image
 SRC = "/workspace/assets-incoming/riven-2x"
 MAP = [("foes/", "enemies/"), ("townsfolk/", "npc/"), ("hero/layers/", "player/layers/"), ("bg/", "bg/"), ("hud/ui/", "ui/"),
        ("hud/icons/", "icons/"), ("hud/cards/", "cards/"),
-       ("armor/hero/layers/", "player/layers/"), ("bosses/", "boss/"), ("minions/", "minions/")]
+       ("armor/hero/layers/", "player/layers/"), ("bosses/", "boss/"), ("minions/", "minions/"),
+       ("furniture/", ""), ("icons/", "icons/"), ("hud/hd/", ""), ("pets/", "pets/"), ("mounts/", "mounts/"),
+       ("tiles/riven_tiles_64", "tiles/riven_tiles_32"), ("tiles/palefen_64", "tiles/palefen_32")]
+# full-layout biome sheets (NOTES-tiles-bg): riven_tiles_64[_n] / palefen_64[_n] are the live layout x2. The packed
+# per-biome review sheets (riven_tiles_64_<biome>) are not installed.
+PACKED = re.compile(r"^tiles/riven_tiles_64_[a-z]+(_n)?\.png$")
 # Batch 9 full: the new drop folders are only read once their NOTES file has landed (files may still be being written).
-GATE = {"armor/": "NOTES-armor.md", "bosses/": "NOTES-foes-bosses.md", "minions/": "NOTES-minions-pets-mounts-furniture.md",
+GATE = {"icons/": "NOTES-hero-npc-hud.md", "hud/hd/": "NOTES-hero-npc-hud.md","armor/": "NOTES-armor.md", "bosses/": "NOTES-foes-bosses.md", "minions/": "NOTES-minions-pets-mounts-furniture.md",
         "pets/": "NOTES-minions-pets-mounts-furniture.md", "mounts/": "NOTES-minions-pets-mounts-furniture.md",
         "furniture/": "NOTES-minions-pets-mounts-furniture.md"}
+def no_twin_ok(rel):
+    """2x-only art: new Pale Fen backdrop, pets / mounts (the live game draws rects), the HUD slot frames."""
+    return rel in NO_TWIN_OK or re.match(r"^bg/palefen_(far|mid|near)\.png$", rel) or rel.startswith(("pets/", "mounts/"))
 def gated(rel):
     for pre, notes in GATE.items():
         if rel.startswith(pre) and not any(os.path.exists(os.path.join(d, notes)) for d in (SRC, os.path.join(SRC, pre))):
             return True
+    if rel.startswith("hud/not-shipped/"):
+        return True
     return "/_tools/" in "/" + rel or "/_previews/" in "/" + rel or "/tools/" in "/" + rel
 import re, json
 def half_names(rel):
@@ -43,7 +53,14 @@ for root, _, files in os.walk(SRC):
         continue
     for f in files:
         rel = os.path.join(rel_dir, f)
-        if not f.endswith(".png") or rel.startswith(("tiles/", "previews/", "PALETTE")) or gated(rel):
+        if rel.startswith(("pets/", "mounts/")) and f.endswith(".json") and not gated(rel):   # 1x-unit meta for the 2x-only art
+            dst = os.path.join(codex, "assets", "hd", rel)
+            if not dry:
+                os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(os.path.join(SRC, rel), dst)
+            continue
+        if not f.endswith(".png") or rel.startswith(("previews/", "PALETTE")) or "/previews/" in rel or gated(rel):
+            continue
+        if rel.startswith("tiles/") and (PACKED.match(rel) or not rel.startswith(("tiles/riven_tiles_64", "tiles/palefen_64"))):
             continue
         tgt = None
         rel2 = half_names(rel)
@@ -54,7 +71,7 @@ for root, _, files in os.walk(SRC):
             continue
         tgt = EXTRA.get(rel, tgt)
         one = os.path.join(codex, "assets", tgt)
-        if rel in NO_TWIN_OK:   # 2x-only art the engine draws in place of code (Squid's HUD placement notes)
+        if no_twin_ok(rel):   # 2x-only art the engine draws in place of code (Squid's HUD placement notes)
             dst = os.path.join(codex, "assets", "hd", tgt)
             if not dry:
                 os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(os.path.join(SRC, rel), dst)
@@ -75,7 +92,7 @@ for root, _, files in os.walk(SRC):
 # Tiles: Squid packs the 97 forest-family cells into a new 8x13 atlas with live_atlas_coords. The engine keeps the live
 # layout, so the 2x terrain sheet = the 1x sheet upscaled 2x nearest, with each of Squid's cells pasted at 2 * live coords.
 tj = os.path.join(SRC, "tiles/riven_tiles_64_ashwood.json")
-if os.path.exists(tj):
+if os.path.exists(tj) and not os.path.exists(os.path.join(SRC, "tiles/riven_tiles_64.png")):
     meta = json.load(open(tj))
     T2 = int(meta["tile_size"])
     for suf in ["", "_n"]:
@@ -99,6 +116,26 @@ if os.path.exists(tj):
             big.save(dst)
         copied += 1
     print(f"tiles: {len(meta['tiles'])} cells remapped into the live layout at 2x")
+# 2x palettes (index 0 = the shared ink #120c18): hero swatch groups + gear items (hero/palettes/palette_patch_2x.json)
+# + the armor worker's per-piece swatches (armor/hero/palettes/gear/<set>_<part>.png, keyed by overlay variant).
+pal = {"groups": {}, "gear": {}, "variants": {}}
+pp = os.path.join(SRC, "hero/palettes/palette_patch_2x.json")
+if os.path.exists(pp):
+    pj = json.load(open(pp))
+    pal["groups"] = pj.get("creator_options.palette_groups", {}); pal["gear"] = pj.get("gear.items.palette", {})
+for d in ("hero/palettes/gear", "armor/hero/palettes/gear"):
+    gd = os.path.join(SRC, d)
+    if os.path.isdir(gd) and not gated(d + "/x.png"):
+        for f in sorted(os.listdir(gd)):
+            if f.endswith(".png"):
+                try:
+                    px = list(Image.open(os.path.join(gd, f)).convert("RGBA").getdata())
+                except Exception:
+                    continue
+                pal["variants"][f[:-4]] = ["#%02x%02x%02x" % p[:3] for p in px[:4]]
+if not dry and (pal["groups"] or pal["variants"]):
+    os.makedirs(os.path.join(codex, "assets/hd/player"), exist_ok=True)
+    json.dump(pal, open(os.path.join(codex, "assets/hd/player/palettes_2x.json"), "w"), indent=1, sort_keys=True)
 if not dry:   # tools/redraw2x.py never overwrites these
     open(os.path.join(codex, "assets/hd/SQUID_FILES.txt"), "w").write("\n".join(sorted(set(squid))) + "\n")
 print(f"{'would copy' if dry else 'copied'} {copied} files; skipped {len(skipped)}")

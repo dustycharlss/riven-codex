@@ -27,7 +27,7 @@ MAXC = 246
 RULES = [
     ("player/palettes/", "skip", {}),
     # kept 1x on purpose: soft light gradients and sky bands (banding), the user's own pickaxe Use button (pixel-for-pixel)
-    ("house/lights/", "skip", {}), ("sky/sky_", "skip", {}), ("touch/single/btn_use_", "skip", {}), ("touch/user_pickaxe/", "skip", {}), ("luts/", "skip", {}), ("tiles/pre_user_swap", "skip", {}), ("tiles/ref_", "skip", {}),
+    ("house/lights/", "capnearest", {}), ("sky/sky_", "skip", {}), ("touch/single/btn_use_", "skip", {}), ("touch/user_pickaxe/", "skip", {}), ("luts/", "skip", {}), ("tiles/pre_user_swap", "skip", {}), ("tiles/ref_", "skip", {}),
     ("player/layers/", "indexed", dict(minsz=3)),
     ("tiles/", "tile", dict(minsz=4, merge=14, cap=96, cell=32)),
     ("stone/", "tile", dict(minsz=4, merge=14, cap=64, cell=32)),
@@ -216,6 +216,9 @@ def load(path):
 
 def redraw(src, mode, prm, comps):
     a = load(src)
+    if mode == "capnearest":   # Light2D gradients: no calm / Scale2x (banding), just 2x nearest + the 246 cap (live peaks 253)
+        b = cap246(np.repeat(np.repeat(a, 2, 0), 2, 1))
+        return b, [None for _ in comps]
     if mode != "indexed" or True:
         a = calm(a, prm.get("minsz", 1))
     if mode not in ("indexed",) and prm.get("cap"):

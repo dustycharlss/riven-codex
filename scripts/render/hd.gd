@@ -47,11 +47,18 @@ static func root_ui(c: Control) -> void:
 static func view_size(vp: Viewport) -> Vector2:
 	return vp.get_visible_rect().size / s()
 
+## Batch 9 full: 2x glow masks from the first redraw pass that no longer match Squid's art (no _e at 2x). Kept on disk (no
+## deletions without the user's OK) but never loaded.
+const STALE := ["res://assets/hd/house/house_32_e.png", "res://assets/hd/stone/stone_32_e.png",
+	"res://assets/hd/defences/defences_32_e.png", "res://assets/hd/bg/caves_near_e.png"]
+
 ## The 2x path for a 1x art path, or "" when there is none / art_scale is 1.
 static func hd_path(path: String) -> String:
 	if art_scale() < 2 or not path.begins_with("res://assets/") or path.begins_with(HD_ROOT):
 		return ""
 	var p := HD_ROOT + path.trim_prefix("res://assets/")
+	if p in STALE:
+		return ""
 	return p if ResourceLoader.exists(p) else ""
 
 ## load() for art: the 2x version (sized as 1x) when present, else the 1x file.

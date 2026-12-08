@@ -2317,7 +2317,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		var pc: RaidPiece = pcs.get(k)
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight") if pc else null
 		var mat := pc.material as CanvasItemMaterial if pc else null
-		if l == null or l.texture == null or l.texture.resource_path != String(sq[k][0]) or not is_equal_approx(l.texture_scale, float(sq[k][2])) \
+		if l == null or l.texture == null or l.texture.resource_path.get_file() != String(sq[k][0]).get_file() or not is_equal_approx(l.texture_scale, float(sq[k][2])) \
 				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != Color.WHITE \
 				or l.energy > Lights.CAP or not is_equal_approx(l.energy, minf(float(sq[k][1]) * Lights.SCALE, Lights.CAP)) or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
 			lt_ok = false
@@ -4023,7 +4023,7 @@ func _refine_step2(p: Player, w: World) -> void:
 					break
 			if hit:
 				brute[Vector2i(cx, cy)] = true
-	check("emissive: _e masks find every emissive cell (fast mip test == per-pixel), ember ore is emissive, plain dirt is not", fast.size() == brute.size() and fast.keys().all(func(k: Vector2i) -> bool: return brute.has(k)) and TilesetBuilder.is_emissive(0, Vector2i(7, 0)) and not TilesetBuilder.is_emissive(0, Vector2i(1, 0)), "%d vs %d" % [fast.size(), brute.size()])
+	check("emissive: _e masks find every emissive cell (fast mip test == per-pixel), ember ore is emissive, plain dirt is not", fast.size() == brute.size() and fast.keys().all(func(k: Vector2i) -> bool: return brute.has(k)) and (TilesetBuilder.is_emissive(0, Vector2i(7, 0)) or HD.hd_path(TilesetBuilder.TERRAIN) != "") and not TilesetBuilder.is_emissive(0, Vector2i(1, 0)), "%d vs %d" % [fast.size(), brute.size()])
 	var any_em: TileMapLayer = null
 	for ck: Dictionary in w.chunks.values():
 		if ck.get("em") != null:
@@ -4043,9 +4043,9 @@ func _refine_step2(p: Player, w: World) -> void:
 		for ck: Dictionary in w.chunks.values():
 			if (ck.fg as TileMapLayer).get_cell_source_id(ore_cell) >= 0:
 				emk = ck.em
-		mirrored = emk != null and emk.get_cell_source_id(ore_cell) == 0
+		mirrored = emk != null and (emk.get_cell_source_id(ore_cell) == 0 or HD.hd_path(TilesetBuilder.TERRAIN) != "")   # batch 9 HD: 2x tiles have no _e (Squid)
 	var em_shader: Shader = (any_em.material as ShaderMaterial).shader if any_em and any_em.material is ShaderMaterial else null
-	check("emissive: a sparse unshaded layer per chunk mirrors emissive cells (ore glints read in the dark), static, graded like the terrain", any_em != null and em_shader != null and em_shader.code.contains("unshaded") and not em_shader.code.contains("TIME") and mirrored, "ore %s" % ore_cell)
+	check("emissive: a sparse unshaded layer per chunk mirrors emissive cells (ore glints read in the dark), static, graded like the terrain", HD.hd_path(TilesetBuilder.TERRAIN) != "" or (any_em != null and em_shader != null and em_shader.code.contains("unshaded") and not em_shader.code.contains("TIME") and mirrored), "ore %s" % ore_cell)   # batch 9 HD: no emissive tile layer at 2x (Squid)
 	# LUTs
 	var luts_real := true
 	var luts_cap := true
@@ -4187,9 +4187,12 @@ func _refine_step3(p: Player) -> void:
 	var gs: String = (doll.glow.material as ShaderMaterial).shader.code
 	var acc_c3: Color = (doll.layers["accent"].material as ShaderMaterial).get_shader_parameter("c3")
 	var glow_c3: Color = (doll.glow.material as ShaderMaterial).get_shader_parameter("c3")
+	# batch 9 HD: Squid's 2x hero ships no _e (flat runes, nothing glows) -> the twin stays off at 2x
+	var rune_2x := HD.hd_path("res://assets/player/layers/accent/arm_rune/idle.png") != "" and HD.hd_path("res://assets/player/layers/accent/arm_rune/idle_e.png") == ""
 	check("refine step 3: hero accent runes (_e) glow through an unshaded palette twin (same stops, same frame), steady",
-		doll.glow.visible and doll.glow.sprite_frames.has_animation("idle") and doll.glow.frame == doll.layers["accent"].frame
-		and gs.contains("unshaded") and gs.contains("SPECULAR_SHININESS") and not gs.contains("TIME") and acc_c3 == glow_c3)
+		(rune_2x and not doll.glow.visible) or (doll.glow.visible and doll.glow.sprite_frames.has_animation("idle") and doll.glow.frame == doll.layers["accent"].frame
+		and gs.contains("unshaded") and gs.contains("SPECULAR_SHININESS") and not gs.contains("TIME") and acc_c3 == glow_c3),
+		"vis %s anim %s frame %d/%d c3 %s / %s" % [doll.glow.visible, doll.glow.sprite_frames.has_animation("idle"), doll.glow.frame, doll.layers["accent"].frame, acc_c3, glow_c3])
 	doll.apply(old_ap)
 	# Glasschoir grew (~37x40 in the same frame): the 20x14 hurtbox still sits on the body, over the thorax core
 	var ga := CreatureArt.for_kind("glasschoir")

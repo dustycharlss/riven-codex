@@ -1,0 +1,39 @@
+{
+ "id": "mossel",
+ "frame_size": [
+  24,
+  24
+ ],
+ "frame_size_2x": [
+  48,
+  48
+ ],
+ "pivot": [
+  12,
+  14
+ ],
+ "pivot_2x": [
+  24,
+  28
+ ],
+ "facing": "right",
+ "floating": false,
+ "anims": {
+  "idle": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  }
+ },
+ "cosmetic": {
+  "id": "mossel_ribbon",
+  "overlay": "mossel_ribbon_<anim>.png",
+  "note": "same frame layout as the pet strip; draw on top"
+ },
+ "note": "pivot = the Companion node origin (feet land 9 px below it, as the live rects do)"
+}

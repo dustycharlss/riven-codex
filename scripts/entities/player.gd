@@ -1243,6 +1243,7 @@ func _update_doll() -> void:
 	if doll == null:
 		return
 	doll.scale.x = float(facing)
+	doll.position.y = SIZE.y * 0.5 - (Companions.rider_lift(mounted_id, absf(velocity.x) > 1.0) if mounted_id != "" else 0.0)   # batch 9 HD: rider sits on the 2x mount
 	doll.visible = state != S.DEAD
 	var a := 1.0
 	if state == S.DODGE:
@@ -1327,7 +1328,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-8, 8, 16, 5), Color(0.3, 0.3, 0.35, 0.8))
 		return
 	if mounted_id != "":
-		Companions.draw_mount(self, mounted_id, facing)
+		Companions.draw_mount(self, mounted_id, facing, absf(velocity.x) > 1.0)
 	_draw_aoe_preview()
 	var dust := RaidPiece.strip("res://assets/fx/gear/fx_dust_puff.png")
 	for pf: Dictionary in puffs:   # Squid's 3-frame dust puff (12 fps, ~0.25 s, never brightens), pivot bottom centre

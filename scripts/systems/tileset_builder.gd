@@ -437,6 +437,8 @@ static func _add_em_source(ts: TileSet, sid: int, dif: Image, mask: Image, frost
 	ts.add_source(src, sid)
 	if mask == null or dif == null or mask.get_size() != dif.get_size():
 		return
+	if HD.hd_path(TERRAIN) != "":   # batch 9 HD: the 2x art has no _e (ore / glowcaps are not emissive); no glint cells
+		return
 	var allowed := {}
 	terrain_pieces()
 	if frost_only:   # the sheet source: frost decor + the auto-tiled terrain pieces

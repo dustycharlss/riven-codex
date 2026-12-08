@@ -119,8 +119,64 @@ static func _remember(p) -> void:
 		p.character.companion_id = String(p.companion_id)
 		p.character.mounted_id = String(p.mounted_id)
 
-static func draw_pet(ci: CanvasItem, kind: String, facing: int, cosmetic := "") -> void:
+# ------------------------------------------------------------ batch 9 HD: Squid's pet / mount strips (2x only, no 1x twin)
+## Meta (1x units) from assets/hd/<pets|mounts>/<id>/<id>.json, or {} (then the rects below draw, as live).
+static var _meta: Dictionary = {}
+static func sprite_meta(group: String, id: String) -> Dictionary:
+	var k := group + "/" + id
+	if not _meta.has(k):
+		var d: Dictionary = {}
+		var jp := "res://assets/hd/%s/%s/%s.json" % [group, id, id]
+		if HD.art_scale() >= 2 and FileAccess.file_exists(jp):
+			var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(jp))
+			if typeof(v) == TYPE_DICTIONARY and HD.tex("res://assets/%s/%s/idle.png" % [group, id]) != null:
+				d = v
+		_meta[k] = d
+	return _meta[k]
+
+## Frame index for a clip at the current time (steady loop, no pulse).
+static func _frame(m: Dictionary, anim: String) -> int:
+	var a: Dictionary = (m.get("anims", {}) as Dictionary).get(anim, {})
+	var n := maxi(int(a.get("frames", 1)), 1)
+	return int(Time.get_ticks_msec() / 1000.0 * float(a.get("fps", 6))) % n
+
+## Draw one strip frame with its pivot on `at`, flipped for facing < 0. True when drawn.
+static func _draw_strip(ci: CanvasItem, group: String, id: String, file: String, m: Dictionary, fi: int, at: Vector2, f: float) -> bool:
+	var t := HD.tex("res://assets/%s/%s/%s.png" % [group, id, file])
+	if t == null:
+		return false
+	var fs: Array = m.get("frame_size", [24, 24])
+	var pv: Array = m.get("pivot", [12, 12])
+	var fw := float(fs[0])
+	var fh := float(fs[1])
+	ci.draw_set_transform(at, 0.0, Vector2(f, 1.0))
+	ci.draw_texture_rect_region(t, Rect2(-float(pv[0]), -float(pv[1]), fw, fh), Rect2(fi * fw, 0.0, fw, fh))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+## Mounted rider lift (1x px) for the doll: rider_lift_px plus the per-frame anchor bob; 0 without the 2x strips.
+static func rider_lift(kind: String, moving: bool) -> float:
+	var m := sprite_meta("mounts", kind)
+	if m.is_empty():
+		return 0.0
+	var anim := "walk" if moving else "idle"
+	var a: Dictionary = (m.get("anims", {}) as Dictionary).get(anim, {})
+	var anc: Array = a.get("rider_anchor", [])
+	var bob := 0.0
+	if anc.size() > 0:
+		bob = float((anc[0] as Array)[1]) - float((anc[_frame(m, anim) % anc.size()] as Array)[1])
+	return float(m.get("rider_lift_px", 0)) + bob
+
+static func draw_pet(ci: CanvasItem, kind: String, facing: int, cosmetic := "", moving := false) -> void:
 	var f := float(facing)
+	var m := sprite_meta("pets", kind)
+	if not m.is_empty():
+		var anim := "walk" if moving else "idle"
+		var fi := _frame(m, anim)
+		if _draw_strip(ci, "pets", kind, anim, m, fi, Vector2.ZERO, f):
+			if cosmetic != "" and cosmetic.begins_with(kind):
+				_draw_strip(ci, "pets", kind, "%s_%s" % [cosmetic, anim], m, fi, Vector2.ZERO, f)
+			return
 	_draw_pet_body(ci, kind, f)
 	if cosmetic == "mossel_ribbon" and kind == "mossel":
 		ci.draw_rect(Rect2(Vector2(-6.0, -5.0), Vector2(12, 2)), Color8(168, 70, 64, 255))
@@ -143,8 +199,13 @@ static func _draw_pet_body(ci: CanvasItem, kind: String, f: float) -> void:
 		ci.draw_rect(Rect2(Vector2(-5.0, 6.0), Vector2(3, 3)), Color8(62, 82, 50, 255))
 		ci.draw_rect(Rect2(Vector2(2.0, 6.0), Vector2(3, 3)), Color8(62, 82, 50, 255))
 
-static func draw_mount(ci: CanvasItem, kind: String, facing: int) -> void:
+static func draw_mount(ci: CanvasItem, kind: String, facing: int, moving := false) -> void:
 	var f := float(facing)
+	var m := sprite_meta("mounts", kind)
+	if not m.is_empty():   # batch 9 HD: Squid's mount on the ground under the hurtbox (player origin + (0, 13))
+		var anim := "walk" if moving else "idle"
+		if _draw_strip(ci, "mounts", kind, anim, m, _frame(m, anim), Vector2(0, 13), f):
+			return
 	if kind == "softstrider":
 		ci.draw_rect(Rect2(Vector2(-14.0, 8.0), Vector2(26, 8)), Color8(154, 164, 172, 255))
 		ci.draw_rect(Rect2(Vector2(6.0 * f - 2.0, 4.0), Vector2(10, 8)), Color8(154, 164, 172, 255))
