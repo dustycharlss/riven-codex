@@ -1,0 +1,10 @@
+walk   full   avg  26.75 ms  p95  32.02 ms  max  44.58 ms  halos 10  graded True  (374 frames, runs [26.49, 27.82, 26.75, 27.69, 26.0])
+walk   mobile avg  26.36 ms  p95  31.68 ms  max 142.76 ms  halos 10  graded True  (379 frames, runs [27.07, 26.1, 26.36, 26.29, 26.45])
+walk   low    avg  20.38 ms  p95  25.92 ms  max  35.71 ms  halos 10  graded False  (490 frames, runs [21.22, 20.38, 19.93, 20.59, 19.83])
+walk mobile overhead vs low: 29.3 %  (limit 35 %)  renderer llvmpipe (LLVM 19.1.7, 256 bits)
+PERF FAIL (walk; record kept; this run in docs/perf/render_perf_last_fail.json)
+stress full   avg  35.29 ms  p95  41.38 ms  max  99.91 ms  halos 4  graded True  (425 frames, runs [35.29, 35.81, 34.64, 35.11, 35.64])
+stress mobile avg  35.28 ms  p95  42.39 ms  max  73.07 ms  halos 4  graded True  (425 frames, runs [34.61, 36.93, 34.6, 35.33, 35.28])
+stress low    avg  28.44 ms  p95  32.88 ms  max 139.67 ms  halos 4  graded False  (527 frames, runs [28.06, 29.14, 28.44, 28.09, 31.02])
+stress mobile overhead vs low: 24.1 %  (limit 35 %)  renderer llvmpipe (LLVM 19.1.7, 256 bits)  housed 5  blight 34  enemies 12  wake True  veinlight True  gloamsee True  minions 3
+PERF OK (stress; record kept)

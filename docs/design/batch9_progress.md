@@ -57,6 +57,21 @@ Master, the live web root and the v0.2.0-beta-android release stay untouched. Br
 - before = the same commit with override.cfg (640x360, canvas_scale 1, art_scale 1), upscaled 2x nearest.
 - forest_walk, hero (+ hero_close 4x crop), foes, townsperson, hud: `_before.png`, `_after.png`, `_compare.png`.
 
+### 3c) Squid's clean re-drop (22:18 CST steering) installed
+- 180 png in the drop had changed since the first copy (hero layers, cinderhide, pitchurn, trader: the "clean" pass with
+  4-connected outlines, ink #120c18). Re-ran `tools/apply_hd_slice.py`: 237 copied, 0 files left differing. Slope45 2x cells
+  (no stray top line) come in through the tile remap. Squid's `patches/apply_2x_preview.py` not used: our layout keeps 1x units
+  (size override), so none of the x2 constants (TILE 64, hitboxes, reach, anchors, slopes, HUD positions) change.
+- Hold outlines already steady: `Enemy.hold_alpha()` returns 1.0 (boss uses it too).
+- After shots re-taken with this art; tests 837/837 twice, check PASS, highlights OK, max channel 246.
+
+## 5) Perf at 2x with Squid's art (docs/perf/batch9/perf_2x_hd.log; master records restored)
+- walk: full 26.75, mobile 26.36, low 20.38 ms; mobile overhead vs low 29.3 % (budget 35 %) OK. The script prints PERF FAIL
+  only because low > 16.7 ms on llvmpipe software rendering (same at 2x fallback: 22.94 ms).
+- stress: full 35.29, mobile 35.28, low 28.44 ms; overhead 24.1 % OK (PERF OK).
+- Measured on the first slice copy; the re-drop has identical sizes and clip tables.
+- New 2x limits: overhead budget unchanged 35 %; HUD cover limit = 22,141 x canvas_scale^2 = 88,564 px; shots 1280x720.
+
 ## 4) Preview publish: script written (`tools/publish_preview.sh`)
 - `publish_web.sh` force-pushes a fresh gh-pages with only the live build. The preview script instead clones gh-pages, replaces
   `preview/hd/` only, aborts if anything outside `preview/` would change, pushes without force, and compares sha256 of the live
