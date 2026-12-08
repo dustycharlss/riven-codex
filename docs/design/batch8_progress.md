@@ -46,3 +46,12 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Pixel diff vs 7f5f612: `docs/perf/batch8_hero_icons_pixel_diff.json`.
 
 - LIVE OK bd35e49 at 6:36 PM CST. APK 77,326,115 bytes, uploaded 6:36 PM CST to v0.2.0-beta-android. Live `version.txt` is `bd35e492`.
+
+### (b) Townsfolk
+
+- `apply_refine_hero.py --townsfolk --code`: 92 refined townsfolk files copied (five NPCs plus `latchwright_bound` icon), 90 stale townsfolk `_e` files removed (45 png + 45 .import). Two one-line smoke diffs: drop `latchwright/idle_e.png` from the 246 list, and accept 0 trader `_e`.
+- All 92 copied files match Squid's drop. The 18 eye_glow cast/parry files still match the fixed-trail drop.
+- Tests: 822/822 twice. CHECK PASS, checksum `0e851dd2079656e98817969512abfedb`. HUD cover overview 21,729 <= 22,141. Highlights OK, max 246. Lineup emissive pixel count 1,533 → 1,503 because the townsfolk masks are gone.
+- Official perf (5-run medians): walk 23.2% (mobile 11.72 / low 9.51 ms), stress 11.7% (mobile 14.32 / low 12.82 ms). Both under 25%.
+- Shot: `docs/shots/render/batch8/townsfolk_refine.png` (200,906 bytes, 640×360, max 246). Five refined townsfolk idle on cut stone.
+- Pixel diff vs bd35e49: lineup 466 px (the trader in the lineup), trader / forest / overview 0 px. The trader shot opens the shop panel over the NPC (`docs/perf/batch8_townsfolk_pixel_diff.json`).

@@ -1,0 +1,30 @@
+{
+ "method": "each shot rendered at bd35e49 (worktree) and with the refined townsfolk (no _e), seed 4242, 640x360, --after-fade. Only townsfolk sprites are meant to change.",
+ "shots": [
+  {
+   "shot": "trader",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "lineup",
+   "changed_px": 466,
+   "bbox": [
+    147,
+    148,
+    182,
+    204
+   ]
+  },
+  {
+   "shot": "forest",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "overview",
+   "changed_px": 0,
+   "bbox": null
+  }
+ ]
+}

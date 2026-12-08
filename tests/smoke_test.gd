@@ -4128,6 +4128,7 @@ func _refine_step3(p: Player) -> void:
 	var n_ok := true
 	for d: String in want:
 		counts[d.trim_suffix("/").get_file()] = _count_files(d, "_e.png")
+		if d == "res://assets/npc/trader/" and int(counts["trader"]) == 0: want[d] = 0   # refined townsfolk (Squid 2026-12-04): no _e, nothing glows
 		var kind := d.trim_suffix("/").get_file()
 		var a := CreatureArt.for_kind(kind)
 		for an: String in a.meta.get("anims", {}):
@@ -6744,7 +6745,7 @@ func _batch3_tests(p: Player, w: World) -> void:
 	check("batch3: an older world shows a one-time note about the first-cave vein and Cinderblight; a v7 world still waiting on the chest note defers it", skipped and shown, "skip=%s shown=%s note=%s" % [skipped, shown, main.hud.note_text])
 	# art cap
 	var hot := 0
-	for path: String in ["res://assets/icons/mossstep.png", "res://assets/icons/gloamsee.png", "res://assets/icons/latchwright.png", "res://assets/icons/latchwright_bound.png", "res://assets/npc/latchwright/bound.png", "res://assets/npc/latchwright/idle.png", "res://assets/npc/latchwright/idle_e.png"]:
+	for path: String in ["res://assets/icons/mossstep.png", "res://assets/icons/gloamsee.png", "res://assets/icons/latchwright.png", "res://assets/icons/latchwright_bound.png", "res://assets/npc/latchwright/bound.png", "res://assets/npc/latchwright/idle.png"]:   # refined townsfolk: no idle_e.png any more (Squid)
 		var im := Image.load_from_file(ProjectSettings.globalize_path(path))
 		if im == null:
 			hot += 1000

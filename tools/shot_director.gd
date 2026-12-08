@@ -1772,7 +1772,7 @@ func _physics_process(_d: float) -> void:
 				main.light_tint.color = main.light_want()
 			if frame == 50:
 				_save()
-		"lineup", "lineup_night":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle
+		"lineup", "lineup_night", "townsfolk_refine":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle; batch 8 townsfolk_refine is the five refined townsfolk
 			var gl: WorldGen = main.world.gen
 			var lx: int = gl.spawn_cell.x + 30
 			var ly: int = main.world.surface_y(lx)
@@ -1791,6 +1791,9 @@ func _physics_process(_d: float) -> void:
 				p.global_position = World.cell_center(Vector2i(lx, ly - 1)) + Vector2(0, 14)
 				p.facing = 1
 				var st: Node2D = load("res://tools/lineup_stage.gd").new()
+				if shot == "townsfolk_refine":
+					st.row = [["trader", "idle"], ["salvewright", "idle"], ["versebroker", "idle"], ["wortstill", "idle"], ["latchwright", "idle"]]
+					p.visible = false
 				st.position = Vector2(p.global_position.x, ly * World.TILE)
 				main.add_child(st)
 				wl.update_streaming(p.global_position, true)

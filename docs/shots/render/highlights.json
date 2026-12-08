@@ -30,7 +30,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 0,
-   "emissive_px": 1533,
+   "emissive_px": 1503,
    "first_bad": []
   },
   "lineup_night": {
@@ -38,7 +38,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 0,
-   "emissive_px": 1533,
+   "emissive_px": 1503,
    "first_bad": []
   },
   "chars_cave": {
