@@ -1,0 +1,81 @@
+{
+ "id": "galescour",
+ "name": "Galescour",
+ "frame_size": [
+  48,
+  32
+ ],
+ "pivot": [
+  24,
+  29
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "strip": "288x32"
+  },
+  "move": {
+   "fps": 12,
+   "loop": true,
+   "frames": 8,
+   "strip": "384x32"
+  },
+  "lunge": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2
+    ],
+    "active": [
+     3,
+     4
+    ],
+    "recovery": [
+     5,
+     6,
+     7
+    ]
+   },
+   "hold": 2,
+   "answer": "parry",
+   "timing": {
+    "windup": 0.5,
+    "delay": 0.3,
+    "active": 0.12,
+    "recovery": 0.7
+   },
+   "note": "storm-only; data tell \"leans into the wind, then lunges\"; parry (or dodge)",
+   "frames": 8,
+   "strip": "384x32",
+   "tell_frame": 2,
+   "glyph": "diamond",
+   "glyph_anchor": [
+    -6,
+    -34
+   ],
+   "hold_outline": "lunge_hold_outline.png"
+  },
+  "hurt": {
+   "fps": 15,
+   "frames": 3,
+   "strip": "144x32"
+  },
+  "stagger": {
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "strip": "192x32"
+  },
+  "death": {
+   "fps": 10,
+   "frames": 7,
+   "strip": "336x32"
+  }
+ },
+ "weather": "storm",
+ "hurtbox_note": "data/enemies.json size [18, 14] is the code hurtbox (centred on the node, bottom on the floor)."
+}

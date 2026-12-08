@@ -903,7 +903,7 @@ func _physics_process(_d: float) -> void:
 				main.quest_ui.open_board()
 			if frame == 60:
 				_save()
-		"rain", "snow", "storm":   # batch 6 sky weather: slow sparse fall, storm has no lightning
+		"rain", "snow", "storm", "rillskulk_rain", "rimegnat_snow", "galescour_storm":   # batch 6 sky weather: slow sparse fall, storm has no lightning; batch 8 weather foes each in their weather
 			if frame == 2:
 				for e in get_tree().get_nodes_in_group("enemies"):
 					if not e is Boss:
@@ -913,7 +913,7 @@ func _physics_process(_d: float) -> void:
 				Settings.reduce_motion = false
 				var wh: World = main.world
 				main.weather.world = wh
-				if shot == "snow":
+				if shot == "snow" or shot == "rimegnat_snow":
 					var fx := wh.gen.spawn_cell.x
 					for x in range(8, wh.gen.width - 8):
 						if wh.gen.biome_at(x) == WorldGen.Biome.FROST:
@@ -926,7 +926,13 @@ func _physics_process(_d: float) -> void:
 					main.camera.snap_to_target()
 				main.weather.setup(p.character.difficulty if p.character else "standard", 7)
 				main.weather.world = wh
-				main.weather.set_sky("storm" if shot == "storm" else "rain", true)
+				main.weather.set_sky("storm" if shot == "storm" or shot == "galescour_storm" else "rain", true)
+				if shot in ["rillskulk_rain", "rimegnat_snow", "galescour_storm"]:
+					var wk: String = {"rillskulk_rain": "rillskulk", "rimegnat_snow": "rimegnat", "galescour_storm": "galescour"}[shot]
+					var wc0 := World.to_cell(p.global_position)
+					var we: Enemy = main.spawn_enemy_at(wc0.x + 3, wk)
+					we.set_meta("shot", true)
+					we.facing = -1
 				if main.has_method("settle_light"):
 					main.settle_light()
 				if main.hud:

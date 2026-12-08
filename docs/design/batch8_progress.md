@@ -71,3 +71,12 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Shots in `docs/shots/render/batch8/` (640×360, max 246): foes_roster.png 204,699; foes_chars_cave.png 258,175; foes_boss.png 93,514; foes_boss_p2.png 113,631; foes_boss_p3.png 100,280; foes_rimelock.png 80,566.
 
 - LIVE OK 6919ae3c at 8:19 PM CST. APK 77,847,521 bytes, uploaded 8:19 PM CST to v0.2.0-beta-android. Live `version.txt` is `6919ae3c`.
+
+### (c2) Weather foes
+
+- `apply_weather_foes.py --art --test --i-am-fern` (dry run on /tmp first): Rillskulk, Rimegnat and Galescour strips, 14 files each, matching Squid's drop. Frames stay 48×40, 48×40 and 48×32. The 1.1 s death is unchanged (7 frames at 10 fps + 0.4 s). One new smoke check ("a dropped strip set ... Enemy picks it up").
+- Body hurtboxes grown to about 75% of the visible art with a new optional `hurt_size` in `data/enemies.json`. Rillskulk 16×12 → 29×17 (art 38×23), Rimegnat 14×12 → 29×25 (art 39×33), Galescour 18×14 → 24×20 (art 32×26). `Enemy.hurtbox()` returns the grown rect bottom-aligned to the body, so it grows up into the art. `size` is untouched, so the collision body, `attack_rect()` and the attack and contact hitboxes do not change.
+- Tests 823/823 twice. CHECK PASS, checksum unchanged. HUD cover overview 21,729 <= 22,141. Highlights OK, max 246.
+- Official perf (5-run medians): walk 20.9% (mobile 10.59 / low 8.76 ms), stress 16.6% (mobile 13.28 / low 11.39 ms). An earlier stress run was interrupted by my own edits to the tree and discarded; this stress run is on the clean (c2) tree.
+- Pixel diff vs 6919ae3c (`docs/perf/batch8_weather_foes_pixel_diff.json`): forest, overview, lineup all 0 px, as expected since no weather foe spawns in those scenes.
+- Shots in `docs/shots/render/batch8/` (640×360, max 246), each foe in its weather: rillskulk_rain.png 184,424; rimegnat_snow.png 275,115; galescour_storm.png 183,595.

@@ -111,6 +111,13 @@ func is_dead() -> bool:
 	return state == S.DEAD
 
 func hurtbox() -> Rect2:
+	# Optional "hurt_size" (weather foes): the area the player hits, bottom-aligned with the body
+	# so it grows up into the art. SIZE itself stays the collision body and feeds the attack rect.
+	if def.has("hurt_size"):
+		var h: Array = def.hurt_size
+		var hs := Vector2(float(h[0]), float(h[1]))
+		var bottom := SIZE.y * 0.5
+		return Rect2(global_position + Vector2(-hs.x * 0.5, bottom - hs.y), hs)
 	return Rect2(global_position - SIZE * 0.5, SIZE)
 
 func _player() -> Player:

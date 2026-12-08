@@ -1,0 +1,20 @@
+{
+ "method": "each shot rendered at 6919ae3c (worktree) and with the weather-foe strips + hurt_size, seed 4242, 640x360, --after-fade. These scenes have no weather foe spawned, so 0 px is expected.",
+ "shots": [
+  {
+   "shot": "forest",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "overview",
+   "changed_px": 0,
+   "bbox": null
+  },
+  {
+   "shot": "lineup",
+   "changed_px": 0,
+   "bbox": null
+  }
+ ]
+}

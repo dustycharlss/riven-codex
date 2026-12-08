@@ -862,6 +862,10 @@
         16,
         12
       ],
+      "hurt_size": [
+        29,
+        17
+      ],
       "body": "mite",
       "weather": "rain",
       "ai": {
@@ -911,6 +915,10 @@
       "size": [
         14,
         12
+      ],
+      "hurt_size": [
+        29,
+        25
       ],
       "body": "mite",
       "flying": true,
@@ -963,6 +971,10 @@
       "size": [
         18,
         14
+      ],
+      "hurt_size": [
+        24,
+        20
       ],
       "body": "mite",
       "weather": "storm",

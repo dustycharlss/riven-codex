@@ -7699,6 +7699,31 @@ func _sky_weather_tests(p: Player, w: World) -> void:
 	Settings.weather_enabled = false
 	wx._tick_sky(0.05)
 	check("sky weather: the Weather setting turns it off (clear, no forecast, no tint)", wx.precip() == "clear" and wx.forecast_text() == "" and wx.tint() == Color.WHITE)
+	# weather-only foes: once their strip sets are dropped into assets/enemies/<kind>/ they draw from strips (Enemy._draw
+	# prefers CreatureArt); before that they are drawn in code (_draw_mite) and this check just notes it
+	var wf_ok := true
+	var wf_note := ""
+	for wf: Array in [["rillskulk", "nibble"], ["rimegnat", "peck"], ["galescour", "lunge"]]:
+		var wk := String(wf[0])
+		var wa := CreatureArt.for_kind(wk)
+		if wa == null:
+			wf_note += "%s:code " % wk
+			continue
+		var wd: Dictionary = GameData.enemies.get(wk, {})
+		var ok_k := true
+		for cl: String in ["idle", "move", "hurt", "stagger", "death", String(wf[1])]:
+			ok_k = ok_k and wa.has_anim(cl) and FileAccess.file_exists(RenderFX.normal_path(wa.dir + cl + ".png"))
+		ok_k = ok_k and wa.emissive("idle") == null
+		for at: String in (wd.get("attacks", {}) as Dictionary):
+			ok_k = ok_k and wa.has_anim(String((wd.attacks[at] as Dictionary).get("anim", at)))
+		var we := Enemy.new()
+		we.kind = wk
+		add_child(we)
+		ok_k = ok_k and we.art != null
+		we.queue_free()
+		wf_ok = wf_ok and ok_k
+		wf_note += "%s:%s " % [wk, "strips" if ok_k else "INCOMPLETE"]
+	check("weather foes: a dropped strip set (rillskulk / rimegnat / galescour) has idle, move, hurt, stagger, death and its attack with _n and no _e, and the Enemy picks it up", wf_ok, wf_note)
 	var icons_ok := true
 	for id4: String in ["dripfin", "stillwhisk", "squallscale"]:
 		if not ResourceLoader.exists("res://assets/icons/%s.png" % id4):
