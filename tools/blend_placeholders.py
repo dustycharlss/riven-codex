@@ -56,7 +56,7 @@ def tones(cell):
 
 def profile(key, v, T, u):
     rng = np.random.default_rng(zlib.crc32(f'{key}/{v}'.encode()))
-    C = 5 * u
+    C = 8 * u
     d = np.full(T, C, int)
     step = 4 * u
     for s in range(step, T - step, step):   # chunky steps; both ends stay at C so neighbouring lips line up
@@ -65,7 +65,7 @@ def profile(key, v, T, u):
         c0 = int(rng.integers(T // 4, 3 * T // 4)); w = 3 * u; L = int(rng.integers(2, 4)) * u
         for t in range(max(0, c0 - w), min(T, c0 + w)):
             d[t] = max(d[t], C + L - abs(t - c0) // max(1, u) * u // 2)
-    return np.clip(d, 2 * u, 10 * u)
+    return np.clip(d, 4 * u, 14 * u)
 
 def masks(key, v, T, u):
     d = profile(key, v, T, u)
@@ -80,21 +80,25 @@ def masks(key, v, T, u):
     return M
 
 def paint(m, base, shadow, u):
+    """Soft lip, no outline (Dustin: "keep the blend edges soft, no outline"): the lip is the higher tile's flat base colour; its
+    free edge fades out over 3 px (6 px at 2x) in even alpha steps (no dither, no noise). Cell sides where the lip continues into
+    the neighbouring cell stay fully opaque (the mask is edge-padded), so pieces join without a seam."""
     T = m.shape[0]
+    steps = 3 * u
+    p = np.pad(m, 1, mode='edge')
+    level = np.zeros((T, T), np.int32)     # erosion depth: 0 = free edge pixel ... steps = solid interior
+    cur = m.copy()
+    for k in range(1, steps + 1):
+        q = np.pad(cur, 1, mode='edge')
+        er = cur & q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:]
+        level[cur & ~er] = k - 1
+        cur = er
+    level[cur] = steps
+    alpha = np.where(m, np.round(255 * (level + 1) / (steps + 1)), 0).astype(np.uint8)
     out = np.zeros((T, T, 4), np.uint8)
-    out[m] = (*base, 255)
-    inner = np.zeros_like(m)   # outline: lip pixels within u px of a non-lip pixel inside the cell
-    for dy in range(-u, u + 1):
-        for dx in range(-u, u + 1):
-            if abs(dy) + abs(dx) == 0 or max(abs(dy), abs(dx)) > u:
-                continue
-            sh = np.ones_like(m)
-            ys = slice(max(0, dy), T + min(0, dy)); yd = slice(max(0, -dy), T + min(0, -dy))
-            xs = slice(max(0, dx), T + min(0, dx)); xd = slice(max(0, -dx), T + min(0, -dx))
-            sh[yd, xd] = m[ys, xs]
-            inner |= m & ~sh
-    out[inner] = (*shadow, 255)
-    out[..., :3] = np.minimum(out[..., :3], MAXC)
+    out[..., :3] = np.minimum(np.array(base, np.uint8), MAXC)
+    out[..., 3] = alpha
+    out[~m, :3] = 0
     return out
 
 def sheet(codex, k, kind):
@@ -186,13 +190,19 @@ def transitions(codex, squid, tones_by):
                 d = teeth(cell.get('variant', 'a'), T, u, not from_below)
                 Y = np.arange(T)[:, None]
                 reg = (Y >= T - d[None, :]) if from_below else (Y < d[None, :])
-                band = ((Y >= T - d[None, :] - u) & ~reg) if from_below else ((Y < d[None, :] + u) & ~reg)
+                if from_below:
+                    band1 = (Y >= T - d[None, :] - u) & ~reg; band2 = (Y >= T - d[None, :] - 2 * u) & ~reg & ~band1
+                else:
+                    band1 = (Y < d[None, :] + u) & ~reg; band2 = (Y < d[None, :] + 2 * u) & ~reg & ~band1
                 lum = 0.299 * b[..., 0] + 0.587 * b[..., 1] + 0.114 * b[..., 2]
                 body = (b[..., 3] > 200) & (lum > 34)   # keep the outline / ink and the open (transparent) side
                 bc = b[..., :3].astype(int)
                 b[..., :3] = np.where((reg & body)[..., None], mixc[None, None, :], b[..., :3])
-                mid = ((bc + mixc[None, None, :]) // 2).astype(np.uint8)
-                b[..., :3] = np.where((band & body & (d[None, :] > 0))[..., None], mid, b[..., :3])
+                m1 = ((bc + 2 * mixc[None, None, :]) // 3).astype(np.uint8)   # soft edge: two even mix steps, no outline
+                m2 = ((2 * bc + mixc[None, None, :]) // 3).astype(np.uint8)
+                live = (body & (d[None, :] > 0))[..., None]
+                b[..., :3] = np.where((band1[..., None]) & live, m1, b[..., :3])
+                b[..., :3] = np.where((band2[..., None]) & live, m2, b[..., :3])
                 b[..., :3] = np.minimum(b[..., :3], MAXC)
                 img2[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T] = b
         rel = f"tiles/blend/transitions_{tr['biome']}_32.png"

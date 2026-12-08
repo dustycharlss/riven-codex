@@ -45,6 +45,8 @@ var auto_spawn := true
 func _ready() -> void:
 	add_to_group("main")
 	_parse_args()
+	if args.has("no-dark"):   # batch 11 shots: the "before" look (no wall darkness)
+		DarkWalls.enabled = false
 	if args.has("no-blend"):   # batch 10 shots: the "before" look (no merge-edge overlays, no transition art)
 		BlendTiles.enabled = false
 	world_seed = int(args.get("seed", randi() % 1000000))

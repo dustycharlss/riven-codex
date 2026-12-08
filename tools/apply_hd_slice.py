@@ -160,6 +160,13 @@ elif os.path.exists(os.path.join(BL, "NOTES-blend.md")):
     print("blend: Squid's drop present but not approved; placeholders stay (pass --blend-approved after Dustin's OK)")
 if not dry:   # tools/redraw2x.py never overwrites these
     open(os.path.join(codex, "assets/hd/SQUID_FILES.txt"), "w").write("\n".join(sorted(set(squid))) + "\n")
+# Batch 11: the underground stone family is rebuilt from the OLD 1x cobbles (Dustin prefers their density to Squid's flat
+# 2x stone); it overwrites the stone cells pasted above. Then the placeholder blend lips are re-toned from them.
+if not dry:
+    here = os.path.dirname(os.path.abspath(__file__))
+    py = "/workspace/riven-tools-venv/bin/python"
+    subprocess.run([py, os.path.join(here, "dense_stone2x.py"), codex], check=True)
+    subprocess.run([sys.executable, os.path.join(here, "blend_placeholders.py"), codex], check=True)
 print(f"{'would copy' if dry else 'copied'} {copied} files; skipped {len(skipped)}")
 for s in skipped[:40]:
     print("  skip", *s)

@@ -1593,6 +1593,7 @@ func _run() -> void:
 	tn3.walk_to = Vector2.INF
 	rd.state = "idle"
 	await _batch10_blend(p, w)
+	await _batch11_dark(p, w)
 	await _late_features(p, w)
 	if main:
 		main.queue_free()
@@ -8714,5 +8715,142 @@ func _batch10_blend(p: Player, w: World) -> void:
 	check("blend: overlays live on 2 collision-free layers per loaded chunk (fg collision unchanged), 46 masks + empty (the 47-blob set) per type, every overlay channel <= 246",
 		no_col and n_bl == w.chunks.size() * 2 and BlendTiles.blob_count() == 46 and BlendTiles.tileset().get_source_count() >= 10 and max_c * 255.0 <= 246.5,
 		"col %s blobs %d layers %d chunks %d max %.1f src %d kind %s" % [no_col, BlendTiles.blob_count(), n_bl, w.chunks.size(), max_c * 255.0, BlendTiles.tileset().get_source_count(), BlendTiles.source_kind])
+	await frames(2)
+
+
+# ------------------------------------------------------------------ batch 11: wall darkness (hd-preview)
+func _b11_flat(n: int, floor_y: int) -> WorldGen:
+	var g := WorldGen.new()
+	g.width = n
+	g.height = n
+	g.tiles = PackedByteArray()
+	g.tiles.resize(n * n)
+	for y in range(floor_y, n):
+		for x in n:
+			g.tiles[y * n + x] = WorldGen.STONE
+	return g
+
+func _batch11_dark(p: Player, w: World) -> void:
+	# --- dense 2x rock: the stone family is the old 1x cobble pattern again (same cells / coords; Squid's flat stone replaced) ---
+	var sheet2 := Image.load_from_file("res://assets/hd/tiles/riven_tiles_32.png")
+	var sheet1 := Image.load_from_file("res://assets/tiles/riven_tiles_32.png")
+	var dense_ok := sheet2 != null and sheet1 != null and sheet2.get_size() == sheet1.get_size() * 2
+	var stat := {}
+	if dense_ok:
+		for nm: Array in [["fill_a", Vector2i(0, 3)], ["fill_b", Vector2i(1, 3)], ["fill_c", Vector2i(4, 29)], ["single", Vector2i(6, 34)]]:
+			var cols := {}
+			var dark := 0
+			var n2 := 0
+			var same := 0
+			var c: Vector2i = nm[1]
+			for y in 64:
+				for x in 64:
+					var px := sheet2.get_pixel(c.x * 64 + x, c.y * 64 + y)
+					if px.a > 0.0:
+						cols[px.to_html(false)] = true
+						n2 += 1
+						if px.get_luminance() < 0.22:
+							dark += 1
+						if maxf(px.r, maxf(px.g, px.b)) * 255.0 > 246.5:
+							dense_ok = false
+						if px.is_equal_approx(sheet1.get_pixel(c.x * 32 + x / 2, c.y * 32 + y / 2)):
+							same += 1
+			stat[nm[0]] = [cols.size(), snappedf(float(dark) / maxf(n2, 1), 0.01), snappedf(float(same) / maxf(n2, 1), 0.01)]
+			# dense = many colours and a lot of dark cobble seams; the 1x art is kept apart from the colour merge
+			if cols.size() < 10 or cols.size() > 40 or float(dark) / maxf(n2, 1) < 0.12 or float(same) / maxf(n2, 1) < 0.35:
+				dense_ok = false
+	check("dense rock: the 2x cave stone cells (fills, a refine fill, a col / row piece) carry the old cobble density again: 10-40 clean colours, >= 12 % dark seams, >= 35 % of pixels exactly the 1x pixel (the rest only colour-merged), every channel <= 246; same sheet size so ids / peering / collision are untouched",
+		dense_ok, str(stat))
+	# --- the distance computation on a constructed world: flat ground, a 3x3 pocket ---
+	var g := _b11_flat(40, 20)
+	var rows_ok := DarkWalls.level_at(g, 10, 19) == 0 and DarkWalls.level_at(g, 10, 20) == 1 and DarkWalls.level_at(g, 10, 21) == 2 \
+		and DarkWalls.level_at(g, 10, 22) == 3 and DarkWalls.level_at(g, 10, 35) == 3
+	for yy in range(30, 33):
+		for xx in range(20, 23):
+			g.set_t(xx, yy, WorldGen.AIR)
+	var pocket_ok := DarkWalls.level_at(g, 19, 31) == 1 and DarkWalls.level_at(g, 23, 33) == 1 and DarkWalls.level_at(g, 23, 34) == 2 and DarkWalls.level_at(g, 18, 31) == 2 \
+		and DarkWalls.level_at(g, 17, 31) == 3 and DarkWalls.level_at(g, 24, 28) == 2 and DarkWalls.level_at(g, 25, 27) == 3 and DarkWalls.level_at(g, 21, 31) == 0
+	g.set_t(5, 5, WorldGen.TRUNK)   # a trunk / leaf cell is not solid: it opens the ground around it
+	var soft_ok := DarkWalls.level_at(g, 5, 5) == 0
+	var lv := DarkWalls.levels_rect(g, 0, 0, 40, 40)
+	var rect_ok := true
+	for y in 40:
+		for x in 40:
+			if int(lv[y * 40 + x]) != DarkWalls.level_at(g, x, y):
+				rect_ok = false
+	check("dark walls: a solid tile's level is its 8-neighbour distance to open space (1 visible, 2 dim, 3+ dark; world edge counts as solid, trunks / leaves as open) and the chunk pass equals the reference",
+		rows_ok and pocket_ok and soft_ok and rect_ok, "rows %s pocket %s soft %s rect %s" % [rows_ok, pocket_ok, soft_ok, rect_ok])
+	# --- the real world: chunk passes over the surface, underground and the world edge match the reference ---
+	var real_ok := true
+	var seen := {}
+	for r: Rect2i in [Rect2i(0, 0, 16, 16), Rect2i(w.gen.width / 2 - 8, int(w.gen.surface[w.gen.width / 2]) - 8, 16, 16),
+			Rect2i(w.gen.width / 2 - 8, int(w.gen.surface[w.gen.width / 2]) + 10, 16, 16), Rect2i(w.gen.width - 16, w.gen.height - 16, 16, 16)]:
+		var rl := DarkWalls.levels_rect(w.gen, r.position.x, r.position.y, r.size.x, r.size.y)
+		for yy in r.size.y:
+			for xx in r.size.x:
+				var l := int(rl[yy * r.size.x + xx])
+				seen[l] = true
+				if l != DarkWalls.level_at(w.gen, r.position.x + xx, r.position.y + yy):
+					real_ok = false
+	check("dark walls: on the real world (surface, underground, edges) the chunk pass equals the reference and all four levels occur", real_ok and seen.size() == 4, str(seen.keys()))
+	# --- mine / place: the 5x5 block around the change updates, layer by layer ---
+	var cx0 := int(p.global_position.x / World.TILE)
+	var spot := Vector2i(cx0, int(w.gen.surface[cx0]) + 16)   # an 11x11 block is filled with stone here (restored below)
+	var keep := {}
+	for dy in range(-5, 6):
+		for dx in range(-5, 6):
+			keep[spot + Vector2i(dx, dy)] = [w.get_tile(spot + Vector2i(dx, dy)), w.edits.get(spot + Vector2i(dx, dy), null)]
+	w.update_streaming(World.cell_center(spot), true)
+	for dd: Vector2i in keep:
+		w.set_tile(dd, WorldGen.STONE)
+		w.built.erase(dd)
+	var before3 := spot.x >= 0 and DarkWalls.shown_level(w, spot) == 3 and DarkWalls.shown_level(w, spot + Vector2i(2, 0)) == 3
+	w.break_tile(spot, false)
+	var mined_ok := DarkWalls.shown_level(w, spot) == 0 and DarkWalls.shown_level(w, spot + Vector2i(1, 0)) == 1 and DarkWalls.shown_level(w, spot + Vector2i(1, 1)) == 1 \
+		and DarkWalls.shown_level(w, spot + Vector2i(2, 0)) == 2 and DarkWalls.shown_level(w, spot + Vector2i(2, 2)) == 2 and DarkWalls.shown_level(w, spot + Vector2i(3, 0)) == 3
+	var step_ok := true
+	for dy in range(-4, 5):
+		for dx in range(-4, 5):
+			var cc := spot + Vector2i(dx, dy)
+			if DarkWalls.shown_level(w, cc) != DarkWalls.level_at(w.gen, cc.x, cc.y):
+				step_ok = false
+	w.break_tile(spot + Vector2i(1, 0), false)   # digging on: the tiles a layer or two ahead light up
+	var dug_ok := DarkWalls.shown_level(w, spot + Vector2i(2, 0)) == 1 and DarkWalls.shown_level(w, spot + Vector2i(3, 0)) == 2 and DarkWalls.shown_level(w, spot + Vector2i(4, 0)) == 3 \
+		and DarkWalls.shown_level(w, spot + Vector2i(4, 2)) == 3
+	w.set_tile(spot + Vector2i(1, 0), WorldGen.STONE)   # place it back: the far ring goes dark again
+	w.set_tile(spot, WorldGen.STONE)
+	var placed_ok := DarkWalls.shown_level(w, spot + Vector2i(2, 0)) == 3 and DarkWalls.shown_level(w, spot + Vector2i(1, 1)) == 3 and DarkWalls.shown_level(w, spot) == 3
+	check("dark walls: mining lights the ring around the hole (1 visible, 2 dim), digging on reveals a layer or two ahead, placing a tile darkens it again; every cell matches the reference",
+		before3 and mined_ok and step_ok and dug_ok and placed_ok, "before %s mined %s step %s dug %s placed %s spot %s" % [before3, mined_ok, step_ok, dug_ok, placed_ok, spot])
+	# --- a back wall is not solid: placing one in the hole changes nothing ---
+	w.break_tile(spot, false)
+	var lv_a := DarkWalls.shown_level(w, spot + Vector2i(1, 0))
+	w.place_back_wall(spot, "stone")
+	var bw_ok := lv_a == 1 and DarkWalls.shown_level(w, spot + Vector2i(1, 0)) == 1 and DarkWalls.shown_level(w, spot + Vector2i(2, 0)) == 2 and DarkWalls.shown_level(w, spot) == 0
+	w.remove_back_wall(spot)
+	for dd: Vector2i in keep:
+		w.set_tile(dd, int(keep[dd][0]))
+		if keep[dd][1] == null:
+			w.edits.erase(dd)
+		else:
+			w.edits[dd] = keep[dd][1]
+	check("dark walls: background walls are not solid (a back wall in a dug cell still opens the ground around it)", bw_ok)
+	# --- cheap, static, collision-free ---
+	var layers := 0
+	var no_col := true
+	for k: Vector2i in w.chunks:
+		var dkl: TileMapLayer = w.chunks[k].get("dk")
+		if dkl != null:
+			layers += 1
+			if dkl.collision_enabled or dkl.z_index >= 2:
+				no_col = false
+	var dsrc := DarkWalls.tileset().get_source(0) as TileSetAtlasSource
+	var img: Image = dsrc.texture.get_image()
+	var maxc := 0.0
+	for x in [1, 40]:
+		var pc: Color = img.get_pixel(x, 5)
+		maxc = maxf(maxc, maxf(pc.r, maxf(pc.g, pc.b)))
+	check("dark walls: one collision-free overlay layer per loaded chunk below every actor, static flat tiles (no _process, no animation), colours <= 246, dim 0.5 / dark opaque (instant reveal, nothing fades or flashes)",
+		layers == w.chunks.size() and no_col and not DarkWalls.new().has_method("_process") and maxc * 255.0 <= 246.5 and is_equal_approx(DarkWalls.DIM_ALPHA, 0.5), "layers %d / %d" % [layers, w.chunks.size()])
 	await frames(2)
 

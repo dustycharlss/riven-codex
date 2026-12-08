@@ -362,6 +362,7 @@ func set_tile(c: Vector2i, id: int) -> void:
 	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1),
 			Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
 		_repaint(c + d)   # exposed edges / corners (8-neighbour peering) and wall / hole masks of the neighbours
+	DarkWalls.update(self, c)   # batch 11: the 5x5 block whose visible depth can change
 	if house_cells.has(c):
 		_house_wall_changed()
 	tile_changed.emit(c, old, id)
@@ -605,7 +606,7 @@ func update_streaming(focus: Vector2, force_all := false) -> void:
 func _free_chunk(c: Dictionary) -> void:
 	if c.get("em") != null:
 		(c.em as TileMapLayer).queue_free()
-	for layer: TileMapLayer in [c.fg, c.bg, c.bw] + (c.get("bl", []) as Array):
+	for layer: TileMapLayer in [c.fg, c.bg, c.bw] + (c.get("bl", []) as Array) + ([c.dk] if c.get("dk") != null else []):
 		if is_instance_valid(layer):
 			layer.collision_enabled = false
 			if layer.get_parent() == self:
@@ -656,7 +657,11 @@ func _load_chunk(k: Vector2i) -> void:
 	add_child(fg)
 	for layer: TileMapLayer in bl:
 		add_child(layer)
-	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": null, "bl": bl}
+	# batch 11: wall darkness (distance to open space, cached per chunk; recomputed locally in set_tile)
+	var dk := DarkWalls.new_layer()
+	DarkWalls.paint_chunk(self, dk, k, CHUNK)
+	add_child(dk)
+	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": null, "bl": bl, "dk": dk}
 	if RenderFX.features().emissive:
 		_add_em(chunks[k], k)
 
@@ -998,6 +1003,9 @@ func repaint_loaded() -> void:
 		if chunks.has(bkey):
 			_paint_bw(chunks[bkey].bw, c)
 	for k: Vector2i in chunks.keys():
+		if chunks[k].get("dk") != null:   # batch 11: wall darkness follows the restored tiles
+			(chunks[k].dk as TileMapLayer).clear()
+			DarkWalls.paint_chunk(self, chunks[k].dk, k, CHUNK)
 		for y in range(k.y * CHUNK, mini((k.y + 1) * CHUNK, gen.height)):
 			for x in range(k.x * CHUNK, mini((k.x + 1) * CHUNK, gen.width)):
 				_repaint(Vector2i(x, y))
