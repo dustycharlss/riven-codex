@@ -148,3 +148,7 @@ No publish_web.sh, no master merge, no APK. Squid's drops win over ours (apply_h
   low-tier 16.7 ms rule (software GL; same at every 2x run).
 - stress: full 48.52, mobile 48.43, low 41.41 ms -> overhead 17.0 % (< 25 % target). PERF OK.
 - Absolute ms are up vs the slice run (walk mobile 26.36) on a shared box; the tier ratio is the gate.
+
+## F5) Preview published (d156eb7d), 07:4x CST
+- https://dustycharlss.github.io/riven-codex/preview/hd/ ; local + live smoke PASS; live root sha256 byte-identical
+  before/after; master untouched; no publish_web.sh, no APK.
