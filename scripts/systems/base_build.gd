@@ -73,9 +73,10 @@ static func tileset() -> TileSet:
 	ts.set_physics_layer_collision_layer(0, TilesetBuilder.LEAF_TOP_LAYER)
 	ts.set_physics_layer_collision_mask(0, 0)
 	var src := TileSetAtlasSource.new()
-	var tex: Texture2D = load(SHEET) if ResourceLoader.exists(SHEET) else ImageTexture.create_from_image(Image.create(128, 64, false, Image.FORMAT_RGBA8))
+	var tex: Texture2D = HD.tex(SHEET) if ResourceLoader.exists(SHEET) else ImageTexture.create_from_image(Image.create(128, 64, false, Image.FORMAT_RGBA8))
 	src.texture = tex
 	src.texture_region_size = Vector2i(World.TILE, World.TILE)
+	src.use_texture_padding = HD.hd_path(SHEET) == ""   # batch 9 HD: padding scrambles a 2x sheet
 	ts.add_source(src, 0)
 	var h := World.TILE / 2.0
 	# 0: span — thin one-way slab at the top of the cell

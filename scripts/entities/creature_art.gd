@@ -75,7 +75,7 @@ static func glyph(name: String) -> Texture2D:
 	var p := "%sglyph_%s.png" % [GLYPH_DIR, name]
 	if name.ends_with(".png"):
 		p = GLYPH_DIR + name
-	var t: Texture2D = load(p) if ResourceLoader.exists(p) else null
+	var t: Texture2D = HD.tex(p)
 	_glyphs[name] = t
 	return t
 

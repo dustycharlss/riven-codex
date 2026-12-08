@@ -619,12 +619,21 @@ func _draw() -> void:
 const HOT_RING := Color(0.07, 0.05, 0.08, 0.85)
 const HOT_RING_IN := Color(0.79, 0.65, 0.42, 0.35)
 const HOT_BRASS := Color("#c9a66b")
+## Batch 9 HD: Squid's hud_slot_80_* (2x art, no 1x twin; installed as assets/hd/ui/hud_slot_40_*.png). At 1x the
+## code-drawn rings stay.
+const HOT_FRAME := "res://assets/ui/hud_slot_40_normal.png"
+const HOT_FRAME_SEL := "res://assets/ui/hud_slot_40_selected.png"
 func _draw_hotbar() -> void:
 	var sl: Array = player.pack()
 	for i in Pack.HOT:
 		var r := hot_rect(i)
 		var sel := i == player.hot_sel
-		if sel:
+		# batch 9 HD: Squid's 80 px slot frames (2x only) on the selected slot and on filled slots; empty slots keep the thin
+		# ring so the hide-HUD cover stays under Chaz's limit (88,564 px at 2x; all 8 frames measured 88,799).
+		var ft := HD.tex(HOT_FRAME_SEL if sel else HOT_FRAME) if sel or not (sl[i] as Dictionary).is_empty() else null
+		if ft:
+			draw_texture_rect(ft, r, false)
+		elif sel:
 			draw_rect(r.grow(-1.0), HOT_BRASS, false, 2.0)   # steady brass frame (same brass as the touch card pick)
 		else:
 			draw_rect(r.grow(-0.5), HOT_RING, false, 1.0)

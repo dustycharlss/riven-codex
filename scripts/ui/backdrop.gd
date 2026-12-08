@@ -172,7 +172,7 @@ func _update_sun_glow(sun_a: float) -> void:
 		return
 	if _sun_glow == null:
 		var src := sky("sun_disc").get_image()
-		var em := (load("res://assets/sky/sun_disc_e.png") as Texture2D).get_image()
+		var em := HD.tex("res://assets/sky/sun_disc_e.png").get_image()   # batch 9 HD: same scale as sky("sun_disc")
 		if src.is_compressed(): src.decompress()
 		if em.is_compressed(): em.decompress()
 		src.convert(Image.FORMAT_RGBA8)

@@ -95,7 +95,7 @@ static func art(id: String, pressed: bool) -> Texture2D:
 	var path := ART + "%s_%s.png" % [id, "pressed" if pressed else "normal"]
 	if not _art.has(path):
 		var fb := ART_FALLBACK + path.get_file()
-		_art[path] = (load(path) if ResourceLoader.exists(path) else (load(fb) if ResourceLoader.exists(fb) else null)) if id != "" else null
+		_art[path] = (HD.tex(path) if ResourceLoader.exists(path) else HD.tex(fb)) if id != "" else null
 	return _art[path]
 
 func _base_px(kind: String) -> float:
@@ -401,7 +401,7 @@ func _draw_pad() -> void:
 				st = "pressed_" + d
 		if not _dpad_sb.has(st):
 			var sb := StyleBoxTexture.new()
-			sb.texture = load(ART + "dpad_%s.png" % st) if ResourceLoader.exists(ART + "dpad_%s.png" % st) else null
+			sb.texture = HD.tex(ART + "dpad_%s.png" % st)
 			for m in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 				sb.set_texture_margin(m, 32)
 			_dpad_sb[st] = sb

@@ -79,7 +79,7 @@ static func build() -> TileSet:
 	src.texture_region_size = Vector2i(T, T)
 	# batch 9 HD: the padded runtime texture is rebuilt from the image's real pixels in 1x region coords, which scrambles a
 	# 2x (size-overridden) atlas; nearest filtering + the whole-pixel camera need no padding.
-	src.use_texture_padding = HD.hd_path(TERRAIN) == ""
+	src.use_texture_padding = HD.hd_path(TERRAIN) == "" and HD.hd_path(HOUSE) == "" and HD.hd_path(PALEFEN) == ""
 	ts.add_source(src, 0)
 	var h := T / 2.0
 	var square := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
@@ -464,29 +464,32 @@ const FLAT_NORMAL := Color(0.5, 0.5, 1.0, 1.0)
 ## A 2x diffuse without a 2x normal sheet gets a flat 2x normal atlas (the 1x one would still line up, but stays 1x).
 static func atlas_texture(normals := false) -> Texture2D:
 	var img := atlas_image(normals)
-	var hd := HD.hd_path(TERRAIN) != ""
-	if not hd:
+	var src_paths := {"t": TERRAIN, "h": HOUSE, "p": PALEFEN}
+	var hd2 := {}   # sheet kind -> 2x image (terrain, house, palefen; batch 9 full adds h / p)
+	for kind: String in src_paths:
+		var sp: String = RenderFX.normal_path(src_paths[kind]) if normals else src_paths[kind]
+		var hp := HD.hd_path(sp)
+		if hp != "":
+			hd2[kind] = _sheet(hp)
+	if hd2.is_empty():
 		return ImageTexture.create_from_image(img)
 	var k := HD.art_scale()
 	var big := img.duplicate() as Image
 	big.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
-	var sp := RenderFX.normal_path(TERRAIN) if normals else TERRAIN
-	var hp := HD.hd_path(sp)
-	if hp != "":
-		var sh2 := _sheet(hp)
-		var T2 := T * k
-		for id in ATLAS_COUNT:
-			for v in VARIANTS:
-				var m: Array = MAP.get(id, [])
-				var cell: Array = m[v] if v < m.size() else (EXTRA.get(id, {}) as Dictionary).get(v, [])
-				if cell.is_empty() or String(cell[0]) != "t":
-					continue
-				var dst := Vector2i(id * T2, v * T2)
-				big.blit_rect(sh2, Rect2i(int(cell[1]) * T2, int(cell[2]) * T2, T2, T2), dst)
-				if id == WorldGen.BEDROCK and not normals:
-					for y in T2:
-						for x in T2:
-							big.set_pixelv(dst + Vector2i(x, y), big.get_pixelv(dst + Vector2i(x, y)).darkened(0.55))
+	var T2 := T * k
+	for id in ATLAS_COUNT:
+		for v in VARIANTS:
+			var m: Array = MAP.get(id, [])
+			var cell: Array = m[v] if v < m.size() else (EXTRA.get(id, {}) as Dictionary).get(v, [])
+			if cell.is_empty() or not hd2.has(String(cell[0])):
+				continue
+			var sh2: Image = hd2[String(cell[0])]
+			var dst := Vector2i(id * T2, v * T2)
+			big.blit_rect(sh2, Rect2i(int(cell[1]) * T2, int(cell[2]) * T2, T2, T2), dst)
+			if id == WorldGen.BEDROCK and not normals:
+				for y in T2:
+					for x in T2:
+						big.set_pixelv(dst + Vector2i(x, y), big.get_pixelv(dst + Vector2i(x, y)).darkened(0.55))
 	var it := ImageTexture.create_from_image(big)
 	it.set_size_override(img.get_size())
 	return it

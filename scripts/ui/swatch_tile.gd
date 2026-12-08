@@ -6,8 +6,11 @@ var stops: Array = []
 var pattern := "solid"
 var short_name := ""
 var selected := false
-const FRAMES := [preload("res://assets/ui/swatch_frame_40_normal.png"), preload("res://assets/ui/swatch_frame_40_hover.png"),
-	preload("res://assets/ui/swatch_frame_40_selected.png")]
+const FRAME_PATHS := ["res://assets/ui/swatch_frame_40_normal.png", "res://assets/ui/swatch_frame_40_hover.png",
+	"res://assets/ui/swatch_frame_40_selected.png"]
+static var FRAMES: Array:   # batch 9 HD: through HD.tex (2x art when present)
+	get:
+		return FRAME_PATHS.map(func(p: String) -> Texture2D: return HD.tex(p))
 
 func _init() -> void:
 	custom_minimum_size = Vector2(40, 40)

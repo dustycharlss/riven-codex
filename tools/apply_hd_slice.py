@@ -8,7 +8,17 @@ import os, shutil, subprocess, sys
 from PIL import Image
 SRC = "/workspace/assets-incoming/riven-2x"
 MAP = [("foes/", "enemies/"), ("townsfolk/", "npc/"), ("hero/layers/", "player/layers/"), ("bg/", "bg/"), ("hud/ui/", "ui/"),
-       ("hud/icons/", "icons/"), ("hud/cards/", "cards/")]
+       ("hud/icons/", "icons/"), ("hud/cards/", "cards/"),
+       ("armor/hero/layers/", "player/layers/"), ("bosses/", "boss/"), ("minions/", "minions/")]
+# Batch 9 full: the new drop folders are only read once their NOTES file has landed (files may still be being written).
+GATE = {"armor/": "NOTES-armor.md", "bosses/": "NOTES-foes-bosses.md", "minions/": "NOTES-minions-pets-mounts-furniture.md",
+        "pets/": "NOTES-minions-pets-mounts-furniture.md", "mounts/": "NOTES-minions-pets-mounts-furniture.md",
+        "furniture/": "NOTES-minions-pets-mounts-furniture.md"}
+def gated(rel):
+    for pre, notes in GATE.items():
+        if rel.startswith(pre) and not any(os.path.exists(os.path.join(d, notes)) for d in (SRC, os.path.join(SRC, pre))):
+            return True
+    return "/_tools/" in "/" + rel or "/_previews/" in "/" + rel or "/tools/" in "/" + rel
 import re, json
 def half_names(rel):
     """Squid names 2x HUD files with doubled sizes (hud_hp_frame_208x16): map back to the 1x name (hud_hp_frame_104x8)."""
@@ -17,6 +27,11 @@ def half_names(rel):
     d, f = os.path.split(rel)
     f = re.sub(r"(\d+)", lambda m: str(int(m.group(1)) // 2) if int(m.group(1)) % 2 == 0 else m.group(1), f)
     return os.path.join(d, f)
+# Squid's HUD placement (06:36 CST): the 24 px coin is the 2x of gulth/hud/hud_gulth_12; the 80 px slot frames replace
+# the code-drawn hotbar rings (no 1x twin).
+EXTRA = {"hud/ui/hud_gulth_24.png": "gulth/hud/hud_gulth_12.png"}
+NO_TWIN_OK = {"hud/ui/hud_slot_80_normal.png", "hud/ui/hud_slot_80_selected.png"}
+squid = []
 codex = sys.argv[1]; dry = "--dry" in sys.argv
 br = subprocess.run(["git", "-C", codex, "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
 if br != "hd-preview":
@@ -28,7 +43,7 @@ for root, _, files in os.walk(SRC):
         continue
     for f in files:
         rel = os.path.join(rel_dir, f)
-        if not f.endswith(".png") or rel.startswith(("tiles/", "previews/", "PALETTE")):
+        if not f.endswith(".png") or rel.startswith(("tiles/", "previews/", "PALETTE")) or gated(rel):
             continue
         tgt = None
         rel2 = half_names(rel)
@@ -37,17 +52,26 @@ for root, _, files in os.walk(SRC):
                 tgt = b + rel2[len(a):]
         if tgt is None:
             continue
+        tgt = EXTRA.get(rel, tgt)
         one = os.path.join(codex, "assets", tgt)
+        if rel in NO_TWIN_OK:   # 2x-only art the engine draws in place of code (Squid's HUD placement notes)
+            dst = os.path.join(codex, "assets", "hd", tgt)
+            if not dry:
+                os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(os.path.join(SRC, rel), dst)
+            copied += 1; squid.append(tgt); continue
         if not os.path.exists(one):
             skipped.append((rel, "no 1x twin")); continue
-        a, b = Image.open(os.path.join(SRC, rel)).size, Image.open(one).size
+        try:
+            a, b = Image.open(os.path.join(SRC, rel)).size, Image.open(one).size
+        except Exception as e:   # still being written
+            skipped.append((rel, f"unreadable {e}")); continue
         if a != (b[0] * 2, b[1] * 2):
             skipped.append((rel, f"{a} is not 2x {b}")); continue
         dst = os.path.join(codex, "assets", "hd", tgt)
         if not dry:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(os.path.join(SRC, rel), dst)
-        copied += 1
+        copied += 1; squid.append(tgt)
 # Tiles: Squid packs the 97 forest-family cells into a new 8x13 atlas with live_atlas_coords. The engine keeps the live
 # layout, so the 2x terrain sheet = the 1x sheet upscaled 2x nearest, with each of Squid's cells pasted at 2 * live coords.
 tj = os.path.join(SRC, "tiles/riven_tiles_64_ashwood.json")
@@ -60,7 +84,10 @@ if os.path.exists(tj):
         if not (os.path.exists(one) and os.path.exists(two)):
             skipped.append((f"tiles{suf}", "missing")); continue
         base = Image.open(one).convert("RGBA")
-        big = base.resize((base.width * 2, base.height * 2), Image.NEAREST)
+        red = os.path.join(codex, f"assets/hd/tiles/riven_tiles_32{suf}.png")   # tools/redraw2x.py output when present
+        big = Image.open(red).convert("RGBA") if os.path.exists(red) else base.resize((base.width * 2, base.height * 2), Image.NEAREST)
+        if big.size != (base.width * 2, base.height * 2):
+            big = base.resize((base.width * 2, base.height * 2), Image.NEAREST)
         sq = Image.open(two).convert("RGBA")
         for t in meta["tiles"]:
             ax, ay = t["atlas_coords"]; lx, ly = t["live_atlas_coords"]
@@ -72,6 +99,8 @@ if os.path.exists(tj):
             big.save(dst)
         copied += 1
     print(f"tiles: {len(meta['tiles'])} cells remapped into the live layout at 2x")
+if not dry:   # tools/redraw2x.py never overwrites these
+    open(os.path.join(codex, "assets/hd/SQUID_FILES.txt"), "w").write("\n".join(sorted(set(squid))) + "\n")
 print(f"{'would copy' if dry else 'copied'} {copied} files; skipped {len(skipped)}")
 for s in skipped[:40]:
     print("  skip", *s)

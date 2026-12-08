@@ -28,7 +28,7 @@ func _draw() -> void:
 		draw_texture_rect_region(gs, Rect2(Vector2.ZERO, Vector2(32, 32)), Rect2(Vector2((1 if opened else 0) * 32, row * 32), Vector2(32, 32)))
 		return
 	if _sheet == null and ResourceLoader.exists("res://assets/house/house_32.png"):
-		_sheet = load("res://assets/house/house_32.png")
+		_sheet = HD.tex("res://assets/house/house_32.png")
 	if _sheet:
 		draw_texture_rect_region(_sheet, Rect2(Vector2.ZERO, Vector2(32, 32)), Rect2(Vector2((4 if opened else 3) * 32, 2 * 32), Vector2(32, 32)))
 	else:

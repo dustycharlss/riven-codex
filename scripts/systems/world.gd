@@ -1085,7 +1085,7 @@ func _draw_herbs() -> void:
 		if origin == Vector2.ZERO or atL.distance_to(origin) <= TILE * 30.0:
 			var texL := cursor_tex_icon("latchwright_bound")
 			if texL == null:
-				texL = load("res://assets/npc/latchwright/bound.png") if ResourceLoader.exists("res://assets/npc/latchwright/bound.png") else null
+				texL = HD.tex("res://assets/npc/latchwright/bound.png")
 			if texL:
 				herb_fx.draw_texture(texL, atL)
 	# Still water in fishable basins that have no frost-pool art (no waves, no pulse).
@@ -1166,7 +1166,7 @@ func cursor_tex_icon(name: String) -> Texture2D:
 	var key := "icon_" + name
 	if not _cursor.has(key):
 		var path := "res://assets/icons/%s.png" % name
-		_cursor[key] = load(path) if ResourceLoader.exists(path) else null
+		_cursor[key] = HD.tex(path)
 	return _cursor[key]
 
 func set_highlight(c: Vector2i, ok: bool, progress: float) -> void:
@@ -1202,5 +1202,5 @@ var _cursor: Dictionary = {}
 func cursor_tex(name: String) -> Texture2D:
 	if not _cursor.has(name):
 		var p := "res://assets/ui/%s.png" % name
-		_cursor[name] = load(p) if ResourceLoader.exists(p) else null
+		_cursor[name] = HD.tex(p)
 	return _cursor[name]

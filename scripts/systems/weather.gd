@@ -276,7 +276,7 @@ static var _tex: Dictionary = {}
 static func tex(name: String) -> Texture2D:
 	if not _tex.has(name):
 		var path := TEX_DIR + name + ".png"
-		_tex[name] = load(path) if ResourceLoader.exists(path) else null
+		_tex[name] = HD.tex(path)
 	return _tex[name]
 
 static func clear_cache() -> void:

@@ -337,7 +337,7 @@ static func ghost_region(k: String, ok: bool) -> Array:
 	var key := "ghost_%s_%s" % [a[0], "ok" if ok else "blocked"]
 	if not _tex.has(key):
 		var path := String(GHOSTS.get(String(a[0]), "")) + ("" if ok else "_blocked") + ".png"
-		_tex[key] = load(path) if ResourceLoader.exists(path) else null
+		_tex[key] = HD.tex(path)
 	var t: Texture2D = _tex[key]
 	if t == null:
 		return []

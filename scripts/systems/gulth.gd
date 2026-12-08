@@ -19,7 +19,7 @@ const CHEST_ROW := {"cutstone": 0, "ashwood": 1, "frost": 2}   # chests_32.png r
 static var _tex: Dictionary = {}
 static func tex(path: String) -> Texture2D:
 	if not _tex.has(path):
-		_tex[path] = load(path) if ResourceLoader.exists(path) else null
+		_tex[path] = HD.tex(path)
 	return _tex[path]
 
 ## Player-facing name for a material id in costs / messages ("ash_coin" -> "Gulth", else the id with spaces).

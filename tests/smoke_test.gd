@@ -4203,12 +4203,13 @@ func _refine_step3(p: Player) -> void:
 	var inside := 0
 	var core := Vector2.ZERO
 	var core_n := 0
+	var gk := int(gi.get_height() / 64)   # batch 9 HD: 2x strips sample at the 1x pixel centre
 	for y in 64:
 		for x in 64:
 			var rel := Vector2(x + 0.5, y + 0.5) - ga.pivot
-			if box.has_point(rel) and gi.get_pixel(x, y).a > 0.1:
+			var gc := gi.get_pixel(x * gk + gk / 2, y * gk + gk / 2)
+			if box.has_point(rel) and gc.a > 0.1:
 				inside += 1
-			var gc := gi.get_pixel(x, y)
 			if gc.a > 0.9 and gc.r + gc.g + gc.b > 1.6:   # the thorax core: its brightest opaque pixels (no _e mask any more)
 				core += rel
 				core_n += 1
@@ -6456,7 +6457,7 @@ func _comfort_text_tests(p: Player) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gulth/icons/icons_gulth_32.png"))
 	var buy1 := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gulth/icons/single/tab_buy.png"))
 	var sheet_ok: bool = sheet != null and sheet.get_size() == Vector2i(96, 32) and buy1 != null and sheet.get_region(Rect2i(64, 0, 32, 32)).get_data() == buy1.get_data()
-	var art_ok: bool = ic != null and ic.resource_path.contains("assets/gulth/") and ts != null and ts.resource_path.contains("assets/gulth/") and tb != null and tb.resource_path.contains("assets/gulth/") and sheet_ok and Gulth.tex(Gulth.PICKUP) != null and Gulth.tex(Gulth.CHESTS) != null and Gulth.tex(Gulth.HUD12) != null and Gulth.tex(Gulth.HUD16) != null
+	var art_ok: bool = ic != null and ic.resource_path.contains("gulth/") and ts != null and ts.resource_path.contains("gulth/") and tb != null and tb.resource_path.contains("gulth/") and sheet_ok and Gulth.tex(Gulth.PICKUP) != null and Gulth.tex(Gulth.CHESTS) != null and Gulth.tex(Gulth.HUD12) != null and Gulth.tex(Gulth.HUD16) != null
 	var dsrc := FileAccess.get_file_as_string("res://scripts/entities/drop.gd")
 	var still_ok := dsrc.contains("Rect2(0, 0, 16, 16)") and not dsrc.contains("Gulth.PICKUP, age")
 	var rows_ok: bool = Gulth.CHEST_ROW.get("cutstone") == 0 and Gulth.CHEST_ROW.get("ashwood") == 1 and Gulth.CHEST_ROW.get("frost") == 2

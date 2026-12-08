@@ -61,7 +61,7 @@ static func tex(path: String) -> Texture2D:
 	var out: Texture2D = null
 	var hp := hd_path(path)
 	if hp != "":
-		var t2: Texture2D = load(hp)
+		var t2: Texture2D = ResourceLoader.load(hp, "", ResourceLoader.CACHE_MODE_IGNORE)
 		var base: Texture2D = load(path) if ResourceLoader.exists(path) else null
 		var img := t2.get_image()
 		if img and img.is_compressed():
@@ -69,6 +69,7 @@ static func tex(path: String) -> Texture2D:
 		var it := ImageTexture.create_from_image(img)
 		var want := base.get_size() if base else t2.get_size() / float(art_scale())
 		it.set_size_override(Vector2i(want))
+		it.resource_path = hp   # batch 9 full: callers / tests that check the art's file name still see it (assets/hd/<same path>)
 		out = it
 		hits[path] = true
 	elif ResourceLoader.exists(path):

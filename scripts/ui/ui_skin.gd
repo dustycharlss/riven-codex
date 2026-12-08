@@ -14,7 +14,7 @@ const BRASS_HI := Color("f2d27e")
 
 static func tex_box(name: String, l: int, t: int = -1, r: int = -1, b: int = -1, pad := Vector4(6, 4, 6, 4)) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
-	sb.texture = load(UI + name + ".png")
+	sb.texture = HD.tex(UI + name + ".png")
 	if t < 0: t = l
 	if r < 0: r = l
 	if b < 0: b = t
@@ -55,10 +55,10 @@ static func apply(th: Theme) -> Theme:
 	var empty := StyleBoxEmpty.new(); empty.content_margin_left = 2; empty.content_margin_right = 4
 	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled"]: th.set_stylebox(s, "CheckBox", empty)
 	th.set_stylebox("focus", "CheckBox", tex_box("focus_ring", 4))
-	th.set_icon("checked", "CheckBox", load(UI + "checkbox_16_on.png"))
-	th.set_icon("unchecked", "CheckBox", load(UI + "checkbox_16_off.png"))
-	th.set_icon("checked_disabled", "CheckBox", load(UI + "checkbox_16_on_disabled.png"))
-	th.set_icon("unchecked_disabled", "CheckBox", load(UI + "checkbox_16_off_disabled.png"))
+	th.set_icon("checked", "CheckBox", HD.tex(UI + "checkbox_16_on.png"))
+	th.set_icon("unchecked", "CheckBox", HD.tex(UI + "checkbox_16_off.png"))
+	th.set_icon("checked_disabled", "CheckBox", HD.tex(UI + "checkbox_16_on_disabled.png"))
+	th.set_icon("unchecked_disabled", "CheckBox", HD.tex(UI + "checkbox_16_off_disabled.png"))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]: th.set_color(c, "CheckBox", CREAM)
 	th.set_color("font_disabled_color", "CheckBox", CREAM_D)
 	# LineEdit: field 9-slice, margin 6

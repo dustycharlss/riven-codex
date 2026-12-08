@@ -349,7 +349,7 @@ func _show_worlds() -> void:
 ## Squid's step buttons (assets/ui/step_{left,right}_40x40_{normal,pressed,disabled}.png): pressed (darker, 1 px lower)
 ## and disabled (plum-grey) are already in the art, so nothing is modulated on top.
 static func step_texture(right: bool, state: String) -> Texture2D:
-	return load("res://assets/ui/step_%s_40x40_%s.png" % ["right" if right else "left", state])
+	return HD.tex("res://assets/ui/step_%s_40x40_%s.png" % ["right" if right else "left", state])
 
 ## A 40x40 TextureButton stepper (KEEP_CENTERED, hover = normal) with the menus' 2 px focus ring.
 func _step_button(right: bool, key: String, cb: Callable) -> TextureButton:

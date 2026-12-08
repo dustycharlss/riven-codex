@@ -292,7 +292,7 @@ const BLOOM_ALPHA := 0.42
 static func emissive_mask(kind: String) -> Texture2D:
 	var p := "res://assets/house/lights/%s_e.png" % kind
 	if ResourceLoader.exists(p):
-		return load(p)
+		return HD.tex(p)
 	if not _lit_cache.has("_halo"):
 		var g := Gradient.new()
 		g.set_color(0, Color(1.0, 0.86, 0.6, 1.0))

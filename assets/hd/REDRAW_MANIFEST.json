@@ -1,0 +1,4207 @@
+{
+"bg/caves_far.png": {
+"mode": "bg",
+"out": "10ab9d2f7141b4ff764efbd3c112eb9f60741cd9",
+"src": "11be9804dce4062a6fc8599aa28bb364fc824b73"
+},
+"bg/caves_mid.png": {
+"mode": "bg",
+"out": "9340dd0d91bbea57c0651ad0ef2472a90e794256",
+"src": "bc8f01bfebb750db899772e4117d534125e14cc5"
+},
+"bg/caves_near.png": {
+"mode": "bg",
+"out": "4bffb297e81366f2db6ea69d6726af8281c41047",
+"src": "90564b28765a0b54be90ff476f10fa38ae3281b1"
+},
+"bg/cutstone_far.png": {
+"mode": "bg",
+"out": "87774024339578160443854e21e689182ef03247",
+"src": "812a6cd829e4410139b595b9db332ffd851be352"
+},
+"bg/cutstone_mid.png": {
+"mode": "bg",
+"out": "ff543b8adf0e9c6aed04b277223ae3d3c23ce467",
+"src": "124a95d9cfbee16b5ce99e2d8c69957fe291dd9f"
+},
+"bg/cutstone_near.png": {
+"mode": "bg",
+"out": "44316a847595977fc6eb3e80acb67f9333dae85c",
+"src": "1fe16c23f16325be011eeb97aa107003f1c9cbe7"
+},
+"bg/frost_far.png": {
+"mode": "bg",
+"out": "38301049bc65554e47b1c3ad81f756146bb8666d",
+"src": "322a80a73f3550a3c9735987e8011d870b941845"
+},
+"bg/frost_mid.png": {
+"mode": "bg",
+"out": "10185c92cd96f027d98d1fab7daf2c632d172ec6",
+"src": "959f57e41616c87a7b3c792b699730a2068cb6fa"
+},
+"bg/frost_near.png": {
+"mode": "bg",
+"out": "95de287cece5d485bd4bcc90fdc47bb78354aebd",
+"src": "c0458f885aa26fb2637a6409f4d138409537bf5a"
+},
+"boss/embercantor/death.png": {
+"mode": "sprite",
+"out": "51a340058882a064416e83c2f40f528ce34d8c2a",
+"src": "39414810bb8782d0a21dfd260476f0023e074a5b"
+},
+"boss/embercantor/fx_column_rise.png": {
+"mode": "sprite",
+"out": "d8abe0c8b164b55363bcb15917362eae2a36282f",
+"src": "23cf07a11d3931fb4f8e4ee4832cbc0b9b5142f5"
+},
+"boss/embercantor/fx_exhale_cone.png": {
+"mode": "sprite",
+"out": "836326d6eb9ed4bad95dc80828697f3fd25d39c7",
+"src": "2f758f7d29f30e12da24f731ce3ed720877bd648"
+},
+"boss/embercantor/fx_floor_wave.png": {
+"mode": "sprite",
+"out": "110a997a1c87f85dcf2575c1ebd5545d3a9a775c",
+"src": "9ab0d99b8b6fd0c028098b24a6be250531bf9565"
+},
+"boss/embercantor/fx_floorline_tile.png": {
+"mode": "sprite",
+"out": "fe7ccb06fc79019eda64591e6ec3844ff8a894a9",
+"src": "017b53083a111913024615260f2c591aadb45d06"
+},
+"boss/embercantor/fx_floorline_tip.png": {
+"mode": "sprite",
+"out": "53586a28b7d82e1dc13b8151764a94336c81250d",
+"src": "2e373ee5007eba1593f177f04502233a694a0754"
+},
+"boss/embercantor/fx_furnace_cone.png": {
+"mode": "sprite",
+"out": "33e5e2b22c108c3fd615c91a136800dae54682d6",
+"src": "f4ae286b8441b9ce5edcb7587a56d57c3f4284f8"
+},
+"boss/embercantor/fx_pane_shard.png": {
+"mode": "sprite",
+"out": "506cadfe95bfdd0f6ac65873359379892d25be9a",
+"src": "8826666e1178235de4c6b7210f633968612e40e4"
+},
+"boss/embercantor/fx_shutter_column.png": {
+"mode": "sprite",
+"out": "a406a72ae611c8bd7ad4a553a25cd2010f7d0de1",
+"src": "57391b6c29922e6f251fcdc3571c2ccef7af677a"
+},
+"boss/embercantor/p1_choir_reach.png": {
+"mode": "sprite",
+"out": "26cc4ec46825cc6a7f7bf5fe22f4cd11357582f6",
+"src": "9eb9b07a4d572b512c0d07ea403143db9a59fd6e"
+},
+"boss/embercantor/p1_choir_reach_hold_outline.png": {
+"mode": "sprite",
+"out": "3c13c740109c3d415ee775be24b4392f002d6e9a",
+"src": "2d3fc3513740a9d67dd903e5ff0de435377b63b3"
+},
+"boss/embercantor/p1_cinder_aisle.png": {
+"mode": "sprite",
+"out": "1e02c05b0557d5fdd49869e085311e5a07b24916",
+"src": "b6c2dc3ac52e76c6f7e4b8eec8048e3ff9da3e67"
+},
+"boss/embercantor/p1_cinder_aisle_floorline.png": {
+"mode": "sprite",
+"out": "49b3895291f432e1af1e4694fcd18a8d7ad08b35",
+"src": "1d2c3cb797063bd450f4e81a558c3057b4c0c875"
+},
+"boss/embercantor/p1_hurt.png": {
+"mode": "sprite",
+"out": "0a0c0d8cb4357b81e7467e55b2fbde45450b1643",
+"src": "6462e244cd69918e9ff3741dd4c61d0f77a4189c"
+},
+"boss/embercantor/p1_idle.png": {
+"mode": "sprite",
+"out": "dfa4f7fa8389197b7895073a1ee73f42dc9d8451",
+"src": "1e26421870f4a119fc030dd7699fdd0309053e3a"
+},
+"boss/embercantor/p1_staff_downbeat.png": {
+"mode": "sprite",
+"out": "ccad306e88f29954f41e8502bdacb55d201fc81a",
+"src": "e9269c5220e026941491c9d26cf2fb56feb2ec14"
+},
+"boss/embercantor/p1_stagger.png": {
+"mode": "sprite",
+"out": "4763455a524e9f7363606f0a295caeec6ca4369a",
+"src": "d7ef28ce28d09740952d4d54c882136526a69a47"
+},
+"boss/embercantor/p2_hurt.png": {
+"mode": "sprite",
+"out": "1ef3078db44d28804943ca3ba2e12e1d5c5ec48f",
+"src": "2ad85951838f4072ac2c278bd8a9d7aafc54dfca"
+},
+"boss/embercantor/p2_idle.png": {
+"mode": "sprite",
+"out": "2a7fb8563b7b6f3be3690ad2db788636cdaf3e41",
+"src": "848a78e70ee08048f8fb67f2a92fab08eb52a15d"
+},
+"boss/embercantor/p2_kneel_sweep.png": {
+"mode": "sprite",
+"out": "859b8567a46479012c147ed61717999afa4aca0b",
+"src": "c765efcf5f11c4e11033474308df0be283b4a986"
+},
+"boss/embercantor/p2_kneel_sweep_floorline.png": {
+"mode": "sprite",
+"out": "7d6a156446d068cc28ff746e5969bcb6c77434c5",
+"src": "370d0093ba20fce55b789582992e9542a90ff919"
+},
+"boss/embercantor/p2_pane_shatter.png": {
+"mode": "sprite",
+"out": "486bdde5202fbb307de4445e70658203fa86131f",
+"src": "6bdfc209074edc4b99e4b43042c6b701f3bc1574"
+},
+"boss/embercantor/p2_staff_downbeat.png": {
+"mode": "sprite",
+"out": "3d78d98f5a4033e752bba6c3a2fdbf727e32c218",
+"src": "ad3151b75fb24e385e96ee9b6bc6ab1091aef450"
+},
+"boss/embercantor/p2_stagger.png": {
+"mode": "sprite",
+"out": "52f1fe52c69cec7ed36606cbabe020451b980934",
+"src": "babe50970058fd0ec9d0e27337eef20c4550b928"
+},
+"boss/embercantor/p2_walk.png": {
+"mode": "sprite",
+"out": "59fbef227225af1f1e0236760d5691995c0fc275",
+"src": "8617eb6036a9320fbda0a22c02cfe61bc739da5c"
+},
+"boss/embercantor/p3_collapsing_nave.png": {
+"mode": "sprite",
+"out": "54bb264317eb59a7e63650c81364b4fc1405a45c",
+"src": "e4b73f1fec907c4725653f6967005145747a6730"
+},
+"boss/embercantor/p3_collapsing_nave_floorline.png": {
+"mode": "sprite",
+"out": "7d6a156446d068cc28ff746e5969bcb6c77434c5",
+"src": "370d0093ba20fce55b789582992e9542a90ff919"
+},
+"boss/embercantor/p3_exposed_heart.png": {
+"mode": "sprite",
+"out": "7d2234657301fe1f200b3bfe08638d222b7a8ae3",
+"src": "4c44162880bec6f702d47c97e4a714a0fbdc6415"
+},
+"boss/embercantor/p3_furnace_exhale.png": {
+"mode": "sprite",
+"out": "7ea06cc852ce7c9c65410ddae7958f877adbcc6c",
+"src": "bce5f5e46829646d8b302fff6446bc437f94eccc"
+},
+"boss/embercantor/p3_hurt.png": {
+"mode": "sprite",
+"out": "3c4799da56ce24f97acecf692fd4fb6e8ab65643",
+"src": "86a7651b0b8d02c7b627aeed2f4929195ce0ba9a"
+},
+"boss/embercantor/p3_idle.png": {
+"mode": "sprite",
+"out": "a330fa154b97019f660dd099ca7c2245dc652ac7",
+"src": "1449b5158865d2a6b2788c485134fd6461d8d1aa"
+},
+"boss/embercantor/p3_staff_downbeat.png": {
+"mode": "sprite",
+"out": "53fc8d83d99b9804de431a49f0a0e87cd8c725fb",
+"src": "f7991a1ad76e6d97761e3332834a76fe3e910fb8"
+},
+"boss/embercantor/p3_stagger.png": {
+"mode": "sprite",
+"out": "3e4509fd17884999e4852073c10ddc821f2156e3",
+"src": "2e0d1f17d2c09fa09f008805d76494b33c60eddc"
+},
+"boss/embercantor/p3_walk.png": {
+"mode": "sprite",
+"out": "8ae6da0637986654f4c5be397654987546f28a49",
+"src": "d01cd24185896468cf30a59f26adf4b574e9dced"
+},
+"boss/embercantor/prop_dais.png": {
+"mode": "sprite",
+"out": "826b54dbe2662ea5538869ea662b03f767bf39f4",
+"src": "46e690e11fa02aaff46f2020fac0706725d47576"
+},
+"boss/embercantor/transition_1to2.png": {
+"mode": "sprite",
+"out": "e6ded414ff17216015e2d66e9ab89b3122097995",
+"src": "3d55b5a98c7c1d626ec4f2fe1577048b5453403f"
+},
+"boss/embercantor/transition_2to3.png": {
+"mode": "sprite",
+"out": "6b72ea065171b509f8b2168a6051e576450e3b16",
+"src": "65ed46c0658a84c1d528ff838be3fc376ab60db0"
+},
+"boss/rimelock/cistern_tide.png": {
+"mode": "sprite",
+"out": "d5099dbd0835e246da07dcd777723e58be40d1be",
+"src": "638dca7555b9524a6d909bdc5816c8dcc4221b6c"
+},
+"boss/rimelock/cistern_tide_floorline.png": {
+"mode": "sprite",
+"out": "e5ab58f2572abb6368514c92713ccaf4c4346e7c",
+"src": "5cb47e6a53ac23f302cd5fccdea1832a388986dd"
+},
+"boss/rimelock/death.png": {
+"mode": "sprite",
+"out": "bff386b14234637d77a0d0a1d8ed3659fe941ff1",
+"src": "85288339641c72e2d76508b9bc18aa95868c4c3e"
+},
+"boss/rimelock/fx_rime_lance.png": {
+"mode": "sprite",
+"out": "7ffe87813579493b621ad420d06cc8351c1b7ea2",
+"src": "a31797e89ce9b7c027f38ba3838f59f2d9193b49"
+},
+"boss/rimelock/fx_rime_veil.png": {
+"mode": "sprite",
+"out": "0e6278d0af1bf0b3882865e52dc968b8413fed16",
+"src": "de5d3a9fc3fb8bc10afe9b9adb6eb92baca04ae8"
+},
+"boss/rimelock/heart_open.png": {
+"mode": "sprite",
+"out": "21c29f5c8a5ef61f4ce6780bd0346dbdb7caf816",
+"src": "44745541c489cd0fe0528cb14ac3685646721df4"
+},
+"boss/rimelock/hurt.png": {
+"mode": "sprite",
+"out": "b4c327d1f36f76a5de038cbdcead11f7ee1f786f",
+"src": "193b9576e4041637b0134ad0774e27f53768ccf0"
+},
+"boss/rimelock/idle.png": {
+"mode": "sprite",
+"out": "4c24fd5fac4bfbb129a0eb7c8ffd5e266fb4d38a",
+"src": "313baab8286345c3643b654f719d13d5fa6ca3d2"
+},
+"boss/rimelock/lock_sweep.png": {
+"mode": "sprite",
+"out": "da124f17c42b00726e459d0423af919f2dfb98b7",
+"src": "c2509ff0eb343851dbfc43f1eabaf8b8b519f6c3"
+},
+"boss/rimelock/move.png": {
+"mode": "sprite",
+"out": "a09eb50a923aec17d1582bf19903976319fe251e",
+"src": "8f868a0227912f2a7fb4f6698139d9a7f6532b82"
+},
+"boss/rimelock/rime_lance.png": {
+"mode": "sprite",
+"out": "7839405fd4ce192631255a34215219b5ca90f7ea",
+"src": "5ed2e82a50a8f8a56f897a3d9be51e8cdc182c3e"
+},
+"boss/rimelock/rime_veil.png": {
+"mode": "sprite",
+"out": "145c77c4ee83d1299f7b228a304cc3899d35b17b",
+"src": "edbb4a4756ccc9645ad1d92b17d76121324078c9"
+},
+"boss/rimelock/stagger.png": {
+"mode": "sprite",
+"out": "d8133a51b10e9d1892b27e68d9c5e0f146317837",
+"src": "f952cecbcc551b3d1897f5ff410bf7f0cf14d893"
+},
+"boss/rimelock/transition.png": {
+"mode": "sprite",
+"out": "c6128fa7f44adc69602010dcdfc7c48d63b5dd52",
+"src": "7ee0fe4f383a07256c8676fe594742063c00d619"
+},
+"boss/rimelock/twin_lances.png": {
+"mode": "sprite",
+"out": "7bf90442c3d18e9bb5818f65a967f11be48e0de3",
+"src": "dafb2d9b3a7259fbc3617cd004cbd875b9de40bc"
+},
+"boss/veilwick/death.png": {
+"mode": "sprite",
+"out": "d9a6eb236d0ce312cfa646b53c4d79e36710b4fd",
+"src": "7e6f68d705c85f20a9bef546216d262812b0c1a7"
+},
+"boss/veilwick/fx_mist_coil.png": {
+"mode": "sprite",
+"out": "ba3c69d24745b6ae507bbdc15cf0038d5ebe3fe4",
+"src": "4d27f170e1015473f46e80f8984e4dbf309a271b"
+},
+"boss/veilwick/fx_reed_lance.png": {
+"mode": "sprite",
+"out": "b8932d4c47aa8388d741648825c07346a79f2a47",
+"src": "1b77a3798f9391acb9ffc038677fd6a032237eab"
+},
+"boss/veilwick/heart_open.png": {
+"mode": "sprite",
+"out": "29e969088a006bf77c23d02f5444835a59de1c66",
+"src": "b840061aed01efeee084932413b51c64c80ef048"
+},
+"boss/veilwick/hurt.png": {
+"mode": "sprite",
+"out": "9addf0f125d344acac73e2d46e5bfa5ffb11d4aa",
+"src": "6667ae2a65e006639c32572086144c3261818f7f"
+},
+"boss/veilwick/idle.png": {
+"mode": "sprite",
+"out": "d049b664b1b444d05fafb1c3f8a411c1b2aff8dd",
+"src": "1712f4a62600ec6ca68e086fb144c7ece2698d96"
+},
+"boss/veilwick/lantern_sweep.png": {
+"mode": "sprite",
+"out": "a7118c626cefb0b586a86cda3ba264f56b094d53",
+"src": "c2ba0456a717579473bc41095e9239ed1248aece"
+},
+"boss/veilwick/lantern_sweep_hold_outline.png": {
+"mode": "sprite",
+"out": "21fe6910794d79f8adf55ac25bc93d64d70064b4",
+"src": "4f09d8232793c4860d6caee863b170a7c9497acc"
+},
+"boss/veilwick/mist_coil.png": {
+"mode": "sprite",
+"out": "5b938b49c3f85562f7f4fc181fdc1e747993eca7",
+"src": "5b935b3b4ec221a83b670a2b0fc3b7437c5819da"
+},
+"boss/veilwick/mist_coil_hold_outline.png": {
+"mode": "sprite",
+"out": "4d7bbf96dec5fa48bfdbf565fc36f9f3b6113960",
+"src": "df5e9a3bbc943980f1a78c594e3545cee0dc9d69"
+},
+"boss/veilwick/move.png": {
+"mode": "sprite",
+"out": "9e70f024d6a789379c447a600e6538f3194525e9",
+"src": "63517cbd62dab95b067c682df475117b53ac0a24"
+},
+"boss/veilwick/reed_lance.png": {
+"mode": "sprite",
+"out": "3c872ef3a3b62d0b9346ff813666cad7ceed72c3",
+"src": "a954eb6bb0b606439aa342e816d8660dd7f33eb4"
+},
+"boss/veilwick/reed_lance_floorline.png": {
+"mode": "sprite",
+"out": "934ea5bcfb49e4291bdb862ce39d508fb698a9d6",
+"src": "458fb1b0a5d3f590b46667f00835d83668467e44"
+},
+"boss/veilwick/reed_lance_hold_outline.png": {
+"mode": "sprite",
+"out": "8477caeb2a723e08f9a10a6cc0055abf9d014e68",
+"src": "d7f9c4d76fe0caa8985513b208a742f56fe36bac"
+},
+"boss/veilwick/stagger.png": {
+"mode": "sprite",
+"out": "96e608cbfa8e23ac4c171eb5c9199ba5d9e3fa1d",
+"src": "0c7283735bd15e9cb77f46476fdeb3cbc4d7fb40"
+},
+"boss/veilwick/transition.png": {
+"mode": "sprite",
+"out": "219d43786311c2b9a9a930e7b03bea886c155b42",
+"src": "932e324d0c7c1b406868759f2c656b46972e65d1"
+},
+"cards/art/art_cinder_snap.png": {
+"mode": "flat",
+"out": "38c165f05ef05620b05cc1aedcfa413efc362145",
+"src": "4a153ded4a4481ccd3cc4c7eaacfa75574ff641f"
+},
+"cards/art/art_downbeat.png": {
+"mode": "flat",
+"out": "980d89e98072d0e7a77ea6c6984482d6ab42e1eb",
+"src": "d2f41147fe2733c22e7a997fcee80fd5fb47a44c"
+},
+"cards/art/art_flare_thrust.png": {
+"mode": "flat",
+"out": "8b0aa7a61ab2d3addf4ba5b554b620e8bcdc5c33",
+"src": "799859db3b5f61f67a9e3cc19373d784a26153db"
+},
+"cards/art/art_gale_lift.png": {
+"mode": "flat",
+"out": "24fe6c939bc59e1b51ddf8292e31fec7eaff1e40",
+"src": "879581fb597662b5788cec8bd91deb640958a0dc"
+},
+"cards/art/art_glass_bind.png": {
+"mode": "flat",
+"out": "e3bbfa49584a0b23f4ca0970648c811603787c4b",
+"src": "42c2c744c4fb9378b6d721588d46f6abd3570951"
+},
+"cards/art/art_guard_breaker.png": {
+"mode": "flat",
+"out": "92e24b987fa9b2d45ab6713b53a27d00fda35201",
+"src": "7c19adac39dc44e0a4f0b84712332846bf0ead9c"
+},
+"cards/art/art_red_hour.png": {
+"mode": "flat",
+"out": "8cf1bb7234e3f00bb2a253b9e59c91907a8e5d6e",
+"src": "d3b802f77ebacb117d7d4681092158210e9b9da0"
+},
+"cards/art/art_rift_step.png": {
+"mode": "flat",
+"out": "6a21fe32dcdf0afc617c8269963b355cbdd39da1",
+"src": "9dedbd3ac360537e1c821457d1a7c98175b8dd6f"
+},
+"cards/art/art_rime_wall.png": {
+"mode": "flat",
+"out": "1f079690a82ef5e25c6e206d83ef2460c2a968a1",
+"src": "f34f02f90aeb4c822c140cf3c43bde8eefe543fd"
+},
+"cards/art/art_slip_cut.png": {
+"mode": "flat",
+"out": "71a5faa667e7b2bd28d61c90e87e0fe486323e1f",
+"src": "593ec4d43f2473bf2b6b3cd4db17ab5503bc3d22"
+},
+"cards/art/art_vein_draw.png": {
+"mode": "flat",
+"out": "5044e3d0807b9d8aa4e05027c458f9494a6f610d",
+"src": "dd847d3d87284bd9fe4089cf8133ea40c06e1196"
+},
+"cards/badges/badge_element_arcane_12.png": {
+"mode": "flat",
+"out": "dc259f50a95fc8165372f103e24600c500d27603",
+"src": "c70aa5e36d057726c42ba58f2154c4d01897244b"
+},
+"cards/badges/badge_element_fire_12.png": {
+"mode": "flat",
+"out": "1cfbe8bc6d5fd0b7fc8eac890792131d7eb3dee3",
+"src": "d80164c6ca4a8721f15cfd16dce03ee15cf57614"
+},
+"cards/badges/badge_element_frost_12.png": {
+"mode": "flat",
+"out": "70ff6a0cf4fcfaad9e725ae438e9ed74594037b5",
+"src": "8c8531e1f18b2d99e3fa87abb51fc6f458e1f0ab"
+},
+"cards/badges/badge_element_gale_12.png": {
+"mode": "flat",
+"out": "c1acbd216408dd2f83ea594bd2c75ecee6c6c6b6",
+"src": "187679b323e7d503002c26e48ba12d08ac94ed2f"
+},
+"cards/badges/badge_element_shadow_12.png": {
+"mode": "flat",
+"out": "ccab360599963b8f39fa699a6edc8ec93439d233",
+"src": "d0de0b9936db239cd106a073cc44c52d022e60ca"
+},
+"cards/badges/badge_tag_bind_12.png": {
+"mode": "flat",
+"out": "e68aa836f6f0e4cc69e893d35516cf110d24fbad",
+"src": "26b650435dfffc6879ef3735779356f85810bdd4"
+},
+"cards/badges/badge_tag_choir_12.png": {
+"mode": "flat",
+"out": "74ca50b490c35c34497cedbe73fb6d9b12728ee0",
+"src": "b918cca3f0a8ea7f61c1f830a372ac3018b710f8"
+},
+"cards/badges/badge_tag_ignite_12.png": {
+"mode": "flat",
+"out": "1cfbe8bc6d5fd0b7fc8eac890792131d7eb3dee3",
+"src": "d80164c6ca4a8721f15cfd16dce03ee15cf57614"
+},
+"cards/badges/badge_tag_oath_12.png": {
+"mode": "flat",
+"out": "b816d0a28d2418ec01fbc0c243ebf3a487d51f5f",
+"src": "cfc89b1d92901abcf61569bc9cd0383b08b937cc"
+},
+"cards/badges/badge_tag_siphon_12.png": {
+"mode": "flat",
+"out": "ee7caa413515b892c07b8e3e99ead4141ab238bb",
+"src": "b83970b7cf3f3e6bba355cd1886fe3d956c56a4a"
+},
+"cards/badges/badge_tag_step_12.png": {
+"mode": "flat",
+"out": "29fcd3b2e28743bcecb7952146b633b7ec247e2e",
+"src": "2c1df665d9bfd2f49bc28918d786b181dae89388"
+},
+"cards/chips/chip_downbeat.png": {
+"mode": "flat",
+"out": "ecda5057a4780128527e180942db27f6eece1c19",
+"src": "c5c4a88c561479be7abb5378deb667957342c7f7"
+},
+"cards/chips/chip_flare_thrust.png": {
+"mode": "flat",
+"out": "2d61c10d6679921f6941a43e81bc0ada4248a7d4",
+"src": "4066e6ef951c25b0202ad07b44739bd808395711"
+},
+"cards/chips/chip_glass_bind.png": {
+"mode": "flat",
+"out": "1daf2e96869be4c7f4e06fffc4b457913fbe2b1c",
+"src": "2ceab1d23d1109a3550ac54d33125f4de74e7fc0"
+},
+"cards/chips/chip_guard_breaker.png": {
+"mode": "flat",
+"out": "11f28c45561acf54f8189a440152d061afbe4abb",
+"src": "dd0095147ddb960ecaa980c1e9803f9cf24d18b3"
+},
+"cards/chips/chip_red_hour.png": {
+"mode": "flat",
+"out": "30683ebec52ddd6a363486c8288dd41cc50d8c92",
+"src": "a1a48ca010bddb3c7473281f3c73a75dc9687ea8"
+},
+"cards/chips/chip_rift_step.png": {
+"mode": "flat",
+"out": "16f8fb1b911d9dfe871c5bc1110f5e8c38415a0d",
+"src": "8dec56f1fbe23f2f8dcaafc97164c5dc71af3efb"
+},
+"cards/chips/chip_vein_draw.png": {
+"mode": "flat",
+"out": "1049107aaadc408cb3e3b47147e912142e3bae04",
+"src": "6fe4511638e9c31cbf3fb6bfc9399e42d0479e50"
+},
+"defences/defences_32.png": {
+"mode": "sprite",
+"out": "fd5a2d13712cf9be9d7e0fac78d66ddb6363e4cc",
+"src": "483e4e0578dd63a075127cf54ca118d605811f5d"
+},
+"defences/spike_trap_rise.png": {
+"mode": "sprite",
+"out": "037e74a55c087fac529efac3ee096ad854f33eed",
+"src": "cb0ab4aae7ca822195659e30fdfb2af6e4ac3d9d"
+},
+"defences/ward_totem_active.png": {
+"mode": "sprite",
+"out": "eaba471e63d3ffe6032bc0cfd2ffaf8f83ec1168",
+"src": "2bf610e4fd900fcc61b8d0188715665fceee4dab"
+},
+"enemies/galescour/death.png": {
+"mode": "sprite",
+"out": "187efddb26474c8bfa091fc25e023ae27ad3950e",
+"src": "031d174d73f4b0e48d88f6a1b3e4d2b0dd8909a0"
+},
+"enemies/glasschoir/death.png": {
+"mode": "sprite",
+"out": "bffabb82f5d6127b01caf3a92bd4c4b296094cda",
+"src": "0da19ec12ae82aec2b7bf0f9eb1abca5688fb6a3"
+},
+"enemies/glasschoir/fx_shard.png": {
+"mode": "sprite",
+"out": "46d47b8b7af264af6ffab2dda45b2dad0351585c",
+"src": "086ea409e5a8ae55b8397f320aa270ca1763b5f5"
+},
+"enemies/glasschoir/glass_dive.png": {
+"mode": "sprite",
+"out": "18baea00eaa4fa773e6b849f1697b67d82600cc3",
+"src": "9c1b237b41187c1313de0dab15e26e34b9e9de0b"
+},
+"enemies/glasschoir/hurt.png": {
+"mode": "sprite",
+"out": "66754ea40312db797bbe754657cfdf7cedd8c39e",
+"src": "4f6f21518e5c17f0be5f2f88f56e874e9d362ce9"
+},
+"enemies/glasschoir/idle.png": {
+"mode": "sprite",
+"out": "752af4cd6144cf4f3e81280fa2fc53d1690ec92d",
+"src": "05b36a2a0fa6aa3a9f4b6513c34209f7a317e9f1"
+},
+"enemies/glasschoir/move.png": {
+"mode": "sprite",
+"out": "3f7a6bb33d848b358c08356266a6d356da2a0eca",
+"src": "062a71c4085e6466438387da61d12823acbbaaf3"
+},
+"enemies/glasschoir/shard_fan.png": {
+"mode": "sprite",
+"out": "3935ef3a6e8ec56da80ec5fa79ce9ee75f5ac884",
+"src": "d20107e68b178e6ca0eef3dbe0ad69636860c1ef"
+},
+"enemies/glasschoir/shard_fan_floorline.png": {
+"mode": "sprite",
+"out": "b0a3f80ab7d24bac00de992fb37e1aa4a138478b",
+"src": "929884db74c0ca911ec8cf7f2571d6037a5f58bf"
+},
+"enemies/glasschoir/stagger.png": {
+"mode": "sprite",
+"out": "08243817d59146ea6d89c10b056326dbb8e9295f",
+"src": "48fc4af17421d0b5151190eeff7204cfbf26a192"
+},
+"enemies/glyphs/glyph_chevron_down.png": {
+"mode": "sprite",
+"out": "65916ed9e723f35dd7f1e22fe56cdcdef086ff5d",
+"src": "3f4d9d48f3f022d54bcdfaf44f57ab55142c87ca"
+},
+"enemies/glyphs/glyph_chevron_side.png": {
+"mode": "sprite",
+"out": "1fdd1024dde05709be0e8751dd405e278ff466b3",
+"src": "c24baf008f4a77057ed854faa1746eba8d98a574"
+},
+"enemies/glyphs/glyph_cue_bar.png": {
+"mode": "sprite",
+"out": "02bdb664094a962b15c9987ffd69cded4485cd78",
+"src": "d6dee617a90f6ab8ec60adf354d6f42831e82345"
+},
+"enemies/glyphs/glyph_diamond.png": {
+"mode": "sprite",
+"out": "6522119d084200306196df64598ddbec56e236a1",
+"src": "c72305964fc1078a0b3534b402ebf1c9f350994c"
+},
+"enemies/rimegnat/death.png": {
+"mode": "sprite",
+"out": "4e961c72f4d21efc536ea00e3f8db8434f19daf5",
+"src": "4a527fb5a3b3961d137bd3bbd6efc8660fe47539"
+},
+"fx/gear/fx_dust_puff.png": {
+"mode": "flat",
+"out": "608eeadb04eecc05643db54537aacab62c4c1251",
+"src": "837a6d663d60350e79cb18cd2736e9cd3b1ceb1c"
+},
+"fx/gear/fx_grapple_vine_seg.png": {
+"mode": "flat",
+"out": "f5b73dbd174185994996ab47c6edbdd3debf1af4",
+"src": "657921d91cbecde782557ef9ab4b96a8a9293dba"
+},
+"fx/gear/fx_grapple_vine_tip.png": {
+"mode": "flat",
+"out": "d2c69d4262d5cbc63e47cf41f350ca86409add54",
+"src": "59001184240229df62485c599c48153f5c22103e"
+},
+"ghost/cell_1x1.png": {
+"mode": "sprite",
+"out": "284e2c10ae56cb96c539e0bfb4e64dde62663fb6",
+"src": "05b2fe98696ebd14799eb5ad082a864c7af7e640"
+},
+"ghost/cell_1x1_blocked.png": {
+"mode": "sprite",
+"out": "f71cc2a55e7f3ac032a2808c7159d328e85e7a1c",
+"src": "36760b3f86d21ac649fdc136fc47dd79429f568f"
+},
+"ghost/cell_1x2.png": {
+"mode": "sprite",
+"out": "4cd16641a6aa60a6796708747197c793ca7c9a3e",
+"src": "2f7c5ed1c735798908a4959042b4891481996864"
+},
+"ghost/cell_1x2_blocked.png": {
+"mode": "sprite",
+"out": "44c92365bb7a39d46e45d22641e08a804c068a38",
+"src": "574ec840eec51088875bc723557788bcf6474de3"
+},
+"ghost/cell_2x1.png": {
+"mode": "sprite",
+"out": "15d3dcc91e698db336f2e0e16529b713d5cd3742",
+"src": "265d5ecb887ca73d120981682fd50fdea9f366c6"
+},
+"ghost/cell_2x1_blocked.png": {
+"mode": "sprite",
+"out": "d7db1ca9a86b9317c38d9e1eae73440eaad057a8",
+"src": "4a7eac19c39d579407a11bb52b1146ffd04ab5f6"
+},
+"ghost/ghost_defences_32.png": {
+"mode": "sprite",
+"out": "1bc43d8085ac09dc33ce50786bd2f2b895b26755",
+"src": "ac36b6a02bd10a90e0a39540fa583f1e0e499368"
+},
+"ghost/ghost_defences_32_blocked.png": {
+"mode": "sprite",
+"out": "4cfe24c88b5d6172024e2671da6d614b282c9bbc",
+"src": "571872b6df206418a39404270f1be59e6c16c3b4"
+},
+"ghost/ghost_house_32.png": {
+"mode": "sprite",
+"out": "631842deb970b565f55e14b0b01ab639f0186a02",
+"src": "7c2cf1677bf8643aa74a63a0a370735a2669015a"
+},
+"ghost/ghost_house_32_blocked.png": {
+"mode": "sprite",
+"out": "e8260a4f2bb5c540017da4da320117974b807890",
+"src": "2e24d6816ef2e4762f8a6dce872fd7b6331a0a47"
+},
+"ghost/ghost_stone_32.png": {
+"mode": "sprite",
+"out": "0a8fe9a39d06f2e15ea1210f46b0da894ab59602",
+"src": "7ae777192b5c636d996693e4c841b516a4d37538"
+},
+"ghost/ghost_stone_32_blocked.png": {
+"mode": "sprite",
+"out": "2b552e136a1f65a0a25593ed2e5ef2e7b2c4e9bc",
+"src": "f2018a051bf973d63cd2a133649b2c19f852f088"
+},
+"ghost/lift_shadow_1w.png": {
+"mode": "sprite",
+"out": "7e100feb2a1a92eeba8b37b67ac431e833fb0378",
+"src": "40c72a98bbe8815e68e3437e3a6e4be304a906d8"
+},
+"ghost/lift_shadow_2w.png": {
+"mode": "sprite",
+"out": "e8a296c18ccac4650e468758e40d67760eca94f1",
+"src": "a6fcd273534af9f423cd92101801c8e476dd8049"
+},
+"gulth/chests/chests_32.png": {
+"mode": "sprite",
+"out": "1594a1eb05b707162a461cc86c65a32f3ecaae45",
+"src": "1f4ea67724fe8749051fc521d4eaa86a18532509"
+},
+"gulth/hud/hud_gulth_16.png": {
+"mode": "sprite",
+"out": "84c203ad11264ce83686c9b617a9b452bec3e8f1",
+"src": "c33d25c9df6b36d9e12220d8f17addaea783078d"
+},
+"gulth/icons/icons_gulth_32.png": {
+"mode": "sprite",
+"out": "e75e7bc0db01dd6ff5549e0d994239de35ba0cba",
+"src": "3dfb38438e34d4f52ab07f273d39bdbe44f93881"
+},
+"gulth/icons/single/gulth.png": {
+"mode": "sprite",
+"out": "dccaad2ecaab63dcb8f9a4f410df43197149823f",
+"src": "bf7dd10ad3b0e3bd725de8f4e427d0c0cff28c32"
+},
+"gulth/icons/single/tab_buy.png": {
+"mode": "sprite",
+"out": "a828a63181a381645bcc7ba8ac507e497de375e2",
+"src": "6446fecc4afccb0cd7f33de72d77dd5c1e633e95"
+},
+"gulth/icons/single/tab_sell.png": {
+"mode": "sprite",
+"out": "45a0698dc5f73efc81d0a195e1bdef10fa0a85b7",
+"src": "a2214fcc7ccc50abbd3cc0a169f5e610fbd340f5"
+},
+"gulth/world/gulth_pickup_16.png": {
+"mode": "sprite",
+"out": "82ee171301857385d771bac04c44c303c1a46782",
+"src": "88a1fcfbe06965376c4e5e2b953023baa6a6d5bc"
+},
+"gulth/world/gulth_pile_32.png": {
+"mode": "sprite",
+"out": "7f4439d61d33230f765de57f8fdfec0d9ab233e0",
+"src": "fc928f9487eb934ed4e0a79600baa94486f4b3ef"
+},
+"house/ashhearth_32.png": {
+"mode": "tile",
+"out": "0d4098d4770e342452baf89b62a98a68d17fc202",
+"src": "43b9215ad4f7d2dd2c40aac8b6c5a8248aa0cc0f"
+},
+"house/base_32.png": {
+"mode": "tile",
+"out": "dcd0fcf844a5f9b1d0ec2155ee4e4fd59f7145aa",
+"src": "e64a4a1713600f5469f934f8947f81b9e56f0e8a"
+},
+"house/emberkiln_32.png": {
+"mode": "tile",
+"out": "4d13a1ea3ff4ea4128d764a940a7efbc37692dd7",
+"src": "d9889a5e8ed1c25fd23b4531320d05d7fe679837"
+},
+"house/house_32.png": {
+"mode": "tile",
+"out": "45f606d95b26b3ee35728bc3ed3bfac22407cd3f",
+"src": "c1462bcec966026c2c8a447ef3d66d2aa62da3b7"
+},
+"house/quest_32.png": {
+"mode": "tile",
+"out": "dbce2e6e8ef51b65597b83c4bfbb613be8a20d1d",
+"src": "d223f1767b84172970d4a773e4ba86d59c8332f4"
+},
+"house/sets_32.png": {
+"mode": "tile",
+"out": "258dad2395fd088dbbec827ab738bb4c1963a27c",
+"src": "af268578fb1c1001a26b60c62cc715f5c20febee"
+},
+"house/sprites/candle_strip.png": {
+"mode": "sprite",
+"out": "4ab256a482d47b025167262b50afa81bdd90ac4b",
+"src": "601589fcfd3faf980f599d5136d1f6653f1b81e6"
+},
+"house/sprites/torch_ground_strip.png": {
+"mode": "sprite",
+"out": "522c78c23ccf7f5e7d8ecb9355d3dc3804411095",
+"src": "a74de3c67eae1ac165aa6d7cf064e6834e90295d"
+},
+"house/sprites/torch_wall_strip.png": {
+"mode": "sprite",
+"out": "5a5c4362647c1d008fbee2285264f17684d58ab6",
+"src": "83edc835e0185408d1bbcc4f4dc44d1fac851ec0"
+},
+"house/tinker_anvil_32.png": {
+"mode": "tile",
+"out": "59c743997882a76126569aec3aecdb328c2bead8",
+"src": "eb9a58b8ad562d2005b581641e67ff570f2dcf35"
+},
+"house/wiring_32.png": {
+"mode": "tile",
+"out": "7dc63dec12cdf91248bf96978bcbb1d28faf73db",
+"src": "e2968b775fce95b7f7c54856b5372cc222c09c21"
+},
+"house/wortalembic_32.png": {
+"mode": "tile",
+"out": "87706065eb44a05f434810c2f387677e2b1d911c",
+"src": "a0103c249729a77a6aff489bce7f094334f9b99b"
+},
+"icons/ash_coin.png": {
+"mode": "sprite",
+"out": "ef5273d3910555c7dac9a57b465b011d8a27ae64",
+"src": "e1ae0f405e2bdad0dcdef7f6a2492f3ad2b120f1"
+},
+"icons/ashcoil_ring.png": {
+"mode": "sprite",
+"out": "34d5aa8432842add67aa6b1282e04b61c2f5bab9",
+"src": "dd694a0b5c0bc2dfa999ed1998e9a7c67b28bcd8"
+},
+"icons/ashfin.png": {
+"mode": "sprite",
+"out": "c390dc1a80a37a328edff640a55377aabb6b4621",
+"src": "7e5df3f4e91041682c15c0efa1207dc68aa56e52"
+},
+"icons/ashhearth.png": {
+"mode": "sprite",
+"out": "c548f16911099478a4c7331b7009364bb54dd326",
+"src": "52d8b9da66dce6ef0f3c1151c0a4d4e5fbaa54b8"
+},
+"icons/ashiron_body.png": {
+"mode": "sprite",
+"out": "1ee66acefac4d9ddb5bc4efac75b552d9f6acfb1",
+"src": "f1370efc8dc3934639b615cea24a8c073f82af79"
+},
+"icons/ashiron_crozier.png": {
+"mode": "sprite",
+"out": "b0beddd44e9cf444f0ed6086149547d0a08b996d",
+"src": "51ba7588d3b461be2a32016e9a31b180539d41ae"
+},
+"icons/ashiron_helm.png": {
+"mode": "sprite",
+"out": "1b8529b3306429559be13cde638a1e648a3b51ce",
+"src": "057dca3fda3b779e69f773bb7aacce7d1e0d8b23"
+},
+"icons/ashiron_legs.png": {
+"mode": "sprite",
+"out": "66f14e2e37cbc8de328a405359c37b1606db23b6",
+"src": "24f16f28bac6271b07a237aa4061c9204513df98"
+},
+"icons/ashsprig.png": {
+"mode": "sprite",
+"out": "bc492672ff02a19c0f864d053e466a3dbc382be1",
+"src": "5d0b6b1a2092eb424390bd0b9b7da17ec5f76741"
+},
+"icons/ashsprig_world.png": {
+"mode": "sprite",
+"out": "bc492672ff02a19c0f864d053e466a3dbc382be1",
+"src": "5d0b6b1a2092eb424390bd0b9b7da17ec5f76741"
+},
+"icons/backwall_stone.png": {
+"mode": "sprite",
+"out": "08ffd72bb1ace06c21b5478cbd66d30b3979c205",
+"src": "efe0b70bf706367d1c91548db091ae796d2b19a4"
+},
+"icons/backwall_wood.png": {
+"mode": "sprite",
+"out": "8d166d9602cabcd671fc3fc1dbbaf44f5a4a06d7",
+"src": "b26d546e2f11cbc48460572174a2781b3185329a"
+},
+"icons/banner.png": {
+"mode": "sprite",
+"out": "ed4c0b14bedbd8f0ce68629ae38aa93295e65371",
+"src": "423a3baae3d6949a4bd34050b215031fa8fb1d97"
+},
+"icons/barricade.png": {
+"mode": "sprite",
+"out": "b245906558076957c791da7c97beba0717833fc4",
+"src": "133b77e7a6ed9d5fec2abbf2366c5c022c43dcb1"
+},
+"icons/bed.png": {
+"mode": "sprite",
+"out": "3e3732757a49c650be0d09b6aa92ca42966d3372",
+"src": "d19971c2e099e6850d8121b2f31bb7c91e7b07f6"
+},
+"icons/bevel_mallet.png": {
+"mode": "sprite",
+"out": "fc5e987158aba9bf200a75a747185142ef5cc56b",
+"src": "ef58a36aa6350276bcdd29c6521a6bf9be662fc7"
+},
+"icons/bramble_brooch.png": {
+"mode": "sprite",
+"out": "b7227b74e07e5f8aa0e0471de721767855531346",
+"src": "65dc847e96a5e8ef36a5c778ac43ccda9e38167a"
+},
+"icons/brumethread_band.png": {
+"mode": "sprite",
+"out": "3a4791a59232f24a1ed8d605919816bb27597c18",
+"src": "49fa4248c70e9c8028081d02ea7964f07a911597"
+},
+"icons/candle.png": {
+"mode": "sprite",
+"out": "dd8d9b6782981d8b4af78425aaa8565c7a8e8f69",
+"src": "b38c9be70385130be4a5ca453a7541a4c444eba9"
+},
+"icons/canopy_minnow.png": {
+"mode": "sprite",
+"out": "e35f9611a3abcbde29925bed14355780480a477e",
+"src": "255f3e46f8f422373d8b93004a70d3b0ede077cf"
+},
+"icons/cantor_body.png": {
+"mode": "sprite",
+"out": "e76a7178dc75b418171c1aff84e72f0276d0d585",
+"src": "403dbe8f1b9e06857b08ff71b49023c26c01b659"
+},
+"icons/cantor_helm.png": {
+"mode": "sprite",
+"out": "e8bec3b80745a8a36583cb1b50abb8979096af5c",
+"src": "aa377e4c88b161be4116fb19055d0274cb18e90c"
+},
+"icons/cantor_hymnstaff.png": {
+"mode": "sprite",
+"out": "192a9e1f73432430c3ecf69e1d4dc5a2c401ccc3",
+"src": "daa9ce46e597c379ff7365bf0fabd8710cf206bd"
+},
+"icons/cantor_legs.png": {
+"mode": "sprite",
+"out": "22118fc8a0dff26fabcc7c3bf830ee396be2337c",
+"src": "8e1389b68c5726e64f909cf98a0c1b4fd5dd62a9"
+},
+"icons/cantor_pick.png": {
+"mode": "sprite",
+"out": "ee9238dfa83fb0902fa29f1ef677b18383193ec9",
+"src": "1f6f65519a61b2cb954911ddcfd344bd84273119"
+},
+"icons/chest.png": {
+"mode": "sprite",
+"out": "2881bb2c2459f42d29e9f1e3f9555e93e465fb6d",
+"src": "851d0d9ab413034cb4f387ba0ffaf31e4be4986d"
+},
+"icons/cinder_eel.png": {
+"mode": "sprite",
+"out": "11d91d4203ca0a2f0ac3554ad201a6e25b5e93d1",
+"src": "3a2a6924e38abf8e153774df5f54000d6f2b3b5a"
+},
+"icons/cinderpie.png": {
+"mode": "sprite",
+"out": "8be25857b886f7410722720e7b88ba5eb4e878c6",
+"src": "0ad69ca43b279ffab7dc819f9de7ccef82038cad"
+},
+"icons/cinderpod.png": {
+"mode": "sprite",
+"out": "97d195155f95f9c03ad9c7850757a3c74bf92868",
+"src": "ecdc6accb8d8b57d8827bf60dcc8ae650693a779"
+},
+"icons/cinderpod_seed.png": {
+"mode": "sprite",
+"out": "b3c7cc116fcc52f847007bfbc73f692c48f0c354",
+"src": "410e1a9be00ed2a93e6e2b7bc2d01569a8c1c209"
+},
+"icons/cinderspore.png": {
+"mode": "sprite",
+"out": "42e308418d22b34ff6d6fac0f7b0771ebad87821",
+"src": "c424b208326466c134fdd09d191c07af1179e9be"
+},
+"icons/cinderspore_world.png": {
+"mode": "sprite",
+"out": "42e308418d22b34ff6d6fac0f7b0771ebad87821",
+"src": "c424b208326466c134fdd09d191c07af1179e9be"
+},
+"icons/cinderstep_boots.png": {
+"mode": "sprite",
+"out": "a094a6a7c6bbc62c67bb017aec97b206cb2c002d",
+"src": "b5d67de4cf18cd2a5a0065b0a9e152d54dd7009b"
+},
+"icons/cistern_chime.png": {
+"mode": "sprite",
+"out": "54446d9e6ed6f83ca09c688fa6b51f91b5316b79",
+"src": "44aee2e4cde984940d763b8c60ada1d75a76226d"
+},
+"icons/crafting_bench.png": {
+"mode": "sprite",
+"out": "1a49e63197ab040450b93057e040161a20309848",
+"src": "b7776e74e0e62f4a4f82cd8d02176b1cb871b7df"
+},
+"icons/cutarch_banner.png": {
+"mode": "sprite",
+"out": "bdf7bb30a2448f8cdf8cb1d2cca61d471356319a",
+"src": "7032825eb0af6a1e9be217d1983c921d58373d05"
+},
+"icons/cutarch_bed.png": {
+"mode": "sprite",
+"out": "96e46491de79f964e23f48154dc2dd37f5158cd6",
+"src": "9b183ca6c862f5a539b2d74ccc0212dfa6bfa11c"
+},
+"icons/cutarch_chair.png": {
+"mode": "sprite",
+"out": "64c7000c1c3b03585dbaf26fc47f122fb8726235",
+"src": "d4ad3d654a760e5702c05998c25a42a920e20c80"
+},
+"icons/cutarch_door.png": {
+"mode": "sprite",
+"out": "57d83447f0d4f55db783fc400f6f4028943fc907",
+"src": "bf459ff39f48d675cf2c170bc8d6188b20d3e160"
+},
+"icons/cutarch_lamp.png": {
+"mode": "sprite",
+"out": "b9f0747486946a986860b6d87c8f61d29d96b94a",
+"src": "f85b69af5a6874512104e5d8ac4c3ab8aa1fbfcc"
+},
+"icons/cutarch_table.png": {
+"mode": "sprite",
+"out": "b98f74bad1f1d17794cd123d5ab36eead2bb2240",
+"src": "e0a7138e4ca92e452d554cbd1972f1116ef01f02"
+},
+"icons/cutstone.png": {
+"mode": "sprite",
+"out": "802d7f0a55af714701588219c51aea5da53398cd",
+"src": "bf8573da3b2e608cf56340bfb029357733baa9c8"
+},
+"icons/cutstone_signet.png": {
+"mode": "sprite",
+"out": "54c75c08cbcc166575199add55476ebb99199af9",
+"src": "b05fd2240bb9281e687b12d85c67a287b7f94996"
+},
+"icons/deepreach_gloves.png": {
+"mode": "sprite",
+"out": "00a9c664eed6eb0fbb777d2e57dd930af807d1e1",
+"src": "b98060c28cad617b8480d7866ff41d03b3aa64f7"
+},
+"icons/downbeat.png": {
+"mode": "sprite",
+"out": "2607498dd8f2e00f3fa0e3deaa049a988e5a3c80",
+"src": "4b9b111dc3544e42f022e1591383732611e51f74"
+},
+"icons/dripfin.png": {
+"mode": "sprite",
+"out": "9eac66ba10584d3db794933d42d621cd6773cf72",
+"src": "2b32cde920d0a2e4618de5bbbcfe70b3e061b65a"
+},
+"icons/dwelling_plan.png": {
+"mode": "sprite",
+"out": "cee989755c0b404415ff448453f555b9a1c4cebb",
+"src": "11f1bcc73434ae67c1a8772259fdceda97f30f18"
+},
+"icons/ember_bar.png": {
+"mode": "sprite",
+"out": "f376eaf4825e187f0e41610886f9a397a806a292",
+"src": "d5ce9bf4da90e740046946f0ae86a545c6d85681"
+},
+"icons/ember_ore.png": {
+"mode": "sprite",
+"out": "dd667afc021f680ae1fd0b41e9b7c7286683a534",
+"src": "5524dce93a6cc147d9bf27e03d2333b8281b010e"
+},
+"icons/ember_page.png": {
+"mode": "sprite",
+"out": "76398b2f6cca5b56f6ef2503132435d87c51ab4a",
+"src": "dd8cd688d9edebce0fce906fe7f44a60a898e7b0"
+},
+"icons/ember_resin.png": {
+"mode": "sprite",
+"out": "1347a8c465830bf49f7cf7cbf599a63f89c5e5e4",
+"src": "e388c0103b70ce2f03c92dfd040efed82cfdfbd8"
+},
+"icons/ember_sprint.png": {
+"mode": "sprite",
+"out": "077f0dc5a62b96405ac5dfd5d6f3c5fd99983b77",
+"src": "8cd0dbc18452b55f9b75b176b2a4a174cf097c77"
+},
+"icons/ember_sprint_ring.png": {
+"mode": "sprite",
+"out": "13c32b5d395b55ef7f48e402b151ee4452a80fe5",
+"src": "73afbd03605b126439b5693b9ecab58d615b52a1"
+},
+"icons/ember_vent.png": {
+"mode": "sprite",
+"out": "2f667ea207488827d4c0b8dcb31f4e6c45bc5f74",
+"src": "b7932b180583ca56d43a69833e69bc498221d388"
+},
+"icons/embergrain.png": {
+"mode": "sprite",
+"out": "e7e21679d0ef9a34c483947cb0917c8b7325e60b",
+"src": "9852b1aa2fa210615c1572b1aef8a48e3de40de7"
+},
+"icons/embergrain_seed.png": {
+"mode": "sprite",
+"out": "0844e7f712ca0e62236ecdfa54a471d48f689527",
+"src": "30667a47f19bedcc81a505178e3ea764e36866c2"
+},
+"icons/emberhearth_banner.png": {
+"mode": "sprite",
+"out": "ed4c0b14bedbd8f0ce68629ae38aa93295e65371",
+"src": "423a3baae3d6949a4bd34050b215031fa8fb1d97"
+},
+"icons/emberhearth_bed.png": {
+"mode": "sprite",
+"out": "05f2c219aedba91c831778d8ae276b12dec05d5b",
+"src": "83029a886b48ca3a20f868d745ae96d2c89e7df7"
+},
+"icons/emberhearth_chair.png": {
+"mode": "sprite",
+"out": "e967ec06b27064645368b05377b3e820e951e6fc",
+"src": "8ff93b59248c64c6af3a50b8f9f216ef27a6a91a"
+},
+"icons/emberhearth_door.png": {
+"mode": "sprite",
+"out": "b4fc133032c0f8d1aaec840af8d869a222d7bdd4",
+"src": "41422b0c9ee694e737170f8292d6d240e052bd18"
+},
+"icons/emberhearth_lamp.png": {
+"mode": "sprite",
+"out": "46e967f98f742240e1208be757bdd1b1fad0e4f2",
+"src": "96e369c73d977f68594dd9e7dc106c15a9534d59"
+},
+"icons/emberhearth_table.png": {
+"mode": "sprite",
+"out": "45a2829d6e686455d4b7c9a5781708df5a42c2a3",
+"src": "3ce2db9ee7769a09f86f779ea06573bae4bdf045"
+},
+"icons/emberkiln.png": {
+"mode": "sprite",
+"out": "59bf1744c7b9a4322a5058f2b7271fb7261b5aed",
+"src": "4b72677715bd083748ec242eef5b1b09e19bbbde"
+},
+"icons/emberloaf.png": {
+"mode": "sprite",
+"out": "bd74c77c35af2e25d3120d4426c162ba84cc3161",
+"src": "9d58eae0127096c7f7bbb2102fd293de502fd1e2"
+},
+"icons/emberlock_body.png": {
+"mode": "sprite",
+"out": "bb7b6cd933ac69e0ccd336d5b21629ead316f4cf",
+"src": "0b2c0144d0a89436de7332e69f97f4c626e61483"
+},
+"icons/emberlock_crook.png": {
+"mode": "sprite",
+"out": "767cafe7afe974e0ee07e638ddc1b3228a38a7ad",
+"src": "82dd1ba3a26989c9683979463331582dff8fb368"
+},
+"icons/emberlock_helm.png": {
+"mode": "sprite",
+"out": "2264b6622e6948cc826ab5cf25da2f13315e419e",
+"src": "bd918cd70f601ead1c6b68dbbfbab0e68e813604"
+},
+"icons/emberlock_legs.png": {
+"mode": "sprite",
+"out": "a02bbd72088230badd393b3aeb7e345315d3c161",
+"src": "76feb565ef7c9aea1afbfe07fbe52e297dd41ee1"
+},
+"icons/emberlock_pick.png": {
+"mode": "sprite",
+"out": "aacf6ce28b199b9ae137847a1e8fd8eeef3942cc",
+"src": "cc3b7044f886cee094852107087cb89121ad125b"
+},
+"icons/fenpearl.png": {
+"mode": "sprite",
+"out": "ae0ea64d3d25a7e587120191ad5d650da243ced1",
+"src": "77234ee21966fec93dc46435c5cdf5146521e81e"
+},
+"icons/fenpearl_loop.png": {
+"mode": "sprite",
+"out": "dccd71dda4cc8cc22fa6023d19a9fb823c7a5113",
+"src": "4baa911788f91bf1dd2fb684097870353e8b9f7f"
+},
+"icons/filament_spool.png": {
+"mode": "sprite",
+"out": "9e907fe20a1dd200817511dba8560580da83b74b",
+"src": "b0ed21c1f7882206b122f4fcbba4d37f56aac4c6"
+},
+"icons/flare_thrust.png": {
+"mode": "sprite",
+"out": "3d94a29f917e5221f1fca91bf28bebb90d04859e",
+"src": "c8e8d63602abcc198790fc40daa6622d7de4dce7"
+},
+"icons/frostgrip_spikes.png": {
+"mode": "sprite",
+"out": "0329a8d4ed0fd98960efdf513edf815da3aae4e3",
+"src": "33d26d0c4ef83b7c2e57709a00ba2d19efaa20a0"
+},
+"icons/gale_page.png": {
+"mode": "sprite",
+"out": "fa30f2e51249cc3da99d18af4ff59e19d1ffd657",
+"src": "a6bf210bb1216f60e834f6599a88178dd655fe2d"
+},
+"icons/giltstrand.png": {
+"mode": "sprite",
+"out": "6e5118596577b8d344946c44d66c5b871444fbd3",
+"src": "84e8a044fae87457c979019d6011e8ba3fafc361"
+},
+"icons/glass_page.png": {
+"mode": "sprite",
+"out": "2b3a55eb25038ad5cac3bab5261bf896f25f6724",
+"src": "6e60c10023a6a29c10fcd152285302f9af818b71"
+},
+"icons/glasschoir_bead.png": {
+"mode": "sprite",
+"out": "55a0981408a86948760ac5fc3ce99927a5d1bea9",
+"src": "f3e8e0f69b319d11d9ef349f1a9b0affbab2a306"
+},
+"icons/glasswing_cloak.png": {
+"mode": "sprite",
+"out": "41411c832a94de937c2b9847d2007cd9b9d55042",
+"src": "5d3246369c64a0490a8b35ae160fee9d6a6d9cc6"
+},
+"icons/gloamscale.png": {
+"mode": "sprite",
+"out": "dda5ffe215271cfde14fee9dd63623912f951ce0",
+"src": "e35a8b9466b037214fa87cf98a5522d4101ba6f3"
+},
+"icons/gloamsee.png": {
+"mode": "sprite",
+"out": "9fe2362eaec7b73b61c610cf51b9c983fe2e8ab6",
+"src": "bcd50f0b5fc1340ff83f8518b161a71ac49ab3eb"
+},
+"icons/glowgrub.png": {
+"mode": "sprite",
+"out": "b7e35870120b1103db09b5c698c7e19e15da52bb",
+"src": "3d5923373748d1b7f300bb46395d6c8d83563d72"
+},
+"icons/grapple_vine.png": {
+"mode": "sprite",
+"out": "1c43e1ae44faf11f923756c34899b8813f28fcd9",
+"src": "914341c445060f426a1805494422536f9324659a"
+},
+"icons/guard_breaker.png": {
+"mode": "sprite",
+"out": "13a56108682a093c56bb01d6e679de9d1b793161",
+"src": "a76f8b07037960898fa542ebd40a52be04ae67da"
+},
+"icons/haven_beacon.png": {
+"mode": "sprite",
+"out": "7cb04a551673cb0f118236823b6ad8ef87177e4f",
+"src": "48cd3a17b93c9fcc5d4d04e202e63b9f59a9532f"
+},
+"icons/hollowwake_token.png": {
+"mode": "sprite",
+"out": "f93b2ab7d881afdceb90284c312f3c00a64bc6e8",
+"src": "892d792fd6bfbf0790390d1e77cceb9d4e31b865"
+},
+"icons/hymnbrew.png": {
+"mode": "sprite",
+"out": "540d2243b16afa481699006883a7a6b68ca7a172",
+"src": "c6b970373284f60abc0edcb9ce4e85b058e1dc54"
+},
+"icons/ice_gill.png": {
+"mode": "sprite",
+"out": "eb35df1045796054364498ae167750bed505335c",
+"src": "65eb12f130bf4260d43705f5f7f552dc54f8847e"
+},
+"icons/icons_32.png": {
+"mode": "sprite",
+"out": "2739895f0533db5a6f736c458d4aae72f26ada52",
+"src": "4822da7ddb1f4bbdbc8dc13f187124e34b29f1d0"
+},
+"icons/ironbark_pick_charm.png": {
+"mode": "sprite",
+"out": "8134178c57d93f277e32e708f87c9aded1514d8a",
+"src": "f29b847e9c3eb30caca9748d16ada301bce340c4"
+},
+"icons/keepers_satchel.png": {
+"mode": "sprite",
+"out": "0e2b364f5a5c819491d2004a807436b1c8b214b0",
+"src": "4dcd9894bead9bc5a66370bd99bb4e924ca8c0c9"
+},
+"icons/kindling_band.png": {
+"mode": "sprite",
+"out": "1c61775e9c7559ee4cc16078d8cde18cae9ec572",
+"src": "e6050a6746aa0c652da8dca5c46bc09ffee23e3a"
+},
+"icons/latch.png": {
+"mode": "sprite",
+"out": "dea60df9ee93b07e396ff7ef755e255c4943b45a",
+"src": "2140d5bf489fc6cbf3f9d91e53978aae1d76e538"
+},
+"icons/latch_clock.png": {
+"mode": "sprite",
+"out": "d0557cab897bf09cec544339d7e00c5e0ae6dca7",
+"src": "c02473987ea45b7c70c0c66cbfc6b89b5de4cc92"
+},
+"icons/latchwright.png": {
+"mode": "sprite",
+"out": "67a2cbd441491a75c6278d2a3891e149bdac9f6d",
+"src": "6bbf7e6d718cb447c46ff55e6f6d3e0352d6f17c"
+},
+"icons/latchwright_bound.png": {
+"mode": "sprite",
+"out": "0ba10c36e18b8859a966760eddd0a0efad7b0d6c",
+"src": "b017662e6622f74aefa4b2c09d1b51bd523f177b"
+},
+"icons/lodegrub.png": {
+"mode": "sprite",
+"out": "012cd6d86e06ac3897111f80e4612fc6bf222414",
+"src": "0c079923642535e406a304d2cb5ef5a97f5f562e"
+},
+"icons/lodegrub_signet.png": {
+"mode": "sprite",
+"out": "c71e7fa4e4761f248ad822fd8817b572c066e1c9",
+"src": "034965b68785c1923d29f94b6bccf303ac3ffb2d"
+},
+"icons/miners_lamp_cap.png": {
+"mode": "sprite",
+"out": "b572d026689d10d43236878e0ebf2f1e02478d2c",
+"src": "7d0814d48da4b9778e0dd29ea6da790e49b0cb49"
+},
+"icons/mistgill.png": {
+"mode": "sprite",
+"out": "94392db465e65366cd1f752bca01b9945cd6de52",
+"src": "64f0a18f0fb67f665b94f025936907d7e9e54b47"
+},
+"icons/mistveil_hook.png": {
+"mode": "sprite",
+"out": "6a9200144d43b96f561c18862f010eb2d58efaf0",
+"src": "450dfbdae5c7365ea8ab759481efb082ab9b2f75"
+},
+"icons/mossel.png": {
+"mode": "sprite",
+"out": "2668119560890dda5b7498b91434186e29eb6db7",
+"src": "11e6618f4378cfb46f2dd848978fdac4008b7cf6"
+},
+"icons/mossel_ribbon.png": {
+"mode": "sprite",
+"out": "70d7aa711815407d022e5245a273c9ae9c65bc09",
+"src": "8a8727c5e2518d54432f98f140994b391e499dd0"
+},
+"icons/mossstep.png": {
+"mode": "sprite",
+"out": "ff7b30c4c05980b204b58b48b205a43001c871bc",
+"src": "f725b411d6bbbda5d1c9ccb6c4f9674b186e6cad"
+},
+"icons/navechime.png": {
+"mode": "sprite",
+"out": "663673cb33bdad8995d3898e0494f379079fff55",
+"src": "357a6e36542aea75519e768b1e632408b8876f52"
+},
+"icons/naveshade_clasp.png": {
+"mode": "sprite",
+"out": "8bce349154fe89cfe39214c4b0f45f640038a8c7",
+"src": "35c829346c6ef4fc141c993e86ceaf914e2f0697"
+},
+"icons/naveshimmer_pearl.png": {
+"mode": "sprite",
+"out": "a20bf2949f1be457183f89fed7f4c2c862edd6bc",
+"src": "e2bf57d0656e9842a677611072da73987731c4e9"
+},
+"icons/pack_lantern.png": {
+"mode": "sprite",
+"out": "58d63e0e129dbde91c2592d423150cbb74309520",
+"src": "6096e3fb08500ebb47869b7a6a08a3ac50bd0a83"
+},
+"icons/pale_blind.png": {
+"mode": "sprite",
+"out": "3653ceaca6c0549f916ebc5c3f7c8f5f2f8652fb",
+"src": "8e847b467bf47a7c35cc8a3882004ee6ccb3b4c9"
+},
+"icons/palegleam.png": {
+"mode": "sprite",
+"out": "f5aed4fe3102dad8e0b1309033b0c4d0b5046ad6",
+"src": "81b83e2cfa0762ce1af0fe95469657335279366e"
+},
+"icons/palegleam_lens.png": {
+"mode": "sprite",
+"out": "20d2f371b47d4e11bc7b239c10fb79980bd18962",
+"src": "131517d8b33a6b71c0f530c79a4dac251ea84117"
+},
+"icons/palegleam_scepter.png": {
+"mode": "sprite",
+"out": "83ddfb2f087c5c746f0937f0dd38e798cd36c112",
+"src": "6b924db45278a98661f7199b7a7ab0fdbbc19c79"
+},
+"icons/palewick_charm.png": {
+"mode": "sprite",
+"out": "05e1f64488010d4329c3bc787ea6d5f8fec7f570",
+"src": "6e709fefbc12f813d79366e814228a3b0804ec8e"
+},
+"icons/pathfinder_compass.png": {
+"mode": "sprite",
+"out": "6c7641a1fec2b53eee04dc98d0aa4db3fb568745",
+"src": "dc50051644f922f757ddecd4d7f886ef55390cff"
+},
+"icons/plank_door.png": {
+"mode": "sprite",
+"out": "3fc406db4bc79c63f932288b7818767d7fe6188c",
+"src": "c5640ed6682e094184fdca28a42aaaf89a78de78"
+},
+"icons/plank_hatch.png": {
+"mode": "sprite",
+"out": "1cba9ba60dd7a8b65a6d13501f398874960c0a94",
+"src": "1023e7468b30f5c64708b4d7dd48f5b4689b3905"
+},
+"icons/potted_fern.png": {
+"mode": "sprite",
+"out": "bbdd6f328c5694646ecaa435ad142b85ca1ab204",
+"src": "d6f612c178d4c0405f328cb503adc977fe80c071"
+},
+"icons/quillport.png": {
+"mode": "sprite",
+"out": "d4a0782e03428cb7c5cd5778c3116661d1a205c7",
+"src": "e6e35dec7220911f0f4b94d9f63769fdbc399b4b"
+},
+"icons/raidbell.png": {
+"mode": "sprite",
+"out": "4d21f4e0b23fff9ad1f0b6d61531251e4fee31ad",
+"src": "a36ac6e7adcbd67210a3e77ceb2cb431f7ec524e"
+},
+"icons/red_hour.png": {
+"mode": "sprite",
+"out": "120cfa1a78f9216782c1f3563f8cf4f12c5b93b2",
+"src": "a884e7662863fea3fc363d0ebab3fac6d8b78954"
+},
+"icons/reedpace.png": {
+"mode": "sprite",
+"out": "bb44cb5536b9100c0222a7743735a8da3058ff8a",
+"src": "5b125665e398117da53eb69ad3bd9fca3dc50317"
+},
+"icons/reedwhistle_charm.png": {
+"mode": "sprite",
+"out": "bb3f12c54a2e4f0849d821bbb1970faa774007be",
+"src": "3e8f6b291a5f2aab21ad6328298e85e461ddb11c"
+},
+"icons/ridgeback.png": {
+"mode": "sprite",
+"out": "344bd9ac8f1dad896f22d1b545e81d676533d9d2",
+"src": "8279e1808c070fcc340e1282467c9559ccd96ea0"
+},
+"icons/rift_step.png": {
+"mode": "sprite",
+"out": "bb430e88f3d82898da370d75d80b8b12cfea8dc5",
+"src": "0f79911ac7b981a9e7b2ca3226102fdc0b45fd8c"
+},
+"icons/rillbind_locket.png": {
+"mode": "sprite",
+"out": "e7abb5b6c9232ee843e917af25ef031cbd5a2cc7",
+"src": "cd94722d7b1ad457e8b6dc037fe91666c6b39ed7"
+},
+"icons/rillcan.png": {
+"mode": "sprite",
+"out": "1942e7c5abac6ef0511fe7275c84f080d6dd8154",
+"src": "e8eee0dd2b8a30692d524b6b99f898a19632bc20"
+},
+"icons/rillhoe.png": {
+"mode": "sprite",
+"out": "da12b17e1b14a3eb50169e21737619111ff9f4ae",
+"src": "55c8d6b1deb38363800eef81f9d3951f98b6aa8b"
+},
+"icons/rillrod.png": {
+"mode": "sprite",
+"out": "2f007ade0d39046b930b66f57cf50e09b4efd84a",
+"src": "96ea795d2838d6be60b25fba18cd058931749a4d"
+},
+"icons/rillwader_body.png": {
+"mode": "sprite",
+"out": "5fb54b94c7181ab5a52f0e78570807130938fca2",
+"src": "2b6f277bf78edc796ea6e6bc2574c8315f21a80a"
+},
+"icons/rillwader_helm.png": {
+"mode": "sprite",
+"out": "2e3470c5e62d483b985f2af11f10b9e93e774146",
+"src": "4a84df439c8c98c444dda7e5b074fec33e4e21d0"
+},
+"icons/rillwader_legs.png": {
+"mode": "sprite",
+"out": "677167425ad1e21e8d34736a22d8e8069380c9b8",
+"src": "34605fb19cc4cd5767067b90e2e342ba908ae5fc"
+},
+"icons/rillwood_banner.png": {
+"mode": "sprite",
+"out": "0921ecb3a7c8381deb7ece84c92acd9e905d150b",
+"src": "4c2f4e7a61086c613fbf5a3b7b10fe30e88ad88a"
+},
+"icons/rillwood_bed.png": {
+"mode": "sprite",
+"out": "ee04860f629ca80aac731eeac2af7500378c384e",
+"src": "44a16d2a5200b83b30371f1e8a30d97e693a7750"
+},
+"icons/rillwood_chair.png": {
+"mode": "sprite",
+"out": "b1fe917f01f64949da100ce94afd2b4b37b37297",
+"src": "751eca0a5a4f966e03ad1d16cf29889ece7bcf89"
+},
+"icons/rillwood_door.png": {
+"mode": "sprite",
+"out": "01263ea4d2675c5eb7999f0f5ac2e9c0ae405fdb",
+"src": "ee7eccca1af476293e36819b27ad65a0ca8cc0a8"
+},
+"icons/rillwood_lamp.png": {
+"mode": "sprite",
+"out": "33153bcb22bade13b7119bbada7286c4f4b489cf",
+"src": "a779e1ff2e9d7ced154086ad27d169af269758ee"
+},
+"icons/rillwood_table.png": {
+"mode": "sprite",
+"out": "3e991fb1e67069d20e4dc2824827b52ebef4c3c3",
+"src": "efcacfd8854836ed0adc095bd1a0a9fb81c61e39"
+},
+"icons/rime_shard.png": {
+"mode": "sprite",
+"out": "2ef6d085154f2cd78ea3bd6d815333bd60ea0e3c",
+"src": "a836afa6dac8ef5274f6c64841a7c015ebe5bead"
+},
+"icons/rime_wall.png": {
+"mode": "sprite",
+"out": "16dfcce9058dd534008866d059364e3de560f9de",
+"src": "d3ae9f2d173c8b7db29afca1ead11bf8ea894ad9"
+},
+"icons/rimebroth.png": {
+"mode": "sprite",
+"out": "c0a225a8f337dd0b8ff1eeaae82f980bfb61925a",
+"src": "b35356b34b7e250ffd2ece3d2dc68cbc6d3673f8"
+},
+"icons/rimecoil_charm.png": {
+"mode": "sprite",
+"out": "68e9aabe7e61deebf78ed7575385691f40e5eadc",
+"src": "2e993cf03c6a931545f4296d851e9a110be1b1f2"
+},
+"icons/rimecrest_banner.png": {
+"mode": "sprite",
+"out": "1a07c2e0cabe6613cd7ccf7b49feeff4c63d86c2",
+"src": "526a1155968350361e508a6b3a64ddb8824096df"
+},
+"icons/rimecrest_bed.png": {
+"mode": "sprite",
+"out": "775b13279e23bab9505c9d3a5a9e376ad321804b",
+"src": "066843b7f177a83398e9bb3efa6b3833da68cfe4"
+},
+"icons/rimecrest_chair.png": {
+"mode": "sprite",
+"out": "1d9db8cae3b4b565ea9989a3860bdb3f43063abd",
+"src": "198c00248be609b62c55f5bdfe9d14bf43dafd8a"
+},
+"icons/rimecrest_door.png": {
+"mode": "sprite",
+"out": "b15e6b0487b67badb2d686a9ca014b1cba95d654",
+"src": "66267c7be68f8b7adfd952c8f4308e917cd8f862"
+},
+"icons/rimecrest_lamp.png": {
+"mode": "sprite",
+"out": "f21dd9230e9c0baa02321aa966811fe3b82e9e75",
+"src": "1466826b74100dbe8c5b1173fe03948b91d190ff"
+},
+"icons/rimecrest_table.png": {
+"mode": "sprite",
+"out": "473128c158e5123aa4350527a91edf087c7abacc",
+"src": "277bcf9b1b2b6cde7968874dc2653aeef30e2779"
+},
+"icons/rimefin.png": {
+"mode": "sprite",
+"out": "9c2eabf687c037ca7775aa9830ccafc4db596cbc",
+"src": "7410fc190e71b83fa5704081bbd4d1d88f54a19b"
+},
+"icons/rimefleck.png": {
+"mode": "sprite",
+"out": "05cba2e971ce5d159d0337b0560fec62a1c425f5",
+"src": "b6b38df9a8e2ee308d8f8d4de8301a22841de9a0"
+},
+"icons/rimefleck_scarf.png": {
+"mode": "sprite",
+"out": "3748b3351520b9d6d3d777c3d75d84962041d5d2",
+"src": "9e5b957818fc7bf57295bb48f65b06e0faeeaa57"
+},
+"icons/rimefrond.png": {
+"mode": "sprite",
+"out": "d98a10aa392075ce77bdf789b56b3cef268e0a85",
+"src": "a72161e1533e8e73f8c7bef94bc13f2171812e33"
+},
+"icons/rimefrond_world.png": {
+"mode": "sprite",
+"out": "d98a10aa392075ce77bdf789b56b3cef268e0a85",
+"src": "a72161e1533e8e73f8c7bef94bc13f2171812e33"
+},
+"icons/rimeleek.png": {
+"mode": "sprite",
+"out": "06138fb5a1af220f43cc37441ecc9c067fe68e4a",
+"src": "7cbef131e0384d5cb572cca843362cbb6ea00438"
+},
+"icons/rimeleek_seed.png": {
+"mode": "sprite",
+"out": "64f0f694c7796e736bff5a29991bf5b890ea9ac6",
+"src": "9feb8ea95c5e27968fb43f5b192a2a36851124f4"
+},
+"icons/rise_step.png": {
+"mode": "sprite",
+"out": "ae448688f3b7e6652e1cebb18846b65b53f20f4d",
+"src": "4e6b54ab949a058097f8df1976438ddf29922c67"
+},
+"icons/salve_shelf.png": {
+"mode": "sprite",
+"out": "173d57c4a601b9adcdd096a1fe2ff1c3b134357f",
+"src": "3f5ff604fd3115d7516bfb1734cfb345586658ff"
+},
+"icons/scribes_clasp.png": {
+"mode": "sprite",
+"out": "514ebe0cfa6c99db412b7a1b7ae2ff5a9a9bc863",
+"src": "52c3637cbb234563205286be742469181bda8c8d"
+},
+"icons/shellbrew.png": {
+"mode": "sprite",
+"out": "fde9fccc8e10ccae6e22871a8666231c859beee7",
+"src": "854664f750f0cb54bffcd1e24d212932f87597ae"
+},
+"icons/siltcake.png": {
+"mode": "sprite",
+"out": "b6ce11b749227d0032c7bf28da3aad698565cf48",
+"src": "14ff6b1d38516912b0f1fe1ca497d61e0208c1d5"
+},
+"icons/siltgrain.png": {
+"mode": "sprite",
+"out": "3fbcd248880376e39b3e789e4d237e34e6ddf832",
+"src": "2d367743a74129ea4ee0cd0912c0063a134fe0ef"
+},
+"icons/siltgrain_seed.png": {
+"mode": "sprite",
+"out": "91a0d9c10ee5c73ff4d7668d9360cb34e8a80bd5",
+"src": "796c05f6f6fd63db77cbfe474eec23dcea77ef16"
+},
+"icons/slip_cut.png": {
+"mode": "sprite",
+"out": "84874103388c30979df29ccf25c72ccf069f46b0",
+"src": "0657b6594dc3e8e10ec8ae594d308bb84f7924fb"
+},
+"icons/softstrider.png": {
+"mode": "sprite",
+"out": "03d2ae673fb132bb4bdd4e4e80d752ee70a0f8c0",
+"src": "ff3fdf82950d816d33b9c9c2df7ab347ed8f1e2f"
+},
+"icons/sootlash.png": {
+"mode": "sprite",
+"out": "e93f830e46960aaf22494b724f895d0b43ba2cde",
+"src": "4b8fe41798f726812a6d61a7135104ebb81f3c39"
+},
+"icons/sootscale.png": {
+"mode": "sprite",
+"out": "3ecfe3798e1eb9485cffa7b839d8821ffd2e9cd0",
+"src": "30a0a2eba53367c4b999f9a174593bab84427d43"
+},
+"icons/spanboard.png": {
+"mode": "sprite",
+"out": "e42ce28010fcba479c7cf1dd3b8f924c769f3069",
+"src": "a1bb1fdcf701efde5edcfa98d5f22b40503eefa4"
+},
+"icons/spike_trap.png": {
+"mode": "sprite",
+"out": "64148a0f02dd7fb1a27e9beee641da6df0bb2387",
+"src": "f12a3f169b0146082115f538a59e80280f1897db"
+},
+"icons/spire_plan.png": {
+"mode": "sprite",
+"out": "67114007e756378c4a4ee8ed9b0836dde0eeace2",
+"src": "b33502d8f7f02ac144ecadd7ea69f9cbe9958fcb"
+},
+"icons/squallscale.png": {
+"mode": "sprite",
+"out": "a2dc4ceeb83aabc40e87103b1ffef311ff544245",
+"src": "13e5b04a206d55c7a2e790d65e8c094b39e28413"
+},
+"icons/stall_plan.png": {
+"mode": "sprite",
+"out": "a473d35a9bdda9e18882be1b111553dbf1b2021c",
+"src": "9b694e1567269bbbd4fa2da820c0abe50e431927"
+},
+"icons/steadyhand_locket.png": {
+"mode": "sprite",
+"out": "13d57b60248f3b6356799a8a4c48899ac07de400",
+"src": "2b12a0dd411427dc5565041c38f012c8b36cc915"
+},
+"icons/stillflask.png": {
+"mode": "sprite",
+"out": "373d0e02000d09c41b2d5c91c922c4a5b0975bd1",
+"src": "0a481f1a4b9f3ea72df30070edb6b81892b19632"
+},
+"icons/stilliron_pick.png": {
+"mode": "sprite",
+"out": "2b56e05993667f9ada1bb83d3f29d33b94ecd4c9",
+"src": "5d6d5f1ce42aecf95a634ee543edb7359bae38f9"
+},
+"icons/stilliron_seal.png": {
+"mode": "sprite",
+"out": "61ce2611719f8814295f559fad134b8447b0f923",
+"src": "c7b0af3ebafc46f88a42287e1e65a44552d0ad07"
+},
+"icons/stillplate.png": {
+"mode": "sprite",
+"out": "94db0752350a6b84843d4f9d9dc11f578ae49db1",
+"src": "6c63d1984c413f8bd3e9c4a2bb4a3177be2abe43"
+},
+"icons/stillplate_body.png": {
+"mode": "sprite",
+"out": "04403178deda13399210d0cd697bd9a974279a99",
+"src": "36d9510708fe9ac965e99049ac98f9e3abd62b4d"
+},
+"icons/stillplate_helm.png": {
+"mode": "sprite",
+"out": "45bf0cbf8cf4dfbc22e1f28f92833ba91979d83e",
+"src": "51b6075ba1e53f148a321d97b7d8bf5cdc8e30da"
+},
+"icons/stillplate_legs.png": {
+"mode": "sprite",
+"out": "a45e406419dbf3e09d3448ba577ff23246a5708c",
+"src": "7a69270c72e02c0a2fcb46170c6b8a0731629161"
+},
+"icons/stillvault_chime.png": {
+"mode": "sprite",
+"out": "4c828b7fe6f2d76143c8b48d9e928f0480737f2d",
+"src": "f2880a78bd5cf4ffbcba3b79d43194c4d7949138"
+},
+"icons/stillwhisk.png": {
+"mode": "sprite",
+"out": "c80ddf4c2a0979a2efc25f61f96bb417967f5d0b",
+"src": "0cf9973c8fb54d624b4093d42417cf8d338c6436"
+},
+"icons/stone_door_kit.png": {
+"mode": "sprite",
+"out": "3a3f7b8eeeb3433377c1fac5306a0db9b3597b08",
+"src": "e4830cf4a500763306b1c6cd5aa059c44b04c368"
+},
+"icons/stone_wall.png": {
+"mode": "sprite",
+"out": "3e1eaab07fbda58bcd1039063e61f7f9f0440eed",
+"src": "3107a5367994f3bedb80e293ab11e80d95d318cc"
+},
+"icons/tab_buy.png": {
+"mode": "sprite",
+"out": "cea23d07a8c3a8c58177a669be5c2a90bd0183e4",
+"src": "9e27e2159ad2632e8db7c4354b92c6f3ed9da2de"
+},
+"icons/tab_defence.png": {
+"mode": "sprite",
+"out": "fe5fb3f5f2a95cfa48edfb3853268dc6d71f5884",
+"src": "e82f09159867a888ae7a89c9b72935c1a94279ed"
+},
+"icons/tab_house.png": {
+"mode": "sprite",
+"out": "e91c41b77e3d97a95c20f45d0c682859d25b8852",
+"src": "a5a8bbbdb364a7fd8941eacc85dfea1cdeea8766"
+},
+"icons/tab_page.png": {
+"mode": "sprite",
+"out": "3c39985ae0d0f60d80be782124a7725019eb200c",
+"src": "211a1fb1cb63e338345a11a3f751d29f42558366"
+},
+"icons/tab_sell.png": {
+"mode": "sprite",
+"out": "635615fd6bef6ba5c9d3a9441f833fa6e9195a20",
+"src": "c16da522f6928373d5b609f62d2969bd1c5850d9"
+},
+"icons/tinker_anvil.png": {
+"mode": "sprite",
+"out": "6fb67a535578e3b8bae122af89a2be19d3fbc9ef",
+"src": "3c041fa2639cda7104f2c2390c4a843f307a20f1"
+},
+"icons/tock_relay.png": {
+"mode": "sprite",
+"out": "b98167ceec8d0284681e4daeae33bf98b723bdbd",
+"src": "8630c7045b7356fe7649e72ac0b26dea044bd30a"
+},
+"icons/torch_ground.png": {
+"mode": "sprite",
+"out": "1ddc1634245f7b4af923e0b6605ae36446f7ba5d",
+"src": "6ca7ff384ba6ec394ee3804365a1bd1e9d168c4e"
+},
+"icons/trace_frame.png": {
+"mode": "sprite",
+"out": "9b053eec537f7ca4f9835df689cc81898fb7e72a",
+"src": "8f5038f3a6ae6bdd7d331afcec652007414736b0"
+},
+"icons/tread_plate.png": {
+"mode": "sprite",
+"out": "8ef62d4ef1ffda93ab22c258aa8b3c80618ba52e",
+"src": "4304c2ebfbef5aee8e240e60b3a63a10276e89f0"
+},
+"icons/updraft_charm.png": {
+"mode": "sprite",
+"out": "3b2ac06ac3ca4386bbeb6dfd407f32aae8a3f5f2",
+"src": "2a7c1cbe1867a614f9a2cca2b8e447f760d411c1"
+},
+"icons/veilfrond.png": {
+"mode": "sprite",
+"out": "4037f02af39bcd1b5746f13492e4c9a61e084919",
+"src": "a94b24a4f79a53fc6ab68ab38efb3eca79b634c5"
+},
+"icons/veilfrond_pin.png": {
+"mode": "sprite",
+"out": "0f1dcb2432ec8bfd0cce81074c6e9835124ea6fe",
+"src": "248f3e896ce6cc2611c0fa780a446f3eafc68472"
+},
+"icons/veilshoot.png": {
+"mode": "sprite",
+"out": "a79290019103df91963158b44f3bf3d750d54057",
+"src": "7654eb29f7b69e39c7a9188d17e6fb8aa775f2af"
+},
+"icons/veilshoot_seed.png": {
+"mode": "sprite",
+"out": "b78b9f5043d741c1d61a5f44bba81763d77b25cd",
+"src": "40c0a3b5768118e74e117e4de09e7be93c2dbdf7"
+},
+"icons/veilstew.png": {
+"mode": "sprite",
+"out": "8027f56cb1c4df80b938ee6fa32fadce1fae8fe1",
+"src": "2042851a356631f13d61a88c222c2144401b9167"
+},
+"icons/vein_draw.png": {
+"mode": "sprite",
+"out": "fdffa5c1debe2292036e1023b09fa090b2e7f43d",
+"src": "7947e4d5d6cd6d1b9d5e594802f13091c73dae46"
+},
+"icons/veinlight.png": {
+"mode": "sprite",
+"out": "3e1c250d7cc748fa7b4f93c1b5e80052a43c3c8b",
+"src": "69a146efc3c6ee5b0d64174898bd5f275f8959e5"
+},
+"icons/verse_lectern.png": {
+"mode": "sprite",
+"out": "694d8fdda6449037bc86f57461bce457487e0fa4",
+"src": "69450d83aa2e95710d3f4e4d704d755214a137c9"
+},
+"icons/wakebone_lure.png": {
+"mode": "sprite",
+"out": "58c86f830fe0b4e51ebd178f0e4fd606ab807c9b",
+"src": "fdca0edbf0a46d2c170108e70cc6ebe510d5ba52"
+},
+"icons/wakeshard.png": {
+"mode": "sprite",
+"out": "309df2e94118707ee76f960a6f65946abb08c554",
+"src": "94221e8a12722b4af6f7b9ef3a0599b1590a5a63"
+},
+"icons/wall_lantern.png": {
+"mode": "sprite",
+"out": "91a1fe6b43d85aca265405518a4e17c242c8a32b",
+"src": "943fef9525b8c5285f3d17ac24694bd8829b9d40"
+},
+"icons/ward_totem.png": {
+"mode": "sprite",
+"out": "d3acbfcd270db07104da94e377cf04960888fd72",
+"src": "7d530536d91d27c0c895b021926e9816fcfba960"
+},
+"icons/wearables/icons_wearables_32.png": {
+"mode": "sprite",
+"out": "b338173e52ee6ee33a0838b49b8df2ead196d2b3",
+"src": "0e30c2d4cfc637e7816a951a4c1e706f29cf5dc2"
+},
+"icons/wickcall_lantern.png": {
+"mode": "sprite",
+"out": "ca90afd4251b9afaecc4426acb3694268a1eb97a",
+"src": "a4c087335ec93869cd45d08d12cf5eae29859bf9"
+},
+"icons/window.png": {
+"mode": "sprite",
+"out": "774051e1aa6081323a4365411472bbbf13c8d6e9",
+"src": "d38c25d0fa739918a8389b967f025b32c453b211"
+},
+"icons/wort_still.png": {
+"mode": "sprite",
+"out": "389e18d0282ffdeb55e2dbf4a1cd9831acad2a0a",
+"src": "43f42a7376dbd750a3d30ad4c19fdd074bcdf577"
+},
+"icons/wortalembic.png": {
+"mode": "sprite",
+"out": "31643a6938eabb708177b4c9a858a41212a5d48e",
+"src": "8f3552756f0517169b4358e64cf10d1a54d2061b"
+},
+"minions/ashward/dash.png": {
+"mode": "sprite",
+"out": "52e71b721ce36bfc18577ad0bf3119d62af0c79e",
+"src": "5c93e856725491a450edd70248885feaef121cb1"
+},
+"minions/ashward/idle.png": {
+"mode": "sprite",
+"out": "b87535ec8cc015d648ba9114e6e517ee22d6b630",
+"src": "cc45c1f5d580e8424e95c15e7ff9efb2f419ffec"
+},
+"minions/ashward/vanish.png": {
+"mode": "sprite",
+"out": "098d458c51fde78084d43a2f54db9bbb3e22dd16",
+"src": "e39a5850a0354cc1ee3eda8bf06503991d2be730"
+},
+"minions/cindrel/dash.png": {
+"mode": "sprite",
+"out": "803802bdbc33a7dfbdb82e78df4bd90eec2f69ea",
+"src": "9193bf65da14ca4b3c75a377f860a6eee05d2767"
+},
+"minions/cindrel/idle.png": {
+"mode": "sprite",
+"out": "22f31b5f03c2c4e07f24aadda321f9816a98a8af",
+"src": "9edae911a35d470316edcfec663900f0e2c7d392"
+},
+"minions/cindrel/vanish.png": {
+"mode": "sprite",
+"out": "f8eb7d8ee6bfae9bfe5e6b1c6bb2c23a3c874b4c",
+"src": "ea63f50746f18a940bd3709e854289e574668ec0"
+},
+"minions/gleamwisp/dash.png": {
+"mode": "sprite",
+"out": "fe22818b94b47606c75f4261128d885eabb1c7a4",
+"src": "7b74a080296912b4409a5ffb263f7972b76ac776"
+},
+"minions/gleamwisp/idle.png": {
+"mode": "sprite",
+"out": "208d0634b622d9d8ac52de1f62d14dd0f2a71f29",
+"src": "f3906d897fb26731e424a028be3d6e12c7a3bdc9"
+},
+"minions/gleamwisp/vanish.png": {
+"mode": "sprite",
+"out": "e3d3c1a4a81f2e8c11ee4f4f54303c97b6b8e23e",
+"src": "ac2a19b4e867692258fc5f8202224baaef7c27a6"
+},
+"minions/psalmspark/dash.png": {
+"mode": "sprite",
+"out": "75749f89f4a63c5670e911230421dd7c906a1f8f",
+"src": "087a5b3f740971afe7126407ef8c3bbea022a56f"
+},
+"minions/psalmspark/idle.png": {
+"mode": "sprite",
+"out": "e5dcf3a767448c93e3548c2ab6d9d17d79bcbdad",
+"src": "b42a45781ec11d3cb4cfd3f652419722220e1986"
+},
+"minions/psalmspark/vanish.png": {
+"mode": "sprite",
+"out": "66e8760caa4610825d7e0e82a48170ed85eb29b4",
+"src": "d4b991f4e72713936a2a93e82412b7cc5d3bdea8"
+},
+"minions/reedwight/dash.png": {
+"mode": "sprite",
+"out": "f836efa831a220fda2061bad32d7849f8e3ba4b0",
+"src": "0179483ab626abe7260f2d8e4ca57ab8f1115b0c"
+},
+"minions/reedwight/idle.png": {
+"mode": "sprite",
+"out": "598ca0ac2d7c03a920841154a2d209e74f0b8f41",
+"src": "3e8c25541070a5afa85f42654546b0c85dc51330"
+},
+"minions/reedwight/vanish.png": {
+"mode": "sprite",
+"out": "b55b71d95497ac8ddb6f6cef751ef5493315d457",
+"src": "ce5faec3ba5a54e3cf1fb1c3c3335063749de247"
+},
+"npc/latchwright/bound.png": {
+"mode": "sprite",
+"out": "fede7f387ea46da90213c01d6b17f20558b1dd04",
+"src": "b017662e6622f74aefa4b2c09d1b51bd523f177b"
+},
+"npc/latchwright/cast.png": {
+"mode": "sprite",
+"out": "0a655ef6f326af3958113df82cd7eba4c2d49acf",
+"src": "7e7ce5ebcd09d6704fc15628db71f6c9332c8251"
+},
+"npc/latchwright/defend.png": {
+"mode": "sprite",
+"out": "edd8a954ae3ef8a2586cf426bab8c6e2eb50e536",
+"src": "c6ca43398e0ae952fe808a0acf08ca4ca72e9891"
+},
+"npc/latchwright/downed.png": {
+"mode": "sprite",
+"out": "714e3dbe75915d80416913665a9a437a655049ab",
+"src": "746caf5e7b2391179484e2849d4602f356ae7c25"
+},
+"npc/latchwright/fx_bolt.png": {
+"mode": "sprite",
+"out": "f3849e8d99a5eb57184cb7df77f78bc3878d58e6",
+"src": "0baceea207f5df8bf515a1a1c5cb978319f14228"
+},
+"npc/latchwright/idle.png": {
+"mode": "sprite",
+"out": "4d78cff06a25d25af65123964c2ff797dcd9e74f",
+"src": "415d792d5d9e40f5e664eec1875294c5aa3e5153"
+},
+"npc/latchwright/kneel_down.png": {
+"mode": "sprite",
+"out": "5f50a9c2459545534bb9f55f13bd182ef252fa46",
+"src": "68ab79cf735fc6bc45723bc4b5f324cf9b3d3967"
+},
+"npc/latchwright/shop_loop.png": {
+"mode": "sprite",
+"out": "341543b52894b5b1f0bba219166c3d0d047d52e6",
+"src": "619d246300a2c4e4135d8495536503b5fd14fb96"
+},
+"npc/latchwright/shop_open.png": {
+"mode": "sprite",
+"out": "84e9220df2f6e19f44001ff6a611b7e029c19446",
+"src": "5b68a258a4705a98996ec02e42f6ff20e5e49533"
+},
+"npc/latchwright/talk.png": {
+"mode": "sprite",
+"out": "2287b2327923bb0dd6377b56aae436088c6b70c5",
+"src": "6420c41142308ca3b76993a90522076a2327e9c0"
+},
+"npc/salvewright/cast.png": {
+"mode": "sprite",
+"out": "72fec6e4894dbad841412ac2269e134aa23d6177",
+"src": "d0a2b2a824d5aca7207e91773d50abf86ea05406"
+},
+"npc/salvewright/defend.png": {
+"mode": "sprite",
+"out": "601fd2c36689e5c89da4c37c6452da968016d3b9",
+"src": "134a0bc25dbbd7e9676c207a9e1bc5a7667d8d84"
+},
+"npc/salvewright/downed.png": {
+"mode": "sprite",
+"out": "6377851af861c84a2f57d5dff683cb041f43f63e",
+"src": "2b966a4c803c2e9cb0af470757597e0b46f765a1"
+},
+"npc/salvewright/fx_bolt.png": {
+"mode": "sprite",
+"out": "f3849e8d99a5eb57184cb7df77f78bc3878d58e6",
+"src": "0baceea207f5df8bf515a1a1c5cb978319f14228"
+},
+"npc/salvewright/idle.png": {
+"mode": "sprite",
+"out": "9018ce3bc092a5b8dbbefada6d929ef1003554da",
+"src": "d869ba2c379fead1ac67f366e048d1b7a3c8c4d8"
+},
+"npc/salvewright/kneel_down.png": {
+"mode": "sprite",
+"out": "35675b4aeb2b7be4f5121586783b3cbfd4edfc58",
+"src": "c39a19a9e918bc348ad47690e0ee9edbc8520f6e"
+},
+"npc/salvewright/shop_loop.png": {
+"mode": "sprite",
+"out": "a49611a9e2d0ce5de94d88567b768f358b2ac91a",
+"src": "ed17b3347e9c3e0d141cc9f32cf868e2ca7f26f4"
+},
+"npc/salvewright/shop_open.png": {
+"mode": "sprite",
+"out": "7c8611a339a6f4fcc70edc905f203a6550d75ba4",
+"src": "9439b76815a7550ad4889247761d8f7a1c6019ef"
+},
+"npc/salvewright/talk.png": {
+"mode": "sprite",
+"out": "fae9cf660945cff6e29af7d2ff361403bdb6f1fc",
+"src": "c9af36a651b2eb4ea84c3480fddc82a02314e55d"
+},
+"npc/versebroker/cast.png": {
+"mode": "sprite",
+"out": "5a89e0b88c3c52f383a9c7b6059571d6b8288fcd",
+"src": "d8487bab5c6a77e1d998979023c7aaed63255b68"
+},
+"npc/versebroker/defend.png": {
+"mode": "sprite",
+"out": "6a3fd3c5e0a88750735e7e65ae52dcf67a46fdee",
+"src": "3e2f7d2ab5a3ca2ee7ba9e55ad37252b8f9a02a7"
+},
+"npc/versebroker/downed.png": {
+"mode": "sprite",
+"out": "7157feec131c835a1a4c07de8676ea5fce01b3a3",
+"src": "e1dbea2aaea30b5221e06745a4c13f3b944a3f9f"
+},
+"npc/versebroker/fx_bolt.png": {
+"mode": "sprite",
+"out": "f3849e8d99a5eb57184cb7df77f78bc3878d58e6",
+"src": "0baceea207f5df8bf515a1a1c5cb978319f14228"
+},
+"npc/versebroker/idle.png": {
+"mode": "sprite",
+"out": "bd911390e205ceaad9393811b953fb72d94f5b8d",
+"src": "aff2edcc5142e2ccd3009982f9ff47c9ec582a1a"
+},
+"npc/versebroker/kneel_down.png": {
+"mode": "sprite",
+"out": "03a74ba72e1823c6de990f3ad87ea108980309a4",
+"src": "f604265fabe40f9c7ac7fbe6ce48ddada7c852d8"
+},
+"npc/versebroker/shop_loop.png": {
+"mode": "sprite",
+"out": "9b0b45753bf142e6c47a07ff11d9ddf5f64a1484",
+"src": "dae03f996423820021bdf67f590ae3814dc153c0"
+},
+"npc/versebroker/shop_open.png": {
+"mode": "sprite",
+"out": "dcd749a5c2d88ff00d70dbdcfe871dd944a52f1a",
+"src": "2985c3040dd2cbcc6fb889de0f0792df2de293f6"
+},
+"npc/versebroker/talk.png": {
+"mode": "sprite",
+"out": "cd499112782121cb24e9554f7f95383151775c41",
+"src": "8e1fe1ea039538197f9d99315ccf61b7a2b8a2fd"
+},
+"npc/wortstill/cast.png": {
+"mode": "sprite",
+"out": "3403fced8a000b3471e0ebd3aba8b005b0ea51f9",
+"src": "3c65479649db3cdb4886fec146c1ea4f5baebc4e"
+},
+"npc/wortstill/defend.png": {
+"mode": "sprite",
+"out": "4b1f0c93eabd8a7af340f81f106e8cf951324105",
+"src": "8e0de35524ee33edd7c0671597c3d94ec242935d"
+},
+"npc/wortstill/downed.png": {
+"mode": "sprite",
+"out": "29eb3f302a90c2719821dd60317f86820ed0307b",
+"src": "fd44d56f4c582d9fae0b8752533624dac35f7398"
+},
+"npc/wortstill/fx_bolt.png": {
+"mode": "sprite",
+"out": "f3849e8d99a5eb57184cb7df77f78bc3878d58e6",
+"src": "0baceea207f5df8bf515a1a1c5cb978319f14228"
+},
+"npc/wortstill/idle.png": {
+"mode": "sprite",
+"out": "5dd3c24540862f690265352aab95fcc555ac98b4",
+"src": "480a94e5b9c32152f0b4c8d11be52fface1e1bb6"
+},
+"npc/wortstill/kneel_down.png": {
+"mode": "sprite",
+"out": "5b48835ed7ec2407895f53b9c0f33109a4447d9e",
+"src": "aa6be7234a99a138a02d5bb68365e97ca7380f2c"
+},
+"npc/wortstill/shop_loop.png": {
+"mode": "sprite",
+"out": "b3ee625e54e6c5425208ffa5499566a8495445ef",
+"src": "f2b350c357397656f1eda522327d7ddf7b9094e9"
+},
+"npc/wortstill/shop_open.png": {
+"mode": "sprite",
+"out": "3fab6ef722f4a66cb93b0e7c7670bee5e17e51a6",
+"src": "0ef9450357f811e53fe506362602e4c061d9a237"
+},
+"npc/wortstill/talk.png": {
+"mode": "sprite",
+"out": "dad67f96e2ee32c767386f3dba6da4063ec58d21",
+"src": "18817575a15dcbb43ed2de0a5919b56c051ee11d"
+},
+"player/layers/bottom/cantor_legs/cast.png": {
+"mode": "indexed",
+"out": "9bf301bf6b4cc36d784b781bcbf6ed8fa106ab8e",
+"src": "f7117b529681b5ac36bfde0b27c9693edf3cdb05"
+},
+"player/layers/bottom/cantor_legs/compact/cast.png": {
+"mode": "indexed",
+"out": "a046518f77c444273f688c35e834a2758e1ffab0",
+"src": "bcf4f92bb1d21ed10589df39d5bf3e264ec8d383"
+},
+"player/layers/bottom/cantor_legs/compact/dodge.png": {
+"mode": "indexed",
+"out": "8ec36cc819560500c5c735165c9c38b5023f71e9",
+"src": "81094fe081c6dc547ce33ce4e8793a8bc62ad935"
+},
+"player/layers/bottom/cantor_legs/compact/idle.png": {
+"mode": "indexed",
+"out": "71ebf13c7c5763fe6d647768eb022b4f4664fc05",
+"src": "5aa5a7393e5c58498f58c03e1308adf6cf307455"
+},
+"player/layers/bottom/cantor_legs/compact/jump.png": {
+"mode": "indexed",
+"out": "b4861cc81333ce4ee7feff7b104f1841c1691f09",
+"src": "c42342eed35a016780d683a9ebd71f9c907da63c"
+},
+"player/layers/bottom/cantor_legs/compact/light_attack.png": {
+"mode": "indexed",
+"out": "9229c7e9a631efe24a5d05bd39b2e97b479ddd94",
+"src": "26551dd946646e4407c8bb07c1fa41cd088c7a24"
+},
+"player/layers/bottom/cantor_legs/compact/parry.png": {
+"mode": "indexed",
+"out": "36d783b59904f1276e360d82ad231f9293dd8f8d",
+"src": "687bb6ef8a42091ae893fbe530f889ac28cf102d"
+},
+"player/layers/bottom/cantor_legs/compact/run.png": {
+"mode": "indexed",
+"out": "b3681fb09e7f0fd10e9c2be54fd4576589bbffee",
+"src": "32dceb3a3739ae4b41becf7d6824653f05d89026"
+},
+"player/layers/bottom/cantor_legs/compact/turn.png": {
+"mode": "indexed",
+"out": "3ea64b5ce5d9eb2ac56b358350898bfb576db610",
+"src": "688211c170d2a4f1a8674ed52ece3b3b1d3f19ef"
+},
+"player/layers/bottom/cantor_legs/dodge.png": {
+"mode": "indexed",
+"out": "9dafa6981c9d9f844772be5155cd511db198653c",
+"src": "62d07411135d973f626170721bee899738dfa65f"
+},
+"player/layers/bottom/cantor_legs/idle.png": {
+"mode": "indexed",
+"out": "b3dd6d2b2f3ed3c232fdbf55f790729765778bc0",
+"src": "ec2499fa19c337a07fb12e9c4b130d620f7a19a7"
+},
+"player/layers/bottom/cantor_legs/jump.png": {
+"mode": "indexed",
+"out": "d97f09d898dc2913b165c682c9673d8966052578",
+"src": "9c53f7ba913409addafff04df0089f5df85612fa"
+},
+"player/layers/bottom/cantor_legs/light_attack.png": {
+"mode": "indexed",
+"out": "191e71aa347cd5c6858d930c106e03470dbaaffd",
+"src": "19e8b8e722d4f3add58ac8c2a67f3841220823a8"
+},
+"player/layers/bottom/cantor_legs/parry.png": {
+"mode": "indexed",
+"out": "2f3e27c1afbd18fdccd853cb435b2c672d51e5b4",
+"src": "8bfc3af1ec202b2fd5f1e5de52fdb54fa911eacb"
+},
+"player/layers/bottom/cantor_legs/run.png": {
+"mode": "indexed",
+"out": "8ed3e24cb8c71632bb46ab3213bf2c95762c881e",
+"src": "42222be43ed307bcb1470666c616f09dd09a738e"
+},
+"player/layers/bottom/cantor_legs/tall/cast.png": {
+"mode": "indexed",
+"out": "4837a1d7363654b87c0e0bdfc7c65f43641b4606",
+"src": "fb5795b516db36405e6473f9c08896f6a1861839"
+},
+"player/layers/bottom/cantor_legs/tall/dodge.png": {
+"mode": "indexed",
+"out": "2462032ea087f5b646f821e77a82a971c5476517",
+"src": "ed43c53ee3684319e036e1aa88dfdd56b8351f3c"
+},
+"player/layers/bottom/cantor_legs/tall/idle.png": {
+"mode": "indexed",
+"out": "5452e292dc90934a8683f300f437254232aff33a",
+"src": "a1165969cd59303bb3fffb6d5ff10ba524e4c6c4"
+},
+"player/layers/bottom/cantor_legs/tall/jump.png": {
+"mode": "indexed",
+"out": "39ff3f21a22da7999699319672ca3b5c34fceb65",
+"src": "02debda79d438e0376b17e74c00567eadea7058e"
+},
+"player/layers/bottom/cantor_legs/tall/light_attack.png": {
+"mode": "indexed",
+"out": "ea65b63ae3557a7cbba6e2f66980ab5b70b01b28",
+"src": "9ceceda38a57d5a6ab76dfb6b552f6c29da81fba"
+},
+"player/layers/bottom/cantor_legs/tall/parry.png": {
+"mode": "indexed",
+"out": "4d0be5e437cb7efa3f024a52512eab0e022c8ef4",
+"src": "f45665debcbb91d8f3323af1cae9a7cc35fb7766"
+},
+"player/layers/bottom/cantor_legs/tall/run.png": {
+"mode": "indexed",
+"out": "14bc6708715d8f52f2c7c914d0307894307b9226",
+"src": "77ab4db1f3fb8edcfc49c8c150e89504d0d257d5"
+},
+"player/layers/bottom/cantor_legs/tall/turn.png": {
+"mode": "indexed",
+"out": "90d35b83f90eaba2615b334bfc54a4f326dcb700",
+"src": "578bb45d1af4e73a24fa85e0118263ff0c1366e0"
+},
+"player/layers/bottom/cantor_legs/turn.png": {
+"mode": "indexed",
+"out": "a676861cac534f50f49e32d7bcbaf76f9b4dc4d7",
+"src": "d6e33cdf206734a4a50f7b03e8bb2269e76f3a24"
+},
+"player/layers/bottom/emberlock_legs/cast.png": {
+"mode": "indexed",
+"out": "ece597aa5c702184da74ceaf6effa968257a24bb",
+"src": "2106e029a7dabee38625be7f66417ab55932e202"
+},
+"player/layers/bottom/emberlock_legs/compact/cast.png": {
+"mode": "indexed",
+"out": "44d720adbd879933636330544816e139f931839d",
+"src": "cf75ce31e50869555ed48de717eefa2a69e293d5"
+},
+"player/layers/bottom/emberlock_legs/compact/dodge.png": {
+"mode": "indexed",
+"out": "39c11bdb06d31e92e9ed43a6dd4f1b3ea568ae1a",
+"src": "6454139c8ae1eb92c9b2842be5e121a7fa7d623c"
+},
+"player/layers/bottom/emberlock_legs/compact/idle.png": {
+"mode": "indexed",
+"out": "927fb9a0c5e9cef4f1ae350614b46b6a6b24c299",
+"src": "d3e43f5f7ea4effea631e25702c0fc33ea522ea1"
+},
+"player/layers/bottom/emberlock_legs/compact/jump.png": {
+"mode": "indexed",
+"out": "422638292b3c9338809e0bf47fdc68b127905f33",
+"src": "4e8c10282e64c5e2e92b32c5033f06cc3c817a11"
+},
+"player/layers/bottom/emberlock_legs/compact/light_attack.png": {
+"mode": "indexed",
+"out": "bc9e15d0f59732cb55cc25e083bc259cca46f5ee",
+"src": "a67d589f2c26db9e879cfcf3893d831606bfae55"
+},
+"player/layers/bottom/emberlock_legs/compact/parry.png": {
+"mode": "indexed",
+"out": "97b3302a99feeebbf96efb3485e9b08b85b5ce2c",
+"src": "38eaaf8f9d26206b6359e39bd63c24adb0a59292"
+},
+"player/layers/bottom/emberlock_legs/compact/run.png": {
+"mode": "indexed",
+"out": "7a0faafa286cb68a4f622cb757aae28279b57d31",
+"src": "ce11ce4530de644fe9ecd4c4ede14489284771ef"
+},
+"player/layers/bottom/emberlock_legs/compact/turn.png": {
+"mode": "indexed",
+"out": "0b0631e60ea451576183846c3d7c086ee8a10345",
+"src": "b4536808d2c254b3d340350b2180447d7062ecc1"
+},
+"player/layers/bottom/emberlock_legs/dodge.png": {
+"mode": "indexed",
+"out": "b50ef224cdd7a2628ebb81931c2c1f134c685120",
+"src": "1a287676f9c8b0d74e65e7c7bca163891f40af85"
+},
+"player/layers/bottom/emberlock_legs/idle.png": {
+"mode": "indexed",
+"out": "af9e62e703b7fa46b9e21c4be546acceedfee91e",
+"src": "0fe270c2af1078a1d4b1da68949a0b1780f3e239"
+},
+"player/layers/bottom/emberlock_legs/jump.png": {
+"mode": "indexed",
+"out": "e6a9b7dd79e3bc30661fe31d89a3420eed66e34b",
+"src": "5bc8f7abc681d3d69f8e5ddea60ab0c327d3fe97"
+},
+"player/layers/bottom/emberlock_legs/light_attack.png": {
+"mode": "indexed",
+"out": "6696f0ac87402d1f503a30fa8c943f6a352d82ad",
+"src": "07976410573a748b4a20398c4f63728213af4066"
+},
+"player/layers/bottom/emberlock_legs/parry.png": {
+"mode": "indexed",
+"out": "65fa2a2d0bc9c70449eb7e12c4a0c39e4d0e5d32",
+"src": "4ee857878293e91ac667d3c76d5112fb3c1e716f"
+},
+"player/layers/bottom/emberlock_legs/run.png": {
+"mode": "indexed",
+"out": "6468c2e294344f46eeb16657c2c5596fff3d47f0",
+"src": "31bee40b43a3dfc7166550fb02aa665cb815fc8b"
+},
+"player/layers/bottom/emberlock_legs/tall/cast.png": {
+"mode": "indexed",
+"out": "6daf7186b0a2c0c24ef3658acafb3311eaf16227",
+"src": "68e8650dd217a54e7d9feb7f0e8d226e6969e6f1"
+},
+"player/layers/bottom/emberlock_legs/tall/dodge.png": {
+"mode": "indexed",
+"out": "b73f0e11b879c0a3ece40fa42681a75fd92763df",
+"src": "612c564c7b76a4f17dd7d5e79eace8b4f0a3f8e8"
+},
+"player/layers/bottom/emberlock_legs/tall/idle.png": {
+"mode": "indexed",
+"out": "9cab6791802019a498fcc879913f88e00695e83d",
+"src": "39f0de09b44f7ab9bddc33419dfacf55bac2a7dc"
+},
+"player/layers/bottom/emberlock_legs/tall/jump.png": {
+"mode": "indexed",
+"out": "20138cca0fe802b690af7ffd96e866e80686de86",
+"src": "8d450ae9e79fe8505bc59c90ae71a1134845e452"
+},
+"player/layers/bottom/emberlock_legs/tall/light_attack.png": {
+"mode": "indexed",
+"out": "9a94c4cf9b824a0d8cc61cc133b3cddf95f80309",
+"src": "fee4be29b9dc7b99df8b19d03b635fbf3deb24ff"
+},
+"player/layers/bottom/emberlock_legs/tall/parry.png": {
+"mode": "indexed",
+"out": "fe3076936fa2ea6784a18acd5fcc3c8295cb9c27",
+"src": "2ca74128d64912308094a429f756b4284a666df6"
+},
+"player/layers/bottom/emberlock_legs/tall/run.png": {
+"mode": "indexed",
+"out": "0bd6c5c276475df81f24009bd0f23e4776a66fc5",
+"src": "d463ec0453935fd16a3c9f8741eef72d395725db"
+},
+"player/layers/bottom/emberlock_legs/tall/turn.png": {
+"mode": "indexed",
+"out": "98e8ff9ac659262fe78d74b1b3e9bdc81e8de2db",
+"src": "6c4d2bc8c5bbb30cd802dab641476a1e696a4815"
+},
+"player/layers/bottom/emberlock_legs/turn.png": {
+"mode": "indexed",
+"out": "56f39b86de99af8fcab2e43494339b64a75950cc",
+"src": "9bff93b5815e96b5230370848cb49886ce30c437"
+},
+"player/layers/bottom/rillwader_legs/cast.png": {
+"mode": "indexed",
+"out": "70240add2597bf4f923c01b67ab6ab2dc460c2a8",
+"src": "7942880c7690597372b08d398a8a75d8a9d5f099"
+},
+"player/layers/bottom/rillwader_legs/compact/cast.png": {
+"mode": "indexed",
+"out": "b2e47c9844ad91dac763d0e5d3d5a30bd5465330",
+"src": "27824a1827f5670416296ef5dbd3a82f99dad1bd"
+},
+"player/layers/bottom/rillwader_legs/compact/dodge.png": {
+"mode": "indexed",
+"out": "ea93cc14b9de8a0efee848f6cf1e0cd51ec7ca0d",
+"src": "b19e8ad922b8f1f8f094dd425fe696bed1c66748"
+},
+"player/layers/bottom/rillwader_legs/compact/idle.png": {
+"mode": "indexed",
+"out": "2aab025a28a64908f6ef8fe6b8f5bcc6bfd16c24",
+"src": "1fffb5c1057ffb55f4a53ff60db5fa2218dbd301"
+},
+"player/layers/bottom/rillwader_legs/compact/jump.png": {
+"mode": "indexed",
+"out": "2d3942f330cdc938ebbb7d91c4b6d59ab47e3c8c",
+"src": "34a1cf2c269e1270b5e7e8239157f6c0d5d11419"
+},
+"player/layers/bottom/rillwader_legs/compact/light_attack.png": {
+"mode": "indexed",
+"out": "4126d1165b530a5294c8b44d3a61629d1a756585",
+"src": "c327ba68b30f86aaf1df1db2ecdc3836ee15da1e"
+},
+"player/layers/bottom/rillwader_legs/compact/parry.png": {
+"mode": "indexed",
+"out": "565f4061d36d9e762dc93fb516980fc71f6f0f0c",
+"src": "f303c8ba1c88ba50c37a9973bc65c75fe546b027"
+},
+"player/layers/bottom/rillwader_legs/compact/run.png": {
+"mode": "indexed",
+"out": "37a6ff96cbc4b6f8dd585c5dd2235f8290439c22",
+"src": "e384309881812a188dbe2d9a60cf54827f7948a6"
+},
+"player/layers/bottom/rillwader_legs/compact/turn.png": {
+"mode": "indexed",
+"out": "de661ba6fe022de5a8c5892492e85f95c2c2cb99",
+"src": "612b061c43ddecae7da6dae54921ef97d9ccc0c8"
+},
+"player/layers/bottom/rillwader_legs/dodge.png": {
+"mode": "indexed",
+"out": "0604b0529670965e45ee591269fd2f278e2436d8",
+"src": "47003ed854042878da8ce24c1b17875754101ab6"
+},
+"player/layers/bottom/rillwader_legs/idle.png": {
+"mode": "indexed",
+"out": "ffe0afbe52834c9c5d97495878914c7ac3848c06",
+"src": "455121929beac6d70a1b9188dc305ce2f9fe4fbe"
+},
+"player/layers/bottom/rillwader_legs/jump.png": {
+"mode": "indexed",
+"out": "f97e6424e13fa6f63d6a53768d542c49643c9f62",
+"src": "0e51817f2504d2194d25b1f1c965b4ab1b35233a"
+},
+"player/layers/bottom/rillwader_legs/light_attack.png": {
+"mode": "indexed",
+"out": "7308cf1b06545e8d235d86fba764ccfbdb05623f",
+"src": "b486fee5175bba644445f811adf10ebf3052e484"
+},
+"player/layers/bottom/rillwader_legs/parry.png": {
+"mode": "indexed",
+"out": "9868b535add600bb8f08856f8d2523fd03303a06",
+"src": "cfe06ae1c74a9f02b691467e448abc3f36f1d9a4"
+},
+"player/layers/bottom/rillwader_legs/run.png": {
+"mode": "indexed",
+"out": "01b2abd05fa72328f2a5d2ca32a032a37b765284",
+"src": "806a2314db8988954db36b0b1d8c68da0e698bf0"
+},
+"player/layers/bottom/rillwader_legs/tall/cast.png": {
+"mode": "indexed",
+"out": "fa38f96481acd750678e85ef4dcc56fb0f535a79",
+"src": "c9746dc96b96218a1e5bb50700a15f99dd733d4a"
+},
+"player/layers/bottom/rillwader_legs/tall/dodge.png": {
+"mode": "indexed",
+"out": "d5287eb4b8584bb7d0925b7e563deffb046da03e",
+"src": "920b38d70ae434d56a284d950bf741d93379a70b"
+},
+"player/layers/bottom/rillwader_legs/tall/idle.png": {
+"mode": "indexed",
+"out": "0b45347aedbd7d6f8722175d6b68d817e520fb92",
+"src": "1d2e1cb5dedd4813e2a77b60081d8122668b7fbe"
+},
+"player/layers/bottom/rillwader_legs/tall/jump.png": {
+"mode": "indexed",
+"out": "05b26815cb81a893ea9f69e79f596683396c3d0b",
+"src": "6b5d38cb455a14bcce194a42821fa0259bf885fc"
+},
+"player/layers/bottom/rillwader_legs/tall/light_attack.png": {
+"mode": "indexed",
+"out": "3b5b0e240d8e0b83dc0cdc2901225bc1f865ffd9",
+"src": "798dcf50927ef75bbd44727ad7356fdf85665ef2"
+},
+"player/layers/bottom/rillwader_legs/tall/parry.png": {
+"mode": "indexed",
+"out": "fe4eb9016ae8cd1ae93737d8b0f183e1d1bfe2ac",
+"src": "0409011779dc35f8745d2671c779fd58c25e31ab"
+},
+"player/layers/bottom/rillwader_legs/tall/run.png": {
+"mode": "indexed",
+"out": "4af58a6a8d59271b818ceeae9661963f1765138a",
+"src": "fb4c37caae2ce7069f628bffcfe55cac3d8fd8c0"
+},
+"player/layers/bottom/rillwader_legs/tall/turn.png": {
+"mode": "indexed",
+"out": "7906b3528f1c083208c4c02548b912b12cf7a75c",
+"src": "aa4a2a80021d9bcf96435fe2b193f7629f932f70"
+},
+"player/layers/bottom/rillwader_legs/turn.png": {
+"mode": "indexed",
+"out": "0bccc59eb82a7c85eb839180d8a1d993bf01fec4",
+"src": "a0ee30e0ebeffbf25eecd6990414535403d56f8e"
+},
+"player/layers/bottom/stillplate_legs/cast.png": {
+"mode": "indexed",
+"out": "c9158ef4f6cd536cf754595f574237c871f05370",
+"src": "2487e291f4b9e7f7f940d8417a5a089b96e3a0d0"
+},
+"player/layers/bottom/stillplate_legs/compact/cast.png": {
+"mode": "indexed",
+"out": "68a599bed431b28b81744066a8f9c60af3f1214d",
+"src": "c1b04e9bb9140aae1bb548dada7e1b6021cc9659"
+},
+"player/layers/bottom/stillplate_legs/compact/dodge.png": {
+"mode": "indexed",
+"out": "98cf556fa3ea6653d9b81e59e694da05e707d710",
+"src": "88d008acfdae72e1e3f0010502ef7cebcf7f0b33"
+},
+"player/layers/bottom/stillplate_legs/compact/idle.png": {
+"mode": "indexed",
+"out": "abffc91b01120a886acd7bd8314a658780d4e617",
+"src": "01eb1b13dcd324e9faca9d0b1a1552d486217768"
+},
+"player/layers/bottom/stillplate_legs/compact/jump.png": {
+"mode": "indexed",
+"out": "de5cdf76417d32cb6fff26ec867be42717b2e44e",
+"src": "7c20e432565a2ee0878f30c012647c06817f1894"
+},
+"player/layers/bottom/stillplate_legs/compact/light_attack.png": {
+"mode": "indexed",
+"out": "c45ac1f9e24d171825bab747264bccb1ac52c4a3",
+"src": "95b4b0308c3d3b85bc9a46b174283fe843098338"
+},
+"player/layers/bottom/stillplate_legs/compact/parry.png": {
+"mode": "indexed",
+"out": "ef03fe3e431e1c9277697e6447ce72cd5cb3d40f",
+"src": "fe6ac7047f86f41890c6aa0dc85098f7041e40b5"
+},
+"player/layers/bottom/stillplate_legs/compact/run.png": {
+"mode": "indexed",
+"out": "d9b4ac10b61408460549ab618ce912f434134382",
+"src": "ae3d13f83faddf2a8fea7ef075803332cb40f6ee"
+},
+"player/layers/bottom/stillplate_legs/compact/turn.png": {
+"mode": "indexed",
+"out": "0a49d7f3733ba999f81c7fbd4d4e3e3648b21f2a",
+"src": "494ff7517c98f513b574be4d9d47e56a40495d51"
+},
+"player/layers/bottom/stillplate_legs/dodge.png": {
+"mode": "indexed",
+"out": "23f099108f14b7596764a97c1ba3b31a88cc51be",
+"src": "5b2f28caa432f44de22616f9c0d3a44b3407e966"
+},
+"player/layers/bottom/stillplate_legs/idle.png": {
+"mode": "indexed",
+"out": "44f58ef9c1a1a7dbb22e81ae404e9e062d2bbcdd",
+"src": "efcb04e01d7c5aac34c147e8d925689b7cf856df"
+},
+"player/layers/bottom/stillplate_legs/jump.png": {
+"mode": "indexed",
+"out": "733ad9a3cc18b91ec82fdaace2386cbe612db31b",
+"src": "ce86da3b4b71a041b156521f4d1d3cbb1fb92ed9"
+},
+"player/layers/bottom/stillplate_legs/light_attack.png": {
+"mode": "indexed",
+"out": "39aadcce7a804897dbdc83c380d8b6af32c30d3f",
+"src": "dd9ec1ad1bd36e1e218487acbbb866dfb45aa288"
+},
+"player/layers/bottom/stillplate_legs/parry.png": {
+"mode": "indexed",
+"out": "d0d26706c546b1c41c3638d5a4fc3cafd1d3ff5e",
+"src": "7c5b57d9647abc2299fc09e33cb4ada2eb411678"
+},
+"player/layers/bottom/stillplate_legs/run.png": {
+"mode": "indexed",
+"out": "12922dc6cb6b15f35ac89c2b4230ebc5d813c7be",
+"src": "d1b5973909d87273e6faa3ad7abe79469a7cb21b"
+},
+"player/layers/bottom/stillplate_legs/tall/cast.png": {
+"mode": "indexed",
+"out": "8c935966a9d8c5cdf7aaa957f0dac34110d1f7bf",
+"src": "6d33d1a16c1ab1aca17c15490e8b43d829b5b78d"
+},
+"player/layers/bottom/stillplate_legs/tall/dodge.png": {
+"mode": "indexed",
+"out": "9498eedd8084c52906ebaec9154650779726070e",
+"src": "1696c4fcccba1b3bf50169843128b707603ebbfb"
+},
+"player/layers/bottom/stillplate_legs/tall/idle.png": {
+"mode": "indexed",
+"out": "96b3b1f8d36bab3431975dfd262d0ced7c2511bb",
+"src": "797c5fad346572012450aaf0f567344ca93c5853"
+},
+"player/layers/bottom/stillplate_legs/tall/jump.png": {
+"mode": "indexed",
+"out": "99285a4897d1ce0475447c863ed5fec5b1a8dd70",
+"src": "94d932727ba8fea44e7bba34ac4c3505dc5a2815"
+},
+"player/layers/bottom/stillplate_legs/tall/light_attack.png": {
+"mode": "indexed",
+"out": "d6886c02fdae84c7a710298e3653e633aedb3b28",
+"src": "bb3a773ac571d6a22b3e1fa194fb97b29d2e520e"
+},
+"player/layers/bottom/stillplate_legs/tall/parry.png": {
+"mode": "indexed",
+"out": "a9be5ce2ac2e40442f8c0efc9bf2ea6a0df43bba",
+"src": "5eb35a7e51e60372ffe9c59be4b80e5e7e413bb8"
+},
+"player/layers/bottom/stillplate_legs/tall/run.png": {
+"mode": "indexed",
+"out": "4fa170e9eb1a539c9ed2142da210ca709ac8e727",
+"src": "91ececa4e486ae94b5a547547f37a4248757378f"
+},
+"player/layers/bottom/stillplate_legs/tall/turn.png": {
+"mode": "indexed",
+"out": "90456f5b3853b03739261474a9f189c73f4e26e2",
+"src": "68db8fd89b41b2af23421d74552d396e3a75c2b5"
+},
+"player/layers/bottom/stillplate_legs/turn.png": {
+"mode": "indexed",
+"out": "538f39ddd3b9977893c29229edc89c45c86a59ef",
+"src": "8da9a8e5b276dc842413998866e928a2afe1e817"
+},
+"player/layers/headwear/cantor_helm/cast.png": {
+"mode": "indexed",
+"out": "da8c0c380a7946e3f3f319fa3c2199157daac198",
+"src": "7d837372d6d863fae4f7302b182778c9745b521e"
+},
+"player/layers/headwear/cantor_helm/compact/cast.png": {
+"mode": "indexed",
+"out": "7c97999f4c98571bb529dca710b67e943054f265",
+"src": "0fbc2b3829dddf81cc23684635612d6fc31772e8"
+},
+"player/layers/headwear/cantor_helm/compact/dodge.png": {
+"mode": "indexed",
+"out": "d6b59cfe11f05714659b609b9c78cf2e4a917283",
+"src": "2a5621e7c0fda43ce63520d52a7169ea82a726b7"
+},
+"player/layers/headwear/cantor_helm/compact/idle.png": {
+"mode": "indexed",
+"out": "71259b6da5209281d4632d2bc379ab5f996de91d",
+"src": "c87d090ad6ca00a2f2620e244c707b6f16a2016f"
+},
+"player/layers/headwear/cantor_helm/compact/jump.png": {
+"mode": "indexed",
+"out": "d1faa16ca94ba3016d1ff18850213f758d97da3c",
+"src": "de819fc9843733895ce8b714459e42b4ea6538d6"
+},
+"player/layers/headwear/cantor_helm/compact/light_attack.png": {
+"mode": "indexed",
+"out": "670595f71c7887730a9123fdc3add6d434083d13",
+"src": "435b0ecaf93a61edc61105faf85299cefe9f281c"
+},
+"player/layers/headwear/cantor_helm/compact/parry.png": {
+"mode": "indexed",
+"out": "8718ba5ba6550a9128423ec56da63148e9719b93",
+"src": "1ac9974451808fb50db5159a783721ae1ce620b9"
+},
+"player/layers/headwear/cantor_helm/compact/run.png": {
+"mode": "indexed",
+"out": "0fc0b60e36d408f2290fd2aae3b413b2c7e81369",
+"src": "ae394fb0bd8486acf8fdea0fd5575641fc78dacd"
+},
+"player/layers/headwear/cantor_helm/compact/turn.png": {
+"mode": "indexed",
+"out": "01bb54c4ae56044ccc4dc706e94527a65e012446",
+"src": "ac0d375c97cb9fb145fd23614d41f88bacad1d49"
+},
+"player/layers/headwear/cantor_helm/dodge.png": {
+"mode": "indexed",
+"out": "a6bbbbf4a92cb611ba989fe941f4c43551777491",
+"src": "34b5ce4729f3f430904f783df7f94a2d30917c34"
+},
+"player/layers/headwear/cantor_helm/idle.png": {
+"mode": "indexed",
+"out": "d5e7b02d18263a34e6d383e37c5731333c2b337c",
+"src": "41102c5ed632d224399fd993c88112d70d815d2e"
+},
+"player/layers/headwear/cantor_helm/jump.png": {
+"mode": "indexed",
+"out": "94b5828da948f13221fedd73b6e7e9fe765c9a4f",
+"src": "b25adf05f5d7b96ff6eef6f3c4b4ab745aa3ea6b"
+},
+"player/layers/headwear/cantor_helm/light_attack.png": {
+"mode": "indexed",
+"out": "0be237b64110c5457ff5bcc214e1f5429156953c",
+"src": "7466e3ae348234f17eadf89acf280d4afa09b586"
+},
+"player/layers/headwear/cantor_helm/parry.png": {
+"mode": "indexed",
+"out": "2d5941d6a57de5cc4c0ee44ba941e4dfab98035d",
+"src": "ee8cc4093b567e393352f2a1c0d14433080f7878"
+},
+"player/layers/headwear/cantor_helm/run.png": {
+"mode": "indexed",
+"out": "4c3f43afef748271b2aec7da3bac0548ee6a1df6",
+"src": "a757f78283392fdfee757d68634ab731ee1c17d4"
+},
+"player/layers/headwear/cantor_helm/tall/cast.png": {
+"mode": "indexed",
+"out": "bc0f7d44ce9ac21903d8c5ba04362bc7df477cc4",
+"src": "0ce84bf17780619a012ecdba7566d6b311f17c89"
+},
+"player/layers/headwear/cantor_helm/tall/dodge.png": {
+"mode": "indexed",
+"out": "f80bcc07dde52a061ac89591f7ebec943e138dfe",
+"src": "ee10354a3948dcb03030ade1178690ab1f4f4e77"
+},
+"player/layers/headwear/cantor_helm/tall/idle.png": {
+"mode": "indexed",
+"out": "670f6a903e1a3a9ee034099d775fbdd4a2b00c92",
+"src": "7e081c74f63d82760819de94c5182d5058020ad6"
+},
+"player/layers/headwear/cantor_helm/tall/jump.png": {
+"mode": "indexed",
+"out": "12dc0c05c2d29a51c0afc4274db6153c8e923ce8",
+"src": "4dfb88368914280a9a288dfcb07acda41a06dd05"
+},
+"player/layers/headwear/cantor_helm/tall/light_attack.png": {
+"mode": "indexed",
+"out": "c8dae03b76a86e53b7f9252686179e73f858f4eb",
+"src": "a20b2eb7761744357e7b0fd54c51f59359cc0940"
+},
+"player/layers/headwear/cantor_helm/tall/parry.png": {
+"mode": "indexed",
+"out": "697f763a99824a8b13f00c08511b186e4753dce7",
+"src": "ec6f860d15e012428d1034372da81cd66686c389"
+},
+"player/layers/headwear/cantor_helm/tall/run.png": {
+"mode": "indexed",
+"out": "22c6855d48d5f68a5240410f36660e1efc54b92e",
+"src": "db4b4c2bd3e7c4b575829b62c36480cc87e7d0f0"
+},
+"player/layers/headwear/cantor_helm/tall/turn.png": {
+"mode": "indexed",
+"out": "bc219aadceafb1d5bd67ee39811fc4c2910ca9d1",
+"src": "7ff9243784d870be4801184c8c235c9b2648079a"
+},
+"player/layers/headwear/cantor_helm/turn.png": {
+"mode": "indexed",
+"out": "8fc76d5ada53bb395d26ae5d88f5883395a4f07e",
+"src": "d7afcf414eccbac183e88fde92a1fc24ca5a1579"
+},
+"player/layers/headwear/emberlock_helm/cast.png": {
+"mode": "indexed",
+"out": "4eab143ed70bb91012b8df3174792da4efdd6344",
+"src": "51f8fa3fb503575c3e9fada381febdb3facf5659"
+},
+"player/layers/headwear/emberlock_helm/compact/cast.png": {
+"mode": "indexed",
+"out": "2c8146d5a8de9cac2fea8a7d7a95db26eea98473",
+"src": "9002951d1a0b3c15a0e80cceac2d51082c1d91ab"
+},
+"player/layers/headwear/emberlock_helm/compact/dodge.png": {
+"mode": "indexed",
+"out": "97adbdaaa5ac5b7990aa15dedf7960cae5b2222f",
+"src": "2e19c61a5732ae2238e1f85f9dacab42ce1d3996"
+},
+"player/layers/headwear/emberlock_helm/compact/idle.png": {
+"mode": "indexed",
+"out": "f5f69dee330fad5517dd5efac0a1ba9b1284685c",
+"src": "732867c5314f8f5c2628382164e4cfabc41585b8"
+},
+"player/layers/headwear/emberlock_helm/compact/jump.png": {
+"mode": "indexed",
+"out": "91ad1b402b7c22b514e1ce9e5c4a452120e1431f",
+"src": "3ba62d68c8e9073a738957cfdba1a10292788724"
+},
+"player/layers/headwear/emberlock_helm/compact/light_attack.png": {
+"mode": "indexed",
+"out": "dfe2539461ccb2e51e3a88b7b9fbf16408eda4bb",
+"src": "af5e16818bb483ca795f1a739417c453d4f537f2"
+},
+"player/layers/headwear/emberlock_helm/compact/parry.png": {
+"mode": "indexed",
+"out": "c7f00d991d9ffd0c1df00b18c02066749bb5e7c8",
+"src": "86e206ea7390b8267301edb4ebd1757d4b141057"
+},
+"player/layers/headwear/emberlock_helm/compact/run.png": {
+"mode": "indexed",
+"out": "30d3078a7d44168e2bdcc5b295052f336fc696d2",
+"src": "4bbaaccd944d643c121e8615adf32771baaa46ad"
+},
+"player/layers/headwear/emberlock_helm/compact/turn.png": {
+"mode": "indexed",
+"out": "74694b57ed4144e8b8d425844461fd00a29444b5",
+"src": "659c1c83c934502829d7d463a32c88cc9cd316a5"
+},
+"player/layers/headwear/emberlock_helm/dodge.png": {
+"mode": "indexed",
+"out": "142e945b4101ee8db76c9b528bb3ff9afe047ea5",
+"src": "6da1a1e19a71100370c60649cc10326e2a5de203"
+},
+"player/layers/headwear/emberlock_helm/idle.png": {
+"mode": "indexed",
+"out": "82070a8e48b7922514311e0981f079eea8797fef",
+"src": "2a590709a6755d5079f40fa2c8c1d49d3e64ef73"
+},
+"player/layers/headwear/emberlock_helm/jump.png": {
+"mode": "indexed",
+"out": "29b6cef18ba2a703595fa092fc8d4d97f6767a44",
+"src": "72fe7d84de5074d136cd6911e8589555d12f2cb3"
+},
+"player/layers/headwear/emberlock_helm/light_attack.png": {
+"mode": "indexed",
+"out": "ab0603ac86795d824751cf24fa4b060390e309f8",
+"src": "06cc51bad1f1a5f618dcc3c11c3212bb0d38ddf6"
+},
+"player/layers/headwear/emberlock_helm/parry.png": {
+"mode": "indexed",
+"out": "57558b51d4c0a95a1efdf2443dcd8eea6c93dad8",
+"src": "02d5621d4a221b72bfeea188b0b46d7abff65ad4"
+},
+"player/layers/headwear/emberlock_helm/run.png": {
+"mode": "indexed",
+"out": "ad3d46037b187fa9b250c7bb250bc9bd1d4a719c",
+"src": "fdd8dca6aa5869e88f56c3f4105d3c96399c0f3d"
+},
+"player/layers/headwear/emberlock_helm/tall/cast.png": {
+"mode": "indexed",
+"out": "3419a8f96b710d92c67d99116cf09d047e9a33f4",
+"src": "564a7891eedec9e539699b13bd7d465b580153f9"
+},
+"player/layers/headwear/emberlock_helm/tall/dodge.png": {
+"mode": "indexed",
+"out": "5634a4632b2161ea849451941c2aac0d68fa7553",
+"src": "239270ecd66c02f617d1082ec5025419b0b704cd"
+},
+"player/layers/headwear/emberlock_helm/tall/idle.png": {
+"mode": "indexed",
+"out": "fe49efe75a54ae867fa398836eb4ec3bf74d4466",
+"src": "70373543358793eb727d3c2f62a135f2f2d0636e"
+},
+"player/layers/headwear/emberlock_helm/tall/jump.png": {
+"mode": "indexed",
+"out": "bf29157490fb0141279e71af62df455babb8a897",
+"src": "563867276af11c853f4e923848d27f1d0c62b47a"
+},
+"player/layers/headwear/emberlock_helm/tall/light_attack.png": {
+"mode": "indexed",
+"out": "a48cf0cc4dcd7da8190489a0b69d062b59e0fad7",
+"src": "976c04009a2fdd616d1536b21e0d9191235dd68b"
+},
+"player/layers/headwear/emberlock_helm/tall/parry.png": {
+"mode": "indexed",
+"out": "c7df84e6c28e3eda1d8cd8a3c024334808326279",
+"src": "3cee9817fc8573478a76670620dca6ac5f333f59"
+},
+"player/layers/headwear/emberlock_helm/tall/run.png": {
+"mode": "indexed",
+"out": "c4119edac722d74774ebd94c703cee205cc7db9f",
+"src": "3d803b56ed2cd7ad0677156ca6f78247fea70c24"
+},
+"player/layers/headwear/emberlock_helm/tall/turn.png": {
+"mode": "indexed",
+"out": "f7aeb89450aa1cf75959bb924d45031ae2012fb9",
+"src": "bb36c4d01baadf612afcfa11e45d49eb06461e4f"
+},
+"player/layers/headwear/emberlock_helm/turn.png": {
+"mode": "indexed",
+"out": "c3e20b42bc400ae4b7030a4ddcf1b4b70c388b74",
+"src": "0c227328ac710f44d98c702d7813bc3003a616a4"
+},
+"player/layers/headwear/rillwader_helm/cast.png": {
+"mode": "indexed",
+"out": "68b021261261e95dfb8a6b757790d6628329937f",
+"src": "4b5c245fbd1f9feebada3edf1682ce9686db2b1d"
+},
+"player/layers/headwear/rillwader_helm/compact/cast.png": {
+"mode": "indexed",
+"out": "45cbfe2a11bcbce4406116b4df32bcddb830407e",
+"src": "4f142dcd151c839dfbd5eb98705b5e33a6b774ef"
+},
+"player/layers/headwear/rillwader_helm/compact/dodge.png": {
+"mode": "indexed",
+"out": "d8a57aecd3c17f9df7a7fea408fd1dc613cb02d0",
+"src": "593637f243d98c343e4f06b84b361f45791174ce"
+},
+"player/layers/headwear/rillwader_helm/compact/idle.png": {
+"mode": "indexed",
+"out": "e0f845594285bbe288ab8126c53de8a4d0367663",
+"src": "ae9dea85205ad3d28523a239141c07ddecb24572"
+},
+"player/layers/headwear/rillwader_helm/compact/jump.png": {
+"mode": "indexed",
+"out": "8d477a55aa45d93f8dad65c7c10935111118a9de",
+"src": "2a1e4452ccd456753b613032b78d2ecdd8ddd6da"
+},
+"player/layers/headwear/rillwader_helm/compact/light_attack.png": {
+"mode": "indexed",
+"out": "89f0522b8c3ce4354d82edd98711ac73dd159603",
+"src": "a7d279ff7fc9ffb1d78875eedd2538578f16c01f"
+},
+"player/layers/headwear/rillwader_helm/compact/parry.png": {
+"mode": "indexed",
+"out": "d6eac7d3e179d9f4e9019879f0c935b399980a5f",
+"src": "d8a0d9446c92556973e5e825c1e666470ddde1a0"
+},
+"player/layers/headwear/rillwader_helm/compact/run.png": {
+"mode": "indexed",
+"out": "bed50fabaf2a2e5dc64e4eb0025fe46c5f9bc881",
+"src": "f94158731b06faa44ad12f715e496490fd0dec13"
+},
+"player/layers/headwear/rillwader_helm/compact/turn.png": {
+"mode": "indexed",
+"out": "88d7590109cc5e0e68e291ee90c38f2901f487ab",
+"src": "a15be24c70350c43e5dcbf5323c7bb2555ac4d5e"
+},
+"player/layers/headwear/rillwader_helm/dodge.png": {
+"mode": "indexed",
+"out": "70bb52112c68dd3a1b09bb912318ab53e4a6d259",
+"src": "c64d2b75fcb826a4319f5056379a79f444571322"
+},
+"player/layers/headwear/rillwader_helm/idle.png": {
+"mode": "indexed",
+"out": "671dcc57ab502f469f6d1facab078e43fb21da0b",
+"src": "dcdb12006040155f8e67c8ce64723d6851ccc3df"
+},
+"player/layers/headwear/rillwader_helm/jump.png": {
+"mode": "indexed",
+"out": "14db31b070ff73ce30ecf9165847a36dcd1a977d",
+"src": "0aa1f5492dbc2f0090c009d4c4540043995d5046"
+},
+"player/layers/headwear/rillwader_helm/light_attack.png": {
+"mode": "indexed",
+"out": "92d3ee3cf855d0d1744f32be0459e174970f1194",
+"src": "c6933bf2017efe9556363d67eef71ba758990e68"
+},
+"player/layers/headwear/rillwader_helm/parry.png": {
+"mode": "indexed",
+"out": "4c6a6f2c1d20bf343c565e5cf8bfdfa3c4e30e1b",
+"src": "4f7cdf970834e385897fea09203cc6fa0a676cb9"
+},
+"player/layers/headwear/rillwader_helm/run.png": {
+"mode": "indexed",
+"out": "24f6775396dfcddd56c70b32ada3db4502cb8490",
+"src": "09a36bcc849ee34122797050261cf495910405ad"
+},
+"player/layers/headwear/rillwader_helm/tall/cast.png": {
+"mode": "indexed",
+"out": "1cfcfd0493d91a497f8e828d47c9bcf4b82c0ad3",
+"src": "4fe7ff9d58f38c1bdcf312fdd79cbe2216326393"
+},
+"player/layers/headwear/rillwader_helm/tall/dodge.png": {
+"mode": "indexed",
+"out": "549dffa828d21b59bc15ad4162d92b9d22a8503b",
+"src": "cad652836ce976088da27335d20d382c22681822"
+},
+"player/layers/headwear/rillwader_helm/tall/idle.png": {
+"mode": "indexed",
+"out": "89403ee19b4d5699695fef665afafb1794a6d035",
+"src": "f84faf69783cad9a18314653073718d4aac3944a"
+},
+"player/layers/headwear/rillwader_helm/tall/jump.png": {
+"mode": "indexed",
+"out": "aadb3ecffdc929f9d54a417c3d67eb4d5dbca212",
+"src": "82e11b49a9b365aeb688af41b866e539c8bb642f"
+},
+"player/layers/headwear/rillwader_helm/tall/light_attack.png": {
+"mode": "indexed",
+"out": "3d088a6a2661ee60fcefdd976bc8fc804e9f6233",
+"src": "011c03e5e229b25918c52c2642f020861563799a"
+},
+"player/layers/headwear/rillwader_helm/tall/parry.png": {
+"mode": "indexed",
+"out": "33eaf9245c2c50a0ef779480f33cc4c3d986496f",
+"src": "8c19bbb2a06182af8fdc2cecb12a6bd34dad71e4"
+},
+"player/layers/headwear/rillwader_helm/tall/run.png": {
+"mode": "indexed",
+"out": "6da0e89def4f7fc75f79cea7363a546dcc51b43f",
+"src": "11141af6d77c6f13256f4052ae534ad62f5116ed"
+},
+"player/layers/headwear/rillwader_helm/tall/turn.png": {
+"mode": "indexed",
+"out": "58efdcc43a1bdf2bc3782b4fdc02d61d35089cf0",
+"src": "39893652fa04bb344ccc7dcf701579845bced668"
+},
+"player/layers/headwear/rillwader_helm/turn.png": {
+"mode": "indexed",
+"out": "7965d984c4ced51e3360657fa3fa87fb59b540f4",
+"src": "a113f7ee90075fdc2e72943fee791560b406ed74"
+},
+"player/layers/headwear/stillplate_helm/cast.png": {
+"mode": "indexed",
+"out": "8cc7a4806fc890ad683fcad7a4aac8a25e0e9741",
+"src": "1b52c74e81e59035ddedc78a55f1e2b34523cfa7"
+},
+"player/layers/headwear/stillplate_helm/compact/cast.png": {
+"mode": "indexed",
+"out": "30de36c2bae1b4ce0571965e83b24c78bb44263e",
+"src": "f93f0ec354e6be6a027d65aae7e10d4d5a2ae6e5"
+},
+"player/layers/headwear/stillplate_helm/compact/dodge.png": {
+"mode": "indexed",
+"out": "2e06e345501ca217839a18014f52bd2b2ce1dbfb",
+"src": "99e5629c711eb71eba594a94d2ee2c91080ad0f9"
+},
+"player/layers/headwear/stillplate_helm/compact/idle.png": {
+"mode": "indexed",
+"out": "46e2176112e30ae6963f2657ea4b6edf0ccf45e3",
+"src": "e92111d45f04233fc388d5458a4adbe6e0bd4ec7"
+},
+"player/layers/headwear/stillplate_helm/compact/jump.png": {
+"mode": "indexed",
+"out": "53db07fffa56d879337cd65e42932235f2119da4",
+"src": "58975d8d58f398e2698abdce8fac2b4ec7e2e5b7"
+},
+"player/layers/headwear/stillplate_helm/compact/light_attack.png": {
+"mode": "indexed",
+"out": "c3b129150d2c500182d5235d516b39e72c25c465",
+"src": "b4ee6abc2a0c5afd085ab73b17730da2e5d73881"
+},
+"player/layers/headwear/stillplate_helm/compact/parry.png": {
+"mode": "indexed",
+"out": "0838ccaf14e433cd9adb9864b7a299a1f76727ed",
+"src": "921e3ef8f402f45a1afaf6169f5c087ececc2dab"
+},
+"player/layers/headwear/stillplate_helm/compact/run.png": {
+"mode": "indexed",
+"out": "1820d49e83815f26d94f3f199220aa64f01b4cc4",
+"src": "d6fd66ff3aec478beb31e3d885afbd33017ea51d"
+},
+"player/layers/headwear/stillplate_helm/compact/turn.png": {
+"mode": "indexed",
+"out": "83672e8fd189b945cbb6dd1b3e24bb12cf9a993d",
+"src": "d10b5b5aa30aa0f1ff7dc68398d7967ff566ebe3"
+},
+"player/layers/headwear/stillplate_helm/dodge.png": {
+"mode": "indexed",
+"out": "2e0ea164aabb119d36c08d7a7c24442b9a2aefff",
+"src": "9ce6790986f66a3a066417fbf68ff55bc2f4fd10"
+},
+"player/layers/headwear/stillplate_helm/idle.png": {
+"mode": "indexed",
+"out": "41c74441b2d7f7f1b4727a64edb4ca38413d6f44",
+"src": "943a80bbfc54f9b472bce0a9edec5a9cc190a1c5"
+},
+"player/layers/headwear/stillplate_helm/jump.png": {
+"mode": "indexed",
+"out": "12d36e51ddd5243f576975b2753ca387b510b2bc",
+"src": "c3ca9ed09d854e29742fd342ae72908ac6fbfdd6"
+},
+"player/layers/headwear/stillplate_helm/light_attack.png": {
+"mode": "indexed",
+"out": "4221a2d5dbd4a4e6d2b6c2c5d57d14c03af569e8",
+"src": "b012104b7b7be1d7965a09eec85d1c3bfd9dccae"
+},
+"player/layers/headwear/stillplate_helm/parry.png": {
+"mode": "indexed",
+"out": "1438d21b5fbdb4925af5f8a3dfcc40b616a5810d",
+"src": "99c219974636bfda8e3c9000b05bd7f428475cdf"
+},
+"player/layers/headwear/stillplate_helm/run.png": {
+"mode": "indexed",
+"out": "d651944275eb839f8f174a85cfd70b87eca93932",
+"src": "654c7e9d7228e61a7a319e03447ccc44a800c26f"
+},
+"player/layers/headwear/stillplate_helm/tall/cast.png": {
+"mode": "indexed",
+"out": "c5e80e3cbd1f71a4f8c60a643a5e195034fb4888",
+"src": "2ac7df4b9c69a406d091edffe3704fb4d2a3641f"
+},
+"player/layers/headwear/stillplate_helm/tall/dodge.png": {
+"mode": "indexed",
+"out": "89ad60749a0e5836e6565ea1dc922e0f785aa31d",
+"src": "4ee779e7cef3bcdf3484bf8793c17f0ead17f11d"
+},
+"player/layers/headwear/stillplate_helm/tall/idle.png": {
+"mode": "indexed",
+"out": "abec20284422a36e97e44553ccc09d9fa933e95e",
+"src": "fbb59c70380ffb4f6045e573acc152aece0ce5d9"
+},
+"player/layers/headwear/stillplate_helm/tall/jump.png": {
+"mode": "indexed",
+"out": "903b1bfdc2409645842e005314c856d86435e11f",
+"src": "fbf3945a4d5a1aa167f049ca8447b2e17cd2346c"
+},
+"player/layers/headwear/stillplate_helm/tall/light_attack.png": {
+"mode": "indexed",
+"out": "dcbd210d5fffc7109e565233661245dd1c077e76",
+"src": "395afe1d6abaf4fefe4d205be21f6b3c184ae20e"
+},
+"player/layers/headwear/stillplate_helm/tall/parry.png": {
+"mode": "indexed",
+"out": "0cafe5790cac5aed0883e99ad59513b58d6e1745",
+"src": "4999483c5f5b5d90b89ae3ae21767c27c81d4745"
+},
+"player/layers/headwear/stillplate_helm/tall/run.png": {
+"mode": "indexed",
+"out": "253ffe9d92cd3b287306791238cceacdfd80cdf2",
+"src": "a5ae9d2e16a6659f144a68d3ef88b344be1f1487"
+},
+"player/layers/headwear/stillplate_helm/tall/turn.png": {
+"mode": "indexed",
+"out": "2e6abd2541cb12773ef32a48ea849b760d8ddb8f",
+"src": "579d1d628069cc002e3156e702ac69b85f8f817e"
+},
+"player/layers/headwear/stillplate_helm/turn.png": {
+"mode": "indexed",
+"out": "e2b1d9c0f58763233780f92ea598deb0fab98484",
+"src": "385b43c4d5fa4a78062b2f0c618a2f00c4c5c7c8"
+},
+"player/layers/top/cantor_body/cast.png": {
+"mode": "indexed",
+"out": "2c950dd60c6abd9dc65bb48aa870c89b3fa974c5",
+"src": "4986e2f72b138d92890defd133a4088c6784b9a5"
+},
+"player/layers/top/cantor_body/compact/cast.png": {
+"mode": "indexed",
+"out": "647a422e33ffa8f7e6d8f785b11d989e5bd6cedb",
+"src": "42cbe68b4dfbf387e986ad20767cf65e08273d91"
+},
+"player/layers/top/cantor_body/compact/dodge.png": {
+"mode": "indexed",
+"out": "613cf25c0c9523db98c32b969aa1c6b88ce5f5f2",
+"src": "e0cd31d9526850edf0a551289f27199d04ccbccd"
+},
+"player/layers/top/cantor_body/compact/idle.png": {
+"mode": "indexed",
+"out": "005be6f19b86d6cf005901abd3c056a90a7793ff",
+"src": "bea5f9d083b7c9dac6f3ecd7dbc286851515cb02"
+},
+"player/layers/top/cantor_body/compact/jump.png": {
+"mode": "indexed",
+"out": "2562e268a0cdc56b15d369f5fb7a26977be11aff",
+"src": "2cdec2442810c0f516aaa994d176fc6503137e96"
+},
+"player/layers/top/cantor_body/compact/light_attack.png": {
+"mode": "indexed",
+"out": "9589c868a7ffcb29b88ab9b296294304c1e847ff",
+"src": "8fd82fc4a907784d6b9d86c7f0ca8675dea4742b"
+},
+"player/layers/top/cantor_body/compact/parry.png": {
+"mode": "indexed",
+"out": "ee1da0bc7d09c7aaae031c34c112c94ece0042d3",
+"src": "e5b3fe986b8b0d63d636082e580e29237b7c4a3f"
+},
+"player/layers/top/cantor_body/compact/run.png": {
+"mode": "indexed",
+"out": "54ef64f5e48abc4d2aab410e5ee19a5b8e644c6b",
+"src": "f2d5314793ebf4f32d37efc9862bbf7efd7d384e"
+},
+"player/layers/top/cantor_body/compact/turn.png": {
+"mode": "indexed",
+"out": "2939f7fbd7e88ef8546702cb85566f4b652852ab",
+"src": "ba91f080fcdab738a6b1fc2c2052519c7630d1ee"
+},
+"player/layers/top/cantor_body/dodge.png": {
+"mode": "indexed",
+"out": "b49dcfa19143ab0c10deec93ca9629dbf1222695",
+"src": "bf5646a95aa3233dc680a03898b67d73b59932b1"
+},
+"player/layers/top/cantor_body/idle.png": {
+"mode": "indexed",
+"out": "01a40bf65cab8e2287d2eb2e7f0727b16d62cb0d",
+"src": "69938c98eed3ca3879664d329352f0b444eed53d"
+},
+"player/layers/top/cantor_body/jump.png": {
+"mode": "indexed",
+"out": "125cacf0cbb9b5d2307ece1ad7a36f7380d6f299",
+"src": "3f7161f9284dd181e5ea7a1f8f80716b5afb8927"
+},
+"player/layers/top/cantor_body/light_attack.png": {
+"mode": "indexed",
+"out": "4bdcd9483861ec6e0de69777694f1474a77f0080",
+"src": "3d16487bc6e50bf0aff7f601a9f2317850611ea7"
+},
+"player/layers/top/cantor_body/parry.png": {
+"mode": "indexed",
+"out": "f440db00678a928fdf6e6ebd5e3ffcadbacb2f82",
+"src": "5a09ef8d141d62ae2ef6ca67857070060c4b8621"
+},
+"player/layers/top/cantor_body/run.png": {
+"mode": "indexed",
+"out": "4b879a071423bf635d7358c7a67e84e5da9caf5e",
+"src": "6b1b16b3e7ff3a6e21d1f9afb3e3fccadb4ec4d4"
+},
+"player/layers/top/cantor_body/tall/cast.png": {
+"mode": "indexed",
+"out": "75947fb1263730c73203b1e43af9be9cb86ffcb8",
+"src": "3dba3bdd9b528af628adbc4f3a3f25bbe8e67cac"
+},
+"player/layers/top/cantor_body/tall/dodge.png": {
+"mode": "indexed",
+"out": "91dc2b0ce8204a1546774c4863a0199d177bde0f",
+"src": "8623d6b3ae56fcc85b59439d59b993c3630849c4"
+},
+"player/layers/top/cantor_body/tall/idle.png": {
+"mode": "indexed",
+"out": "757e8b2d4c8464e72c7b810d093f795321424d73",
+"src": "d46f94cff935b4bd279a547a32d105a59f620066"
+},
+"player/layers/top/cantor_body/tall/jump.png": {
+"mode": "indexed",
+"out": "56bdbfe2381a4324438d2c26c951a99016ab46d3",
+"src": "afe569479285ffa743b6517b2ef4126241c719e0"
+},
+"player/layers/top/cantor_body/tall/light_attack.png": {
+"mode": "indexed",
+"out": "35a0ea69527d983287917464abafef4f875e2599",
+"src": "807bd3ced3c045da064aeaac23c88ea975311f24"
+},
+"player/layers/top/cantor_body/tall/parry.png": {
+"mode": "indexed",
+"out": "f601c4521aa974301004904d42e6a55bee08cde5",
+"src": "2243edc9bf72354d48ac794d2964b3c3f7c5bfc6"
+},
+"player/layers/top/cantor_body/tall/run.png": {
+"mode": "indexed",
+"out": "9148ef1109951d7cfe31d367885fd1ddc6832cbb",
+"src": "a0776a43da217f599f0f041bc87e70a394606b61"
+},
+"player/layers/top/cantor_body/tall/turn.png": {
+"mode": "indexed",
+"out": "bbac20b9f52a3b8d2725f8e00a09af46d2e64c20",
+"src": "e87cadb9d13060c3cfe53ab3e05fbf79c3c6fdc8"
+},
+"player/layers/top/cantor_body/turn.png": {
+"mode": "indexed",
+"out": "0eb4ad9e0e03eb608e0e9cb0b4237d470f1fa3c5",
+"src": "e97591492e286c0ca4348d59d4f4fb01e3121031"
+},
+"player/layers/top/emberlock_body/cast.png": {
+"mode": "indexed",
+"out": "a79df3e8ad76f56b1d4af936e3834edcea5267f6",
+"src": "6a0f9509d66e7adfed4738eeb108035b22718c36"
+},
+"player/layers/top/emberlock_body/compact/cast.png": {
+"mode": "indexed",
+"out": "5aea85a45f428b5321b96f1307a81e7caa65ac29",
+"src": "7d7a2015be90e55edfa7992096c7990e0060a0fc"
+},
+"player/layers/top/emberlock_body/compact/dodge.png": {
+"mode": "indexed",
+"out": "21d556d561e2a31d14141c2aaebd5ee2d0d6dd84",
+"src": "fe9032deeb3ade51966c7e151f139dc0b4e17f90"
+},
+"player/layers/top/emberlock_body/compact/idle.png": {
+"mode": "indexed",
+"out": "eb9a9d2ae9dd4d5141cc24cd67ca642ab0a824cd",
+"src": "4d2a95ad2272b78b8246a587a47704cad7a2b945"
+},
+"player/layers/top/emberlock_body/compact/jump.png": {
+"mode": "indexed",
+"out": "7bb6007b13f349b805af1216ee72b43591e3b6d1",
+"src": "26eb3b47273cb6e55789691f9070cff31df58e99"
+},
+"player/layers/top/emberlock_body/compact/light_attack.png": {
+"mode": "indexed",
+"out": "f3fd5dfe721f78eee3604d93be3583a390d328ce",
+"src": "f6eed3a86b085e881354435e2aaa68ff887b2370"
+},
+"player/layers/top/emberlock_body/compact/parry.png": {
+"mode": "indexed",
+"out": "d6d21b5110009a482d91015c514aa180214f7419",
+"src": "c15704b5554c2db35d4cff9fd2675747313f32b2"
+},
+"player/layers/top/emberlock_body/compact/run.png": {
+"mode": "indexed",
+"out": "d085eac70c548fa6f9f536320ec37bddef1212e6",
+"src": "c69ab6ed1edc4edcb47026e62ec6ad5551fb14d5"
+},
+"player/layers/top/emberlock_body/compact/turn.png": {
+"mode": "indexed",
+"out": "60ccaa2daa7b7271f5e2cc72bd4fa815afe6123e",
+"src": "8a5c157c6aabaa72796d46ad2aab9f1f4df5c509"
+},
+"player/layers/top/emberlock_body/dodge.png": {
+"mode": "indexed",
+"out": "d392569e2fcae89bc83e03c723a5c15e6cb3e96b",
+"src": "0e497ab9e6d146f8899528e86c9cf54337dc385c"
+},
+"player/layers/top/emberlock_body/idle.png": {
+"mode": "indexed",
+"out": "208a03e176578e9a4c70e35ae0fcbb2bcd963baf",
+"src": "cdf74f2211d631b4979006d7b120d541e1624d0c"
+},
+"player/layers/top/emberlock_body/jump.png": {
+"mode": "indexed",
+"out": "f5f05abab638a7c4d552f58a2fa4d1fdc30a3f73",
+"src": "e8dd36e81d8331ea2b7f3983929279d3350f85c4"
+},
+"player/layers/top/emberlock_body/light_attack.png": {
+"mode": "indexed",
+"out": "8058278cc44e37dba54e21112c896ca2dd2c497e",
+"src": "68542154a7ba48a57b4e315e544ae150e872884a"
+},
+"player/layers/top/emberlock_body/parry.png": {
+"mode": "indexed",
+"out": "f32f9c91c7ed5b4af78ac14234f8b8a91f04e094",
+"src": "00f05fab241966868c5ae662d3f6977e2974792c"
+},
+"player/layers/top/emberlock_body/run.png": {
+"mode": "indexed",
+"out": "c26b6618278a11cd03a06b60e74872a741b2d861",
+"src": "7779257894b8cedfe5fdaa77e0e3e9c7bc18f519"
+},
+"player/layers/top/emberlock_body/tall/cast.png": {
+"mode": "indexed",
+"out": "cc1083f515da50aa278feed53a0b6bfeecca840b",
+"src": "ecf0c67d5e48ba0e1e6ad2af4778b89c8ebcab9c"
+},
+"player/layers/top/emberlock_body/tall/dodge.png": {
+"mode": "indexed",
+"out": "8179632dfe06ae5a40e053fb82b0e6e2ed2cc8e3",
+"src": "d9c457b0ab24ff9cd49f93f0debd0a0cf19712cf"
+},
+"player/layers/top/emberlock_body/tall/idle.png": {
+"mode": "indexed",
+"out": "af7aeea552ffc025b11c8f28717316fbac6047cb",
+"src": "478821e7f92585e376a1d6dd51ba8df005cd9aaf"
+},
+"player/layers/top/emberlock_body/tall/jump.png": {
+"mode": "indexed",
+"out": "846deb372042e5ef2f1812146b32f537224836d1",
+"src": "b5e1ae3c7f8c6208063210685534448be9cde1cc"
+},
+"player/layers/top/emberlock_body/tall/light_attack.png": {
+"mode": "indexed",
+"out": "b9a8a2370d9f6e2e1afcdc1d5ab7b6a52d23aa29",
+"src": "73bc62a4367d918196af5372221422aab1653d44"
+},
+"player/layers/top/emberlock_body/tall/parry.png": {
+"mode": "indexed",
+"out": "6bd35df83891b2ef70e242dcdffd6f98f0b9c58d",
+"src": "d25455dfbfe0eaadf7f8bc29ea9288f867c80e08"
+},
+"player/layers/top/emberlock_body/tall/run.png": {
+"mode": "indexed",
+"out": "17ea4923a1ac7a491f7e0e26e82b04004fe7d769",
+"src": "d2e02f2669c1143b4cf51c34bb20380a8cda4094"
+},
+"player/layers/top/emberlock_body/tall/turn.png": {
+"mode": "indexed",
+"out": "4baec23a240b61b60aada8641a999ed08884fda3",
+"src": "f1dd23e0af10dd53011f84bfec56a88acbb16f16"
+},
+"player/layers/top/emberlock_body/turn.png": {
+"mode": "indexed",
+"out": "65834eaac5e8a5c1bae545dfbea232fd96378a7a",
+"src": "fe74e7c21a2c810742b019e40947bf7727df4aae"
+},
+"player/layers/top/rillwader_body/cast.png": {
+"mode": "indexed",
+"out": "94a06593eb97e05d237722582bb3955287c33895",
+"src": "9ab5abcc966b2b9ffe389d105260356a12f418a2"
+},
+"player/layers/top/rillwader_body/compact/cast.png": {
+"mode": "indexed",
+"out": "dd6ab458c2ac0ff8871567ed5346092455754ca3",
+"src": "ea94b1cc4a0903107fbf0fbbf2af89ad8822a8e8"
+},
+"player/layers/top/rillwader_body/compact/dodge.png": {
+"mode": "indexed",
+"out": "eb18030d68fdc4270e3387fdfd699ab241356b07",
+"src": "93136985f4ec2f4f6e300bc331256f8ba9cce473"
+},
+"player/layers/top/rillwader_body/compact/idle.png": {
+"mode": "indexed",
+"out": "695f555b4a1ccd1ebc43d7cb025610d2d1f1fe29",
+"src": "2b31259fe51334096e081649c8692c9fd7249953"
+},
+"player/layers/top/rillwader_body/compact/jump.png": {
+"mode": "indexed",
+"out": "a4c0c09f1a083240f5778eff4d7e326a0b21ed46",
+"src": "c3388b5efc494e3ae9c267b5924c22de74cb2bbc"
+},
+"player/layers/top/rillwader_body/compact/light_attack.png": {
+"mode": "indexed",
+"out": "ea1aa41ef54145c2025f4bb9070570ebdfb2c301",
+"src": "47bb2d722cc0534b76ba11bc67a698f10f844730"
+},
+"player/layers/top/rillwader_body/compact/parry.png": {
+"mode": "indexed",
+"out": "4d709fa70387caec8ef501469de4a6e6a66d4cb6",
+"src": "35ca0e01cfc320efac226cc615580555046d7d1b"
+},
+"player/layers/top/rillwader_body/compact/run.png": {
+"mode": "indexed",
+"out": "941c250acf9000b34a38b2e56d601bba4e48614d",
+"src": "1fd9d8229cc8c32a92f0db49bf2f72705820d914"
+},
+"player/layers/top/rillwader_body/compact/turn.png": {
+"mode": "indexed",
+"out": "6fbdc243f52d4c02957ccbb629f81cb52b54c468",
+"src": "3f168aee05689a1f0b319de7100837d0f2b43b2a"
+},
+"player/layers/top/rillwader_body/dodge.png": {
+"mode": "indexed",
+"out": "770603d10634b1c3ea13195fe9bdb1cd67619531",
+"src": "1c60ccf09231078b0fce79feebf82146b0fef80f"
+},
+"player/layers/top/rillwader_body/idle.png": {
+"mode": "indexed",
+"out": "b6968dbeb8f3034e39cfc919e7ccfb3192f8c00a",
+"src": "7e026c17081ddd594a6877f91e425e3e449a6d18"
+},
+"player/layers/top/rillwader_body/jump.png": {
+"mode": "indexed",
+"out": "903752488fc052c9e4acc3ad9028e509bc8c8346",
+"src": "538aeaebe36e14ca18442454afec892b4c0a4a16"
+},
+"player/layers/top/rillwader_body/light_attack.png": {
+"mode": "indexed",
+"out": "71cd450edd161cc69896c6342bc7526f8009a67f",
+"src": "1e90fc300fe6df6d7f4399cb252c53d28629d173"
+},
+"player/layers/top/rillwader_body/parry.png": {
+"mode": "indexed",
+"out": "6c1b601afd48efe6fda2ae0a7af6cf36c4b8dd7b",
+"src": "4c97df4cca2f3870f92e587e4632bf6044eef847"
+},
+"player/layers/top/rillwader_body/run.png": {
+"mode": "indexed",
+"out": "5ad1108882365550ed5bade9256805932e724fef",
+"src": "e32387451088d8044c3c09ef322329c4dcdc033d"
+},
+"player/layers/top/rillwader_body/tall/cast.png": {
+"mode": "indexed",
+"out": "12333cb60ea4d2620505e7d91c8b1a7d7728a089",
+"src": "9d3626e61cde4e450b569293d3f930a5187760fe"
+},
+"player/layers/top/rillwader_body/tall/dodge.png": {
+"mode": "indexed",
+"out": "ccd5ccc8af6d7b45f9a00674dd2b464c3dfc40fd",
+"src": "b610835e8e51d49addcc6840ea0b4f5a2dbc33a7"
+},
+"player/layers/top/rillwader_body/tall/idle.png": {
+"mode": "indexed",
+"out": "fafdd2ad5e9773993305379585553e8f92d1581f",
+"src": "c9abb49f65e38acdbf6bff9d054af2ebc95fdb4a"
+},
+"player/layers/top/rillwader_body/tall/jump.png": {
+"mode": "indexed",
+"out": "48c00322f78f0503ec05f1ecc3eea592928452bb",
+"src": "f2e7243ff9de9e38b8bdd721c94ae8108802bf15"
+},
+"player/layers/top/rillwader_body/tall/light_attack.png": {
+"mode": "indexed",
+"out": "71ba150a7990e7d8dea8ec84b21d9fa345de5d0d",
+"src": "0c8f270d121c41a06de202922f8513220c599217"
+},
+"player/layers/top/rillwader_body/tall/parry.png": {
+"mode": "indexed",
+"out": "8c3bc3963035b28200ba855376f647b4358f24b1",
+"src": "b07ef70d27412a8310ec9f90a2d9357498fcb2fa"
+},
+"player/layers/top/rillwader_body/tall/run.png": {
+"mode": "indexed",
+"out": "1fab15ead425198e71ca900bd45731a262f21433",
+"src": "4cfa1d15ba2f676e3aca0df9c35a5d525a860cfa"
+},
+"player/layers/top/rillwader_body/tall/turn.png": {
+"mode": "indexed",
+"out": "94705197de0370b4b006b64a17d513040f5ebe23",
+"src": "174d7e61d597f754a9b039286dd0a31635bd6c64"
+},
+"player/layers/top/rillwader_body/turn.png": {
+"mode": "indexed",
+"out": "ac4cb2a73633b135c822a84490ea78d7bff72040",
+"src": "72f25c62136fa7a3c60f4da5cbe03f82383a8d1c"
+},
+"player/layers/top/stillplate_body/cast.png": {
+"mode": "indexed",
+"out": "ed90992e2fd21ebd3d3ba5f25cd22339f1d78d6b",
+"src": "47f138a8deaf9fb7d2d3610b86f11bcd0ea561ff"
+},
+"player/layers/top/stillplate_body/compact/cast.png": {
+"mode": "indexed",
+"out": "3ffba0dc8f28f03771b3f0302b05d5e2f5b28955",
+"src": "a5d3d0387f8372fef80d6889969e51abd0b0e347"
+},
+"player/layers/top/stillplate_body/compact/dodge.png": {
+"mode": "indexed",
+"out": "d5aa88304d912c0c841c1bbeab5c284871b44d4e",
+"src": "7ba3e2624d993cd03e676e7ce95082094eb434a9"
+},
+"player/layers/top/stillplate_body/compact/idle.png": {
+"mode": "indexed",
+"out": "bb53970d320885c2dd520841dd8b62828c7e1b9d",
+"src": "55b42e1503dc880a2fd1a0cf13a73c0c37e9611c"
+},
+"player/layers/top/stillplate_body/compact/jump.png": {
+"mode": "indexed",
+"out": "0bcffbcef7fbc7d841000a367354dce2bd8bb013",
+"src": "421001a1e7e329707ac216f38325afd2b4cb69e0"
+},
+"player/layers/top/stillplate_body/compact/light_attack.png": {
+"mode": "indexed",
+"out": "cc59ff0dd6b02247bbd0ff0d2dd166ee3af0c43f",
+"src": "1732b5fcf130e3bc953b3d32c7577905754ef104"
+},
+"player/layers/top/stillplate_body/compact/parry.png": {
+"mode": "indexed",
+"out": "4f1b1d250daad0fac368189fae4cab4d8faebf14",
+"src": "5a1d1ae3db5b17f2f1730e999b933a199a40c42a"
+},
+"player/layers/top/stillplate_body/compact/run.png": {
+"mode": "indexed",
+"out": "37aed78c129f09b3ec16ac2bebd97fa245c4e0b3",
+"src": "0bdfcda9152c70bb8bb393bf1bdb959fb7baa57f"
+},
+"player/layers/top/stillplate_body/compact/turn.png": {
+"mode": "indexed",
+"out": "78b6cfe3bae9ba5bfd2e9d46547372aca3b62771",
+"src": "016804742bd32418f9b8dea9dbf981c862794afe"
+},
+"player/layers/top/stillplate_body/dodge.png": {
+"mode": "indexed",
+"out": "6bc1f6f57ac5a1b5350da8e689d2c5d5368b62db",
+"src": "92c9335c53bd6095d42d89973731eacb35926b7e"
+},
+"player/layers/top/stillplate_body/idle.png": {
+"mode": "indexed",
+"out": "837026a33372f116c4b581dddc6e38f94a61471b",
+"src": "ed0e205b150de3f6fd404de824dc93444b27f9a6"
+},
+"player/layers/top/stillplate_body/jump.png": {
+"mode": "indexed",
+"out": "69a9d9b0d9ff01e3e0c79b5676ac7122ad2762be",
+"src": "2619fcd74a601e458d0ac7ce3ac0103338dbc91c"
+},
+"player/layers/top/stillplate_body/light_attack.png": {
+"mode": "indexed",
+"out": "7ef16e22ff888853ac181aa9d640c0df1475a7ed",
+"src": "cc76778d96a99f9cc4184b75ef5cf9fd96bee8be"
+},
+"player/layers/top/stillplate_body/parry.png": {
+"mode": "indexed",
+"out": "73b01ca34f15c74da39b8dcfb66929b2a5895416",
+"src": "f7d825c4bbb9493d3e9b508d5b6e56251345e851"
+},
+"player/layers/top/stillplate_body/run.png": {
+"mode": "indexed",
+"out": "85ea9598702bda134bc3378a890f2bee0c54d449",
+"src": "f58dcd3d595c347a90a040ebf09114e21cc4f5e5"
+},
+"player/layers/top/stillplate_body/tall/cast.png": {
+"mode": "indexed",
+"out": "65ede549e25f01d7e0177cf5efc1a64a6548f6a8",
+"src": "f446a1a508ec6fb3d329fbd4aedbdc436970ac2c"
+},
+"player/layers/top/stillplate_body/tall/dodge.png": {
+"mode": "indexed",
+"out": "4805700f12a9646f6f1b8e9025f94bb8dd0a4203",
+"src": "017b6fb2e47f170e9839cebcc8f1adf62b6c728e"
+},
+"player/layers/top/stillplate_body/tall/idle.png": {
+"mode": "indexed",
+"out": "af6a5c1fda49c6f340e4cfd4fec63e9171c09205",
+"src": "8617fd24a9c81dea88a105325accbf8adca03d40"
+},
+"player/layers/top/stillplate_body/tall/jump.png": {
+"mode": "indexed",
+"out": "037a8148f4ef793a36d82a76062245ff0e8e30ee",
+"src": "6f6934cf4fe01d1037901c3c6cd5a11c348974e9"
+},
+"player/layers/top/stillplate_body/tall/light_attack.png": {
+"mode": "indexed",
+"out": "f2787444a43f33f6b856416060fcbb401e6ab104",
+"src": "21d2b4ca9064544b8e7a05f2d41ff72c1bd5b90b"
+},
+"player/layers/top/stillplate_body/tall/parry.png": {
+"mode": "indexed",
+"out": "cfb1a3079b6454879dda131770682e718457c540",
+"src": "2baf55b6f2c7599e7bbe36f06e96b8b99f030c04"
+},
+"player/layers/top/stillplate_body/tall/run.png": {
+"mode": "indexed",
+"out": "6cabe2025aedeff8958641e6f5a9da49e0356b99",
+"src": "82181053d7ee58140b0cabcd62c44f476bfc1746"
+},
+"player/layers/top/stillplate_body/tall/turn.png": {
+"mode": "indexed",
+"out": "4c786d4ed6dbc94aa472d226deb2f145698dcc2d",
+"src": "bad7074575570bc19779e5e5079be5de71a207e2"
+},
+"player/layers/top/stillplate_body/turn.png": {
+"mode": "indexed",
+"out": "7c5e62804200f1813c85fce3e1bcdce132d1bcf9",
+"src": "50be09063f7b6f7e005b091b49c7b3afe686bb48"
+},
+"sky/moon_disc.png": {
+"mode": "bg",
+"out": "ad86a9a02e302a136e0ef80edaf4defcfbb4e762",
+"src": "044c56d1e2b9e3ed0625b60df0b3f5bec63326aa"
+},
+"sky/sun_disc.png": {
+"mode": "bg",
+"out": "0a672b331eaee4d489a42afa63e8a7c0b7e34e70",
+"src": "a43d470304626418a2a86113935c5e51c7da66a2"
+},
+"stone/stone_32.png": {
+"mode": "tile",
+"out": "b997c81e153780f007a6a3c7d4e85543ff99dda8",
+"src": "6e60d7ccd5ec2d0581e184d871cd78294c84c2d7"
+},
+"tiles/palefen_32.png": {
+"mode": "tile",
+"out": "5f2a67817d2992f38ec7c9d66cab726eaa77da43",
+"src": "47abfa57412bfb2d2f030c0a4998761dbf44966d"
+},
+"touch/single/btn_attack_normal.png": {
+"mode": "flat",
+"out": "17f399947913d35ab59b3e57a02322fb0424f4e0",
+"src": "2428dc1aae00b2f5d0fd864c6cc476ee91f13e53"
+},
+"touch/single/btn_attack_pressed.png": {
+"mode": "flat",
+"out": "7d8dd29921462b1f400ec226e6ddd2898514020e",
+"src": "b0099ddb81e675d8c8d086e831730988013c66ee"
+},
+"touch/single/btn_cast_normal.png": {
+"mode": "flat",
+"out": "533a69cdbaa2d18a168d9e7e01336536503f2551",
+"src": "6d24b766cb254f7d2b24ec29285f4d7ffd5638c4"
+},
+"touch/single/btn_cast_pressed.png": {
+"mode": "flat",
+"out": "01e9ccb73f339ca07527f9c9a0419ccac723bb8a",
+"src": "39aa7b8cf9d9c26400f6d7787efe7038d9aa42f4"
+},
+"touch/single/btn_craft_normal.png": {
+"mode": "flat",
+"out": "1e68b476bdf9426f023313af7dac5eb5e657ef23",
+"src": "8eab15e20bfeba016e12de4724480b3b85f67ad5"
+},
+"touch/single/btn_craft_pressed.png": {
+"mode": "flat",
+"out": "9d1a68cca8e606d11470bc65a93081058dc2fd5c",
+"src": "8bab0bc8ec2dcd03a42547000aa8dcd68ee85765"
+},
+"touch/single/btn_dodge_normal.png": {
+"mode": "flat",
+"out": "22fbf9dc82f328a89b975d51814f9ae425e345d2",
+"src": "28a9bcce049da7b51172e855ed195f96ee0d1ed5"
+},
+"touch/single/btn_dodge_pressed.png": {
+"mode": "flat",
+"out": "d246e198c07773c39f4751358584e3277040faba",
+"src": "b5b8000cfa6ff98eabde0d57f077ece61c0537fa"
+},
+"touch/single/btn_heavy_normal.png": {
+"mode": "flat",
+"out": "964434614ebfea48525fbcb480fa4fda32a90c75",
+"src": "f068c87d4b7017d39c087c503aebd1e0d77dfa31"
+},
+"touch/single/btn_heavy_pressed.png": {
+"mode": "flat",
+"out": "c732582b9611dc263acf0b6def6394a9c493629b",
+"src": "bf738ce6f720c79ed833ae591da1acc513f35174"
+},
+"touch/single/btn_inspect_normal.png": {
+"mode": "flat",
+"out": "c5f688ea753545035771f4ed5afa281ab20cf227",
+"src": "00950a1d87c70b5fbc621b84edf9e3862b0ad9cd"
+},
+"touch/single/btn_inspect_pressed.png": {
+"mode": "flat",
+"out": "21315ceb91fc000912eba6248aa0e38bd6a1f17b",
+"src": "b95755468970494e95afb3fec6e7b2666ab7b3a3"
+},
+"touch/single/btn_inventory_normal.png": {
+"mode": "flat",
+"out": "74dc32300773a872c99d81aaf544e609ebfe2202",
+"src": "da85e16d1f29aabb5aaaf6dc868ac0644c1fde4f"
+},
+"touch/single/btn_inventory_pressed.png": {
+"mode": "flat",
+"out": "e28afd16fdda4eb5c685ba20f9a7cc1c2e65bf92",
+"src": "771b3a2580f839b3caa5e125620b0c5127ec91b1"
+},
+"touch/single/btn_jump_normal.png": {
+"mode": "flat",
+"out": "f3c2bda15957324196db62d89a41995415fa34ea",
+"src": "0c411bdd914cb44232f8340cde17925365cc9066"
+},
+"touch/single/btn_jump_pressed.png": {
+"mode": "flat",
+"out": "dac57bbf171a67d6d4ae86328357e3dd0977dd61",
+"src": "0b8823575c91a6058f5c330a6921161f0a2886c8"
+},
+"touch/single/btn_parry_normal.png": {
+"mode": "flat",
+"out": "2af7faef27d5bf4434a01e04385867bf818846d1",
+"src": "2def66d62a97b23c12580923c8793b6118e550db"
+},
+"touch/single/btn_parry_pressed.png": {
+"mode": "flat",
+"out": "a760cee024f1ac21a9eece7697d93bf4a7cc0632",
+"src": "86205ab3d886be583cdf13c903b780eeb32358e2"
+},
+"touch/single/btn_pause_normal.png": {
+"mode": "flat",
+"out": "e4c47c7ce1f46231800559d1f8c337cb7da8ea5a",
+"src": "726c5d29d2df51c386b39da97a5226e1afca671e"
+},
+"touch/single/btn_pause_pressed.png": {
+"mode": "flat",
+"out": "1f2681bc78884abd02923446c446f8088e7f4080",
+"src": "e887d7cd4cbb7389769e02ec6cc2f60b80b2dd3c"
+},
+"touch/single/dpad_normal.png": {
+"mode": "flat",
+"out": "24218247c0c25b59dd62c337a59b0a953b20366b",
+"src": "ffeeee4149a2446936c615d3760bddab30bb5310"
+},
+"touch/single/dpad_pressed_down.png": {
+"mode": "flat",
+"out": "40bc07518d5006cd230b5aae1bd24a63dbeba04e",
+"src": "f8d8e702f7804efff7d851e4caa91e5dd4d623e0"
+},
+"touch/single/dpad_pressed_left.png": {
+"mode": "flat",
+"out": "ad158a035b082c620df072a2ebffce8b83890190",
+"src": "55bb028e59541dedbf5f5a417e42a93f3cdc18ca"
+},
+"touch/single/dpad_pressed_right.png": {
+"mode": "flat",
+"out": "460f7cf3b4b0aecddc93124cc0ff164648d28bcd",
+"src": "67af9ef1f658e63fafd16480817c6625c597c501"
+},
+"touch/single/dpad_pressed_up.png": {
+"mode": "flat",
+"out": "86e534887da443410c237d48b9a7ac0326ce19ff",
+"src": "a94ddfcd416281582999975419f7476d73173c3d"
+},
+"touch/single/stick_base_normal.png": {
+"mode": "flat",
+"out": "612aac6c63991a7b2d536b414c0c63d375a11766",
+"src": "6250d63a45f03c2e654b52e425f8f5caafff864a"
+},
+"touch/single/stick_base_pressed.png": {
+"mode": "flat",
+"out": "1582dc342d4eb2d8ef51bbc3ab5e2c41065a09b6",
+"src": "44e037724a3adc1fca3a5bbc9ec3de2976ccd84f"
+},
+"touch/single/stick_knob_normal.png": {
+"mode": "flat",
+"out": "6d5a1705ee531125ce3d6341710a00e5aee7c0be",
+"src": "f5e7fadc9c146dc18db1f475fcb325b5f457ff03"
+},
+"touch/single/stick_knob_pressed.png": {
+"mode": "flat",
+"out": "bfd1fb5b7fd5df68348f98953e50b9a86d71c192",
+"src": "5b07fe90e54ced2b7b263387800958c2c78a65eb"
+},
+"touch/squid_fallback/btn_use_normal.png": {
+"mode": "flat",
+"out": "b35bc4cfd3fde0ff3be937661e9f91006893518b",
+"src": "888fa76419fa76962e088b2f07b91cbf8ffcf37c"
+},
+"touch/squid_fallback/btn_use_pressed.png": {
+"mode": "flat",
+"out": "b1f2dd04d9306f5a0200983f4287b5f175c95737",
+"src": "1b204b4e94ff3ae3582fe9521a7e2296f2d48adf"
+},
+"touch/touch_atlas.png": {
+"mode": "flat",
+"out": "2b67ff3bb1c0bfe368b4142bc3b9daaa21c8efaf",
+"src": "aefcabd6252a0a6e35a216993cff356d47db7119"
+},
+"ui/arrow_left_16_disabled.png": {
+"mode": "flat",
+"out": "e806332d2ca1df6771c5b955b8176a37d7540902",
+"src": "739f9fac56c5d7b67c7d40f15005ab67a0790847"
+},
+"ui/arrow_left_16_normal.png": {
+"mode": "flat",
+"out": "121012efcb33efc69bfa35beb99e099e9b301563",
+"src": "cb36046ad0896141978ea90e2b4f033ed3a3632d"
+},
+"ui/arrow_left_16_pressed.png": {
+"mode": "flat",
+"out": "9326e49789ecabb3b51e382568f4cfdc4e0de5a1",
+"src": "ff4f1fe31b3c29fa842d6361a7b938bd4ab0ddce"
+},
+"ui/arrow_left_24_disabled.png": {
+"mode": "flat",
+"out": "8a5e0f45ea879a1f437f94c515917e69e0e38512",
+"src": "d48d5ca9f228e7ecd11d75f3e948bea0203bb1ce"
+},
+"ui/arrow_left_24_normal.png": {
+"mode": "flat",
+"out": "89a88a49a31624bb0ce14bcf54f75bde394a1c17",
+"src": "cc31d47dbb8fdbb586f1e14597da89d7de9256aa"
+},
+"ui/arrow_left_24_pressed.png": {
+"mode": "flat",
+"out": "d5ffa991427b5f796cebf25a9ae01f9e0f9a9529",
+"src": "a400a40aa5b6b33f63b49edb79089b00a362507f"
+},
+"ui/arrow_right_16_disabled.png": {
+"mode": "flat",
+"out": "3966eecb20de7989406f7ad049c4426256380f66",
+"src": "628566c03e513bfc370999a35f4959792e5cd80e"
+},
+"ui/arrow_right_16_normal.png": {
+"mode": "flat",
+"out": "f8bd20315483d5272059f1f4fd4d649417fca869",
+"src": "cae28b89129f84ce11e464fb1e77365414e96b11"
+},
+"ui/arrow_right_16_pressed.png": {
+"mode": "flat",
+"out": "81c804c136159b3eeb58714319d0c1608161796c",
+"src": "9173a907e36d4c853e0268cac1f3119892b5a6f5"
+},
+"ui/arrow_right_24_disabled.png": {
+"mode": "flat",
+"out": "84b882b669a147924226ad464de99e75b2530347",
+"src": "7919473aca25f5e09b01d71e8ae381d499be5d06"
+},
+"ui/arrow_right_24_normal.png": {
+"mode": "flat",
+"out": "e1caeb757e188b20857e0f4ddea6fd38ca0cdf00",
+"src": "d4dfedeece4326f338211f431c250117e541ecdc"
+},
+"ui/arrow_right_24_pressed.png": {
+"mode": "flat",
+"out": "7db0691df82e059a3ec0cb1e21cd748546b6b853",
+"src": "7c40fcfe8453101ee4115e96e8cd8c7b8a314196"
+},
+"ui/bench_panel.png": {
+"mode": "flat",
+"out": "b5617137bbbd080930aad7fe422fc6178b7ca5c9",
+"src": "90b9bb1270ca7eb643261d01cdfc1c77f2658aee"
+},
+"ui/bench_panel_9s_48.png": {
+"mode": "flat",
+"out": "6c613ac3a0d0bb5d5ad3e25615f4f93efdc19f63",
+"src": "14ccdad9cdebb6274dc25d8060438ac2ff7e0efc"
+},
+"ui/bench_tab_active.png": {
+"mode": "flat",
+"out": "76aebc2ce465717db908ff066897bd457a339198",
+"src": "0e78df16e0f9613a477bd4bbc25cc0c00019175c"
+},
+"ui/bench_tab_hover.png": {
+"mode": "flat",
+"out": "1ee77f0512a74f733483bbb1f0b93c0172342fec",
+"src": "5755ace3cb0d50a4b4f5f3ea8ffbe4bd8331f0c7"
+},
+"ui/bench_tab_idle.png": {
+"mode": "flat",
+"out": "81a0caf51c4d355956d577be569e2edfb27a4d51",
+"src": "f907712a3ed820ebaf972a4b302af21cda348f92"
+},
+"ui/button_40x40_disabled.png": {
+"mode": "flat",
+"out": "e288b86adaf4246ef0c245d2bbccb29bbc9e3ea1",
+"src": "0a93be39ccbe922536d3350cdc4227ac509f4bf0"
+},
+"ui/button_40x40_hover.png": {
+"mode": "flat",
+"out": "7b8a6029bbb92eef93be6252d3fe21dcfa1ad762",
+"src": "fd7ef99b560a927b910c02fc3a9e5069d65ab90f"
+},
+"ui/button_40x40_normal.png": {
+"mode": "flat",
+"out": "7440a2443a2931611fa8675711b6a26b36f3a52f",
+"src": "ff3baa8b45677517a58c28ee4f8b0850cc45a99b"
+},
+"ui/button_40x40_pressed.png": {
+"mode": "flat",
+"out": "b6c963af4cb8bfc6f8876716c8600a89a53e2c2e",
+"src": "25677040e62890883c6a68957f51269d0158201e"
+},
+"ui/button_40x40_selected.png": {
+"mode": "flat",
+"out": "31eeea1f33501e733d1dc0bd96485336c7e3628a",
+"src": "32803de7a325019958d55e6849de8f02d9999104"
+},
+"ui/button_96x40_disabled.png": {
+"mode": "flat",
+"out": "ffdc81e6538998f79e89f215c9f501406a2c5a0c",
+"src": "020c7bd2c38babc7b1e0e72f8e3046ec0de1b169"
+},
+"ui/button_96x40_hover.png": {
+"mode": "flat",
+"out": "2b7e785f2a70ce28dd4ff4bfc5eb2e778e8011db",
+"src": "45c9c64089338ad1135f6f72fa4c5d615ae0288a"
+},
+"ui/button_96x40_normal.png": {
+"mode": "flat",
+"out": "c4fd76a8c9a45a9d009094268cd238b6dda5339a",
+"src": "4ccba05120121cf74058440a9508592f15e88943"
+},
+"ui/button_96x40_pressed.png": {
+"mode": "flat",
+"out": "cf26fd04745a303598675d74ea6e0d8159903c5a",
+"src": "3b7533edc8b1c7840b42ab3fac1935426b7e0844"
+},
+"ui/button_96x40_selected.png": {
+"mode": "flat",
+"out": "8c9145064a38cc26261e14a6564d166994a26a35",
+"src": "db645de65d64084e5ae38a23336b827d8a35cc69"
+},
+"ui/checkbox_16_off.png": {
+"mode": "flat",
+"out": "9519890dbe73301481c6b5ccfb458435c8391512",
+"src": "c72eb0f88d05c02508c4ed7b05e893ff26af10c8"
+},
+"ui/checkbox_16_off_disabled.png": {
+"mode": "flat",
+"out": "c67ab256594099385424a606a1caaefdf216977a",
+"src": "ca35147684dd07db9c5aaea47e7b1274a15ef82c"
+},
+"ui/checkbox_16_on.png": {
+"mode": "flat",
+"out": "42e1956145d93a1e7dc41df845bdf0097bbf4a53",
+"src": "61e40ed63ce7630232a46e886cc83206982bc84f"
+},
+"ui/checkbox_16_on_disabled.png": {
+"mode": "flat",
+"out": "d462de7df5153856c5ce9696b637792a9ef9d1d1",
+"src": "33d0cfe3eb552f2e2d3acdb4c13bc18c548cc7c8"
+},
+"ui/cursor_progress_30x3.png": {
+"mode": "flat",
+"out": "2d3ccc6af68421bfbad55f8bd469ad0c1e315187",
+"src": "2371b2d40abaa7719fbde44ff93fff2337eb3c56"
+},
+"ui/cursor_progress_bg_30x3.png": {
+"mode": "flat",
+"out": "f14b0475989cdbe6f0b74714948d101aabc1ffbe",
+"src": "ce5182e3861147b7fe900cc2eafadf5073cd012b"
+},
+"ui/cursor_tile_32.png": {
+"mode": "flat",
+"out": "9bd04a49c9f1364174aca05529f1755b82d43317",
+"src": "51634260a9af7e945c92659524dd12205eb97a81"
+},
+"ui/cursor_tile_32_blocked.png": {
+"mode": "flat",
+"out": "df3efc9851756719871fd2aba8f728dbccf4650a",
+"src": "edc237eaad1996cfd36b8167f897d0b7d01f2d61"
+},
+"ui/equip/equip_slots_48_sheet.png": {
+"mode": "flat",
+"out": "e6e3d73f8b4ab8c4ddf836894cffe68fdaeb2b39",
+"src": "2aef4eec56386985d05ce54fb0639d2ac40eca5d"
+},
+"ui/equip/slot_body_48_empty.png": {
+"mode": "flat",
+"out": "c7e78e73d0fd39150041fa4651fc6bd9ee667440",
+"src": "499c779a8a937a0004303c371efb94c26a52ce09"
+},
+"ui/equip/slot_body_48_filled.png": {
+"mode": "flat",
+"out": "350c9166a95853508fe8038ff98842e711d7814a",
+"src": "04a395ff49899f94a093ddeb1a64dc3e2a79b24f"
+},
+"ui/equip/slot_body_48_selected.png": {
+"mode": "flat",
+"out": "8750e0d8a04b03cbb27c752665fc6a05de4d7a2f",
+"src": "f6a7d96268b3c79c18cb85e162e5c1876c0f9c1a"
+},
+"ui/equip/slot_feet_48_empty.png": {
+"mode": "flat",
+"out": "e7d3083b64447ad09f0598633d228dc50a1dd522",
+"src": "e6a2312f2dbfca6005da7a7b83b4c6ddeb9276ed"
+},
+"ui/equip/slot_feet_48_filled.png": {
+"mode": "flat",
+"out": "350c9166a95853508fe8038ff98842e711d7814a",
+"src": "04a395ff49899f94a093ddeb1a64dc3e2a79b24f"
+},
+"ui/equip/slot_feet_48_selected.png": {
+"mode": "flat",
+"out": "8750e0d8a04b03cbb27c752665fc6a05de4d7a2f",
+"src": "f6a7d96268b3c79c18cb85e162e5c1876c0f9c1a"
+},
+"ui/equip/slot_head_48_empty.png": {
+"mode": "flat",
+"out": "e13dcafa1119a90a365b7bb0d5397946b28c8a02",
+"src": "333f58a3746da6d3b53cc024c640ab59d7d046d2"
+},
+"ui/equip/slot_head_48_filled.png": {
+"mode": "flat",
+"out": "350c9166a95853508fe8038ff98842e711d7814a",
+"src": "04a395ff49899f94a093ddeb1a64dc3e2a79b24f"
+},
+"ui/equip/slot_head_48_selected.png": {
+"mode": "flat",
+"out": "8750e0d8a04b03cbb27c752665fc6a05de4d7a2f",
+"src": "f6a7d96268b3c79c18cb85e162e5c1876c0f9c1a"
+},
+"ui/equip/slot_trinket_1_48_empty.png": {
+"mode": "flat",
+"out": "60d4b543d45ba37b8d789e38f28f19a8a75153d0",
+"src": "521f96d7c74fa1d4ca981eaf352c56ea1f9af20d"
+},
+"ui/equip/slot_trinket_1_48_filled.png": {
+"mode": "flat",
+"out": "976c179edc6d01f73cd99d01026da614d11bca5a",
+"src": "3216450f7b616963139eb65787ad563994ee5dd9"
+},
+"ui/equip/slot_trinket_1_48_locked.png": {
+"mode": "flat",
+"out": "544b784afa905606acbd07b41957ede5f9321872",
+"src": "1a819bb04cc052766d25fd4a34d0ddb089f5aa85"
+},
+"ui/equip/slot_trinket_1_48_selected.png": {
+"mode": "flat",
+"out": "5128dad16875c3b76ef9d6113d30ec720b03ec28",
+"src": "28ae204f2b44f614949f5dfa5d90d420d5627662"
+},
+"ui/equip/slot_trinket_2_48_empty.png": {
+"mode": "flat",
+"out": "6916235d22c04f8b1eb0c1e824334fcd606f11c0",
+"src": "31111564a7f8e7981df09046e2fddacd3f8aa708"
+},
+"ui/equip/slot_trinket_2_48_filled.png": {
+"mode": "flat",
+"out": "9be0d889dd033c0a1a1acb71416e7f036327da73",
+"src": "9b2de78de0810b550f5cdca38f0f35e881548022"
+},
+"ui/equip/slot_trinket_2_48_locked.png": {
+"mode": "flat",
+"out": "544b784afa905606acbd07b41957ede5f9321872",
+"src": "1a819bb04cc052766d25fd4a34d0ddb089f5aa85"
+},
+"ui/equip/slot_trinket_2_48_selected.png": {
+"mode": "flat",
+"out": "9c5bcbf91df4852d3c6a44c14ad7d16a163bdba0",
+"src": "f49a31c6592af9731b4a71ef652ece66f48358d5"
+},
+"ui/equip/slot_trinket_3_48_empty.png": {
+"mode": "flat",
+"out": "74cee6d8fd86ee61497cb75cda8f1f09557c12d2",
+"src": "a24f4646b59c61ae6bfb1dd1477cbb05c41ab93f"
+},
+"ui/equip/slot_trinket_3_48_filled.png": {
+"mode": "flat",
+"out": "32d8ad1e7ef3c973b27919a6796599bec5f53290",
+"src": "643b4fcdaecc3e7923ea77111545c3634e6f95b9"
+},
+"ui/equip/slot_trinket_3_48_locked.png": {
+"mode": "flat",
+"out": "544b784afa905606acbd07b41957ede5f9321872",
+"src": "1a819bb04cc052766d25fd4a34d0ddb089f5aa85"
+},
+"ui/equip/slot_trinket_3_48_selected.png": {
+"mode": "flat",
+"out": "2c1de924ff6e48824e3e58b56a361414f5ab2e8b",
+"src": "75d2050a9c994b8fbe4394715341ebe8ea36004a"
+},
+"ui/field_9s_24_disabled.png": {
+"mode": "flat",
+"out": "7c271a219c134b26e58b1beec2f87802ab103b51",
+"src": "d861eca3dc0f0d03a189f39124feb0131e4d345d"
+},
+"ui/field_9s_24_focus.png": {
+"mode": "flat",
+"out": "e3ad3f12bcadb772b53243d16084312a27530aef",
+"src": "03de675ce38622e99d8c4246da89fb2a422056be"
+},
+"ui/field_9s_24_normal.png": {
+"mode": "flat",
+"out": "77a79424e258b183b18638dc55044b581407f9f4",
+"src": "53a556b9dbd4cf9bf0f8736c087a019713deca3a"
+},
+"ui/focus_ring.png": {
+"mode": "flat",
+"out": "40bb47c358f7a0a69285bf037abc97f2c998996c",
+"src": "3953e26a814f13cc0ad2839450004d98ae841a41"
+},
+"ui/glyph_check.png": {
+"mode": "flat",
+"out": "5fc3be5431e6ccd15ebc504ac09d4c15a13fda96",
+"src": "59e4fb4df475e860dbbe01a0517891f6e5d43c95"
+},
+"ui/glyph_minus.png": {
+"mode": "flat",
+"out": "8b7dbd006691b7557b29cf8772c2a4a4836a2e80",
+"src": "bca5476d091790d5aa5ca125ec3ea6c4505d5fce"
+},
+"ui/glyph_plus.png": {
+"mode": "flat",
+"out": "ddf1cbf296df962930e2d33b6884f2e62f70cc78",
+"src": "bb9652094a2783d6c9dddb5cab3f2be1a4eae302"
+},
+"ui/glyph_x.png": {
+"mode": "flat",
+"out": "8b08395d20145cd159b87b36bec13e4978bfc745",
+"src": "ebfd1ec78c6f5f6c9c275f9a5a290a909168d840"
+},
+"ui/inset_9s_24.png": {
+"mode": "flat",
+"out": "77a79424e258b183b18638dc55044b581407f9f4",
+"src": "53a556b9dbd4cf9bf0f8736c087a019713deca3a"
+},
+"ui/panel.png": {
+"mode": "flat",
+"out": "b5617137bbbd080930aad7fe422fc6178b7ca5c9",
+"src": "90b9bb1270ca7eb643261d01cdfc1c77f2658aee"
+},
+"ui/panel_9s_48.png": {
+"mode": "flat",
+"out": "6c613ac3a0d0bb5d5ad3e25615f4f93efdc19f63",
+"src": "14ccdad9cdebb6274dc25d8060438ac2ff7e0efc"
+},
+"ui/row_44_dim.png": {
+"mode": "flat",
+"out": "ff221c7f4c058ada1085a77a0b42f949aba2655a",
+"src": "464e9a635530acbe0daa43636cb2f98f76235f7d"
+},
+"ui/row_44_hover.png": {
+"mode": "flat",
+"out": "5294ae9b17f17c61c362dfa3c24f7b893ff91db5",
+"src": "4d1500a00261d1d24bfeab7d6d28c99cdb62807e"
+},
+"ui/row_44_normal.png": {
+"mode": "flat",
+"out": "2be0795f6373eca0947aa00a9f3f84eb05cb853e",
+"src": "5c3b60c32cac59e872307abeef09429b2e4ec63e"
+},
+"ui/row_44_selected.png": {
+"mode": "flat",
+"out": "3673786c9397fd193e0cd789d18ff0deafe3d5c7",
+"src": "4d69b5ea27a3b93e0f5b91060056380181c3e4fe"
+},
+"ui/scroll_grabber_9s_12x24_hover.png": {
+"mode": "flat",
+"out": "d78a3df9586598309e84a6faa258a69e5b61a696",
+"src": "d0991284a0d6da923b79b8a14c241961dc59fea5"
+},
+"ui/scroll_grabber_9s_12x24_normal.png": {
+"mode": "flat",
+"out": "01eab946169483e63cffe3df07b55f16d2514cc4",
+"src": "8a9c81b00c4f405b6c9b18fcad6960c048e5138c"
+},
+"ui/scroll_grabber_9s_12x24_pressed.png": {
+"mode": "flat",
+"out": "f210e1884cd46396a0b49ce9b17ff82f29f4b4d2",
+"src": "21a6a8b129794c9105eb7024c8b307d97fa4c8f4"
+},
+"ui/scroll_track_9s_12x24.png": {
+"mode": "flat",
+"out": "61cf419283bbb1a2899ebb2f7f44ccbc79225388",
+"src": "4cf419229f5c0988f5f3c66b8f005f79a05335e4"
+},
+"ui/shop_panel.png": {
+"mode": "flat",
+"out": "b5617137bbbd080930aad7fe422fc6178b7ca5c9",
+"src": "90b9bb1270ca7eb643261d01cdfc1c77f2658aee"
+},
+"ui/shop_panel_9s_48.png": {
+"mode": "flat",
+"out": "6c613ac3a0d0bb5d5ad3e25615f4f93efdc19f63",
+"src": "14ccdad9cdebb6274dc25d8060438ac2ff7e0efc"
+},
+"ui/shop_tab_active.png": {
+"mode": "flat",
+"out": "76aebc2ce465717db908ff066897bd457a339198",
+"src": "0e78df16e0f9613a477bd4bbc25cc0c00019175c"
+},
+"ui/shop_tab_hover.png": {
+"mode": "flat",
+"out": "1ee77f0512a74f733483bbb1f0b93c0172342fec",
+"src": "5755ace3cb0d50a4b4f5f3ea8ffbe4bd8331f0c7"
+},
+"ui/shop_tab_idle.png": {
+"mode": "flat",
+"out": "81a0caf51c4d355956d577be569e2edfb27a4d51",
+"src": "f907712a3ed820ebaf972a4b302af21cda348f92"
+},
+"ui/step_left_40x40_disabled.png": {
+"mode": "flat",
+"out": "b31dbf896152474f8698622136eb960f31fec7e0",
+"src": "b44cb25565792f15e576cf8fa2481f66893733eb"
+},
+"ui/step_left_40x40_normal.png": {
+"mode": "flat",
+"out": "69d07a7ba29c33942f025d276ac198e673313f90",
+"src": "95dc448bd1c2b0c85b1afc00ca67cef27149c3c6"
+},
+"ui/step_left_40x40_pressed.png": {
+"mode": "flat",
+"out": "8318d838db37518e56c019e297b9061f20c0aa19",
+"src": "c2cda806114beab950ed8193a586813a8de67db8"
+},
+"ui/step_right_40x40_disabled.png": {
+"mode": "flat",
+"out": "05a1767f12801f7f1c137e3f0a6e03a94a794503",
+"src": "9b5412a0a129235090a61a9120c4e495d461f8a0"
+},
+"ui/step_right_40x40_normal.png": {
+"mode": "flat",
+"out": "90900b9852e495ac124d9104a08f3234cb9b6b0d",
+"src": "68548b45effba5c3adaaf0d75977557e56a38c33"
+},
+"ui/step_right_40x40_pressed.png": {
+"mode": "flat",
+"out": "f6ff84504bdfddd8cd41c4d761faf55cc2637ea4",
+"src": "21e40dae17f4ea80eac7c3b6b43394b35b5836ec"
+},
+"ui/swatch_frame_40_hover.png": {
+"mode": "flat",
+"out": "7641f6c8395d6317c699b5bd0c86b9960a4e15b6",
+"src": "7ecde1a79aa0de8092421ec18c443a2f03e6766e"
+},
+"ui/swatch_frame_40_normal.png": {
+"mode": "flat",
+"out": "5c3e068d632b2ca40b66fd48e414bcd835856481",
+"src": "b96542a98c6551c671a5aec50c101624c2ccafbc"
+},
+"ui/swatch_frame_40_selected.png": {
+"mode": "flat",
+"out": "cbe16aea2749a0a5679fa31d5fa8fd9e421c3b7b",
+"src": "2a269c4ebc1be75503b896abfe6fbd4121359124"
+},
+"weather/ash_haze_veil.png": {
+"mode": "flat",
+"out": "58086e62c0995d7f3436ad44e89a91cf2254ffd3",
+"src": "8c37d75aa08ecd777d0a6b2ac0eaf5c239c4811c"
+},
+"weather/ash_motes.png": {
+"mode": "flat",
+"out": "26927560d0cd9694fac3078d41f20a3654d3ec1e",
+"src": "190c99f07a833ce5b3a496c5d79a30e2200be1ff"
+},
+"weather/overcast_far.png": {
+"mode": "flat",
+"out": "c6a05fbdd4126973e37baa3219d0d61db93fd987",
+"src": "e6007bc96c1a96dff4e52e27e45177e6c6c3850c"
+},
+"weather/overcast_near.png": {
+"mode": "flat",
+"out": "fb0206cb39d02670d72eef6e21d51d14d4e6a928",
+"src": "5d2fd7fedb6589b8e785b9ef7df563257af57697"
+}
+}
