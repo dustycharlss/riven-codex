@@ -13,17 +13,19 @@ func _ready() -> void:
 
 ## Opaque x extent of frame 0 relative to the pivot: [left, right].
 static func extent(a: CreatureArt, anim: String) -> Vector2:
-	var img := RenderFX.flat(a.texture(anim)).get_image()
+	var t := RenderFX.flat(a.texture(anim))
+	var img := t.get_image()
 	if img.is_compressed():
 		img.decompress()
-	var lo := int(a.frame_size.x)
+	var k := int(round(float(img.get_height()) / maxf(t.get_size().y, 1.0)))   # 2 for HD art
+	var lo := int(a.frame_size.x) * k
 	var hi := -1
-	for y in int(a.frame_size.y):
-		for x in int(a.frame_size.x):
+	for y in int(a.frame_size.y) * k:
+		for x in int(a.frame_size.x) * k:
 			if img.get_pixel(x, y).a > 0.1:
 				lo = mini(lo, x)
 				hi = maxi(hi, x)
-	return Vector2(float(lo) - a.pivot.x, float(hi + 1) - a.pivot.x)
+	return Vector2(float(lo) / k - a.pivot.x, float(hi + 1) / k - a.pivot.x)
 
 ## Floor x of every slot, the hero slot at 0.
 func slots() -> Array:

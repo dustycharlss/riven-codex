@@ -53,8 +53,9 @@ static func max_art_height(kind: String, anims: Array) -> float:
 		var img := RenderFX.flat(t).get_image()
 		if img.is_compressed():
 			img.decompress()
+		var k := float(img.get_height()) / maxf(t.get_size().y, 1.0)   # 2 for HD (2x pixels, 1x size)
 		var top := -1
-		for y in mini(int(a.pivot.y), img.get_height()):
+		for y in mini(int(a.pivot.y * k), img.get_height()):
 			for x in img.get_width():
 				if img.get_pixel(x, y).a > 0.1:
 					top = y
@@ -62,7 +63,7 @@ static func max_art_height(kind: String, anims: Array) -> float:
 			if top >= 0:
 				break
 		if top >= 0:
-			best = maxf(best, a.pivot.y - float(top))
+			best = maxf(best, a.pivot.y - float(top) / k)
 	return best
 
 static var _glyphs: Dictionary = {}

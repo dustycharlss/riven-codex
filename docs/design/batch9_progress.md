@@ -23,3 +23,24 @@ Master, the live web root and the v0.2.0-beta-android release stay untouched. Br
   canvas_scale squared in `tools/check_hud_cover.sh`). Measured 86,924 (= 21,729 x 4 within text antialiasing). Touch reported
   200,920 vs 123,692. Highlights OK at 1280x720, max 246. Shots are 1280x720.
 
+
+## 2) Style guide: engine side drafted (8d97e838)
+- `docs/design/READABILITY_STYLE.md`: the 7 shared rules, the engine side (resolution, art scale, filtering, comfort, checks,
+  planned measurable style checks), and an empty "Art side (Squid)" section for Squid.
+
+## 3) Slice art from Squid: partial drop found
+- `/workspace/assets-incoming/riven-2x/` appeared at 21:40-21:41 CST (no README yet): foes cinderhide / pitchurn / rillskulk,
+  townsfolk trader, hero layers (body standard, head oval, face soft, eyes almond, hair windswept, buckle_boots, Ashiron helm /
+  body / legs), all 8 clips with `_n`. 206 png, every one exactly 2x its 1x twin; palettes identical to ours; json timings
+  identical (2x frame / pivot). Not in the drop yet: forest / ashwood tiles, the ashwood background, the HUD.
+- `tools/apply_hd_slice.py <codex>` copies the drop into `assets/hd/` (only exact-2x png; refuses any branch but hd-preview;
+  never writes to the drop).
+- Loaders now going through `HD.tex`: creature / NPC / hero strips (`RenderFX.load_lit` / `load_emissive`), backdrop layers and
+  sky, HUD textures and chips, list panels (UI 9-slices). Tiles: `TilesetBuilder` composes the atlas from images, so 2x tiles need
+  a builder change when they arrive (not done yet).
+- `CreatureArt.max_art_height` and the shot lineup stage measure art in 1x units for 2x strips.
+
+## 4) Preview publish: script written (`tools/publish_preview.sh`)
+- `publish_web.sh` force-pushes a fresh gh-pages with only the live build. The preview script instead clones gh-pages, replaces
+  `preview/hd/` only, aborts if anything outside `preview/` would change, pushes without force, and compares sha256 of the live
+  root files over HTTP before and after. Caveat: the next live `publish_web.sh` drops `preview/` (re-run the preview script).

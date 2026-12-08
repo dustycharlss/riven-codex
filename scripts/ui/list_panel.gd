@@ -46,7 +46,7 @@ const ICON_ALIAS := {"ash_coin": "res://assets/gulth/icons/single/gulth.png", "t
 static func ui_tex(name: String) -> Texture2D:
 	if not _ui.has(name):
 		var path := name if name.begins_with("res://") else "res://assets/ui/%s.png" % name
-		_ui[name] = load(path) if ResourceLoader.exists(path) else null
+		_ui[name] = HD.tex(path)
 	return _ui[name]
 
 static func icon_tex(id: String) -> Texture2D:

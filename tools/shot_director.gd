@@ -1817,6 +1817,54 @@ func _physics_process(_d: float) -> void:
 				main.light_tint.color = main.light_want()
 			if frame == 50:
 				_save()
+		"hd_hero", "hd_foes", "hd_trader":   # batch 9 HD slice: the hero in Ashiron, the 3 slice foes, the Peddler, on Ashwood grass
+			var gh: WorldGen = main.world.gen
+			var hx: int = gh.spawn_cell.x + 30
+			var hy: int = main.world.surface_y(hx)
+			if frame == 5:
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if not e is Boss:
+						e.queue_free()
+				for t in get_tree().get_nodes_in_group("traders"):
+					t.queue_free()
+				var wh2: World = main.world
+				for x in range(hx - 12, hx + 13):
+					wh2.set_tile(Vector2i(x, hy), WorldGen.ASH_GRASS)
+					for dy in range(1, 9):
+						wh2.set_tile(Vector2i(x, hy - dy), WorldGen.AIR)
+						wh2.remove_back_wall(Vector2i(x, hy - dy))
+				p.global_position = World.cell_center(Vector2i(hx, hy - 1)) + Vector2(0, 14)
+				p.facing = 1
+				var chh: CharacterData = p.character
+				chh.gear = Gear.empty()
+				for part: String in ["helm", "body", "legs"]:
+					var pid := "ashiron_" + part
+					chh.gear[String(Gear.def(pid).slot)] = pid
+				p.gear_changed()
+				var fy2 := float(hy * World.TILE)
+				if shot == "hd_foes":
+					for k in [["cinderhide", -130.0], ["pitchurn", 90.0], ["rillskulk", 170.0]]:
+						var e2: Enemy = main.spawn_enemy_at(hx, k[0])
+						var sz2: Array = GameData.enemies.get(k[0], {}).get("size", [22, 16])
+						e2.global_position = Vector2(p.global_position.x + float(k[1]), fy2 - float(sz2[1]) * 0.5 - 1.0)
+						e2.set_meta("shot", true)
+						e2.set_physics_process(false)
+						e2.facing = 1 if k[1] < 0.0 else -1
+				if shot == "hd_trader":
+					var st2: Node2D = load("res://tools/lineup_stage.gd").new()
+					st2.row = [["trader", "idle"]]
+					st2.position = Vector2(p.global_position.x + 70.0, fy2)
+					main.add_child(st2)
+				wh2.update_streaming(p.global_position, true)
+				main.camera.snap_to_target()
+				main.clock.clock_s = 300.0
+				main.clock.set_physics_process(false)
+				if main.hud:
+					main.hud.hint_t = 30.0
+			if frame == 8:
+				main.light_tint.color = main.light_want()
+			if frame == 70:
+				_save()
 		"lineup", "lineup_night", "townsfolk_refine":   # refine step 3: every character idle on a flat cut-stone floor, the hero in the middle; batch 8 townsfolk_refine is the five refined townsfolk
 			var gl: WorldGen = main.world.gen
 			var lx: int = gl.spawn_cell.x + 30

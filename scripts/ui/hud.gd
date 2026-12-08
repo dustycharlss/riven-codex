@@ -456,7 +456,7 @@ var _chips: Dictionary = {}
 func chip_texture(id: String) -> Texture2D:
 	if not _chips.has(id):
 		var p := "res://assets/cards/chips/chip_%s.png" % id
-		_chips[id] = load(p) if ResourceLoader.exists(p) else null
+		_chips[id] = HD.tex(p)
 	return _chips[id]
 
 static func frame_path(id: String) -> String:
@@ -491,7 +491,7 @@ func _plate() -> StyleBoxTexture:
 
 var _ui_cache := {}
 func _ui(n: String) -> Texture2D:
-	if not _ui_cache.has(n): _ui_cache[n] = load("res://assets/ui/%s.png" % n)
+	if not _ui_cache.has(n): _ui_cache[n] = HD.tex("res://assets/ui/%s.png" % n)
 	return _ui_cache[n]
 
 func _draw() -> void:

@@ -4,8 +4,12 @@
 # overview covers more than the pre-step-5 HUD did (22,141 px = 9.61 %). Touch is reported against its pre-step-5
 # number (30,923 px). Writes docs/shots/render/hud_cover.json. LIMIT / TOUCH_LIMIT override.
 cd "$(dirname "$0")/.." || exit 1
-LIMIT=${LIMIT:-22141}
-TOUCH_LIMIT=${TOUCH_LIMIT:-30923}
+# Batch 9 HD (hd-preview): the shots are canvas_scale times larger per side, so the pixel limits scale by its square
+# (2x: overview 88,564 px, touch 123,692 px; the same 9.61 % of the screen).
+CS=$(sed -n 's/^render\/canvas_scale=//p' project.godot); CS=${CS:-1}
+SQ=$(python3 -c "print(int(round(float('$CS')**2)))")
+LIMIT=${LIMIT:-$((22141 * SQ))}
+TOUCH_LIMIT=${TOUCH_LIMIT:-$((30923 * SQ))}
 TMP=$(mktemp -d)
 declare -A N
 for s in overview overview_hints touch; do

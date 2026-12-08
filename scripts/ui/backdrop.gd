@@ -14,7 +14,7 @@ var _sky: Dictionary = {}
 func sky(name: String) -> Texture2D:
 	if not _sky.has(name):
 		var path := "res://assets/sky/%s.png" % name
-		_sky[name] = load(path) if ResourceLoader.exists(path) else null
+		_sky[name] = HD.tex(path)   # 2x under assets/hd when present (batch 9)
 	return _sky[name]
 
 func _tile_x(t: Texture2D, y: float, a: float, vs: Vector2) -> void:
@@ -80,7 +80,7 @@ func layer_tex(biome: String, layer: String) -> Texture2D:
 	var k := biome + "/" + layer
 	if not _bg.has(k):
 		var p := BG_DIR + "%s_%s.png" % [biome, layer]
-		_bg[k] = load(p) if ResourceLoader.exists(p) else null
+		_bg[k] = HD.tex(p)
 	return _bg[k]
 
 func _silhouette(biome: String, layer: String) -> Texture2D:
