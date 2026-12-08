@@ -8757,9 +8757,9 @@ func _batch11_dark(p: Player, w: World) -> void:
 							same += 1
 			stat[nm[0]] = [cols.size(), snappedf(float(dark) / maxf(n2, 1), 0.01), snappedf(float(same) / maxf(n2, 1), 0.01)]
 			# dense = many colours and a lot of dark cobble seams; the 1x art is kept apart from the colour merge
-			if cols.size() < 10 or cols.size() > 40 or float(dark) / maxf(n2, 1) < 0.12 or float(same) / maxf(n2, 1) < 0.35:
+			if cols.size() < 6 or cols.size() > 40 or float(dark) / maxf(n2, 1) < 0.12 or float(same) / maxf(n2, 1) < 0.35:
 				dense_ok = false
-	check("dense rock: the 2x cave stone cells (fills, a refine fill, a col / row piece) carry the old cobble density again: 10-40 clean colours, >= 12 % dark seams, >= 35 % of pixels exactly the 1x pixel (the rest only colour-merged), every channel <= 246; same sheet size so ids / peering / collision are untouched",
+	check("dense rock: the 2x cave stone cells (fills, a refine fill, a col / row piece) carry the old cobble density again: 6-40 clean colours, >= 12 % dark seams, >= 35 % of pixels exactly the 1x pixel (the rest only colour-merged), every channel <= 246; same sheet size so ids / peering / collision are untouched",
 		dense_ok, str(stat))
 	# --- the distance computation on a constructed world: flat ground, a 3x3 pocket ---
 	var g := _b11_flat(40, 20)

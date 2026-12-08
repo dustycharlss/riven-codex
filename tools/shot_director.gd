@@ -1927,6 +1927,8 @@ func _physics_process(_d: float) -> void:
 		"dig_ashwood", "dig_cutstone", "dig_frost", "dig_palefen", "dig_caves":   # batch 10: mining down through the layer boundary
 			if frame == 5:
 				_dig_shot(p, shot.trim_prefix("dig_"))
+			if frame > 5 and "--bright" in OS.get_cmdline_user_args():
+				main.light_tint.color = Color(0.93, 0.91, 0.95)   # hold a daylight tint (the game's depth tint would darken the rock on its own)
 			if frame == 70:
 				_save()
 		"cave":
@@ -2195,6 +2197,11 @@ func _dig_shot(p: Player, biome: String) -> void:
 						found = true
 		best = stand.x - 5
 		s = stand.y - 6
+	if "--solid" in OS.get_cmdline_user_args():   # batch 11 demo: a solid stone mass round the dig, so the wall darkness reads without cave pockets in the way
+		for y in range(s + 1, s + 16):
+			for x in range(best - 8, best + 18):
+				if w.get_tile(Vector2i(x, y)) != WorldGen.BEDROCK:
+					w.set_tile(Vector2i(x, y), WorldGen.STONE)
 	for y in range(s + 1, s + 13):
 		for x in [best, best + 1]:
 			if w.get_tile(Vector2i(x, y)) != WorldGen.BEDROCK:
@@ -2207,7 +2214,7 @@ func _dig_shot(p: Player, biome: String) -> void:
 	p.global_position = World.cell_center(stand) + Vector2(0, -6)
 	p.spawn_point = p.global_position
 	p.velocity = Vector2.ZERO
-	main.light_tint.color = Color(0.55, 0.52, 0.58)
+	main.light_tint.color = Color(1, 1, 1) if "--bright" in OS.get_cmdline_user_args() else Color(0.55, 0.52, 0.58)   # --bright: daylight tint, so the wall darkness reads on its own
 	w.update_streaming(p.global_position, true)
 	main.camera.snap_to_target()
 	print("[dig] %s x=%d surface=%d stand=%s gen=%d blend=%s" % [biome, best, s, stand, g.settings.gen_version, BlendTiles.enabled])
