@@ -120,3 +120,25 @@ No publish_web.sh, no master merge, no APK. Squid's drops win over ours (apply_h
 - Tests 837/837 twice; check PASS (cover 87,139); highlights OK.
 - NEXT: before/after shots per biome (forest/ashwood, cutstone, cave, frost_surface, palefen) -> docs/shots/render/batch9/full/,
   perf, publish, re-apply each Squid drop when its NOTES lands.
+
+## F2) All 5 Squid drops installed (2630ec66, 07:10 CST)
+- apply_hd_slice.py: tiles/riven_tiles_64[_n] + palefen_64[_n] (full live layout x2), bg for every biome (palefen 2x only),
+  armor/hero/layers, bosses/, minions/, furniture/ -> assets/hd/<path>, pets/ + mounts/ (no 1x twin, json copied), icons/,
+  hud/hd/ -> assets/hd/<path>; NOTES-gated; hud/not-shipped and packed review sheets ignored. 4,300 Squid files.
+- Palettes: assets/hd/player/palettes_2x.json (Squid's palette_patch_2x + armor gear swatches, ink at index 0), used by
+  HeroLayers.stops4 / Gear.overlays at art scale 2 only. creator_options.json untouched, so the ivory assertion still passes.
+- HeroColourCap (copied from patches/code) wired in PaperDoll (apply + set_gear; rune / gear glow twins get the same stops).
+- Pets / mounts draw Squid's strips (rects stay as fallback, and at 1x); rider lift 13 / 16 px + per-frame bob from the json.
+- data/summons.json body / mark = Squid's spark colours. enemies.json untouched (no hitbox doubling).
+- No glow on 2x art: load_emissive drops a 1x mask under 2x art; emissive tile layer off; caves moss halo off. The 4 stale
+  2x masks are kept on disk (HD.STALE, never loaded): assets/hd/{house/house_32,stone/stone_32,defences/defences_32,bg/caves_near}_e.png
+  -> candidates for deletion (needs the user's OK).
+- Light2D textures: 2x nearest + cap 246 (assets/hd/house/lights). Lights test compares the file name.
+- Self-drawn (tools/redraw2x.py) and still in use: 17 files (enemy glyphs x4, weather x4, fx/gear x3, light textures x3,
+  sun / moon discs, gulth chests_32). Everything else is Squid's. 0 displayed 1x pngs lack a 2x twin.
+- Squid's validate.py (run on a /tmp copy: it writes VALIDATION-2x.json into its own folder): 0 errors, 0 warnings.
+- Tests 837/837 twice (3 emissive / rune-glow checks made HD-aware), check PASS (cover 87,091), highlights OK.
+
+## F3) Shots (tools/batch9_full_shots.sh) docs/shots/render/batch9/full/: <scene>_{before,after,compare}.png + _compare_small.jpg
+- Biomes: forest (Ashwood), cave, cutstone, frost_surface, palefen; extras: overview, boss, pets, mount, furniture, armor_worn,
+  lineup, town_rooms. Pixel diff: docs/perf/batch9_full_pixel_diff.json (max channel 246 in every after shot).

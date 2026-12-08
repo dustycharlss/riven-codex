@@ -1,0 +1,161 @@
+{
+ "method": "each scene rendered at this commit with override.cfg (640x360, canvas_scale 1, art_scale 1) upscaled 2x nearest vs the 2x build (1280x720), seed 4242, --after-fade; changed = any RGB channel differs",
+ "shots": [
+  {
+   "shot": "forest",
+   "changed_px": 605070,
+   "changed_pct": 65.7,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "cave",
+   "changed_px": 874880,
+   "changed_pct": 94.9,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "cutstone",
+   "changed_px": 675050,
+   "changed_pct": 73.2,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "frost_surface",
+   "changed_px": 598855,
+   "changed_pct": 65.0,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "palefen",
+   "changed_px": 527413,
+   "changed_pct": 57.2,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "overview",
+   "changed_px": 582456,
+   "changed_pct": 63.2,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "boss",
+   "changed_px": 583145,
+   "changed_pct": 63.3,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "pets",
+   "changed_px": 532735,
+   "changed_pct": 57.8,
+   "bbox": [
+    0,
+    16,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "mount",
+   "changed_px": 538152,
+   "changed_pct": 58.4,
+   "bbox": [
+    0,
+    16,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "furniture",
+   "changed_px": 581215,
+   "changed_pct": 63.1,
+   "bbox": [
+    0,
+    16,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "armor_worn",
+   "changed_px": 556731,
+   "changed_pct": 60.4,
+   "bbox": [
+    0,
+    2,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "lineup",
+   "changed_px": 555865,
+   "changed_pct": 60.3,
+   "bbox": [
+    0,
+    2,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  },
+  {
+   "shot": "town_rooms",
+   "changed_px": 626454,
+   "changed_pct": 68.0,
+   "bbox": [
+    0,
+    0,
+    1279,
+    719
+   ],
+   "max_channel_after": 246
+  }
+ ]
+}
