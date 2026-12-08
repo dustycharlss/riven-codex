@@ -107,3 +107,16 @@ No publish_web.sh, no master merge, no APK. Squid's drops win over ours (apply_h
 - Skips Squid's files (assets/hd/SQUID_FILES.txt written by apply_hd_slice.py).
 - Wire every remaining texture load through HD.tex (ui_skin, swatches, touch, weather, raids, chests, lights, gulth, cursors,
   base_build, glyphs, halos) and the house / palefen cells of the composed terrain atlas.
+
+## F1) Redraw chunk 1 (a3059122, 07:3x CST)
+- Squid steering 06:36: full redraw coming in 5 drops (NOTES-hero-npc-hud / -foes-bosses / -armor / -tiles-bg /
+  -minions-pets-mounts-furniture). apply_hd_slice.py now maps armor/hero/layers, bosses, minions too, gated on each NOTES
+  file; writes assets/hd/SQUID_FILES.txt (3,0xx files so far: hero all body types, foes, trader, HUD, ashwood tiles + bg).
+- tools/redraw2x.py redrew the remaining 853 pngs (+ _n / _e companions); manifest assets/hd/REDRAW_MANIFEST.json.
+  Kept 1x on purpose: light gradients (house/lights), sky bands, the user's own pickaxe Use button, palettes, LUTs.
+- HUD: hud_gulth_24 = 2x of gulth/hud/hud_gulth_12 (same 1x spot = 2x (728,92)); hud_slot_80_* drawn on the selected
+  slot and on filled slots (empty slots keep the thin ring: all 8 frames put the cover at 88,799 > 88,564; now 87,139).
+- HD.tex textures carry resource_path = the assets/hd file (tests that check art file names still pass).
+- Tests 837/837 twice; check PASS (cover 87,139); highlights OK.
+- NEXT: before/after shots per biome (forest/ashwood, cutstone, cave, frost_surface, palefen) -> docs/shots/render/batch9/full/,
+  perf, publish, re-apply each Squid drop when its NOTES lands.
