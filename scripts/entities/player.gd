@@ -918,7 +918,7 @@ func _handle_building(delta: float) -> void:
 			var rate := MinePicks.rate(pick_power(), int(GameData.block(tid).get("min_pick", 0)))
 			mine_t += delta / maxf(hard, 0.05) * (1.0 + g("mine_speed")) * rate   # Ironbark Pick Charm +30 %; pick power speeds up from Splinter
 			if int(before * 3.0) != int(mine_t * 3.0) or before == 0.0:   # ~3 pick strikes per block
-				Sfx.play("pickaxe_stone" if tid in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
+				Sfx.play("pickaxe_stone" if WorldGen.base_of(tid) in [WorldGen.STONE, WorldGen.CUTSTONE, WorldGen.EMBER_ORE, WorldGen.ICE] else "pickaxe_dirt")
 			if mine_t >= 1.0:
 				finish_mine(target)
 				mine_t = 0.0

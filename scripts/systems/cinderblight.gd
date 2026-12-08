@@ -11,7 +11,7 @@ const TINT := Color8(110, 62, 44)   # cap 246
 const FILL := Color(TINT, 0.50)
 
 static func resists(t: int) -> bool:
-	return t in [WorldGen.CUTSTONE, WorldGen.BEDROCK, WorldGen.EMBER_ORE, WorldGen.STONE, WorldGen.ICE, WorldGen.PLANK, WorldGen.AIR]
+	return WorldGen.base_of(t) in [WorldGen.CUTSTONE, WorldGen.BEDROCK, WorldGen.EMBER_ORE, WorldGen.STONE, WorldGen.ICE, WorldGen.PLANK, WorldGen.AIR]
 
 static func can_blight(w: World, c: Vector2i) -> bool:
 	if w == null or w.gen == null:

@@ -355,7 +355,7 @@ static func cost_of(copy: Dictionary) -> Dictionary:
 	return need
 
 static func _tile_item(tid: int) -> String:
-	match tid:
+	match WorldGen.base_of(tid):
 		WorldGen.DIRT, WorldGen.ASH_GRASS, WorldGen.ASH_SOIL:
 			return "dirt"
 		WorldGen.STONE:

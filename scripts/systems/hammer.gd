@@ -30,7 +30,7 @@ static func name_of(id := ID) -> String:
 	return "Bevel Mallet" if id == ID else id
 
 static func family_of(tile_id: int) -> String:
-	match tile_id:
+	match WorldGen.base_of(tile_id):   # batch 10: a mixed tile bevels as its dominant material
 		WorldGen.DIRT, WorldGen.ASH_GRASS, WorldGen.ASH_SOIL, WorldGen.PLANK:
 			return "forest"
 		WorldGen.STONE, WorldGen.EMBER_ORE, WorldGen.BEDROCK:

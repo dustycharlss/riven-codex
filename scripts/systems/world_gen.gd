@@ -3,12 +3,13 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 11  # 11: Pale Fen reach + Stillvault for The Veilwick (own streams; older worlds keep their terrain); 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 12  # 12: noise-perturbed soil / stone boundary + mixed transition tiles (batch 10 blend; own streams, older worlds keep their terrain); 11: Pale Fen reach + Stillvault for The Veilwick (own streams; older worlds keep their terrain); 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
 const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
 const CHEST_VERSION := 8    # first gen_version with worldgen chests (older worlds keep their terrain and get none)
 const NINE_VERSION := 9     # first-cave Scarce vein + Cinderblight crater (older worlds keep their terrain)
 const TEN_VERSION := 10     # frost cistern for the Rimelock (older worlds keep their terrain)
 const ELEVEN_VERSION := 11  # Pale Fen + Stillvault (older worlds keep their terrain)
+const TWELVE_VERSION := 12  # batch 10: ragged soil / stone boundary + mixed transition band (older worlds keep their terrain)
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
@@ -18,6 +19,16 @@ enum { AIR, DIRT, ASH_GRASS, STONE, CUTSTONE, TRUNK, LEAVES, EMBER_ORE, BEDROCK,
 const FEN_GRASS := 18
 const FEN_PEAT := 19
 const PALEGLEAM := 20
+## Batch 10 mixed transition tiles (gen 12+): drawn as the dominant material with blobs of the other; mining one gives the
+## dominant material's item (data/blocks.json). base_of() maps one to its dominant id for systems keyed on dirt / stone.
+const DIRT_STONE := 21   # dirt with stone
+const STONE_DIRT := 22   # stone with dirt
+const PEAT_STONE := 23   # fen peat with stone
+const STONE_PEAT := 24   # stone with fen peat
+const MIXED := {DIRT_STONE: DIRT, STONE_DIRT: STONE, PEAT_STONE: FEN_PEAT, STONE_PEAT: STONE}
+const MIX_MINOR := {DIRT_STONE: STONE, STONE_DIRT: DIRT, PEAT_STONE: STONE, STONE_PEAT: FEN_PEAT}
+static func base_of(id: int) -> int:
+	return int(MIXED.get(id, id))
 enum Biome { ASHWOOD, CUTSTONE, FROST, PALEFEN }
 const BIOME_NAMES := ["Ashwood", "Cutstone", "Frost", "Pale Fen"]
 ## Per-biome density (World Creation): None / Low / Normal / High. Normal (2) reproduces the classic mix exactly:
@@ -114,6 +125,8 @@ func generate_with(st: WorldSettings) -> void:
 		_place_vault(_rng("stillvault"))       # mandatory Stillvault, own stream
 		if settings.gen_version >= CANOPY_VERSION:
 			_prune_canopies()
+	if settings.gen_version >= TWELVE_VERSION:
+		_blend_layers()                       # batch 10: own noise streams, soil / stone only; older worlds keep their terrain
 	chests.clear()
 	if settings.gen_version >= CHEST_VERSION:
 		_place_chests(_rng("chests"))     # last, own stream, reads tiles only: the terrain is unchanged by chests
@@ -1141,6 +1154,91 @@ func _place_frost_props(rng: RandomNumberGenerator) -> void:
 				if r2 < (0.10 if surf else 0.05):
 					frost_props[c] = "shrub" if surf and r2 < 0.065 else "rime_rock"
 
+# --- Batch 10 blend (gen 12) ----------------------------------------------------------------------------------
+## The soil -> stone boundary is no longer a straight row: a 2D noise moves it up to ~4 tiles per cell (so soil tongues
+## reach into the stone and stone knuckles push into the soil), then cells within 2 tiles of the other material become
+## mixed transition tiles in a noisy band (dirt_stone / stone_dirt, peat_stone / stone_peat under the Pale Fen). Only
+## soil (dirt / peat below the first soil row) and stone are touched: grass, the ash-soil row, the cutstone crust, ores,
+## ice, pools, air and every structure lot (ice_clear) keep their tiles. Deterministic: own noise streams, no rng draws.
+const BLEND_AMP := 4.0
+func _is_soil(t: int) -> bool:
+	return t == DIRT or t == ASH_SOIL or t == FEN_PEAT
+
+func _blend_layers() -> void:
+	var edge := _noise(_sseed("blend_edge"), 0.09, 2)
+	var band := _noise(_sseed("blend_band"), 0.21, 1)
+	var d0s := PackedInt32Array()
+	d0s.resize(width)
+	d0s.fill(-1)
+	for x in width:
+		if ice_clear(x):
+			continue
+		var s := int(surface[x])
+		for d in range(1, 9):
+			var t := get_t(x, s + d)
+			if t == STONE:
+				d0s[x] = d
+				break
+			if not (_is_soil(t) or t == CUTSTONE):
+				break
+	# 1) ragged boundary
+	for x in width:
+		var d0 := d0s[x]
+		if d0 < 0:
+			continue
+		var s := int(surface[x])
+		var soil := FEN_PEAT if biome[x] == Biome.PALEFEN else DIRT
+		for d in range(2, d0 + 6):
+			var y := s + d
+			if y >= height - 3:
+				break
+			var c := Vector2i(x, y)
+			if pool.has(c) or pool_join.has(c):
+				continue
+			var t := tiles[y * width + x]
+			if t != STONE and not _is_soil(t):
+				continue
+			var want_soil := float(d) < float(d0) + edge.get_noise_2d(x * K, y * K) * BLEND_AMP
+			if want_soil and t == STONE:
+				tiles[y * width + x] = soil
+			elif not want_soil and _is_soil(t):
+				tiles[y * width + x] = STONE
+	# 2) mixed band (read the perturbed tiles, write a copy: order-free)
+	var src := tiles.duplicate()
+	for x in width:
+		var d0 := d0s[x]
+		if d0 < 0:
+			continue
+		var s := int(surface[x])
+		var fen := biome[x] == Biome.PALEFEN
+		for d in range(2, d0 + 8):
+			var y := s + d
+			if y >= height - 3:
+				break
+			var c := Vector2i(x, y)
+			if pool.has(c) or pool_join.has(c):
+				continue
+			var t := src[y * width + x]
+			var soil_c := t == DIRT or t == FEN_PEAT
+			if t != STONE and not soil_c:
+				continue
+			var near := false
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					var xx := x + dx
+					var yy := y + dy
+					if xx < 0 or xx >= width or yy < 0 or yy >= height or d0s[xx] < 0:
+						continue
+					var o := src[yy * width + xx]
+					if (soil_c and o == STONE) or (not soil_c and (o == DIRT or o == FEN_PEAT)):
+						near = true
+			if not near or band.get_noise_2d(x * K, y * K) < -0.12:
+				continue
+			if soil_c:
+				tiles[y * width + x] = PEAT_STONE if t == FEN_PEAT else DIRT_STONE
+			else:
+				tiles[y * width + x] = STONE_PEAT if fen else STONE_DIRT
+
 func checksum() -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_MD5)
@@ -1156,7 +1254,7 @@ func biome_at(x: int) -> int:
 ## cave floor), plus a rarer deep-cave chest (40 % of stretches, the bottom third). Never near the starter house, the
 ## nave, a trader camp or the spawn; never in water. Contents are rolled here from the seed, so a seed always hides the
 ## same chests with the same loot; each opens once per world (World.opened_chests).
-const CHEST_FLOOR := [DIRT, ASH_GRASS, STONE, CUTSTONE, EMBER_ORE, ICE, BEDROCK, PLANK, ASH_SOIL, FEN_GRASS, FEN_PEAT, PALEGLEAM]
+const CHEST_FLOOR := [DIRT, ASH_GRASS, STONE, CUTSTONE, EMBER_ORE, ICE, BEDROCK, PLANK, ASH_SOIL, FEN_GRASS, FEN_PEAT, PALEGLEAM, DIRT_STONE, STONE_DIRT, PEAT_STONE, STONE_PEAT]
 func _place_chests(rng: RandomNumberGenerator) -> void:
 	var avoid: Array = [[spawn_cell.x, 10]]
 	for st: Dictionary in structures:

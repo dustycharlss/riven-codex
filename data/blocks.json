@@ -1,5 +1,5 @@
 {
-  "_doc": "Tile ids are indices into the generated atlas. solid=collides. hardness=seconds to mine at Splinter Pick power (35); min_pick is the lowest pick_power that can break the tile (0 = bare hands). drop=item id.",
+  "_doc": "Tile ids are indices into the generated atlas. solid=collides. hardness=seconds to mine at Splinter Pick power (35); min_pick is the lowest pick_power that can break the tile (0 = bare hands). drop=item id. Batch 10: 21-24 are gen-12 mixed transition tiles (dominant material first); they mine like and drop the dominant material.",
   "blocks": [
     {
       "id": 0,
@@ -125,6 +125,48 @@
       "min_pick": 90,
       "drop": "palegleam",
       "color": "#c8c478"
+    },
+    {
+      "id": 21,
+      "key": "dirt_stone",
+      "solid": true,
+      "hardness": 0.25,
+      "drop": "dirt",
+      "color": "#58463a",
+      "mixed_of": "dirt",
+      "minor": "stone"
+    },
+    {
+      "id": 22,
+      "key": "stone_dirt",
+      "solid": true,
+      "hardness": 0.6,
+      "min_pick": 35,
+      "drop": "stone",
+      "color": "#575150",
+      "mixed_of": "stone",
+      "minor": "dirt"
+    },
+    {
+      "id": 23,
+      "key": "peat_stone",
+      "solid": true,
+      "hardness": 0.3,
+      "drop": "dirt",
+      "color": "#4c4140",
+      "mixed_of": "fen_peat",
+      "minor": "stone"
+    },
+    {
+      "id": 24,
+      "key": "stone_peat",
+      "solid": true,
+      "hardness": 0.6,
+      "min_pick": 35,
+      "drop": "stone",
+      "color": "#524d50",
+      "mixed_of": "stone",
+      "minor": "fen_peat"
     }
   ],
   "placeable": {

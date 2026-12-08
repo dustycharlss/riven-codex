@@ -102,7 +102,7 @@ static func _stamp_pixel(w: World, c: Vector2i) -> void:
 	w.chart_dirty = true
 
 static func color_of(w: World, c: Vector2i) -> Color:
-	var id := w.get_tile(c) if w.has_method("get_tile") else 0
+	var id := WorldGen.base_of(w.get_tile(c) if w.has_method("get_tile") else 0)   # batch 10: mixed tiles chart as their dominant material
 	match id:
 		WorldGen.AIR:
 			return COL_AIR

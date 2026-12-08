@@ -494,6 +494,7 @@ func _repaint(c: Vector2i) -> void:
 	var key := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
 	if chunks.has(key):
 		_paint_cell(chunks[key].fg, c, gen.get_t(c.x, c.y))
+		BlendTiles.paint(self, chunks[key].get("bl", []), c)   # batch 10: this cell's merge-edge lips (8-neighbour mask)
 		if c.x >= 0 and c.x < gen.width and c.y >= 0 and c.y < gen.height:
 			_paint_bw(chunks[key].bw, c)
 			_paint_bg(chunks[key].bg, c)
@@ -604,7 +605,7 @@ func update_streaming(focus: Vector2, force_all := false) -> void:
 func _free_chunk(c: Dictionary) -> void:
 	if c.get("em") != null:
 		(c.em as TileMapLayer).queue_free()
-	for layer: TileMapLayer in [c.fg, c.bg, c.bw]:
+	for layer: TileMapLayer in [c.fg, c.bg, c.bw] + (c.get("bl", []) as Array):
 		if is_instance_valid(layer):
 			layer.collision_enabled = false
 			if layer.get_parent() == self:
@@ -644,13 +645,18 @@ func _load_chunk(k: Vector2i) -> void:
 			if house_back.has(Vector2i(x, y)) or back_walls.has(Vector2i(x, y)):
 				_paint_bw(bw, Vector2i(x, y))
 			_paint_bg(bg, Vector2i(x, y))
-	for layer: TileMapLayer in [bg, bw, fg]:
+	# batch 10: merge-edge overlays on two layers right above the terrain (no collision; painted once here + on _repaint)
+	var bl: Array = BlendTiles.new_layers(fg.z_index)
+	BlendTiles.paint_chunk(self, bl, k, CHUNK)
+	for layer: TileMapLayer in [bg, bw, fg] + bl:
 		layer.material = grade_for_chunk(k)
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(bg)
 	add_child(bw)
 	add_child(fg)
-	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": null}
+	for layer: TileMapLayer in bl:
+		add_child(layer)
+	chunks[k] = {"fg": fg, "bg": bg, "bw": bw, "em": null, "bl": bl}
 	if RenderFX.features().emissive:
 		_add_em(chunks[k], k)
 
@@ -771,6 +777,12 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 			var m := wall_mask(c, ws)
 			layer.set_cell(c, ws, TilesetBuilder.wall_piece(ws, m, c, not _diag_wall(c, m, ws)))
 		return
+	if WorldGen.MIXED.has(id):   # batch 10: Squid's transition set (host + interlocking band); else the host terrain below
+		var host := terrain_art(c, id)
+		var mx := BlendTiles.mixed_piece(BlendTiles.mixed_set(self, c, id), host, c) if host.x >= 0 and BlendTiles.enabled else []
+		if mx.size() == 2:
+			layer.set_cell(c, int(mx[0]), mx[1])
+			return
 	var ta := terrain_art(c, id)
 	if ta.x < 0:
 		ta = twig_art(c, id)
@@ -787,6 +799,7 @@ func _paint_cell_art(layer: TileMapLayer, c: Vector2i, id: int) -> void:
 func terrain_art(c: Vector2i, id: int) -> Vector2i:
 	var tn := ""
 	var force_n := false
+	id = WorldGen.base_of(id)   # batch 10: a mixed tile auto-tiles as its dominant material (the blend layer adds the blobs)
 	match id:
 		WorldGen.DIRT:
 			tn = "snow_dirt" if frost_column(c.x) else "forest"

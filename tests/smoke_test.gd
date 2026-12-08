@@ -1592,6 +1592,7 @@ func _run() -> void:
 	tn3.position = tn3.home
 	tn3.walk_to = Vector2.INF
 	rd.state = "idle"
+	await _batch10_blend(p, w)
 	await _late_features(p, w)
 	if main:
 		main.queue_free()
@@ -1619,7 +1620,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 12 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -2225,7 +2226,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 11, gold_msg)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 12, gold_msg)
 	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost", "Pale Fen"] and WorldGen.Biome.FROST == 2 and WorldGen.Biome.PALEFEN == 3 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
@@ -3283,7 +3284,7 @@ func _fishing_tests(p: Player, w: World) -> void:
 	var keep_inv: Dictionary = p.inventory.duplicate(true)
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
-	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 11)
+	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 12)
 	check("fishing: Rillrod is a bench recipe and Glowgrub is a hand recipe of 3", Bench.station("rillrod") == "bench" and Bench.recipe("rillrod").craft.wood == 8 and Bench.is_hand("glowgrub") and Bench.yield_of("glowgrub") == 3 and Fishing.is_rod("rillrod") and Fishing.is_bait("glowgrub") and Pack.cap("rillrod") == 1)
 	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 20
 	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 4
@@ -3561,7 +3562,7 @@ func _draught_tests(p: Player, w: World) -> void:
 	var keep_hp := p.hp
 	var keep_max := p.max_hp
 	var keep_state = p.state
-	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 11)
+	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 12)
 	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and Bench.station("mossstep") == "alembic" and Bench.station("gloamsee") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
 	# herbs are props, not tiles; the stream leaves the checksum alone
 	var n_ash := 0
@@ -3671,7 +3672,7 @@ func _draught_tests(p: Player, w: World) -> void:
 
 ## The Hollow Wake (batch 2 STEP 5): rare night event, toggle, extra spawns, Wakeshard.
 func _hollow_wake_tests(p: Player, w: World) -> void:
-	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 11 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
+	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 12 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
 	# seeded rarity: same day always agrees; across many days some nights are due and some are not
 	w.gen.settings.hollow_wake = true
 	var a := HollowWake.due(w, 3)
@@ -4448,8 +4449,8 @@ func _step5_canopies(w: World) -> void:
 	var legacy := WorldSettings.from_dict({"seed_value": 5})
 	var rt := WorldSettings.from_dict(nst.to_dict())
 	check("canopies: world version bumped to 7 (stream stays 5), 8 for chests, 9 for the vein and Cinderblight, 10 for the frost cistern; new worlds are v10, saves keep theirs, a save without gen_version loads as v6",
-		WorldGen.GEN_VERSION == 11 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 11 and rt.gen_version == 11 and legacy.gen_version == 6
-		and w.gen.settings.gen_version == 11)
+		WorldGen.GEN_VERSION == 12 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 12 and rt.gen_version == 12 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 12)
 	# --- shape, headroom, house, determinism on three seeds
 	var shape_ok := true
 	var head_ok := true
@@ -6793,7 +6794,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
 	var keep_boss: Array = p.character.bosses_beaten.duplicate() if p.character else []
-	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 11 and WorldGen.TEN_VERSION == 10 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
+	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 12 and WorldGen.TEN_VERSION == 10 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
 	var st9 := WorldSettings.make(4242, "Medium", "Classic", 0)
 	st9.gen_version = 9
 	var g9 := WorldGen.new()
@@ -8077,7 +8078,7 @@ func _armor_art_tests(p: Player, _w: World) -> void:
 
 ## Batch 7 feature 1: Pale Fen biome, palegleam, Stillvault and The Veilwick (docs/design/PALEFEN.md, BOSS_03.md).
 func _palefen_tests(p: Player, w: World) -> void:
-	check("palefen: GEN_VERSION is 11 (stream stays 5); worlds at 10 keep their terrain", WorldGen.GEN_VERSION == 11 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5 and WorldGen.Biome.PALEFEN == 3 and WorldGen.FEN_GRASS == 18)
+	check("palefen: GEN_VERSION is 11 (stream stays 5); worlds at 10 keep their terrain", WorldGen.GEN_VERSION == 12 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5 and WorldGen.Biome.PALEFEN == 3 and WorldGen.FEN_GRASS == 18)
 	var st10 := WorldSettings.make(4242, "Medium", "Classic", 0)
 	st10.gen_version = 10
 	var g10 := WorldGen.new()
@@ -8131,7 +8132,7 @@ func _palefen_tests(p: Player, w: World) -> void:
 		if String(g11.palefen_props[c]) == "veil_moss":
 			moss += 1
 	var fen_art := CreatureArt.for_kind("fenling") != null and CreatureArt.for_kind("reedskulk") != null and CreatureArt.for_kind("brumemite") != null and CreatureArt.for_kind("veilwick") != null and CreatureArt.for_kind("veilwick").has_anim("reed_lance")
-	check("palefen: Squid's foe and Veilwick strips load, veil moss is placed as air props, GEN_VERSION stays 11", fen_art and moss > 0 and WorldGen.GEN_VERSION == 11, "moss=%d art=%s" % [moss, fen_art])
+	check("palefen: Squid's foe and Veilwick strips load, veil moss is placed as air props, GEN_VERSION stays 11", fen_art and moss > 0 and WorldGen.GEN_VERSION == 12, "moss=%d art=%s" % [moss, fen_art])
 	# chime + arena on the live world if it is gen 11
 	if w.gen.settings.gen_version >= 11:
 		var live: Dictionary = w.gen.find_structure("stillvault")
@@ -8289,7 +8290,7 @@ func _farming_tests(p: Player, w: World) -> void:
 	p.farm_note = ""
 	var tilled := Farming.try_use(p, ground + Vector2i(0, -1), "rillhoe")
 	var plot0 := Farming.plot_at(w, ground)
-	check("farming: the Rillhoe tills a plot overlay and does not change the worldgen checksum", tilled and not plot0.is_empty() and String(plot0.get("crop", "")) == "" and w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 11, "till=%s plot=%s sum %s vs %s" % [tilled, plot0, w.gen.checksum(), sum0])
+	check("farming: the Rillhoe tills a plot overlay and does not change the worldgen checksum", tilled and not plot0.is_empty() and String(plot0.get("crop", "")) == "" and w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 12, "till=%s plot=%s sum %s vs %s" % [tilled, plot0, w.gen.checksum(), sum0])
 	p.selected_item = "embergrain_seed"
 	var planted := Farming.try_use(p, ground + Vector2i(0, -1), "embergrain_seed")
 	var plot1 := Farming.plot_at(w, ground)
@@ -8490,7 +8491,7 @@ func _summons_tests(p: Player, w: World) -> void:
 		if (m3 as Minion).dashing or (m3 as Minion).dash_target == foe or hit:
 			dashed = true
 	check("summons: a minion dashes to a foe (orbit, then dash) and can land a hit", dashed, "dashed=%s hp %.1f -> %.1f" % [dashed, hp0, foe.hp])
-	check("summons: raising minions does not change the worldgen checksum or GEN_VERSION", w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 11, "sum %s vs %s" % [w.gen.checksum(), sum0])
+	check("summons: raising minions does not change the worldgen checksum or GEN_VERSION", w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 12, "sum %s vs %s" % [w.gen.checksum(), sum0])
 	# particles stay under the cap; staff icons stay at or under 246
 	for i in 20:
 		Summons.spark(p.global_position, Color8(246, 200, 80))
@@ -8535,3 +8536,183 @@ func _summons_tests(p: Player, w: World) -> void:
 	p.pack()
 	p.global_position = keep_pos
 	await frames(1)
+
+
+# ------------------------------------------------------------------ batch 10: tile blending (hd-preview)
+const B10_V11 := {"4242|Medium|1": "1d778ce6414e5713febb76a75f3b8c60", "777|Large|1": "84395ec705cf0a9d29ea3c964dbec97c",
+	"42|Small|2": "4e81288395be4f7a1e3cac723d3df42c"}
+const B10_V12 := {"4242|Medium|1": "3252ce6ff66ff03e0421cff70004d7f3", "777|Large|1": "560d4178340178747618f19b7d851ba5",
+	"42|Small|2": "d941df04c83b134364bb2c5de33314f0"}
+func _b10_gen(key: String, ver: int) -> WorldGen:
+	var parts := key.split("|")
+	var st := WorldSettings.make(int(parts[0]), parts[1], "Classic", int(parts[2]))
+	st.gen_version = ver
+	var g := WorldGen.new()
+	g.generate_with(st)
+	return g
+
+func _b10_count(g: WorldGen, ids: Array) -> int:
+	var n := 0
+	for id: int in ids:
+		n += g.tiles.count(id)
+	return n
+
+func _batch10_blend(p: Player, w: World) -> void:
+	# --- gen 12: version, recorded checksums, determinism, mixed band, ragged boundary ---
+	var sums := {}
+	var ok12 := true
+	var mixed_ok := true
+	for key: String in B10_V12:
+		var g := _b10_gen(key, 12)
+		sums[key] = g.checksum()
+		if String(B10_V12[key]) != "" and g.checksum() != String(B10_V12[key]):
+			ok12 = false
+		if g.checksum() != _b10_gen(key, 12).checksum():
+			ok12 = false
+		if g.tiles.count(WorldGen.DIRT_STONE) == 0 or g.tiles.count(WorldGen.STONE_DIRT) == 0:
+			mixed_ok = false
+	check("blend: GEN_VERSION is 12 (stream stays 5); v12 worlds match their recorded checksums and are deterministic", WorldGen.GEN_VERSION == 12 and WorldGen.TWELVE_VERSION == 12 and WorldGen.STREAM_VERSION == 5 and ok12 and String(B10_V12["4242|Medium|1"]) != "", str(sums))
+	var g12 := _b10_gen("4242|Medium|1", 12)
+	var g11 := _b10_gen("4242|Medium|1", 11)
+	var depths := {}
+	var tongues := 0
+	var steps := 0
+	var prev_d := -1
+	var steps11 := 0
+	var prev11 := -1
+	for x in g11.width:
+		if g11.ice_clear(x):
+			continue
+		for d in range(1, 12):
+			if g11.get_t(x, int(g11.surface[x]) + d) == WorldGen.STONE:
+				if prev11 > 0 and prev11 != d:
+					steps11 += 1
+				prev11 = d
+				break
+	for x in g12.width:
+		if g12.ice_clear(x):
+			continue
+		var s := int(g12.surface[x])
+		var first_stone := -1
+		for d in range(1, 12):
+			var t := WorldGen.base_of(g12.get_t(x, s + d))
+			if t == WorldGen.STONE and first_stone < 0:
+				first_stone = d
+			elif first_stone >= 0 and (t == WorldGen.DIRT or t == WorldGen.FEN_PEAT):
+				tongues += 1
+				break
+		if first_stone > 0:
+			depths[first_stone] = true
+			if prev_d > 0 and prev_d != first_stone:
+				steps += 1
+			prev_d = first_stone
+	var mixed_in_band := true
+	for i in g12.tiles.size():
+		if WorldGen.MIXED.has(int(g12.tiles[i])):
+			var x := i % g12.width
+			var y := i / g12.width
+			if y - int(g12.surface[x]) > 18 or y - int(g12.surface[x]) < 2:
+				mixed_in_band = false
+	check("blend: gen 12 places mixed transition tiles (dirt_stone / stone_dirt; peat_stone / stone_peat under Pale Fen) in a noisy band 2-18 rows under the surface; gen 11 has none",
+		mixed_ok and mixed_in_band and _b10_count(g11, WorldGen.MIXED.keys()) == 0 and _b10_count(g12, WorldGen.MIXED.keys()) > 200,
+		"mixed v12 %d (ds %d sd %d ps %d sp %d) v11 %d" % [_b10_count(g12, WorldGen.MIXED.keys()), g12.tiles.count(21), g12.tiles.count(22), g12.tiles.count(23), g12.tiles.count(24), _b10_count(g11, WorldGen.MIXED.keys())])
+	check("blend: gen 12 soil / stone boundary is noise-perturbed (first-stone depth varies over >= 4 values and steps between columns far more often than the v11 straight rows)", depths.size() >= 4 and steps > steps11 * 3 / 2 and steps > 60, "depths %s steps %d (v11 %d) tongues %d" % [str(depths.keys()), steps, steps11, tongues])
+	# --- old saves: v11 worlds keep their exact terrain and version ---
+	var v11_ok := true
+	var v11_msg := ""
+	for key: String in B10_V11:
+		var g := _b10_gen(key, 11)
+		if g.checksum() != String(B10_V11[key]):
+			v11_ok = false
+			v11_msg += "%s %s; " % [key, g.checksum()]
+	var old := WorldSettings.make(4242, "Medium", "Classic", 1)
+	old.gen_version = 11
+	var od: Dictionary = JSON.parse_string(JSON.stringify(old.to_dict()))
+	var back := WorldSettings.from_dict(od)
+	var wo := World.new()
+	add_child(wo)
+	wo.setup_with(back)
+	var wd: Dictionary = JSON.parse_string(JSON.stringify(Saves.world_to_dict(wo)))
+	var wo2 := World.new()
+	add_child(wo2)
+	Saves.apply_world_dict(wo2, wd)
+	check("blend: old saves load unchanged: v11 worlds keep the pre-blend checksums (3 seeds), a v11 save round-trips as v11 with identical tiles and no mixed tiles",
+		v11_ok and back.gen_version == 11 and wo2.gen.settings.gen_version == 11 and wo2.gen.checksum() == String(B10_V11["4242|Medium|1"]) and _b10_count(wo2.gen, WorldGen.MIXED.keys()) == 0, v11_msg)
+	wo.queue_free()
+	wo2.queue_free()
+	# --- mixed tiles mine as their dominant material ---
+	var drops_ok := true
+	for id: int in WorldGen.MIXED:
+		var bd: Dictionary = GameData.block(id)
+		var host: Dictionary = GameData.block(int(WorldGen.MIXED[id]))
+		if String(bd.get("drop", "")) != String(host.get("drop", "")) or not GameData.is_solid(id) or float(bd.get("hardness", 0)) != float(host.get("hardness", -1)) \
+				or int(bd.get("min_pick", 0)) != int(host.get("min_pick", 0)):
+			drops_ok = false
+	var mc := Vector2i(-1, -1)
+	for y in range(int(w.gen.surface[int(p.global_position.x / World.TILE)]) + 2, w.gen.height - 4):
+		var x0 := int(p.global_position.x / World.TILE)
+		for x in range(x0 - 20, x0 + 20):
+			if mc.x < 0 and w.get_tile(Vector2i(x, y)) == WorldGen.STONE and not w.built.has(Vector2i(x, y)):
+				mc = Vector2i(x, y)
+	var keep := {}
+	for d: Vector2i in [Vector2i.ZERO, Vector2i(0, -1), Vector2i(1, 0), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(1, 1), Vector2i(-1, 1)]:
+		keep[mc + d] = [w.get_tile(mc + d), w.edits.get(mc + d, null)]
+	w.update_streaming(World.cell_center(mc), true)
+	w.set_tile(mc, WorldGen.DIRT_STONE)
+	var got := w.break_tile(mc)
+	check("blend: mixed tiles are solid, mine with the hardness / pick of their dominant material and drop its item (dirt_stone -> dirt, stone_dirt -> stone)", drops_ok and got == "dirt", got)
+	for dd: Vector2i in keep:
+		w.set_tile(dd, WorldGen.STONE)
+	# --- merge-edge masks update on mine / place (the 8 neighbours) ---
+	var key := Vector2i(floori(float(mc.x) / World.CHUNK), floori(float(mc.y) / World.CHUNK))
+	var bl: Array = w.chunks[key].get("bl", []) if w.chunks.has(key) else []
+	var l0: TileMapLayer = bl[0] if bl.size() > 0 else null
+	var r0: Array = BlendTiles.lips(w, mc)
+	w.set_tile(mc + Vector2i(0, -1), WorldGen.DIRT)          # place dirt above the stone: a north lip
+	var r1: Array = BlendTiles.lips(w, mc)
+	var a1 := l0.get_cell_atlas_coords(mc) if l0 else Vector2i(-9, -9)
+	w.set_tile(mc + Vector2i(1, 1), WorldGen.DIRT)           # a diagonal: the outer corner bit joins
+	var r2: Array = BlendTiles.lips(w, mc)
+	w.set_tile(mc + Vector2i(1, 0), WorldGen.DIRT)           # the east side: inner corner N + E (the SE corner drops: E has the lip)
+	var r3: Array = BlendTiles.lips(w, mc)
+	var east_lips: Array = BlendTiles.lips(w, mc + Vector2i(1, 0))
+	w.break_tile(mc + Vector2i(0, -1), false)               # mine the dirt above: the north bit goes, east stays
+	var r4: Array = BlendTiles.lips(w, mc)
+	w.break_tile(mc + Vector2i(1, 0), false)
+	w.break_tile(mc + Vector2i(1, 1), false)
+	var r5: Array = BlendTiles.lips(w, mc)
+	var erased := l0 != null and l0.get_cell_source_id(mc) == -1
+	var exp1 := BlendTiles.norm(1)
+	check("blend: merge-edge masks recompute on place / mine for the 8 neighbours (N lip, + SE outer corner, + E inner corner, mined -> E only, all gone -> overlay erased)",
+		l0 != null and r0.is_empty() and r1.size() == 1 and String(r1[0][0]) in ["dirt", "snow_dirt"] and int(r1[0][1]) == exp1 and a1.x == BlendTiles._idx[exp1]
+		and r2.size() == 1 and int(r2[0][1]) == (1 | 32) and r3.size() == 1 and int(r3[0][1]) == (1 | 2) and east_lips.is_empty()
+		and r4.size() == 1 and int(r4[0][1]) == 2 and r5.is_empty() and erased, "%s %s %s %s %s %s a1=%s" % [r0, r1, r2, r3, r4, r5, a1])
+	for dd: Vector2i in keep:
+		w.set_tile(dd, int(keep[dd][0]))
+		if keep[dd][1] == null:
+			w.edits.erase(dd)
+		else:
+			w.edits[dd] = keep[dd][1]
+	# --- cheap + collision unchanged + comfort ---
+	var no_col := true
+	var n_bl := 0
+	for k: Vector2i in w.chunks:
+		for l: TileMapLayer in w.chunks[k].get("bl", []):
+			n_bl += 1
+			if l.collision_enabled:
+				no_col = false
+	var max_c := 0.0
+	for sid in BlendTiles.tileset().get_source_count():
+		var src := BlendTiles.tileset().get_source(BlendTiles.tileset().get_source_id(sid)) as TileSetAtlasSource
+		var tx: Texture2D = src.texture
+		var im := (tx as CanvasTexture).diffuse_texture.get_image() if tx is CanvasTexture else tx.get_image()
+		for yy in range(0, im.get_height(), 3):
+			for xx in range(0, im.get_width(), 3):
+				var col := im.get_pixel(xx, yy)
+				if col.a > 0.0:
+					max_c = maxf(max_c, maxf(col.r, maxf(col.g, col.b)))
+	check("blend: overlays live on 2 collision-free layers per loaded chunk (fg collision unchanged), 46 masks + empty (the 47-blob set) per type, every overlay channel <= 246",
+		no_col and n_bl == w.chunks.size() * 2 and BlendTiles.blob_count() == 46 and BlendTiles.tileset().get_source_count() >= 10 and max_c * 255.0 <= 246.5,
+		"col %s blobs %d layers %d chunks %d max %.1f src %d kind %s" % [no_col, BlendTiles.blob_count(), n_bl, w.chunks.size(), max_c * 255.0, BlendTiles.tileset().get_source_count(), BlendTiles.source_kind])
+	await frames(2)
+

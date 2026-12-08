@@ -12,7 +12,7 @@ const BACKWALL_FROST := 14   # dug back wall per biome (Squid refine step 2): fr
 const BACKWALL_ASH := 15     # Cutstone / ash soil
 const BACKWALL_ICE := 16     # behind dug ice
 const RUIN_COL := 17         # not a block id: Cutstone-biome surface ruins drawn in the user's tan cobble (visual only)
-const ATLAS_COUNT := 21
+const ATLAS_COUNT := 25   # batch 10: + mixed transition ids 21-24
 const VARIANTS := 10         # rows 0-5 as before; 6-9 = Squid's refine variants (EXTRA)
 const TERRAIN := "res://assets/tiles/riven_tiles_32.png"
 const HOUSE := "res://assets/house/house_32.png"
@@ -39,6 +39,12 @@ const MAP := {
 	18: [["p", 0, 0], ["p", 1, 0], ["p", 2, 0]],     # fen grass
 	19: [["p", 0, 1], ["p", 1, 1], ["p", 2, 1]],     # fen peat
 	20: [["p", 0, 2], ["p", 1, 2], ["p", 2, 2]],     # palegleam ore
+	# batch 10 mixed transition tiles: the dominant material's cells here (fallback / icons); the world draws them through
+	# terrain_art (dominant terrain set) plus the minority blobs on the chunk blend layer (BlendTiles)
+	21: [["t", 0, 0], ["t", 1, 0], ["t", 0, 0]],     # dirt_stone: forest fill
+	22: [["t", 0, 3], ["t", 1, 3], ["t", 2, 3]],     # stone_dirt: cave fill
+	23: [["p", 0, 1], ["p", 1, 1], ["p", 2, 1]],     # peat_stone: fen peat
+	24: [["t", 0, 3], ["t", 1, 3], ["t", 2, 3]],     # stone_peat: cave fill
 }
 ## Squid's refine variants (REFINE_STEP2.md, new rows 29-32 of riven_tiles_32) composed into atlas rows 6-9:
 ## id -> {atlas row: [sheet, col, row]}. FILL_ROWS / TOP_ROWS below say which rows the position hash picks from.
@@ -116,6 +122,7 @@ static func build() -> TileSet:
 		for c: Vector2i in (info.back as Dictionary).values():
 			ws.create_tile(c)
 	_add_frost_source(ts, square)
+	BlendTiles.add_transition_sources(ts, square)   # batch 10: Squid's mixed transition sheets (2x drop only)
 	return ts
 
 ## Squid's frost decor (riven_tiles_32 rows 20-28, README "Frost decor"): source 3 is the terrain sheet itself, one tile

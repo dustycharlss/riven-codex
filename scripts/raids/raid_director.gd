@@ -723,7 +723,7 @@ func _make_breach(cells: Array) -> bool:
 		return false
 	var stone := false
 	for c: Vector2i in cells:
-		if world.get_tile(c) == WorldGen.CUTSTONE or world.get_tile(c) == WorldGen.STONE:
+		if world.get_tile(c) == WorldGen.CUTSTONE or WorldGen.base_of(world.get_tile(c)) == WorldGen.STONE:
 			stone = true
 	if stone and bool(stone_rule(difficulty, "stone_wall").floor):
 		return false   # Standard / Hard: stone walls only dent
