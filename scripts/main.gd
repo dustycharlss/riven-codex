@@ -45,9 +45,13 @@ var auto_spawn := true
 func _ready() -> void:
 	add_to_group("main")
 	_parse_args()
+	if args.has("no-blend"):   # batch 10 shots: the "before" look (no merge-edge overlays, no transition art)
+		BlendTiles.enabled = false
 	world_seed = int(args.get("seed", randi() % 1000000))
 	if Session.world_settings == null:
 		Session.world_settings = WorldSettings.make(world_seed, String(args.get("size", "Medium")), String(args.get("preset", "Classic")))
+		if args.has("gen"):   # batch 10 shots: --gen=11 builds the pre-blend terrain (a save keeps its own version anyway)
+			Session.world_settings.gen_version = clampi(int(args.gen), WorldSettings.LEGACY_GEN_VERSION, WorldGen.GEN_VERSION)
 	else:
 		world_seed = Session.world_settings.seed_value
 	if String(args.get("perf-scenario", "walk")) == "stress":

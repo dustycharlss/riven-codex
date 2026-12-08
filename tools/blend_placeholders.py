@@ -128,7 +128,7 @@ def main():
                 for pi, pn in enumerate(PIECES):
                     img[vi * T:(vi + 1) * T, pi * T:(pi + 1) * T] = paint(M[pn], base, shadow, u)
             rel = f'tiles/blend/overlay_{key}_32.png'
-            if k == 2 and ('assets/hd/' + rel) in squid:
+            if k == 2 and rel in squid:
                 continue
             dst = os.path.join(codex, 'assets', 'hd' if k == 2 else '', rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -196,7 +196,7 @@ def transitions(codex, squid, tones_by):
                 b[..., :3] = np.minimum(b[..., :3], MAXC)
                 img2[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T] = b
         rel = f"tiles/blend/transitions_{tr['biome']}_32.png"
-        if ('assets/hd/' + rel) not in squid:
+        if rel not in squid:
             Image.fromarray(img2).save(os.path.join(codex, 'assets/hd', rel), optimize=True)
         Image.fromarray(img2[::2, ::2].copy()).save(os.path.join(codex, 'assets', rel), optimize=True)
         tr2 = {k: v for k, v in tr.items() if k not in ('file', 'normal')}

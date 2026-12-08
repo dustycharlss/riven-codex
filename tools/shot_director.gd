@@ -1924,6 +1924,11 @@ func _physics_process(_d: float) -> void:
 				main.camera.snap_to_target()
 			if frame == 60:
 				_save()
+		"dig_ashwood", "dig_cutstone", "dig_frost", "dig_palefen", "dig_caves":   # batch 10: mining down through the layer boundary
+			if frame == 5:
+				_dig_shot(p, shot.trim_prefix("dig_"))
+			if frame == 70:
+				_save()
 		"cave":
 			if frame == 2:
 				_teleport_to_cave(p)
@@ -2144,6 +2149,68 @@ func _gear_shot(p: Player) -> void:
 			if frame == 34:
 				print("[shot] grapple on=%s" % p.grapple_on)
 				_save()
+
+## Batch 10: a shaft (2 wide, 12 deep) plus a side tunnel at depth 5-6 dug in the middle of the widest stretch of the
+## biome (caves: a shallow cave pocket 4-10 rows down), so the soil / stone boundary shows in cross-section. The same cells
+## are dug for --gen=11 --no-blend (before) and gen 12 (after).
+func _dig_shot(p: Player, biome: String) -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	var w: World = main.world
+	var g: WorldGen = w.gen
+	var want := {"ashwood": WorldGen.Biome.ASHWOOD, "cutstone": WorldGen.Biome.CUTSTONE, "frost": WorldGen.Biome.FROST,
+		"palefen": WorldGen.Biome.PALEFEN, "caves": WorldGen.Biome.ASHWOOD}
+	var best := -1
+	var best_n := 0
+	var cands: Array = []
+	for x in range(14, g.width - 14):
+		if g.ice_clear(x):
+			continue
+		var n := 0
+		for dx in range(-10, 11):
+			var bx := x + dx
+			var okb: bool = g.biome_at(bx) == int(want[biome]) and not g.ice_clear(bx)
+			if biome == "frost":
+				okb = not g.frost.is_empty() and g.frost[bx] == 1 and not g.ice_clear(bx)
+			if okb:
+				n += 1
+		if n > best_n:
+			best_n = n
+			cands.clear()
+		if n == best_n:
+			cands.append(x)
+	best = cands[cands.size() / 2] if not cands.is_empty() else int(g.spawn_cell.x) + 40
+	var s := int(g.surface[best])
+	var stand := Vector2i(best + 5, s + 6)
+	if biome == "caves":
+		var found := false
+		for r in range(0, 300):
+			for sgn in [1, -1]:
+				var x: int = int(g.spawn_cell.x) + 30 + r * sgn
+				if found or x < 14 or x >= g.width - 14 or g.ice_clear(x):
+					continue
+				for y in range(int(g.surface[x]) + 5, int(g.surface[x]) + 11):
+					if not found and w.get_tile(Vector2i(x, y)) == WorldGen.AIR and w.get_tile(Vector2i(x, y - 1)) == WorldGen.AIR and w.is_solid_cell(Vector2i(x, y + 1)):
+						stand = Vector2i(x, y)
+						found = true
+		best = stand.x - 5
+		s = stand.y - 6
+	for y in range(s + 1, s + 13):
+		for x in [best, best + 1]:
+			if w.get_tile(Vector2i(x, y)) != WorldGen.BEDROCK:
+				w.break_tile(Vector2i(x, y), false)
+	for x in range(best + 2, best + 10):
+		for y in [s + 5, s + 6]:
+			w.break_tile(Vector2i(x, y), false)
+	if not w.is_solid_cell(Vector2i(stand.x, stand.y + 1)):
+		w.set_tile(Vector2i(stand.x, stand.y + 1), WorldGen.STONE)
+	p.global_position = World.cell_center(stand) + Vector2(0, -6)
+	p.spawn_point = p.global_position
+	p.velocity = Vector2.ZERO
+	main.light_tint.color = Color(0.55, 0.52, 0.58)
+	w.update_streaming(p.global_position, true)
+	main.camera.snap_to_target()
+	print("[dig] %s x=%d surface=%d stand=%s gen=%d blend=%s" % [biome, best, s, stand, g.settings.gen_version, BlendTiles.enabled])
 
 func _teleport_to_cave(p: Player) -> void:
 	var w: World = main.world

@@ -6,7 +6,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 0,
-   "emissive_px": 79,
+   "emissive_px": 0,
    "first_bad": []
   },
   "frost_cave": {
@@ -14,7 +14,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 1,
-   "emissive_px": 79,
+   "emissive_px": 0,
    "first_bad": []
   },
   "torch_room": {
@@ -22,7 +22,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 3,
-   "emissive_px": 79,
+   "emissive_px": 0,
    "first_bad": []
   },
   "lineup": {
@@ -30,7 +30,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 0,
-   "emissive_px": 79,
+   "emissive_px": 0,
    "first_bad": []
   },
   "lineup_night": {
@@ -38,7 +38,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 0,
-   "emissive_px": 79,
+   "emissive_px": 0,
    "first_bad": []
   },
   "chars_cave": {
@@ -46,7 +46,7 @@
    "flame_over": 0,
    "max_non_flame": 246,
    "flames": 0,
-   "emissive_px": 79,
+   "emissive_px": 0,
    "first_bad": []
   }
  },

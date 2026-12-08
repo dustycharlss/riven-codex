@@ -28,3 +28,9 @@ No live publish, no master, no APK. Publish with tools/publish_preview.sh only. 
 - Steering 09:31: Squid's blend drop (NOTES-blend.md present) is NOT to be swapped in until Dustin OKs it. Placeholders only.
   apply_hd_slice.py does not map blend/ (nothing copied).
 - [x] Tests 844/844 (run 1).
+- [x] Shots: `tools/batch10_blend_shots.sh` (before = `--gen=11 --no-blend`, after = gen 12 + placeholder blend), seed 4242,
+  docs/shots/render/batch10/dig_<biome>_{before,after,compare}.png + _compare_small.jpg. Pixel diff docs/perf/batch10/pixel_diff.json.
+- [x] Gates: tests 844/844 twice; CHECK PASS (HUD cover 87,091 <= 88,564); HIGHLIGHTS OK (max 246);
+  perf (docs/perf/batch10/): walk mobile 38.03 / low 30.74 ms -> 23.7 % (< 35 %; the 16.7 ms low-tier line fails on llvmpipe
+  at 2x, as in batch 9); stress mobile 50.21 / low 43.83 ms -> 14.6 % (< 25 %). Master perf records restored.
+- [x] Swap path ready, not run: `tools/apply_hd_slice.py <codex> --blend-approved` (copy only) + godot --import + gates.

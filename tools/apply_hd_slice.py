@@ -136,6 +136,28 @@ for d in ("hero/palettes/gear", "armor/hero/palettes/gear"):
 if not dry and (pal["groups"] or pal["variants"]):
     os.makedirs(os.path.join(codex, "assets/hd/player"), exist_ok=True)
     json.dump(pal, open(os.path.join(codex, "assets/hd/player/palettes_2x.json"), "w"), indent=1, sort_keys=True)
+# Batch 10: Squid's blend drop (blend/). NOT installed until Dustin approves it (steering 2026-12-08 09:31): only with
+# --blend-approved. Then: overlays/overlay_<t>_64[_n] -> assets/hd/tiles/blend/overlay_<t>_32[_n], transitions/
+# transitions_<b>_64[_n] -> assets/hd/tiles/blend/transitions_<b>_32[_n], blend_manifest.json -> assets/hd/tiles/blend/
+# (the engine prefers it at art scale 2), palette/riven_tiles_64_blend[_n] -> assets/hd/tiles/riven_tiles_32[_n] (the value-
+# narrowed base sheet the overlays / transitions are painted against). Copy only.
+BL = os.path.join(SRC, "blend")
+if "--blend-approved" in sys.argv and os.path.exists(os.path.join(BL, "NOTES-blend.md")):
+    pairs = [("blend_manifest.json", "tiles/blend/blend_manifest.json")]
+    for sub, pre in (("overlays", "overlay_"), ("transitions", "transitions_")):
+        for f in sorted(os.listdir(os.path.join(BL, sub))):
+            if f.startswith(pre) and f.endswith(".png"):
+                pairs.append((f"{sub}/{f}", "tiles/blend/" + f.replace("_64", "_32")))
+    for suf in ("", "_n"):
+        pairs.append((f"palette/riven_tiles_64_blend{suf}.png", f"tiles/riven_tiles_32{suf}.png"))
+    for a, b in pairs:
+        dst = os.path.join(codex, "assets", "hd", b)
+        if not dry:
+            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(os.path.join(BL, a), dst)
+        copied += 1; squid.append(b)
+    print(f"blend: {len(pairs)} files (Squid's approved blend drop)")
+elif os.path.exists(os.path.join(BL, "NOTES-blend.md")):
+    print("blend: Squid's drop present but not approved; placeholders stay (pass --blend-approved after Dustin's OK)")
 if not dry:   # tools/redraw2x.py never overwrites these
     open(os.path.join(codex, "assets/hd/SQUID_FILES.txt"), "w").write("\n".join(sorted(set(squid))) + "\n")
 print(f"{'would copy' if dry else 'copied'} {copied} files; skipped {len(skipped)}")
