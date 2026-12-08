@@ -4102,7 +4102,27 @@ func _refine_step2(p: Player, w: World) -> void:
 	var white := RenderFX.cap_color(Color.WHITE)
 	var below := RenderFX.cap_color(Color(0.5, 0.4, 0.3))
 	var hue := RenderFX.cap_color(Color(1.0, 0.5, 0.25))
-	check("highlight cap: a static soft knee keeps every channel <= 246 (hue kept), leaves colours under the knee alone, monotonic; on for full / mobile", white.r <= 246.5 / 255.0 and below.is_equal_approx(Color(0.5, 0.4, 0.3)) and mono and absf(hue.g / hue.r - 0.5) < 0.01 and main.highlight_cap.visible and not (main.highlight_cap.material as ShaderMaterial).shader.code.contains("TIME"), "%s %s %s %s %s" % [white, below, mono, hue, main.highlight_cap.visible])
+	check("highlight cap: a static soft knee keeps every channel <= 246 (hue kept), leaves colours under the knee alone, monotonic; on for every tier (full / mobile / low)", white.r <= 246.5 / 255.0 and below.is_equal_approx(Color(0.5, 0.4, 0.3)) and mono and absf(hue.g / hue.r - 0.5) < 0.01 and main.highlight_cap.visible and not (main.highlight_cap.material as ShaderMaterial).shader.code.contains("TIME"), "%s %s %s %s %s" % [white, below, mono, hue, main.highlight_cap.visible])
+	# low-tier gap fix: the 246 highlight cap runs on every tier (full, mobile, low)
+	var cap_all := true
+	var cap_msg := ""
+	var force_before := RenderFX.force_tier
+	for t: String in ["full", "mobile", "low"]:
+		RenderFX.force_tier = t
+		main.apply_render_tier()
+		var on: bool = bool(RenderFX.features(t).cap) and main.highlight_cap.visible and main.render_tier == t
+		cap_all = cap_all and on
+		cap_msg += "%s=%s " % [t, on]
+	RenderFX.force_tier = force_before
+	main.apply_render_tier()
+	var hjt: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/shots/render/highlights.json")) if FileAccess.file_exists("res://docs/shots/render/highlights.json") else null
+	var tiers_ok: bool = typeof(hjt) == TYPE_DICTIONARY and hjt.has("tiers") and (hjt.tiers as Dictionary).size() >= 12
+	if tiers_ok:
+		for k: String in hjt.tiers:
+			tiers_ok = tiers_ok and int(hjt.tiers[k].over) == 0 and int(hjt.tiers[k].max) <= 246
+		for t: String in ["full", "mobile", "low"]:
+			tiers_ok = tiers_ok and (hjt.tiers as Dictionary).has("tier_%s_torch_cave" % t)
+	check("highlight cap on every tier: full, mobile and low all run the 246 cap (low-tier gap fix); check_highlights tier record strict max <= 246", cap_all and tiers_ok, cap_msg + str(tiers_ok))
 	var hj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/shots/render/highlights.json")) if FileAccess.file_exists("res://docs/shots/render/highlights.json") else null
 	var hj_ok := typeof(hj) == TYPE_DICTIONARY and bool(hj.ok) and (hj.shots as Dictionary).has("forest") and (hj.shots as Dictionary).has("frost_cave") and (hj.shots as Dictionary).has("torch_room")
 	if hj_ok:

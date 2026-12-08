@@ -92,5 +92,151 @@
    "first_bad": []
   }
  },
+ "tiers": {
+  "tier_full_torch_cave": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_torch_room": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_daylight_cave": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_forest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_overview": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_touch": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_pack": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_sell": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_bench": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_chest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_cast": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_gear": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_torch_cave": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_torch_room": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_daylight_cave": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_forest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_overview": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_touch": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_pack": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_sell": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_bench": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_chest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_cast": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_gear": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_torch_cave": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_torch_room": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_daylight_cave": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_forest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_overview": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_touch": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_pack": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_sell": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_bench": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_chest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_cast": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_gear": {
+   "max": 246,
+   "over": 0
+  }
+ },
  "ok": true
 }

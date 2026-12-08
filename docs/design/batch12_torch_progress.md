@@ -43,3 +43,10 @@ Dustin (via Chaz): "We need placeable torches that are easy to craft with materi
 - FINAL: torch light energy = 2.0 (the cap). Strict torch_cap (clean, no flame allowance): max 246, 0 over, all 3 scenes. Tests 861/0 twice. check.sh PASS (87,026). Highlights OK.
   Lift vs no-torch cave (same measure, before -> now): full frame mean +3.16 -> +5.12; tunnel y150-560 +5.51 -> +8.93; tunnel y220-480 +7.81 -> +12.58 (x1.61).
   60-torch perf: mobile 47.03 vs low 38.36 = +22.6 % (log docs/perf/batch12/perf_render_energy.log).
+
+## Low-tier highlight-cap gap (Dec 8, 4:49 PM CT)
+- Fix: RenderFX.features() "cap" is now true on every tier (was rich = not low). The existing soft-knee screen pass (blend_disabled, one screen read) runs on low too.
+- Strict clean shots (torch cave, torch room, daylight cave, forest) + weather (storm/snow/dusk/overcast) + 8 HUD shots, x full/mobile/low: all max 246, 0 over.
+  Before: low tier max 255 (low_daylight_cave 7145 px over, low_forest 3088, low_torch_cave 2054, low_torch_room 1112; snow 5078, overcast 1968).
+- check_highlights.sh: new TIERS (default full mobile low) section, strict, writes res["tiers"] into highlights.json; smoke test checks the cap is on for all 3 tiers + the tier record.
+- Perf 5-run medians, low tier, cap off -> on: walk 24.91 -> 26.39 ms (+1.5), stress 32.37 -> 34.64 (+2.3), torches 37.00 -> 38.52 (+1.5). full/mobile unchanged (noise: walk full 31.12/31.98).

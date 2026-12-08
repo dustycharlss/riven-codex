@@ -1,6 +1,6 @@
 // Highlight cap (Squid's light budget: no pixel above 246). A static soft knee on the brightest channel, hue kept:
 // below KNEE nothing changes; KNEE..1 eases into KNEE..CAP. Runs once over the world + backdrop (CanvasLayer 3, under
-// the weather sheets and the UI). No time input: it never animates. Skipped on the low tier.
+// the weather sheets and the UI). No time input: it never animates. Runs on EVERY tier (full, mobile, low): the low tier used to skip it and let pixels reach 255.
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
