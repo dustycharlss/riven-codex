@@ -94,3 +94,5 @@ Squid's minion strips and staff icons arrived while this feature was still unshi
 - Official perf (5-run medians): walk 20.6% (mobile 11.63 / low 9.64 ms); a first walk run read 31.6% with every tier slower (full 11.45 vs 10.04), so it was host noise, re-run. Stress 20.1% (mobile 14.52 / low 12.09 ms).
 - Pixel diff vs 4bc6362f (`docs/perf/batch8_achievements_pixel_diff.json`): forest, overview, lineup all 0 px.
 - Shots in `docs/shots/render/batch8/` (640x360, max 246): achievements.png 80,751; achievements_p2.png 81,180; bestiary.png 84,930; bestiary_boss.png 84,671; bestiary_unseen.png 74,251; ach_toast.png 188,379.
+
+- LIVE OK 6f0bd2b7 at 9:27 PM CST. APK 78,024,689 bytes, uploaded 9:27 PM CST to v0.2.0-beta-android. Live `version.txt` is `6f0bd2b7`.
