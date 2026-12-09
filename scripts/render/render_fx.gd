@@ -116,7 +116,7 @@ static func tier() -> String:
 static func features(t := "") -> Dictionary:
 	var tt := tier() if t == "" else t
 	var rich: bool = tt != "low"
-	return {"tier": tt, "normals": rich, "bloom": rich, "lut": rich, "sun": rich, "emissive": rich, "cap": rich}
+	return {"tier": tt, "normals": rich, "bloom": rich, "lut": rich, "sun": rich, "emissive": rich, "cap": true}   # comfort: the 246 highlight cap runs on EVERY tier (low too)
 
 # ------------------------------------------------------------------ normal maps
 ## Normal map path for an art file: foo.png -> foo_n.png.

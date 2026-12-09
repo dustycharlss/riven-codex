@@ -23,6 +23,29 @@ for e in $HUD_SHOTS; do
   [ -s "$TMP/$name.png" ] || { echo "no hud shot for $name"; exit 1; }
 done
 HUD_NAMES=$(for e in $HUD_SHOTS; do echo -n "${e%%:*} "; done)
+# Low-tier gap fix: the 246 cap now runs on every tier, so check it on full, mobile AND low. TIERS overrides; TIERS="" skips.
+# TIER_SHOTS entries are name:shot:flags (flags +-joined), clean shots, STRICT: no flame / emissive allowance at all.
+TIERS=${TIERS-"full mobile low"}
+# master has no torch_cave / dig_ashwood preview scenes: use torch_room, cave, frost_cave, forest (all exist on master).
+TIER_SHOTS=${TIER_SHOTS:-"torch_room:torch_room: cave:cave: frost_cave:frost_cave: forest:forest:"}
+TIER_NAMES=""
+for t in $TIERS; do
+  for e in $TIER_SHOTS; do
+    IFS=: read -r name shot flags <<< "$e"
+    xvfb-run -a -s "-screen 0 1280x720x24" timeout 120 godot --path . res://scenes/main.tscn --rendering-driver opengl3 \
+      -- --seed=4242 --after-fade --shot=$shot --out="$TMP/tier_${t}_$name.png" --clean ${flags//+/ } --gfx=$t >/dev/null 2>&1
+    [ -s "$TMP/tier_${t}_$name.png" ] || { echo "no clean $t shot for $name"; exit 1; }
+    TIER_NAMES="$TIER_NAMES tier_${t}_$name"
+  done
+  for e in $HUD_SHOTS; do   # HUD on, every tier
+    IFS=: read -r name shot flags <<< "$e"
+    xvfb-run -a -s "-screen 0 1280x720x24" timeout 120 godot --path . res://scenes/main.tscn --rendering-driver opengl3 \
+      -- --seed=4242 --after-fade --shot=$shot --out="$TMP/tier_${t}_$name.png" ${flags//+/ } --gfx=$t >/dev/null 2>&1
+    [ -s "$TMP/tier_${t}_$name.png" ] || { echo "no $t hud shot for $name"; exit 1; }
+    TIER_NAMES="$TIER_NAMES tier_${t}_$name"
+  done
+done
+export TIER_NAMES
 python3 - "$TMP" "$HUD_NAMES" $SHOTS <<'PY'
 import json, os, sys
 from PIL import Image
@@ -54,6 +77,18 @@ for s in hud_names:   # HUD on: every pixel counts, text included; no flame / em
     res["hud"][s] = {"over": len(over), "max": mx, "first_bad": over[:5]}
     ok = ok and not over
     print(f"{s:11s} HUD on: max {mx:3d}  px > {CAP}: {len(over):5d}" + (f"  e.g. {over[:3]}" if over else ""))
+res["tiers"] = {}
+tier_names = os.environ.get("TIER_NAMES", "").split()
+for s in tier_names:   # strict: every displayed pixel counts
+    im = Image.open(f"{tmp}/{s}.png").convert("RGB")
+    hist = [0] * 256
+    for cnt, (r, g, b) in im.getcolors(1 << 24):
+        hist[max(r, g, b)] += cnt
+    mx = max(i for i in range(256) if hist[i])
+    over = sum(hist[CAP + 1:])
+    res["tiers"][s] = {"max": mx, "over": over}
+    ok = ok and over == 0
+    print(f"{s:26s} strict: max {mx:3d}  px > {CAP}: {over:5d}")
 res["ok"] = ok
 # The committed record (read by the smoke test) only comes from the default shot set; a custom SHOTS run writes
 # <tmp>/highlights.json instead, so checking extra scenes can't drop forest / frost_cave / torch_room from the record.

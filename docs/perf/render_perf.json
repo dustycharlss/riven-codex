@@ -1,15 +1,15 @@
 {
  "scenario": "walk",
  "full": {
-  "avg_ms": 11.1,
+  "avg_ms": 10.71,
   "chart": {
-   "commit_ms": 1.01,
+   "commit_ms": 1.06,
    "commits": 22,
-   "draw_ms": 1.34,
+   "draw_ms": 1.3,
    "hud_draws": 23,
-   "hud_ms": 20.64,
+   "hud_ms": 20.84,
    "marks": 1189,
-   "reveal_ms": 52.79,
+   "reveal_ms": 50.9,
    "reveal_work": 13,
    "reveals": 691
   },
@@ -22,32 +22,32 @@
    "sun": true,
    "tier": "full"
   },
-  "frames": 901,
+  "frames": 933,
   "graded": true,
   "halos": 10,
-  "max_ms": 23.27,
-  "p95_ms": 13.69,
+  "max_ms": 104.71,
+  "p95_ms": 12.56,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "full",
   "runs_avg_ms": [
-   10.65,
-   11.1,
-   11.46,
-   10.5,
-   12.79
+   10.71,
+   11.57,
+   11.56,
+   9.73,
+   10.67
   ]
  },
  "mobile": {
-  "avg_ms": 11.63,
+  "avg_ms": 10.78,
   "chart": {
-   "commit_ms": 1.01,
+   "commit_ms": 1.03,
    "commits": 22,
-   "draw_ms": 1.35,
+   "draw_ms": 1.34,
    "hud_draws": 23,
-   "hud_ms": 20.12,
+   "hud_ms": 19.75,
    "marks": 1189,
-   "reveal_ms": 48.0,
+   "reveal_ms": 46.57,
    "reveal_work": 13,
    "reveals": 691
   },
@@ -60,61 +60,61 @@
    "sun": true,
    "tier": "mobile"
   },
-  "frames": 860,
+  "frames": 928,
   "graded": true,
   "halos": 10,
-  "max_ms": 50.79,
-  "p95_ms": 13.8,
+  "max_ms": 35.52,
+  "p95_ms": 12.77,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "mobile",
   "runs_avg_ms": [
-   11.63,
-   12.32,
-   11.83,
-   10.57,
-   11.09
+   9.26,
+   10.78,
+   11.04,
+   9.86,
+   11.17
   ]
  },
  "low": {
-  "avg_ms": 9.64,
+  "avg_ms": 9.38,
   "chart": {
-   "commit_ms": 1.1,
+   "commit_ms": 1.08,
    "commits": 22,
-   "draw_ms": 1.46,
+   "draw_ms": 1.4,
    "hud_draws": 23,
-   "hud_ms": 21.78,
+   "hud_ms": 19.85,
    "marks": 1189,
-   "reveal_ms": 52.29,
+   "reveal_ms": 46.88,
    "reveal_work": 13,
    "reveals": 691
   },
   "features": {
    "bloom": false,
-   "cap": false,
+   "cap": true,
    "emissive": false,
    "lut": false,
    "normals": false,
    "sun": false,
    "tier": "low"
   },
-  "frames": 1037,
+  "frames": 1066,
   "graded": false,
   "halos": 10,
-  "max_ms": 71.13,
-  "p95_ms": 11.74,
+  "max_ms": 76.65,
+  "p95_ms": 11.4,
   "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
   "scenario": "walk",
   "tier": "low",
   "runs_avg_ms": [
-   8.8,
-   9.98,
-   9.6,
    9.64,
-   9.99
+   11.23,
+   8.97,
+   9.38,
+   8.56
   ]
  },
- "mobile_overhead_vs_low": 0.206,
+ "mobile_overhead_vs_low": 0.149,
  "budget_ms": 16.7,
  "note": "llvmpipe software GL under xvfb on the box; relative guide only, not a phone measurement"
 }
