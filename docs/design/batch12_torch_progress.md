@@ -50,3 +50,13 @@ Dustin (via Chaz): "We need placeable torches that are easy to craft with materi
   Before: low tier max 255 (low_daylight_cave 7145 px over, low_forest 3088, low_torch_cave 2054, low_torch_room 1112; snow 5078, overcast 1968).
 - check_highlights.sh: new TIERS (default full mobile low) section, strict, writes res["tiers"] into highlights.json; smoke test checks the cap is on for all 3 tiers + the tier record.
 - Perf 5-run medians, low tier, cap off -> on: walk 24.91 -> 26.39 ms (+1.5), stress 32.37 -> 34.64 (+2.3), torches 37.00 -> 38.52 (+1.5). full/mobile unchanged (noise: walk full 31.12/31.98).
+
+### LIVE hotfix shipped (Dustin: "Send it", Dec 8, 7:18 PM CT)
+- master eb09e344 (from 8390b212), pushed to origin main + master. Contents: the one-line RenderFX.features() "cap": true, the shader comment, check_highlights.sh all-tier strict section, its smoke test. No HD / blend / dense rock / dark walls / torch work.
+  check_highlights tier scenes on master = torch_room, cave, frost_cave, forest (torch_cave / dig_ashwood are preview-only scenes).
+- Tests 838/0 twice. check.sh PASS (HUD cover 21,729 <= 22,141). check_highlights: all tiers (full/mobile/low) strict max 246, 0 over, clean + HUD.
+- Pixel diff vs master 8390b212 (clean): full 0 px changed in forest/cave/frost_cave/torch_room/overview; low changed only pixels at/above the soft knee (e.g. low_torch_room 4502 changed, max 255 -> 246, over246 3262 -> 0). docs/perf/lowcap_master/pixel_diff.json
+- Perf 5-run medians: walk mobile 10.78 / low 9.38 = +14.9 %; stress mobile 13.66 / low 12.38 = +10.3 % (stress target 25 %, gate 35 %). Committed master before: walk +20.6 %, stress +20.1 %.
+- publish_web.sh: LIVE OK eb09e344 (live smoke pass; one later re-run timed out on the reload step, the next re-run passed). gh-pages right after it: f791ac6f (preview/ wiped).
+- APK built (apksigner Verifies) and uploaded --clobber to v0.2.0-beta-android (sha256 74ddb544...).
+- publish_preview.sh from hd-preview 751bca90 restored preview/hd: gh-pages cbeab03f, preview smoke pass, live root unchanged.
