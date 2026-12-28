@@ -2711,6 +2711,41 @@ func _beta_pass2(p: Player, w: World) -> void:
 	await frames(1)
 	check("touch: every button / text box on the title, character select and all four creator tabs is at least 40x40 and inside 640x360", small_all.is_empty(), str(small_all.slice(0, 8)))
 	check("creator: one Custom pronoun button (it starts from the current pronouns), not two", customs == 1, str(customs))
+	# --- mobile UI fix: every palette swatch label (all 12 skin colours) renders in full, never clipped
+	var cr2: Control = load("res://scenes/menus/character_creator.tscn").instantiate()
+	add_child(cr2)
+	cr2.size = Vector2(640, 360)
+	cr2.call("_show_tab", "Appearance")
+	await frames(3)
+	var lab_bad: Array = []
+	var skin_seen: Array = []
+	var sw_tiles: Array = []
+	var sw_stack: Array = [cr2]
+	while not sw_stack.is_empty():
+		var nd: Node = sw_stack.pop_back()
+		for c in nd.get_children():
+			sw_stack.append(c)
+		if nd is SwatchTile:
+			sw_tiles.append(nd)
+	var sw_font := ThemeDB.fallback_font
+	var skin_labels := ["Ivory", "Sand", "Warm beige", "Golden", "Tan", "Amber", "Bronze", "Umber", "Espresso", "Deep mahogany", "Cool olive", "Cool rose"]
+	var all_labels: Array = []
+	for g: String in HeroLayers.opts().palette_groups:
+		if g == "source":
+			continue
+		for sid: String in HeroLayers.swatches(g):
+			all_labels.append(String(HeroLayers.swatches(g)[sid].get("label", sid)))
+	for t: SwatchTile in sw_tiles:
+		var need: float = sw_font.get_string_size(t.short_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		if not t.short_name in all_labels:
+			lab_bad.append([t.short_name, "truncated"])
+		if need > t.size.x - 2.0 * SwatchTile.LABEL_PAD + 0.01:
+			lab_bad.append([t.short_name, need, t.size.x])
+		if t.short_name in skin_labels and not t.short_name in skin_seen:
+			skin_seen.append(t.short_name)
+	cr2.queue_free()
+	await frames(1)
+	check("creator: all 12 skin-colour labels (and every palette label) fit their swatch width in full, no truncation", lab_bad.is_empty() and skin_seen.size() == 12 and sw_tiles.size() >= 12, str(lab_bad.slice(0, 6)) + " skin " + str(skin_seen.size()) + " tiles " + str(sw_tiles.size()))
 	# --- Chaz's calls, locked: frozen pools stay at most 2 rows; softer light pools (cap 2.0, x0.9) ---
 	var gp := WorldGen.new()
 	var pst := WorldSettings.make(4242)
@@ -4896,6 +4931,55 @@ func _step6_touch(p: Player) -> void:
 					if draw.grow(7.99).intersects(hand_row) or draw.intersects(deck_plate):
 						ov.append(["dpad drawing", left])
 	check("touch: no button over the hand row or any card hit area (>= 8 px clear, all sizes / hands / d-pad) or the deck / disc plate; right cluster tucked in its corner (x >= 445, y >= 144, mirrored left-handed)", ov.is_empty() and corner_ok and not live.is_empty(), str(ov.slice(0, 6)))
+	# --- mobile UI fix: the live touch layout follows the expanded view (20:9 phones), so no touch button meets a spell card
+	var wide_bad: Array = []
+	var wide_views := {"1280x720": Vector2(640, 360), "20:9 phone": Vector2(snappedf(720.0 * 915.0 / 412.0 / HD.s(), 0.01), 360)}
+	var wide_save := [Settings.touch_scale, Settings.touch_left_handed, Settings.touch_dpad]
+	for vname: String in wide_views:
+		var wv: Vector2 = wide_views[vname]
+		var wchips: Array = []
+		for n_cards in [5, 6]:
+			var cwid: float = main.hud.chip_w(n_cards)
+			var cx0: float = wv.x * 0.5 - (cwid * n_cards + 4.0 * (n_cards - 1)) * 0.5
+			for i in n_cards:
+				wchips.append(Rect2(cx0 + i * (cwid + 4.0), wv.y - 48.0, cwid, 40.0))
+		for sc: float in [1.0, 1.15]:
+			for left: bool in [false, true]:
+				for dp: bool in [false, true]:
+					var rs: Dictionary = TC.layout_rects(wv, sc, left, dp)
+					if not dp:
+						var so := Vector2(wv.x - TC.STICK_REST.x if left else TC.STICK_REST.x, TC.STICK_REST.y)
+						rs["stick base"] = Rect2(so - Vector2(48, 48), Vector2(96, 96))
+					for k: String in rs:
+						var r: Rect2 = rs[k]
+						if not Rect2(Vector2.ZERO, wv).grow(0.01).encloses(r):
+							wide_bad.append([vname, k, "off screen", sc, left, dp])
+						for ch: Rect2 in wchips:
+							var hit := false
+							if k != "stick base" and TC.is_round(k):
+								var c := r.get_center()
+								var q := Vector2(clampf(c.x, ch.position.x, ch.end.x), clampf(c.y, ch.position.y, ch.end.y))
+								hit = c.distance_to(q) < r.size.x * 0.5 - 0.01
+							else:
+								hit = r.intersects(ch)
+							if hit:
+								wide_bad.append([vname, k, "card", sc, left, dp])
+	# the live buttons are laid out for the real view size, not a fixed 640x360
+	var live_vs: Vector2 = HD.view_size(get_viewport())
+	Settings.touch_scale = 1.0
+	Settings.touch_left_handed = false
+	Settings.touch_dpad = false
+	tc.relayout()
+	var expect_live: Dictionary = TC.layout_rects(live_vs, 1.0, false, false)
+	var live_ok := true
+	for k: String in expect_live:
+		if not (tc.button_rect(k) as Rect2).is_equal_approx(expect_live[k]):
+			live_ok = false
+	Settings.touch_scale = wide_save[0]
+	Settings.touch_left_handed = wide_save[1]
+	Settings.touch_dpad = wide_save[2]
+	tc.relayout()
+	check("mobile: no touch button (or stick base) rect intersects any spell-card rect at 1.0x / 1.15x, both hands, stick / d-pad, on 1280x720 and 20:9 phone views; live layout uses the real view size", wide_bad.is_empty() and live_ok, str(wide_bad.slice(0, 6)) + " live " + str(live_ok))
 	# --- Squid's DODGE / PARRY / HVY art (10:13): real art (no placeholder label), 52 px native, pressed = its own
 	# steady brass-ring frame, nothing above 246 (Squid's touch_check.gd, re-done on our copies)
 	var art_bad: Array = []

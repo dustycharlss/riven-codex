@@ -238,7 +238,7 @@ func _palette_row(group: String) -> void:
 		var tile := SwatchTile.new()
 		tile.stops = HeroLayers.stops4(group, sid)
 		tile.pattern = String(sw[sid].get("pattern", "solid"))
-		tile.short_name = String(sw[sid].get("label", sid)).substr(0, 7)
+		tile.short_name = String(sw[sid].get("label", sid))   # full label; the tile widens to fit it
 		tile.selected = sid == cur
 		tile.tooltip_text = String(sw[sid].get("label", sid)) + ("" if not ("%s.%s" % [group, sid]) in hidden else " (not CVD-safe)")
 		tile.pressed.connect(func(): _set_palette(group, sid))

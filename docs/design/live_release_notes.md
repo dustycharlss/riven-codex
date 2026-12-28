@@ -1,5 +1,14 @@
 # Live release notes
 
+## Dec 28, 2026: mobile UI fixes (touch HUD, phone scaling, skin labels)
+
+Dustin approved fixing the three mobile UI bugs found in the Pixel 8 landscape screenshots and rebuilding the live web build and the Android APK.
+
+- **Touch HUD overlap.** On 20:9 phones the view is wider than 640x360, and the spell cards are centred in that wider view, but the touch buttons were still laid out for 640x360. The right-side sword/attack and jump buttons ended up on top of spell card [5]. The touch layout now uses the real view size, so the right cluster, menu row and smart-cursor toggle stay anchored to the right edge, and the left-handed stick, d-pad and stick zone follow the wider view too. All 5 spell cards and every touch button are separated on phone landscape at the default touch size (1.0x) and at Large (1.15x). New test: no touch button or stick-base rect intersects any spell-card rect (5- and 6-card hands, both hands, stick and d-pad) at 1.0x and 1.15x on 1280x720 and on a 20:9 phone view, and the live buttons use the real view size.
+- **Phone letterboxing.** `display/window/stretch/scale_mode` changed from `integer` to `fractional` (aspect stays `expand`, nearest-neighbour filtering stays on). On Pixel 8 landscape (915x412 CSS, 2.625x DPR) the game now fills the full height and width instead of being drawn at 1x inside black borders on all four sides. The web canvas was also 1 CSS px short of the window on the right and bottom because of rounding; the web export now stretches the canvas to the full window (`html/head_include`). Touch targets on Pixel 8 landscape: a 40 px button (menu row, smart cursor) is about 45.8 CSS px (the drawn ring measures about 43.8 CSS px), a 52 px action button about 59.5 CSS px, and the 64 px jump button about 73.2 CSS px, up from about 30.5, 39.7 and 48.8 CSS px. Desktop 1280x720 is unchanged (scale 1).
+- **Character Creator skin labels.** Swatch labels were cut to 7 characters and clipped to the 40 px tile, so "Warm beige", "Espresso", "Deep mahogany", "Cool olive" and "Cool rose" showed as "Warm b", "Espress", "Deep m", "Cool ol" and "Cool ro". Swatches now show the full label, and each tile widens to fit its text. New test: all 12 skin-colour labels, and every other palette label, match the full name and fit their swatch width.
+- Screenshots re-captured on emulated Pixel 8 landscape: `docs/shots/render/qa_mobile/`. No console or page errors.
+
 ## Dec 28, 2026: legacy glow files removed, mobile QA pass
 
 Dustin approved deleting the old legacy files and sending the build to test live (Dec 28, 11:42 AM CT).

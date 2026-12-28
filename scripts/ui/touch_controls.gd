@@ -186,8 +186,13 @@ static func layout_rects(vs: Vector2, scale: float, left: bool, dpad: bool) -> D
 static func is_round(key: String) -> bool:
 	return SPEC.has(key) and SPEC[key][1] in ["jump", "btn"]
 
+## Current view in old units (640x360 on 16:9; wider on 20:9 phones with stretch aspect "expand").
+func _vs() -> Vector2:
+	return HD.view_size(get_viewport()) if is_inside_tree() else Vector2(640, 360)
+
 func relayout() -> void:
-	var vs := Vector2(640, 360)
+	var vs := _vs()
+	_pad_gfx.queue_redraw()
 	var rects := layout_rects(vs, Settings.touch_scale, Settings.touch_left_handed, Settings.touch_dpad)
 	for k: String in _buttons:
 		var b: TouchScreenButton = _buttons[k]
@@ -313,7 +318,8 @@ func _on_button(pos: Vector2) -> bool:
 	return false
 
 func _in_stick_zone(pos: Vector2) -> bool:
-	return (pos.x >= 640.0 * (1.0 - STICK_ZONE)) if Settings.touch_left_handed else (pos.x <= 640.0 * STICK_ZONE)
+	var w := _vs().x
+	return (pos.x >= w * (1.0 - STICK_ZONE)) if Settings.touch_left_handed else (pos.x <= w * STICK_ZONE)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventJoypadButton \
@@ -355,7 +361,7 @@ func _input(event: InputEvent) -> void:
 					return
 			if not Settings.touch_dpad and _in_stick_zone(pos) and stick.index < 0:
 				stick.index = idx
-				stick.origin = stick_origin(pos)
+				stick.origin = stick_origin(pos, _vs().x)
 				stick.pos = pos
 				stick.vec = Vector2.ZERO
 				_pad_gfx.queue_redraw()
@@ -409,11 +415,11 @@ func _release_stick() -> void:
 
 ## The floating base appears under the thumb but never lower than its rest row, so the 96 px base never covers the
 ## card row or the deck / discard readout (whole base stays on screen too).
-static func stick_origin(pos: Vector2) -> Vector2:
-	return Vector2(clampf(pos.x, 48.0, 640.0 - 48.0), clampf(pos.y, 64.0, STICK_REST.y))
+static func stick_origin(pos: Vector2, view_w := 640.0) -> Vector2:
+	return Vector2(clampf(pos.x, 48.0, view_w - 48.0), clampf(pos.y, 64.0, STICK_REST.y))
 
 func _rest() -> Vector2:
-	return Vector2(640.0 - STICK_REST.x, STICK_REST.y) if Settings.touch_left_handed else STICK_REST
+	return Vector2(_vs().x - STICK_REST.x, STICK_REST.y) if Settings.touch_left_handed else STICK_REST
 
 ## Stick (Squid's base + knob, native size; pressed state while a thumb holds it) or the d-pad (stretched on its
 ## 32 px margins, the pressed arm's own piece). Steady: redrawn only when the thumb moves or a cell changes.
@@ -431,7 +437,7 @@ func _draw_pad() -> void:
 			for m in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 				sb.set_texture_margin(m, 32)
 			_dpad_sb[st] = sb
-		var c := Vector2(640.0 - DPAD_C.x, DPAD_C.y) if Settings.touch_left_handed else DPAD_C
+		var c := Vector2(_vs().x - DPAD_C.x, DPAD_C.y) if Settings.touch_left_handed else DPAD_C
 		if (_dpad_sb[st] as StyleBoxTexture).texture:
 			_pad_gfx.draw_style_box(_dpad_sb[st], Rect2(c - Vector2(DPAD_DRAW, DPAD_DRAW) * 0.5, Vector2(DPAD_DRAW, DPAD_DRAW)))
 		return
