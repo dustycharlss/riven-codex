@@ -1931,6 +1931,8 @@ func _physics_process(_d: float) -> void:
 				main.light_tint.color = Color(0.93, 0.91, 0.95)   # hold a daylight tint (the game's depth tint would darken the rock on its own)
 			if frame == 70:
 				_save()
+		"m1_poi", "m1_smart", "m1_utility":   # Milestone 1: underground rooms, smart cursor, utility cards
+			_m1_shot(p)
 		"torch_cave":   # batch 12: the torch-lit cave (deep tunnel, four looks); also in check_highlights' strict 246 run
 			if frame == 5:
 				_dig_shot(p, "ashwood", ["--solid", "--torches", "--deep"])
@@ -2168,6 +2170,85 @@ func _gear_shot(p: Player) -> void:
 			if frame == 34:
 				print("[shot] grapple on=%s" % p.grapple_on)
 				_save()
+
+## Milestone 1 shots. m1_poi --poi=cabin|shrine|vault|rescue; m1_smart [--torch]; m1_utility --card=ore_pulse|stone_bridge.
+func _m1_shot(p: Player) -> void:
+	var w: World = main.world
+	var ua := OS.get_cmdline_user_args()
+	var opt := {"poi": "shrine", "card": "ore_pulse"}
+	for a in ua:
+		for k: String in opt:
+			if a.begins_with("--%s=" % k):
+				opt[k] = a.substr(k.length() + 3)
+	if frame == 2:
+		for e in get_tree().get_nodes_in_group("enemies"):
+			e.queue_free()
+		Settings.smart_cursor = false
+		p.use_mouse_aim = false
+	if frame == 5:
+		match shot:
+			"m1_poi":
+				var poi := Pois.find(w.gen, String(opt.poi))
+				var dir := int(poi.dir)
+				var stand: Vector2i = poi.near
+				if not w.is_solid_cell(stand + Vector2i(0, 1)):
+					w.set_tile(stand + Vector2i(0, 1), WorldGen.STONE)
+				p.global_position = World.cell_center(stand) + Vector2(0, 2)
+				p.facing = dir
+				w.cursor_hidden = true
+				var rd: RaidDirector = main.raids
+				for c: Vector2i in [stand + Vector2i(dir, -1), (poi.cell as Vector2i) + Vector2i(-dir, -1)]:
+					if SmartCursor.torch_ok(rd, c):
+						rd.place_light("torch", c)
+				print("[m1] poi %s %s" % [opt.poi, poi])
+			"m1_smart":
+				_dig_shot(p, "ashwood", ["--solid", "--deep", "--pillar"])
+				var feet := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				p.global_position = World.cell_center(feet + Vector2i(2, 0)) + Vector2(0, 2)
+				p.facing = 1
+				p.inventory = {"splinter_pick": 1, "torch": 6}
+				var sl: Array = p.pack()
+				for i in sl.size():
+					if not (sl[i] as Dictionary).is_empty() and String(sl[i].id) == ("torch" if "--torch" in ua else "splinter_pick"):
+						p.hot_select(i)
+				Settings.show_touch_controls = true
+				main.touch.visible = true
+				main.touch.relayout()
+				Settings.smart_cursor = true
+				main.raids.place_light("torch", feet + Vector2i(-3 if "--torch" in ua else -1, -1))
+			"m1_utility":
+				_dig_shot(p, "ashwood", ["--solid", "--deep"])
+				var f2 := World.to_cell(p.global_position + Vector2(0, Player.SIZE.y * 0.5 - 4))
+				p.facing = 1
+				w.cursor_hidden = true
+				main.raids.place_light("torch", f2 + Vector2i(-2, 0))
+				if String(opt.card) == "ore_pulse":
+					for o: Vector2i in [Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 3), Vector2i(-3, 2), Vector2i(-4, 3), Vector2i(1, -3), Vector2i(2, -3), Vector2i(5, 0), Vector2i(5, -1), Vector2i(-2, -3)]:
+						w.set_tile(f2 + o, WorldGen.EMBER_ORE if o.x > 0 else WorldGen.PALEGLEAM)
+				else:
+					for dx in range(1, 7):
+						for dy in range(-1, 5):
+							w.set_tile(f2 + Vector2i(dx, dy), WorldGen.AIR)
+					p.global_position = World.cell_center(f2) + Vector2(0, 2)
+					main.raids.place_light("torch", f2 + Vector2i(3, -1))
+		p.spawn_point = p.global_position
+		p.velocity = Vector2.ZERO
+		w.update_streaming(p.global_position, true)
+		main.camera.snap_to_target()
+	if frame == 20 and shot == "m1_utility":
+		p.deck.hand[0] = "ore_pulse"
+		p.deck.hand[1] = "stone_bridge"
+		p.deck.hand[2] = "short_blink"
+		Spells.resolve(p, String(opt.card), false)
+		print("[m1] %s ore=%d temp=%d" % [opt.card, MilestoneFx.of(w).ore.size(), w.temp_tiles.size()])
+	if frame == 30 and shot == "m1_poi" and "--arm" in ua:
+		for n: Node in get_tree().get_nodes_in_group(PoiProp.GROUP):
+			if (n as PoiProp).kind == "trap":
+				(n as PoiProp).trap_t = 0.2
+	if frame == 60:
+		if shot == "m1_smart":
+			print("[m1] smart %s %s" % [w.smart_mode, w.highlight_cell])
+		_save()
 
 ## Batch 10: a shaft (2 wide, 12 deep) plus a side tunnel at depth 5-6 dug in the middle of the widest stretch of the
 ## biome (caves: a shallow cave pocket 4-10 rows down), so the soil / stone boundary shows in cross-section. The same cells

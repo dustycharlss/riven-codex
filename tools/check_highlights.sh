@@ -15,7 +15,7 @@ for s in $SHOTS; do
 done
 # Text counts too (user 2026-11-30 11:53): the same scenes with the HUD / panels / touch layer on, where nothing at all
 # may go over the cap (text, card tags, chips, plates, Sell tab, chest float). HUD_SHOTS entries are name:shot:flags (flags +-joined).
-HUD_SHOTS=${HUD_SHOTS:-"hud_overview:overview: hud_touch:pack:--touch hud_pack:pack:--touch+--open hud_sell:shop:--touch+--sell hud_bench:bench: hud_chest:chest:--touch+--open hud_cast:cast: hud_gear:gear_ui:--touch"}
+HUD_SHOTS=${HUD_SHOTS:-"hud_overview:overview: hud_touch:pack:--touch hud_pack:pack:--touch+--open hud_sell:shop:--touch+--sell hud_bench:bench: hud_chest:chest:--touch+--open hud_cast:cast: hud_gear:gear_ui:--touch hud_m1_smart:m1_smart: hud_m1_ore:m1_utility:--card=ore_pulse"}
 for e in $HUD_SHOTS; do
   IFS=: read -r name shot flags <<< "$e"
   xvfb-run -a -s "-screen 0 1280x720x24" timeout 120 godot --path . res://scenes/main.tscn --rendering-driver opengl3 \
@@ -26,7 +26,7 @@ HUD_NAMES=$(for e in $HUD_SHOTS; do echo -n "${e%%:*} "; done)
 # Low-tier gap fix: the 246 cap now runs on every tier, so check it on full, mobile AND low. TIERS overrides; TIERS="" skips.
 # TIER_SHOTS entries are name:shot:flags (flags +-joined), clean shots, STRICT: no flame / emissive allowance at all.
 TIERS=${TIERS-"full mobile low"}
-TIER_SHOTS=${TIER_SHOTS:-"torch_cave:torch_cave: torch_room:torch_room: daylight_cave:dig_ashwood:--solid+--torches+--bright forest:forest:"}
+TIER_SHOTS=${TIER_SHOTS:-"torch_cave:torch_cave: torch_room:torch_room: daylight_cave:dig_ashwood:--solid+--torches+--bright forest:forest: m1_shrine:m1_poi:--poi=shrine m1_vault:m1_poi:--poi=vault+--arm m1_rescue:m1_poi:--poi=rescue m1_bridge:m1_utility:--card=stone_bridge"}
 TIER_NAMES=""
 for t in $TIERS; do
   for e in $TIER_SHOTS; do

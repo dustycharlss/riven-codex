@@ -1595,6 +1595,7 @@ func _run() -> void:
 	await _batch10_blend(p, w)
 	await _batch11_dark(p, w)
 	await _batch12_torch(p, w)
+	await _milestone1(p, w)
 	await _late_features(p, w)
 	if main:
 		main.queue_free()
@@ -1622,7 +1623,7 @@ func _run() -> void:
 ## Chaz's ice calls: a post-pass on its own stream (versions 6 / 5 kept), frost reach scaled by Biome size, surface
 ## patches + frozen cave pools there, small high ponds in Wild / Riven only, spawn + house lot + nave + camps ice-free.
 func _ice_rules() -> void:
-	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 12 and WorldGen.STREAM_VERSION == 5)
+	check("ice: ice did not bump the world version (7 = canopies, 8 = Gulth chests, 9 = first-cave vein + Cinderblight, 10 = frost cistern), seed (stream) version 5", WorldGen.GEN_VERSION == 13 and WorldGen.STREAM_VERSION == 5)
 	var same := true
 	var only_ice := true
 	var clear_ok := true
@@ -2228,7 +2229,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		if g.checksum() != String(gold[key][0]) or bh != String(gold[key][1]):
 			gold_ok = false
 			gold_msg += "%s %s %s; " % [key, g.checksum(), bh]
-	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 12, gold_msg)
+	check("frost biome: Normal densities reproduce the pre-slider worlds exactly (tiles + biome bands, 3 seeds, no seed-version bump)", gold_ok and WorldGen.STREAM_VERSION == 5 and WorldGen.GEN_VERSION == 13, gold_msg)
 	check("frost biome: Frost is in the biome table (Ashwood / Cutstone / Frost) and every frost-reach column is the Frost biome", WorldGen.BIOME_NAMES == ["Ashwood", "Cutstone", "Frost", "Pale Fen"] and WorldGen.Biome.FROST == 2 and WorldGen.Biome.PALEFEN == 3 and frost_tbl)
 	var counts := {}
 	for spec: Array in [["n", 2, 2, 2], ["ash0", 0, 2, 2], ["ash3", 3, 2, 2], ["ash1", 1, 2, 2], ["cut0", 2, 0, 2], ["fr0", 2, 2, 0], ["fr1", 2, 2, 1], ["fr3", 2, 2, 3]]:
@@ -3286,7 +3287,7 @@ func _fishing_tests(p: Player, w: World) -> void:
 	var keep_inv: Dictionary = p.inventory.duplicate(true)
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
-	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 12)
+	check("fishing: basins still use existing tiles (GEN_VERSION 10 is the frost cistern)", WorldGen.GEN_VERSION == 13)
 	check("fishing: Rillrod is a bench recipe and Glowgrub is a hand recipe of 3", Bench.station("rillrod") == "bench" and Bench.recipe("rillrod").craft.wood == 8 and Bench.is_hand("glowgrub") and Bench.yield_of("glowgrub") == 3 and Fishing.is_rod("rillrod") and Fishing.is_bait("glowgrub") and Pack.cap("rillrod") == 1)
 	p.inventory["wood"] = int(p.inventory.get("wood", 0)) + 20
 	p.inventory["stone"] = int(p.inventory.get("stone", 0)) + 4
@@ -3564,7 +3565,7 @@ func _draught_tests(p: Player, w: World) -> void:
 	var keep_hp := p.hp
 	var keep_max := p.max_hp
 	var keep_state = p.state
-	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 12)
+	check("potions: herb props still use their own stream (GEN_VERSION is 10 for the frost cistern)", WorldGen.GEN_VERSION == 13)
 	check("potions: Wortalembic is a 1x1 house kit; stillflasks and the draughts mix at the alembic", "wortalembic" in RaidDirector.KITS and "wortalembic" in RaidPiece.FURNITURE and not "wortalembic" in Housing.LIGHT_KINDS and RaidPiece.size_for("wortalembic") == Vector2i(1, 1) and Bench.station("wortalembic") == "bench" and Bench.station("stillflask") == "alembic" and Bench.yield_of("stillflask") == 2 and Bench.recipe("stillflask").craft.cutstone == 1 and Bench.station("reedpace") == "alembic" and Bench.station("shellbrew") == "alembic" and Bench.station("mendwort") == "alembic" and Bench.station("veinlight") == "alembic" and Bench.station("hymnbrew") == "alembic" and Bench.station("mossstep") == "alembic" and Bench.station("gloamsee") == "alembic" and ResourceLoader.exists("res://assets/house/wortalembic_32.png") and RecipeBook.station_name("alembic") == "Wortalembic")
 	# herbs are props, not tiles; the stream leaves the checksum alone
 	var n_ash := 0
@@ -3674,7 +3675,7 @@ func _draught_tests(p: Player, w: World) -> void:
 
 ## The Hollow Wake (batch 2 STEP 5): rare night event, toggle, extra spawns, Wakeshard.
 func _hollow_wake_tests(p: Player, w: World) -> void:
-	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 12 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
+	check("wake: The Hollow Wake still defaults On, including a save with no hollow_wake key; GEN_VERSION is 10 for the frost cistern", WorldGen.GEN_VERSION == 13 and WorldSettings.new().hollow_wake and WorldSettings.from_dict({}).hollow_wake and not WorldSettings.from_dict({"hollow_wake": false}).hollow_wake)
 	# seeded rarity: same day always agrees; across many days some nights are due and some are not
 	w.gen.settings.hollow_wake = true
 	var a := HollowWake.due(w, 3)
@@ -4471,8 +4472,8 @@ func _step5_canopies(w: World) -> void:
 	var legacy := WorldSettings.from_dict({"seed_value": 5})
 	var rt := WorldSettings.from_dict(nst.to_dict())
 	check("canopies: world version bumped to 7 (stream stays 5), 8 for chests, 9 for the vein and Cinderblight, 10 for the frost cistern; new worlds are v10, saves keep theirs, a save without gen_version loads as v6",
-		WorldGen.GEN_VERSION == 12 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 12 and rt.gen_version == 12 and legacy.gen_version == 6
-		and w.gen.settings.gen_version == 12)
+		WorldGen.GEN_VERSION == 13 and WorldGen.CANOPY_VERSION == 7 and WorldGen.STREAM_VERSION == 5 and nst.gen_version == 13 and rt.gen_version == 13 and legacy.gen_version == 6
+		and w.gen.settings.gen_version == 13)
 	# --- shape, headroom, house, determinism on three seeds
 	var shape_ok := true
 	var head_ok := true
@@ -6816,7 +6817,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 	var keep_sel := p.selected_item
 	var keep_pos := p.global_position
 	var keep_boss: Array = p.character.bosses_beaten.duplicate() if p.character else []
-	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 12 and WorldGen.TEN_VERSION == 10 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
+	check("boss2: GEN_VERSION is 10 for the frost cistern (stream stays 5)", WorldGen.GEN_VERSION == 13 and WorldGen.TEN_VERSION == 10 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5)
 	var st9 := WorldSettings.make(4242, "Medium", "Classic", 0)
 	st9.gen_version = 9
 	var g9 := WorldGen.new()
@@ -8100,7 +8101,7 @@ func _armor_art_tests(p: Player, _w: World) -> void:
 
 ## Batch 7 feature 1: Pale Fen biome, palegleam, Stillvault and The Veilwick (docs/design/PALEFEN.md, BOSS_03.md).
 func _palefen_tests(p: Player, w: World) -> void:
-	check("palefen: GEN_VERSION is 11 (stream stays 5); worlds at 10 keep their terrain", WorldGen.GEN_VERSION == 12 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5 and WorldGen.Biome.PALEFEN == 3 and WorldGen.FEN_GRASS == 18)
+	check("palefen: GEN_VERSION is 11 (stream stays 5); worlds at 10 keep their terrain", WorldGen.GEN_VERSION == 13 and WorldGen.ELEVEN_VERSION == 11 and WorldGen.STREAM_VERSION == 5 and WorldGen.Biome.PALEFEN == 3 and WorldGen.FEN_GRASS == 18)
 	var st10 := WorldSettings.make(4242, "Medium", "Classic", 0)
 	st10.gen_version = 10
 	var g10 := WorldGen.new()
@@ -8154,7 +8155,7 @@ func _palefen_tests(p: Player, w: World) -> void:
 		if String(g11.palefen_props[c]) == "veil_moss":
 			moss += 1
 	var fen_art := CreatureArt.for_kind("fenling") != null and CreatureArt.for_kind("reedskulk") != null and CreatureArt.for_kind("brumemite") != null and CreatureArt.for_kind("veilwick") != null and CreatureArt.for_kind("veilwick").has_anim("reed_lance")
-	check("palefen: Squid's foe and Veilwick strips load, veil moss is placed as air props, GEN_VERSION stays 11", fen_art and moss > 0 and WorldGen.GEN_VERSION == 12, "moss=%d art=%s" % [moss, fen_art])
+	check("palefen: Squid's foe and Veilwick strips load, veil moss is placed as air props, GEN_VERSION stays 11", fen_art and moss > 0 and WorldGen.GEN_VERSION == 13, "moss=%d art=%s" % [moss, fen_art])
 	# chime + arena on the live world if it is gen 11
 	if w.gen.settings.gen_version >= 11:
 		var live: Dictionary = w.gen.find_structure("stillvault")
@@ -8312,7 +8313,7 @@ func _farming_tests(p: Player, w: World) -> void:
 	p.farm_note = ""
 	var tilled := Farming.try_use(p, ground + Vector2i(0, -1), "rillhoe")
 	var plot0 := Farming.plot_at(w, ground)
-	check("farming: the Rillhoe tills a plot overlay and does not change the worldgen checksum", tilled and not plot0.is_empty() and String(plot0.get("crop", "")) == "" and w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 12, "till=%s plot=%s sum %s vs %s" % [tilled, plot0, w.gen.checksum(), sum0])
+	check("farming: the Rillhoe tills a plot overlay and does not change the worldgen checksum", tilled and not plot0.is_empty() and String(plot0.get("crop", "")) == "" and w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 13, "till=%s plot=%s sum %s vs %s" % [tilled, plot0, w.gen.checksum(), sum0])
 	p.selected_item = "embergrain_seed"
 	var planted := Farming.try_use(p, ground + Vector2i(0, -1), "embergrain_seed")
 	var plot1 := Farming.plot_at(w, ground)
@@ -8513,7 +8514,7 @@ func _summons_tests(p: Player, w: World) -> void:
 		if (m3 as Minion).dashing or (m3 as Minion).dash_target == foe or hit:
 			dashed = true
 	check("summons: a minion dashes to a foe (orbit, then dash) and can land a hit", dashed, "dashed=%s hp %.1f -> %.1f" % [dashed, hp0, foe.hp])
-	check("summons: raising minions does not change the worldgen checksum or GEN_VERSION", w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 12, "sum %s vs %s" % [w.gen.checksum(), sum0])
+	check("summons: raising minions does not change the worldgen checksum or GEN_VERSION", w.gen.checksum() == sum0 and WorldGen.GEN_VERSION == 13, "sum %s vs %s" % [w.gen.checksum(), sum0])
 	# particles stay under the cap; staff icons stay at or under 246
 	for i in 20:
 		Summons.spark(p.global_position, Color8(246, 200, 80))
@@ -8593,7 +8594,7 @@ func _batch10_blend(p: Player, w: World) -> void:
 			ok12 = false
 		if g.tiles.count(WorldGen.DIRT_STONE) == 0 or g.tiles.count(WorldGen.STONE_DIRT) == 0:
 			mixed_ok = false
-	check("blend: GEN_VERSION is 12 (stream stays 5); v12 worlds match their recorded checksums and are deterministic", WorldGen.GEN_VERSION == 12 and WorldGen.TWELVE_VERSION == 12 and WorldGen.STREAM_VERSION == 5 and ok12 and String(B10_V12["4242|Medium|1"]) != "", str(sums))
+	check("blend: GEN_VERSION is 12 (stream stays 5); v12 worlds match their recorded checksums and are deterministic", WorldGen.GEN_VERSION == 13 and WorldGen.TWELVE_VERSION == 12 and WorldGen.STREAM_VERSION == 5 and ok12 and String(B10_V12["4242|Medium|1"]) != "", str(sums))
 	var g12 := _b10_gen("4242|Medium|1", 12)
 	var g11 := _b10_gen("4242|Medium|1", 11)
 	var depths := {}
@@ -9039,7 +9040,7 @@ func _batch12_torch(p: Player, w: World) -> void:
 	var lv_before := DarkWalls.level_at(w.gen, dk_cell.x, dk_cell.y)
 	var shown_before := DarkWalls.shown_level(w, dk_cell)
 	check("torch + dark walls: a lit torch changes no wall level (levels come from the tiles only; light cannot reveal a wall beyond its second layer); the overlay is under the torch pieces (z 1 < 2)",
-		lv_before == shown_before and DarkWalls.Z < RaidPiece.new().z_index + 2 and (kinds.torch_ground as RaidPiece).z_index == 2 and DarkWalls.Z == 1, "%d %d" % [lv_before, shown_before])
+		lv_before == shown_before and DarkWalls.Z < 2 and (kinds.torch_ground as RaidPiece).z_index == 2 and DarkWalls.Z == 1, "%d %d" % [lv_before, shown_before])
 	# --- support removed: the torch drops as an item (floor, side wall, back wall, a block put into its cell) ---
 	var d0 := _count_drops("torch")
 	var f_cell: Vector2i = (kinds.torch_ground as RaidPiece).cell
@@ -9172,3 +9173,644 @@ func _count_drops(item: String) -> int:
 		if "item" in d and String(d.item) == item and not d.is_queued_for_deletion():
 			n += 1
 	return n
+
+
+# ------------------------------------------------------------------ Milestone 1 (hd-preview)
+const M1_V13 := {"4242|Medium|0": "b258fe856eab525062b04ce715b39aa8", "4242|Medium|1": "30c217c62d36fa664ee8db040cd7bdb9",
+	"777|Large|1": "2667c52fad3a8404408d1157647968e9", "42|Small|2": "b4361b78b3cb1f83f6155cbf4b453547"}
+
+func _m1_png_ok(path: String, size: Vector2i) -> bool:
+	var hd := "res://assets/hd/" + path
+	var lo := "res://assets/" + path
+	if not ResourceLoader.exists(lo) or not ResourceLoader.exists(hd):
+		return false
+	var a := Image.load_from_file(ProjectSettings.globalize_path(lo))
+	var b := Image.load_from_file(ProjectSettings.globalize_path(hd))
+	if a.get_size() != size or b.get_size() != size * 2:
+		return false
+	for im: Image in [a, b]:
+		im.convert(Image.FORMAT_RGBA8)
+		var data := im.get_data()
+		for i in range(0, data.size(), 4):
+			if data[i + 3] > 0 and maxi(data[i], maxi(data[i + 1], data[i + 2])) > 246:
+				return false
+	return true
+
+func _m1_stand(p: Player, c: Vector2i) -> void:
+	p.global_position = Vector2((c.x + 0.5) * World.TILE, (c.y + 1) * World.TILE - Player.SIZE.y * 0.5 - 0.5)
+	p.velocity = Vector2.ZERO
+
+func _m1_save_box(w: World, r: Rect2i) -> Array:
+	var out: Array = []
+	for x in range(r.position.x, r.end.x):
+		for y in range(r.position.y, r.end.y):
+			var c := Vector2i(x, y)
+			out.append([c, w.get_tile(c), w.edits.get(c, null), w.built.has(c)])
+	return out
+
+func _m1_restore_box(w: World, saved: Array) -> void:
+	for e: Array in saved:
+		w.set_tile(e[0], int(e[1]))
+		if e[2] == null:
+			w.edits.erase(e[0])
+		else:
+			w.edits[e[0]] = e[2]
+		if bool(e[3]):
+			w.built[e[0]] = true
+		else:
+			w.built.erase(e[0])
+
+func _milestone1(p: Player, w: World) -> void:
+	var rd: RaidDirector = main.raids
+	var ch: CharacterData = p.character
+	var keep := {"pos": p.global_position, "facing": p.facing, "inv": p.inventory.duplicate(true), "sel": p.selected_item,
+		"hot": p.hot_sel, "col": ch.collection.duplicate(), "deck": ch.deck.duplicate(), "opened": w.opened_chests.duplicate(),
+		"touch": Settings.show_touch_controls, "tvis": main.touch.visible, "smart": Settings.smart_cursor, "mouse": p.use_mouse_aim,
+		"hp": p.hp, "locked": p.input_locked, "homes": w.trader_homes.duplicate(true), "pending": w.housing_pending.duplicate(true),
+		"recipes": ch.gear_recipes.duplicate(), "aim": Settings.touch_auto_aim}
+	p.input_locked = false
+	p.use_mouse_aim = false
+	p._set_state(Player.S.FREE)
+	p.hitstop = 0.0
+	Settings.touch_auto_aim = false
+	Settings.smart_cursor = false
+	var parked: Array = []
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		parked.append([e, (e as Node2D).global_position, e.process_mode])
+		(e as Node2D).global_position += Vector2(0, -6000)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	# --- cards + placeholder art ---
+	var art_ok := true
+	var cards_ok := true
+	for id: String in ["ore_pulse", "stone_bridge", "short_blink"]:
+		cards_ok = cards_ok and GameData.cards.has(id) and UtilitySpells.is_utility(id) and Deck.validate([id, "cinder_snap"]) == ""
+		art_ok = art_ok and _m1_png_ok("cards/chips/chip_%s.png" % id, Vector2i(64, 40)) and _m1_png_ok("cards/art/art_%s.png" % id, Vector2i(68, 52)) \
+			and _m1_png_ok("icons/%s.png" % id, Vector2i(32, 32)) and main.hud.chip_texture(id) != null
+	check("m1 cards: Ore Pulse, Stone Bridge and Short Blink are in the card pool and valid in a deck", cards_ok)
+	check("m1 cards: placeholder chips (128x80), art (136x104) and icons (64x64) at 2x, all <= 246", art_ok)
+
+	# --- a sky test box far from the house ---
+	var rx := w.gen.spawn_cell.x + 100
+	if rx > w.gen.width - 40:
+		rx = w.gen.spawn_cell.x - 120
+	var top := maxi(4, w.surface_y(rx) - 26)
+	var box := Rect2i(rx - 4, top - 2, 34, 16)
+	var saved := _m1_save_box(w, box)
+	var saved_all := _m1_save_box(w, Rect2i(rx - 4, 1, 34, maxi(top + 13, w.surface_y(rx + 2))))
+	for e2: Array in saved:
+		w.set_tile(e2[0], WorldGen.AIR)
+		w.built.erase(e2[0])
+	w.update_streaming(World.cell_center(Vector2i(rx + 10, top + 4)), true)
+	var fl := top + 8
+	for x in range(rx, rx + 6):
+		w.set_tile(Vector2i(x, fl), WorldGen.STONE)
+	_m1_stand(p, Vector2i(rx + 5, fl - 1))
+	p.facing = 1
+	await frames(2)
+
+	# --- Stone Bridge ---
+	var gap_edit: Variant = w.edits.get(Vector2i(rx + 6, fl), null)
+	var br := UtilitySpells.stone_bridge(p, GameData.cards.stone_bridge, false)
+	var br_ok := br.size() == 4
+	for i in br.size():
+		var bc: Vector2i = br[i]
+		br_ok = br_ok and bc == Vector2i(rx + 6 + i, fl) and w.is_solid_cell(bc) and w.temp_tiles.has(bc)
+	var drops0 := _count_drops("stone")
+	w.break_tile(br[3] if br.size() > 3 else Vector2i(rx + 9, fl))
+	var nodrop := _count_drops("stone") == drops0
+	for bc2: Vector2i in br:
+		if w.temp_tiles.has(bc2):
+			w.temp_tiles[bc2].t = 0.001
+	w._process(0.01)
+	var crumbled := true
+	for bc3: Vector2i in br:
+		crumbled = crumbled and w.get_tile(bc3) == WorldGen.AIR and not w.temp_tiles.has(bc3)
+	crumbled = crumbled and w.edits.get(Vector2i(rx + 6, fl), null) == gap_edit
+	w.set_tile(Vector2i(rx + 8, fl), WorldGen.PLANK)
+	var br2 := UtilitySpells.stone_bridge(p, GameData.cards.stone_bridge, true)
+	var keep_perm := br2.size() == 2 and w.get_tile(Vector2i(rx + 8, fl)) == WorldGen.PLANK and not w.temp_tiles.has(Vector2i(rx + 8, fl))
+	w.clear_temp_tiles()
+	w.set_tile(Vector2i(rx + 8, fl), WorldGen.AIR)
+	var br3 := UtilitySpells.bridge_cells(p, 9)
+	var h := w.gen.find_structure("house")
+	var lane := Vector2i(int(h.x0) + int(h.w) + 10, int(h.floor) - 1)
+	var lane_ok := UtilitySpells.on_house_lane(w, lane) and UtilitySpells.on_house_lane(w, Vector2i(int(h.x0) + 2, int(h.floor) - 1)) \
+		and not UtilitySpells.on_house_lane(w, Vector2i(rx + 6, fl))
+	var keep_lane := w.get_tile(lane)
+	var keep_lane_e: Variant = w.edits.get(lane, null)
+	w.set_tile(lane, WorldGen.AIR)
+	lane_ok = lane_ok and UtilitySpells.bridge_block(p, lane) == "house"
+	w.set_tile(lane, keep_lane)
+	if keep_lane_e == null:
+		w.edits.erase(lane)
+	else:
+		w.edits[lane] = keep_lane_e
+	w.place_back_wall(Vector2i(rx + 6, fl), "wood")
+	var room_ok := UtilitySpells.bridge_block(p, Vector2i(rx + 6, fl)) == "room"
+	w.remove_back_wall(Vector2i(rx + 6, fl))
+	var nv := w.gen.find_structure("nave")
+	var arena_ok := nv.is_empty() or UtilitySpells.in_arena(w, nv.cell)
+	check("m1 Stone Bridge: 4 temporary solid tiles ahead (3-5), crumble after their time with no drop and no leftover edit",
+		br_ok and nodrop and crumbled and br3.size() == 5, "%s %s %s %d" % [br, nodrop, crumbled, br3.size()])
+	check("m1 Stone Bridge: never overwrites a permanent block, the house, a raid lane, a built room or an arena",
+		keep_perm and lane_ok and room_ok and arena_ok, "%s %s %s %s" % [keep_perm, lane_ok, room_ok, arena_ok])
+
+	# --- Short Blink ---
+	for x in range(rx + 6, rx + 20):
+		w.set_tile(Vector2i(x, fl), WorldGen.STONE)
+	_m1_stand(p, Vector2i(rx + 2, fl - 1))
+	p.facing = 1
+	p.blink_cd = 0.0
+	main.camera.snap_to_target()
+	await frames(2)
+	var s0 := p.global_position
+	var cam0: Vector2 = main.camera.global_position
+	Spells.resolve(p, "short_blink", false)
+	var moved := p.global_position.x - s0.x
+	var cd_on := p.blink_cd > 0.0
+	var s1 := p.global_position
+	Spells.resolve(p, "short_blink", false)
+	var cd_block := p.global_position == s1
+	p.deck.hand[0] = "short_blink"
+	p.deck.charge = 5.0
+	cd_block = cd_block and not p.try_cast(0) and p.deck.hand[0] == "short_blink"
+	var max_step := 0.0
+	var prev: Vector2 = main.camera._cur()
+	for i in 20:
+		await frames(1)
+		var now: Vector2 = main.camera._cur()
+		max_step = maxf(max_step, now.distance_to(prev))
+		prev = now
+	var cam_ok: bool = max_step <= CameraRig.MAX_FOLLOW_SPEED / 60.0 + 0.01 and main.camera.offset == Vector2.ZERO and main.camera.zoom == HD.zoom() and main.camera._shake == 0.0
+	p.blink_cd = 0.0
+	_m1_stand(p, Vector2i(rx + 2, fl - 1))
+	for y in range(top, fl):
+		w.set_tile(Vector2i(rx + 4, y), WorldGen.STONE)
+	Spells.resolve(p, "short_blink", true)
+	var wall_ok := not UtilitySpells.body_blocked(p, p.global_position) and p.global_position.x + Player.SIZE.x * 0.5 <= (rx + 4) * World.TILE + 0.01 \
+		and p.global_position.x > (rx + 2.5) * World.TILE
+	p.blink_cd = 0.0
+	p.inject_hold("move_up", true)
+	var up_dir := UtilitySpells.blink_dir(p)
+	var y0 := p.global_position.y
+	Spells.resolve(p, "short_blink", false)
+	var up_ok := up_dir == Vector2(0, -1) and p.global_position.y < y0 - 40.0 and not UtilitySpells.body_blocked(p, p.global_position)
+	p.inject_hold("move_up", false)
+	p.blink_cd = 0.0
+	for y in range(top, fl):
+		w.set_tile(Vector2i(rx + 4, y), WorldGen.AIR)
+	check("m1 Short Blink: a short step (64 px) in the aim direction with a brief cooldown; stops short of walls",
+		absf(moved - 64.0) < 0.5 and cd_on and cd_block and wall_ok and up_ok, "%.1f %s %s %s %s" % [moved, cd_on, cd_block, wall_ok, up_ok])
+	check("m1 Short Blink: the camera keeps its <= 150 px/s follow, no shake, zoom unchanged", cam_ok and cam0 != Vector2.INF, "%.2f px/frame" % max_step)
+
+	# --- Ore Pulse ---
+	_m1_stand(p, Vector2i(rx + 2, fl - 1))
+	var oc := Vector2i(rx + 5, fl + 2)
+	for x in range(rx, rx + 12):
+		for y in range(fl, fl + 5):
+			w.set_tile(Vector2i(x, y), WorldGen.STONE)
+	w.set_tile(oc, WorldGen.EMBER_ORE)
+	w.set_tile(Vector2i(rx + 4, fl + 1), WorldGen.PALEGLEAM)
+	var far_ore := Vector2i(rx + 20, fl)
+	w.set_tile(far_ore, WorldGen.EMBER_ORE)
+	var found := UtilitySpells.ore_pulse(p, GameData.cards.ore_pulse, false)
+	var fx := MilestoneFx.of(w)
+	var mat := fx.material as CanvasItemMaterial
+	var ore_ok := oc in found and Vector2i(rx + 4, fl + 1) in found and not far_ore in found and DarkWalls.level_at(w.gen, oc.x, oc.y) >= 2
+	var look_ok := fx.z_index > DarkWalls.Z and mat != null and mat.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED \
+		and maxf(MilestoneFx.ORE_LINE.r, maxf(MilestoneFx.ORE_LINE.g, MilestoneFx.ORE_LINE.b)) * 255.0 <= 200.0
+	fx._process(3.0)
+	var still := fx.ore.size() == found.size()
+	fx._process(4.0)
+	var gone := fx.ore.is_empty()
+	check("m1 Ore Pulse: reveals ore within a small radius (buried ore too) for a few seconds, drawn unshaded above the dark walls",
+		ore_ok and look_ok and still and gone, "%s %s %s %s" % [found, look_ok, still, gone])
+
+	# --- combos ---
+	_m1_stand(p, Vector2i(rx + 2, fl - 1))
+	p.facing = 1
+	var o := p.global_position
+	var pairs := {"shatter": ["frost_lance", "guard_breaker"], "gust": ["ember_fan", "bramble_snare"], "chain": ["sap_thorn", "frost_lance"]}
+	var combo_ok := SpellCombos.list().size() == 3
+	var cmsg := ""
+	for cid: String in pairs:
+		var pr: Array = pairs[cid]
+		var deck20: Array = []
+		for i in 20:
+			deck20.append(pr[i % 2])
+		p.deck.setup(deck20, 1)
+		p.combo_el = ""
+		p.combo_t = 0.0
+		p.last_combo = {}
+		var a := _dummy(o + Vector2(40, 0))
+		var b := _dummy(o + Vector2(90, 0))
+		var c3 := _dummy(o + Vector2(150, 0))
+		for d: Enemy in [a, b, c3]:
+			d.max_hp = 500.0
+			d.hp = 500.0
+		Spells.resolve(p, pr[0], false)
+		var primed := p.combo_t > 0.0 and p.last_combo.is_empty()
+		Spells.resolve(p, pr[1], false)
+		var lc: Dictionary = p.last_combo
+		var fired := String(lc.get("id", "")) == cid and int(lc.get("hits", 0)) >= 1 and is_equal_approx(float(lc.get("scale", 0.0)), 1.5)
+		if cid == "gust":
+			fired = fired and int(lc.hits) >= 2 and b.ignite_stacks >= 1
+		if cid == "chain":
+			fired = fired and int(lc.hits) >= 3
+		# outside the window: nothing
+		p.last_combo = {}
+		Spells.resolve(p, pr[0], false)
+		p.combo_t = 0.0
+		Spells.resolve(p, pr[1], false)
+		var late := p.last_combo.is_empty()
+		# reversed order: nothing
+		p.combo_t = 0.0
+		Spells.resolve(p, pr[1], false)
+		Spells.resolve(p, pr[0], false)
+		var rev := p.last_combo.is_empty()
+		combo_ok = combo_ok and primed and fired and late and rev
+		cmsg += "%s:%s%s%s%s " % [cid, primed, fired, late, rev]
+		_clear_dummies([a, b, c3])
+	check("m1 combos: Shatter (frost->arcane), Gust (fire->gale) and Chain (shadow->frost) fire in order inside the window only", combo_ok, cmsg)
+	var scale_ok := true
+	var smsg := ""
+	var all_ids: Array = GameData.cards.keys().filter(func(k: String) -> bool: return SpellCombos.element_of(k) != "")
+	all_ids.sort()
+	for cid2: String in pairs:
+		var cb := SpellCombos.def(cid2)
+		var pr2: Array = pairs[cid2]
+		var f20: Array = []
+		var half: Array = []
+		var pile: Array = []
+		var same100: Array = []
+		for i in 20:
+			f20.append(pr2[i % 2])
+			half.append(pr2[i % 2] if i < 10 else "ore_pulse")
+		for i in 100:
+			pile.append(all_ids[(i * 7) % all_ids.size()])
+			same100.append(pr2[i % 2])
+		var k20 := SpellCombos.scale_for(f20, cb)
+		var kh := SpellCombos.scale_for(half, cb)
+		var kp := SpellCombos.scale_for(pile, cb)
+		var k100 := SpellCombos.scale_for(same100, cb)
+		var d1 := _dummy(o + Vector2(40, 0))
+		d1.max_hp = 500.0
+		d1.hp = 500.0
+		SpellCombos.apply(p, cb, k20)
+		var big := 500.0 - d1.hp
+		d1.hp = 500.0
+		d1.status = StatusSet.new()
+		SpellCombos.apply(p, cb, kp)
+		var small := 500.0 - d1.hp
+		_clear_dummies([d1])
+		scale_ok = scale_ok and k20 > kh and kh > SpellCombos.BASE and k20 > kp * 1.8 and k20 > k100 and big > small * 1.8 \
+			and is_equal_approx(big / maxf(small, 0.001), k20 / kp)
+		smsg += "%s %.2f/%.2f/%.2f/%.2f dmg %.1f vs %.1f; " % [cid2, k20, kh, kp, k100, big, small]
+	check("m1 combos: bonus scales with deck focus (a focused 20-card deck beats a 100-card pile by > 1.8x)", scale_ok, smsg)
+	check("m1 combos: buffs and utility cards never open or close a combo; size weight peaks at 15-25",
+		SpellCombos.element_of("quicken") == "" and SpellCombos.element_of("ore_pulse") == "" and SpellCombos.size_weight(15) == 1.0 \
+		and SpellCombos.size_weight(25) == 1.0 and SpellCombos.size_weight(100) < 0.5 and SpellCombos.size_weight(5) < 1.0)
+	p.combo_t = 0.0
+	p.combo_el = ""
+	p.rebuild_deck()
+
+	# --- loot tables ---
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var table_ok := SpellLoot.pool("utility").size() == 3 and SpellLoot.pool("rare").size() >= 4
+	var tmsg := ""
+	for src: String in ["cave", "deep", "cabin", "vault", "shrine", "fishing", "embercantor"]:
+		var hits := 0
+		for i in 2000:
+			var id := SpellLoot.roll(src, rng)
+			if id != "":
+				hits += 1
+				table_ok = table_ok and (id in SpellLoot.pool("utility") or id in SpellLoot.pool("rare"))
+		var rate := hits / 2000.0
+		table_ok = table_ok and absf(rate - SpellLoot.chance(src)) < 0.04
+		tmsg += "%s %.2f " % [src, rate]
+	table_ok = table_ok and SpellLoot.chance("deep") > SpellLoot.chance("cave") and SpellLoot.chance("fishing", "bait_chance") > SpellLoot.chance("fishing") \
+		and SpellLoot.chance("shrine") == 1.0 and SpellLoot.chance("embercantor") == 1.0
+	check("m1 loot: exploration page tables roll at their odds (cave < deep, bait helps fishing, shrine and Embercantor always)", table_ok, tmsg)
+	# a chest drop for real
+	var chest_page := ""
+	var chest_cell := Vector2i(-1, -1)
+	for i in 60:
+		var cc := Vector2i(rx + 10 + (i % 5), top + 1 + int(i / 5.0))
+		if SpellLoot.roll_at("deep", w, cc, ch) != "":
+			chest_cell = cc
+			break
+	var wc := WorldChest.new()
+	wc.cell = chest_cell
+	wc.data = {"cell": chest_cell, "kind": "deep", "biome": "ashwood", "loot": {"gulth": 20, "items": {}, "recipe": "", "card": ""}}
+	w.add_child(wc)
+	var got: Dictionary = main.open_world_chest(wc)
+	chest_page = String(got.get("page", ""))
+	var ruin := WorldChest.new()
+	ruin.cell = chest_cell + Vector2i(0, 1)
+	ruin.data = {"cell": ruin.cell, "kind": "ruin", "biome": "ashwood", "loot": {"gulth": 20, "items": {}, "recipe": "", "card": ""}}
+	w.add_child(ruin)
+	var got_r: Dictionary = main.open_world_chest(ruin)
+	check("m1 loot: an underground chest drops a rare / utility page into the collection; a surface ruin chest does not",
+		chest_page != "" and ch.collection.has(chest_page) and String(got_r.get("page", "")) == "", chest_page)
+	for n: WorldChest in [wc, ruin]:
+		n.remove_from_group("world_chests")
+		n.queue_free()
+	# fishing for real
+	var water := _make_fish_basin(w, rx + 14, fl - 1, 5, false)
+	p.inventory = {"rillrod": 1, "glowgrub": 200}
+	p.selected_item = "rillrod"
+	p.global_position = World.cell_center(water + Vector2i(0, -1))
+	p.velocity = Vector2.ZERO
+	p._set_state(Player.S.FREE)
+	var fish_page := ""
+	var tries := 0
+	while fish_page == "" and tries < 150:
+		tries += 1
+		var before: Dictionary = ch.collection.duplicate()
+		p.inventory["glowgrub"] = 50
+		if not Fishing.try_start(p, water) or not p.fishing:
+			break
+		p.fish_t = p.fish_wait
+		Fishing.tick(p, 0.05)
+		for k: String in ch.collection:
+			if int(ch.collection[k]) > int(before.get(k, 0)) and (k in SpellLoot.pool("utility") or k in SpellLoot.pool("rare")):
+				fish_page = k
+	check("m1 loot: fishing can bring up a rare / utility page with a catch", fish_page != "", "%s after %d" % [fish_page, tries])
+	# Embercantor
+	var ar: NaveArena = main.arena
+	var boss_ok := false
+	if ar:
+		ar._on_won()
+		var pp: PoiProp = null
+		for n2: Node in get_tree().get_nodes_in_group(PoiProp.GROUP):
+			if (n2 as PoiProp).kind == "page":
+				pp = n2
+		if pp and ar.page_drop != "":
+			var bid := ar.page_drop
+			var n0 := int(ch.collection.get(bid, 0))
+			var saved_page := (Saves.world_to_dict(w).chests_opened as Array).has(PoiProp.page_key(bid, pp.cell))
+			p.global_position = pp.rect().get_center()
+			var near_ok: bool = PoiProp.nearest(main) == pp and main.can_interact()
+			main.use_poi(pp)
+			boss_ok = saved_page and near_ok and int(ch.collection.get(bid, 0)) == n0 + 1 and not w.opened_chests.has(PoiProp.page_key(bid, pp.cell))
+	check("m1 loot: the Embercantor leaves a rare / utility page on the nave floor (kept in the save until taken)", boss_ok, ar.page_drop if ar else "no arena")
+
+	# --- POIs ---
+	var sums := {}
+	var gen_ok := WorldGen.GEN_VERSION == 13 and WorldGen.THIRTEEN_VERSION == 13 and WorldGen.STREAM_VERSION == 5
+	var safe_ok := true
+	var pmsg := ""
+	for key: String in M1_V13:
+		var g13 := _b10_gen(key, 13)
+		var g12 := _b10_gen(key, 12)
+		sums[key] = g13.checksum()
+		gen_ok = gen_ok and g13.checksum() == String(M1_V13[key]) and g12.pois.is_empty() and g12.poi_chests.is_empty()
+		var kinds := {}
+		for poi: Dictionary in g13.pois:
+			kinds[poi.kind] = true
+			var f: Rect2i = poi.rect
+			var door: Vector2i = poi.door
+			var lo := mini(f.position.x, door.x) - Pois.MARGIN
+			var hi := maxi(f.end.x - 1, door.x) + Pois.MARGIN
+			var pc: Vector2i = poi.cell
+			safe_ok = safe_ok and Pois.same_biome(g13, lo, hi) and g13.get_t(pc.x, pc.y) == WorldGen.AIR and g13.get_t(pc.x, pc.y + 1) in WorldGen.CHEST_FLOOR \
+				and g13.get_t(door.x + int(poi.dir), door.y) == WorldGen.AIR and g13.get_t(door.x + int(poi.dir), door.y - 1) == WorldGen.AIR \
+				and f.position.y > int(g13.surface[pc.x]) + 5
+		gen_ok = gen_ok and kinds.size() == 4
+		for i in g13.tiles.size():
+			if g13.tiles[i] != g12.tiles[i]:
+				var c4 := Vector2i(i % g13.width, int(i / float(g13.width)))
+				var inside := false
+				for poi2: Dictionary in g13.pois:
+					inside = inside or (poi2.rect as Rect2i).has_point(c4)
+				if g12.tiles[i] == WorldGen.AIR or not inside:
+					safe_ok = false
+					pmsg = "%s changed %s" % [key, c4]
+					break
+		safe_ok = safe_ok and g13.biome == g12.biome and str(g13.chests) == str(g12.chests) and g13.latchwright_cell == g12.latchwright_cell \
+			and g13.min_cave_air_run() >= g12.min_cave_air_run()
+	check("m1 pois: GEN_VERSION 13 places all four room templates; recorded checksums hold; v12 worlds get none", gen_ok, str(sums))
+	check("m1 pois: rooms never fill cave air, only change their own footprint, stay inside one biome band and keep the v12 chests", safe_ok, pmsg)
+	# v12 save round trip
+	var old := WorldSettings.make(4242, "Medium", "Classic", 1)
+	old.gen_version = 12
+	var wo := World.new()
+	add_child(wo)
+	wo.setup_with(WorldSettings.from_dict(JSON.parse_string(JSON.stringify(old.to_dict()))))
+	var wd: Dictionary = JSON.parse_string(JSON.stringify(Saves.world_to_dict(wo)))
+	var wo2 := World.new()
+	add_child(wo2)
+	Saves.apply_world_dict(wo2, wd)
+	check("m1 pois: a v12 save round-trips as v12 with its v12 terrain and no rooms",
+		wo2.gen.settings.gen_version == 12 and wo2.gen.checksum() == String(B10_V12["4242|Medium|1"]) and wo2.gen.pois.is_empty(), wo2.gen.checksum())
+	wo.queue_free()
+	wo2.queue_free()
+
+	# live POIs
+	w.opened_chests = {}
+	main.spawn_world_chests()
+	await frames(1)
+	var props := {}
+	var traps: Array = []
+	for n3: Node in get_tree().get_nodes_in_group(PoiProp.GROUP):
+		var q := n3 as PoiProp
+		if q.kind == "trap":
+			traps.append(q)
+		else:
+			props[q.kind] = q
+	var pchests := {}
+	for n4: Node in get_tree().get_nodes_in_group("world_chests"):
+		var q2 := n4 as WorldChest
+		if String(q2.data.kind) in ["cabin", "vault"]:
+			pchests[q2.data.kind] = q2
+	var cabin_ok := pchests.has("cabin") and int(pchests.cabin.data.loot.gulth) >= 25
+	var vault_ok := pchests.has("vault") and cabin_ok and int(pchests.vault.data.loot.gulth) > 60 and traps.size() == 2
+	check("m1 pois: the ruined cabin holds a loot chest; the trapped vault holds higher-tier loot behind a trap", cabin_ok and vault_ok, str(pchests.keys()))
+	var dry := true
+	for poi_d: Dictionary in w.gen.pois:
+		dry = dry and not Fishing.is_fishable(w, poi_d.cell) and not Fishing.is_fishable(w, poi_d.mid) and Fishing.still_water_matches_naive(w, poi_d.mid)
+	check("m1 pois: room floors stay dry (no still-water basin over their props)", dry)
+	var sh: PoiProp = props.get("shrine")
+	var sh_ok := false
+	if sh:
+		p.global_position = sh.rect().get_center()
+		w.update_streaming(p.global_position, true)
+		var nsh := PoiProp.nearest(main) == sh
+		main.use_poi(sh)
+		sh_ok = nsh and sh.used and sh.page != "" and ch.collection.has(sh.page) and Pois.done(w, sh.poi) and main.use_poi(sh) == ""
+	check("m1 pois: the spell shrine always gives a spell page, once", sh_ok, sh.page if sh else "none")
+	var trap_ok := false
+	if not traps.is_empty():
+		var tr: PoiProp = traps[0]
+		p.global_position = tr.rect().get_center()
+		w.update_streaming(p.global_position, true)
+		p.hp = p.max_hp
+		p.mercy = 0.0
+		p.iframes = 0.0
+		tr._physics_process(0.016)
+		var armed := tr.trap_t >= 0.0 and not tr.trap_fired and p.hp == p.max_hp
+		tr._physics_process(PoiProp.TRAP_ARM_S * 0.5)
+		var mid_ok := not tr.trap_fired
+		tr._physics_process(PoiProp.TRAP_ARM_S)
+		trap_ok = armed and mid_ok and tr.trap_fired and p.hp < p.max_hp
+		p.hitstop = 0.0
+		p._set_state(Player.S.FREE)
+		p.hp = p.max_hp
+		var vc: WorldChest = pchests.vault
+		var vg: Dictionary = main.open_world_chest(vc)
+		trap_ok = trap_ok and String(vg.get("page", "")) != ""
+	check("m1 pois: the vault trap arms with a steady 1 s telegraph before it fires once; the vault chest gives a page", trap_ok)
+	var rs: PoiProp = props.get("rescue")
+	var rs_ok := false
+	var rmsg := ""
+	if rs:
+		var locked0 := not TownNpcs.unlocked(main, Pois.RESCUE_KIND)
+		p.global_position = rs.rect().get_center()
+		w.update_streaming(p.global_position, true)
+		main.use_poi(rs)
+		var unl := TownNpcs.unlocked(main, Pois.RESCUE_KIND)
+		var keep_flags: Dictionary = ch.play_stats.duplicate(true)
+		var keep_lw := w.latchwright_freed
+		for k2: String in ["needed_mend", "heard_nave", "held_ember"]:
+			ch.play_stats.erase(k2)
+		w.latchwright_freed = false
+		w.trader_homes = {}
+		var room := _valid_town_room(w, rd, rx + 2)
+		w.housing_pending = [[int(room.stand.x), int(room.stand.y)]]
+		var none: Array = []
+		rmsg = Housing.dawn(w, none, main)
+		var dv: TraderNPC = none[0] if not none.is_empty() else null
+		rs_ok = locked0 and unl and bool(room.ok) and dv != null and dv.kind == Pois.RESCUE_KIND and w.trader_homes.has(Pois.RESCUE_KIND) \
+			and dv.art != null and not TownNpcs.roll_stock(Pois.RESCUE_KIND, 0, rng, ch).is_empty()
+		if dv:
+			dv.remove_from_group("traders")
+			dv.queue_free()
+		ch.play_stats = keep_flags
+		w.latchwright_freed = keep_lw
+		for pc5: RaidPiece in rd.room_pieces.duplicate():
+			if pc5.cell.x >= rx and pc5.cell.x <= rx + 8 and absi(pc5.cell.y - int(room.top)) < 6:
+				rd.room_pieces.erase(pc5)
+				pc5.queue_free()
+		for x in range(rx + 2, rx + 7):
+			for y in range(int(room.top) + 1, int(room.top) + 4):
+				w.remove_back_wall(Vector2i(x, y))
+	check("m1 pois: the trapped Delver is rescued and moves into a valid room at dawn like the other townsfolk", rs_ok, rmsg)
+	var wd2: Dictionary = JSON.parse_string(JSON.stringify(Saves.world_to_dict(w)))
+	var wo3 := World.new()
+	add_child(wo3)
+	Saves.apply_world_dict(wo3, wd2)
+	check("m1 pois: shrine and rescue state survive a save", Pois.rescued(wo3) and Pois.done(wo3, Pois.find(wo3.gen, "shrine")))
+	wo3.queue_free()
+
+	# --- smart cursor ---
+	for e3: Array in saved:
+		w.set_tile(e3[0], WorldGen.AIR)
+	for x in range(rx, rx + 20):
+		w.set_tile(Vector2i(x, fl), WorldGen.STONE)
+	for y in range(top, fl):
+		w.set_tile(Vector2i(rx + 5, y), WorldGen.STONE)
+		w.set_tile(Vector2i(rx + 6, y), WorldGen.STONE)
+	p.inventory = {"splinter_pick": 1}
+	p.selected_item = "splinter_pick"
+	_m1_stand(p, Vector2i(rx + 4, fl - 1))
+	p.facing = 1
+	p.touch_cell = Vector2i(-1, -1)
+	p.touch_mining = false
+	w.update_streaming(p.global_position, true)
+	main.camera.snap_to_target()
+	var tc: CanvasLayer = main.touch
+	Settings.show_touch_controls = true
+	tc.visible = true
+	tc.hidden_by_device = false
+	await frames(2)
+	var sb: Rect2 = tc.button_rect("smart_cursor")
+	_touch(21, sb.get_center(), true)
+	await frames(2)
+	_touch(21, sb.get_center(), false)
+	await frames(2)
+	var toggled: bool = Settings.smart_cursor and (tc.button("smart_cursor") as TouchScreenButton).texture_normal == tc.get_script().art("btn_smart_on", false)
+	check("m1 smart cursor: a 40 px touch toggle flips the mode and shows a steady on frame, clear of the minimap and hotbar",
+		toggled and sb.size.x >= 40.0 and sb.size.y >= 40.0 and not sb.intersects(Chart.mini_rect()) and not sb.intersects(main.hud.hotbar_rect()) \
+		and "smart_cursor" in Settings.SAVED and _m1_png_ok("touch/single/btn_smart_normal.png", Vector2i(40, 40)) and _m1_png_ok("touch/single/btn_smart_on_normal.png", Vector2i(40, 40)) \
+		and _m1_png_ok("ui/cursor_smart_mine_32.png", Vector2i(32, 32)) and _m1_png_ok("ui/cursor_smart_torch_32.png", Vector2i(32, 32)), str(sb))
+	_m1_stand(p, Vector2i(rx + 4, fl - 1))
+	p.facing = 1
+	p.use_mouse_aim = false
+	var m1 := p.mine_target()
+	var m_ok := m1 == Vector2i(rx + 5, fl - 1) and p.in_reach(m1)
+	w.set_tile(m1, WorldGen.AIR)
+	var m2 := p.mine_target()
+	m_ok = m_ok and m2 == Vector2i(rx + 5, fl - 2)
+	p.inject_hold("move_down", true)
+	var m3 := SmartCursor.mine_cell(p)
+	p.inject_hold("move_down", false)
+	m_ok = m_ok and m3 == Vector2i(rx + 4, fl)
+	w.set_tile(m2, WorldGen.BEDROCK)
+	var m4 := p.mine_target()
+	m_ok = m_ok and m4 != m2 and SmartCursor.diggable(p, m4)
+	w.set_tile(m2, WorldGen.STONE)
+	await frames(1)
+	var hl_ok := w.smart_mode == "mine" and w.highlight_cell == p.mine_target()
+	var tap := p.touch_mine_aimed()
+	var tap_ok := tap == "mine" and p.touch_mining and p.touch_cell.x >= 0
+	p.touch_cell = Vector2i(-1, -1)
+	p.touch_mining = false
+	check("m1 smart cursor: mining targets the next diggable block along the aim within reach (skips bedrock); USE digs it", m_ok and hl_ok and tap_ok, "%s %s %s %s %s %s" % [m1, m2, m3, m4, hl_ok, tap])
+	p.inventory["torch"] = 5
+	p.selected_item = "torch"
+	var t1 := p.place_target()
+	var t_ok := t1.x >= 0 and p.in_reach(t1) and rd.torch_variant(t1) != "" and SmartCursor.is_dark(rd, t1)
+	await frames(1)
+	t_ok = t_ok and w.smart_mode == "torch" and w.highlight_cell == t1
+	var tk := rd.torch_variant(t1)
+	var placed := p.touch_mine_aimed()
+	var tp := rd.torch_at(t1)
+	t_ok = t_ok and placed == "place" and tp != null and tp.kind == tk and t1.x != rx + 4 and int(p.inventory.get("torch", 0)) == 4
+	var t2 := SmartCursor.torch_cell(p)
+	t_ok = t_ok and (t2.x < 0 or (t2 != t1 and SmartCursor.is_dark(rd, t2)))
+	check("m1 smart cursor: holding a torch targets the nearest valid dark slot by the torch rules; USE places it there", t_ok, "%s %s %s" % [t1, placed, t2])
+	if tp:
+		rd.room_pieces.erase(tp)
+		tp.queue_free()
+	tc.toggle_smart()
+	check("m1 smart cursor: toggling off returns to the normal cursor", not Settings.smart_cursor and not SmartCursor.on(p))
+
+	# --- restore ---
+	w.clear_temp_tiles()
+	_m1_restore_box(w, saved_all)
+	for dn: Node in get_tree().get_nodes_in_group("drops"):
+		dn.queue_free()
+	for pr3: Array in parked:
+		if is_instance_valid(pr3[0]):
+			(pr3[0] as Node2D).global_position = pr3[1]
+			(pr3[0] as Node).process_mode = pr3[2]
+	ch.collection = keep.col
+	ch.deck.assign(keep.deck)
+	ch.gear_recipes.assign(keep.recipes)
+	p.rebuild_deck()
+	w.opened_chests = keep.opened
+	main.spawn_world_chests()
+	w.trader_homes = keep.homes
+	w.housing_pending = keep.pending
+	p.inventory = keep.inv
+	p.slots.clear()
+	p.hot_sel = keep.hot
+	p.selected_item = keep.sel
+	p.global_position = keep.pos
+	p.velocity = Vector2.ZERO
+	p.facing = keep.facing
+	p.hp = keep.hp
+	p.hitstop = 0.0
+	p._set_state(Player.S.FREE)
+	p.use_mouse_aim = keep.mouse
+	p.input_locked = keep.locked
+	p.combo_t = 0.0
+	p.blink_cd = 0.0
+	Settings.show_touch_controls = keep.touch
+	Settings.smart_cursor = keep.smart
+	Settings.touch_auto_aim = keep.aim
+	tc.visible = keep.tvis
+	w.update_streaming(p.global_position, true)
+	main.camera.snap_to_target()
+	await frames(2)

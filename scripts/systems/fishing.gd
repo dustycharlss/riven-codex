@@ -126,6 +126,8 @@ static func _column_basin(w: World, c: Vector2i) -> bool:
 		return false
 	if w.has_back_wall(c) or w.house_back.has(c):
 		return false
+	if not w.gen.poi_cells.is_empty() and w.gen.poi_cells.has(c):
+		return false   # Milestone 1: underground rooms stay dry, so their props read
 	return true
 
 static func _span(w: World, c: Vector2i) -> int:
@@ -368,7 +370,8 @@ static func tick(p, delta: float) -> void:
 	p.feedback.emit(name_of(got), col, p.global_position + Vector2(0, -26))
 	if Sfx.play("pack_pickup") < 0:
 		Sfx.play("ui_click")
-	_end(p, catch_note(got), true)
+	var page := SpellLoot.fishing_page(p, rng)   # Milestone 1: a rare / utility page can come up with the catch
+	_end(p, catch_note(got) + ("" if page == "" else " Also: %s." % SpellLoot.page_name(page)), true)
 
 static func _should_cancel(p) -> bool:
 	if p.state != p.S.FREE:

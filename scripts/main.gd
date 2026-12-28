@@ -394,7 +394,7 @@ func inspect_room() -> String:
 func can_interact() -> bool:
 	if player == null:
 		return false
-	if chest_near() != null:
+	if chest_near() != null or PoiProp.nearest(self) != null:
 		return true
 	if herb_near().x >= 0:
 		return true
@@ -617,6 +617,8 @@ func _physics_process(delta: float) -> void:
 				hud.quiet(msg)
 			else:
 				spawn_float(msg, Color("#e0d4b8"), player.global_position + Vector2(0, -30))
+		elif PoiProp.nearest(self) != null and chest_near() == null:
+			use_poi(PoiProp.nearest(self))
 		else:
 			var hc := herb_near()
 			if hc.x >= 0:
@@ -922,12 +924,22 @@ func spawn_world_chests() -> void:
 	for n: Node in get_tree().get_nodes_in_group("world_chests"):
 		n.remove_from_group("world_chests")
 		n.queue_free()
-	for c: Dictionary in world.gen.chests:
+	for c: Dictionary in world.gen.chests + world.gen.poi_chests:
 		var wc := WorldChest.new()
 		wc.cell = c.cell
 		wc.data = c
 		wc.opened = world.opened_chests.has(WorldChest.key_of(c.cell))
 		world.add_child(wc)
+	PoiProp.spawn_all(world)
+
+## Milestone 1: a shrine, the trapped Delver or a loose spell page.
+func use_poi(pp: PoiProp) -> String:
+	var msg := pp.use(self)
+	if msg != "":
+		if hud:
+			hud.show_note(msg, 5.0)
+		Sfx.play("item_pickup")
+	return msg
 
 ## The closed chest the hero stands by (within 40 px), or null.
 func herb_near() -> Vector2i:
@@ -985,6 +997,12 @@ func open_world_chest(wc: WorldChest) -> Dictionary:
 			got.card = cd
 		else:
 			got.gulth = int(got.gulth) + 15
+	got["page"] = ""
+	var src := String(wc.data.get("kind", ""))
+	if src in ["cave", "deep", "cabin", "vault"]:   # Milestone 1: rare / utility pages underground
+		var pg := SpellLoot.roll_at(src, world, wc.cell, player.character)
+		if pg != "" and SpellLoot.grant(self, pg) != "":
+			got.page = pg
 	world.spawn_drop(Gulth.ID, at, int(got.gulth))
 	for it: String in got.items:
 		world.spawn_drop(it, at, int(got.items[it]))
@@ -995,5 +1013,7 @@ func open_world_chest(wc: WorldChest) -> Dictionary:
 		line += " · recipe: %s" % Gear.name_of(String(got.recipe))
 	if got.card != "":
 		line += " · page: %s" % Shop.display_name(String(got.card))
+	if got.page != "":
+		line += " · %s" % SpellLoot.page_name(String(got.page))
 	spawn_float(line, Color8(242, 209, 107), player.global_position + Vector2(0, -34))
 	return got

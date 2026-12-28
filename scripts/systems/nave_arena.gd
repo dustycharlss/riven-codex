@@ -23,6 +23,7 @@ var base_tint := Color(0.92, 0.86, 0.84)
 var tint_on := false
 var tint := Color.WHITE
 var reward := ""   # where the Downbeat copy went: "deck" | "collection" | "chest"
+var page_drop := ""   # Milestone 1: the rare / utility page left on the nave floor
 
 func setup(p_main: Node, p_world: World, p_nave: Dictionary) -> void:
 	main = p_main
@@ -172,6 +173,12 @@ func _on_won() -> void:
 		main.player.character.bosses_beaten.append("embercantor")   # the third trinket slot opens (Gear)
 	if main.player and main.player.character and not main.player.character.collection.has("downbeat"):
 		reward = Unlocks.grant_card(main, "downbeat")   # collection + deck (< 100), else the house chest
+	page_drop = ""
+	if main.player and main.player.character and world:
+		var at := Vector2i(int(nave.get("center_x", 0)), int(nave.get("floor_y", floor_y)) - 1)
+		page_drop = SpellLoot.roll_at("embercantor", world, at, main.player.character)
+		if page_drop != "":
+			PoiProp.drop_page(world, page_drop, at)
 	banner("THE NAVE FALLS QUIET" if reward == "" else "THE NAVE FALLS QUIET  ·  DOWNBEAT LEARNED", 4.0)
 
 func _draw_ui() -> void:

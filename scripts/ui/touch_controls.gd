@@ -34,6 +34,7 @@ const JUMP_C := Vector2(600, 320)
 const DPAD_C := Vector2(76, 248)        # d-pad centre: its 128 px drawing ends at x 140 / y 312, clear of the first card and the deck plate
 const MENU_Y := 24.0
 const MENU_X := {"inspect_room": 472.0, "hand_craft": 520.0, "inventory": 568.0, "pause": 616.0}
+const SMART_C := Vector2(472, 72)   # Milestone 1: smart-cursor toggle under LOOK, clear of the minimap and raid pip (never mirrored)
 const STICK_ZONE := 0.40
 const AXIS_ON := 0.38          # a direction is held when its share of the (out-of-dead-zone) push is over this
 const OPACITY_DEFAULT := 0.55
@@ -49,6 +50,7 @@ const SPEC := {
 	"use": ["USE", "btn", "btn_use"], "dodge": ["DODGE", "btn", "btn_dodge"], "parry": ["PARRY", "btn", "btn_parry"], "heavy": ["HVY", "btn", "btn_heavy"],
 	"pause": ["MENU", "small", "btn_pause"], "inventory": ["PACK", "small", "btn_inventory"],
 	"hand_craft": ["CRAFT", "small", "btn_craft"], "inspect_room": ["LOOK", "small", "btn_inspect"],
+	"smart_cursor": ["SMART", "small", "btn_smart"],
 	"move_left": ["", "dpad", ""], "move_right": ["", "dpad", ""], "move_up": ["", "dpad", ""], "move_down": ["", "dpad", ""],
 }
 ## Right-thumb cluster (Chaz review of 50d734e): tucked into the bottom-right corner, centres as offsets from JUMP_C,
@@ -121,7 +123,7 @@ func _placeholder(size: int, pressed: bool) -> Texture2D:
 func _make(key: String) -> void:
 	var b := TouchScreenButton.new()
 	b.name = "T_" + key
-	b.action = "" if key in ["cast", "use"] else key
+	b.action = "" if key in ["cast", "use", "smart_cursor"] else key
 	b.passby_press = SPEC[key][1] == "dpad"
 	var kind: String = SPEC[key][1]
 	if kind != "dpad":
@@ -143,6 +145,8 @@ func _make(key: String) -> void:
 	if key == "cast":
 		b.pressed.connect(_cast_down)
 		b.released.connect(_cast_up)
+	elif key == "smart_cursor":
+		b.pressed.connect(toggle_smart)
 	elif key == "use":
 		b.pressed.connect(_use_down)
 		b.released.connect(_use_up)
@@ -164,6 +168,7 @@ static func layout_rects(vs: Vector2, scale: float, left: bool, dpad: bool) -> D
 		out[k] = Rect2(jc + CLUSTER[k] - Vector2(bb, bb) * 0.5, Vector2(bb, bb))
 	for k: String in MENU_X:
 		out[k] = Rect2(Vector2(float(MENU_X[k]) + vs.x - 640.0, MENU_Y) - Vector2(SMALL_PX, SMALL_PX) * 0.5, Vector2(SMALL_PX, SMALL_PX))
+	out["smart_cursor"] = Rect2(Vector2(SMART_C.x + vs.x - 640.0, SMART_C.y) - Vector2(SMALL_PX, SMALL_PX) * 0.5, Vector2(SMALL_PX, SMALL_PX))
 	if dpad:
 		var dc := DPAD_C + Vector2(0, vs.y - 360.0)
 		var h := Vector2(DPAD_PX, DPAD_PX) * 0.5
@@ -173,7 +178,7 @@ static func layout_rects(vs: Vector2, scale: float, left: bool, dpad: bool) -> D
 		out["move_right"] = Rect2(dc + Vector2(DPAD_OFF, 0) - h, h * 2.0)
 	if left:   # mirror the thumb controls; the menu row stays top right
 		for k: String in out.keys():
-			if not MENU_X.has(k):
+			if not MENU_X.has(k) and k != "smart_cursor":
 				var r: Rect2 = out[k]
 				out[k] = Rect2(Vector2(vs.x - r.end.x, r.position.y), r.size)
 	return out
@@ -268,6 +273,27 @@ func _use_up() -> void:
 	if _use_action != "":
 		Input.action_release(_use_action)
 	_use_action = ""
+
+## Milestone 1: flip smart-cursor mode. The button shows a steady brass "on" frame while it is on.
+func toggle_smart() -> void:
+	Settings.smart_cursor = not Settings.smart_cursor
+	if Settings.persist_enabled():
+		Settings.save_cfg()
+	_sync_smart()
+	var p := _player()
+	if p:
+		p.use_mouse_aim = false
+		p.feedback.emit("Smart cursor %s" % ("on" if Settings.smart_cursor else "off"), BRASS, p.global_position + Vector2(0, -30))
+
+var _smart_shown := false
+func _sync_smart() -> void:
+	var b: TouchScreenButton = _buttons.get("smart_cursor")
+	if b == null:
+		return
+	_smart_shown = Settings.smart_cursor
+	var id := "btn_smart_on" if _smart_shown else "btn_smart"
+	b.texture_normal = art(id, false)
+	b.texture_pressed = art(id, true)
 
 ## Tap a card in the hand: it becomes the one CAST plays (steady brass frame on the chip).
 func select_card(i: int) -> void:
@@ -428,6 +454,8 @@ func _process(_d: float) -> void:
 		return
 	if _settings_key() != _layout_key:
 		relayout()
+	if _smart_shown != Settings.smart_cursor:
+		_sync_smart()
 	var pl := _player()
 	var locked := pl != null and pl.input_locked
 	for k: String in _buttons:

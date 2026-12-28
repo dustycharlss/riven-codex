@@ -235,6 +235,9 @@ func setup(p_world: World, p_spawn: Vector2, deck_seed: int) -> void:
 	mercy_time = float(dd.get("mercy_time", MERCY_TIME))
 	parry_mult = float(dd.get("parry_window_mult", 1.0))
 	deck.setup(character.deck, deck_seed)
+	combo_el = ""
+	combo_t = 0.0
+	blink_cd = 0.0
 	deck.charge = float(character.difficulty_def().get("charge_start", deck.charge))
 	if character:
 		max_hp = float(character.max_hp())
@@ -257,6 +260,11 @@ func inject_hold(action: String, on: bool) -> void:
 
 ## Step 6: timed buffs from cards (haste / ward / empower / regen), shown as steady icons on the HUD.
 var status := StatusSet.new()
+# Milestone 1: combo window (SpellCombos) and the Short Blink cooldown
+var combo_el := ""
+var combo_t := 0.0
+var last_combo: Dictionary = {}
+var blink_cd := 0.0
 
 ## Spell damage multiplier from Empower stacks.
 func empower_mult() -> float:
@@ -315,6 +323,9 @@ func _physics_process(delta: float) -> void:
 	var dir := _axis()
 	var on_floor := is_on_floor()
 	dash_cd = maxf(dash_cd - delta, 0.0)
+	blink_cd = maxf(blink_cd - delta, 0.0)
+	if combo_t > 0.0:
+		combo_t = maxf(combo_t - delta, 0.0)
 	for pf: Dictionary in puffs:
 		pf.t = float(pf.t) - delta
 	puffs = puffs.filter(func(pf): return float(pf.t) > 0.0)
@@ -817,6 +828,9 @@ func try_cast(slot: int) -> bool:
 		if slot < deck.hand.size() and deck.hand[slot] != "":
 			feedback.emit("Need %d Charge" % deck.cost_of(slot), Color("#aaaaaa"), global_position + Vector2(0, -26))
 		return false
+	if String(deck.card_def(deck.hand[slot]).get("kind", "")) == "short_blink" and blink_cd > 0.0:
+		feedback.emit("Blink cooling down", Color("#aaaaaa"), global_position + Vector2(0, -26))
+		return false
 	cast_id = deck.begin_play(slot)
 	Sfx.play_card(cast_id)
 	cast_slot = slot
@@ -865,6 +879,19 @@ func _handle_building(delta: float) -> void:
 		cycle_item()
 	var target := mine_target()
 	var mining := _held("mine") or (touch_mining and target == touch_cell)
+	var smart := SmartCursor.on(self)
+	world.smart_mode = ""
+	if smart and SmartCursor.holding_torch(self) and not mining:   # Milestone 1: holding a torch, point at its slot
+		var sc := SmartCursor.torch_cell(self)
+		world.smart_mode = "torch" if sc.x >= 0 else ""
+		mine_cell = target
+		mine_t = 0.0
+		back_t = 0.0
+		_place_input()
+		world.set_highlight(sc, sc.x >= 0, 0.0)
+		return
+	if smart and target.x >= 0:
+		world.smart_mode = "mine"
 	if touch_cell.x >= 0 and (target != touch_cell or world.get_tile(touch_cell) == WorldGen.AIR):
 		touch_cell = Vector2i(-1, -1)   # broke, out of reach or the aim moved on: the tap job ends
 		touch_mining = false
@@ -872,6 +899,8 @@ func _handle_building(delta: float) -> void:
 		mine_cell = target
 		mine_t = 0.0
 	var torch_c := Torches.target(self)   # batch 12: a pick lifts a placed torch (it comes straight back)
+	if smart and target.x >= 0:
+		torch_c = Vector2i(-1, -1)   # the smart cursor keeps to its block
 	if torch_c.x >= 0:
 		if torch_c != back_cell:
 			back_cell = torch_c
@@ -995,6 +1024,16 @@ func touch_tap(c: Vector2i) -> String:
 
 ## USE with nothing to use: mine the aimed tile (auto-aim: the nearest tile ahead), as a tap job.
 func touch_mine_aimed() -> String:
+	if Settings.smart_cursor and world != null:
+		use_mouse_aim = false
+		if SmartCursor.holding_torch(self):
+			var tc := SmartCursor.torch_cell(self)
+			if tc.x < 0:
+				feedback.emit("No dark spot for a torch", Color("#aaaaaa"), global_position + Vector2(0, -26))
+				return ""
+			return "place" if try_place(tc) else ""
+		var mc := SmartCursor.mine_cell(self)
+		return touch_tap(mc) if mc.x >= 0 else ""
 	var c := auto_aim_cell() if Settings.touch_auto_aim else mine_target()
 	return touch_tap(c) if c.x >= 0 else ""
 
@@ -1026,6 +1065,8 @@ func mine_target() -> Vector2i:
 		return touch_cell
 	if use_mouse_aim:
 		return _mouse_cell()
+	if SmartCursor.on(self):
+		return SmartCursor.mine_cell(self)
 	if Settings.touch_auto_aim and Settings.show_touch_controls:
 		return auto_aim_cell()
 	var d := _aim_dir()
@@ -1043,6 +1084,8 @@ func mine_target() -> Vector2i:
 func place_target() -> Vector2i:
 	if use_mouse_aim:
 		return _mouse_cell()
+	if SmartCursor.on(self) and SmartCursor.holding_torch(self):
+		return SmartCursor.torch_cell(self)
 	var d := _aim_dir()
 	var feet := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 4))
 	if d.y > 0:

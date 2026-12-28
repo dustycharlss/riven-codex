@@ -33,8 +33,8 @@ func _ready() -> void:
 	if kind == "":
 		kind = "peddler"
 	var art_id := "trader"
-	if kind in ["salvewright", "versebroker", "wortstill", "latchwright"]:
-		art_id = kind
+	if TownNpcs.is_town_key(kind):
+		art_id = TownNpcs.art_kind(kind)
 	art = CreatureArt.for_kind(art_id)
 	z_index = 3
 	add_to_group("traders")
@@ -214,7 +214,7 @@ func _draw() -> void:
 	var fr := art.clip_frame(anim, t)
 	if anim == "shop_open" and reverse:
 		fr = int(art.anim("shop_open").get("frames", 5)) - 1 - fr
-	var mod := Color(1.15, 1.05, 1.0) if flash > 0.0 else Color.WHITE   # warm tint, never a white flash
+	var mod := Color(1.15, 1.05, 1.0) if flash > 0.0 else TownNpcs.tint_of(kind)   # warm tint, never a white flash
 	art.draw_frame(self, anim, fr, Vector2(0, 6) if downed and not _has("downed") else Vector2.ZERO, facing, mod)   # downed: lowered idle
 	if raid_mode != "" and hp < max_hp:
 		draw_rect(Rect2(-12, -56, 24, 2), Color(0, 0, 0, 0.6))

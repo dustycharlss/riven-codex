@@ -90,6 +90,16 @@
    "over": 0,
    "max": 246,
    "first_bad": []
+  },
+  "hud_m1_smart": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
+  },
+  "hud_m1_ore": {
+   "over": 0,
+   "max": 246,
+   "first_bad": []
   }
  },
  "tiers": {
@@ -106,6 +116,22 @@
    "over": 0
   },
   "tier_full_forest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_m1_shrine": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_m1_vault": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_m1_rescue": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_m1_bridge": {
    "max": 246,
    "over": 0
   },
@@ -141,6 +167,14 @@
    "max": 246,
    "over": 0
   },
+  "tier_full_hud_m1_smart": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_full_hud_m1_ore": {
+   "max": 246,
+   "over": 0
+  },
   "tier_mobile_torch_cave": {
    "max": 246,
    "over": 0
@@ -154,6 +188,22 @@
    "over": 0
   },
   "tier_mobile_forest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_m1_shrine": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_m1_vault": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_m1_rescue": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_m1_bridge": {
    "max": 246,
    "over": 0
   },
@@ -189,6 +239,14 @@
    "max": 246,
    "over": 0
   },
+  "tier_mobile_hud_m1_smart": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_mobile_hud_m1_ore": {
+   "max": 246,
+   "over": 0
+  },
   "tier_low_torch_cave": {
    "max": 246,
    "over": 0
@@ -202,6 +260,22 @@
    "over": 0
   },
   "tier_low_forest": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_m1_shrine": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_m1_vault": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_m1_rescue": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_m1_bridge": {
    "max": 246,
    "over": 0
   },
@@ -234,6 +308,14 @@
    "over": 0
   },
   "tier_low_hud_gear": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_m1_smart": {
+   "max": 246,
+   "over": 0
+  },
+  "tier_low_hud_m1_ore": {
    "max": 246,
    "over": 0
   }

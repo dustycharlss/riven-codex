@@ -26,8 +26,9 @@ var touch_scale: float = 1.0
 var touch_left_handed: bool = false
 var touch_dpad: bool = false
 var touch_auto_aim: bool = false
+var smart_cursor: bool = false        # Milestone 1: smart-cursor mode (SmartCursor)
 var cfg_path := "user://settings.cfg"
-const SAVED := ["fall_damage", "compass_mode", "camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "weather_enabled", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim"]
+const SAVED := ["fall_damage", "compass_mode", "camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "weather_enabled", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim", "smart_cursor"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \

@@ -9,7 +9,7 @@ const MEND := "mend_wounds"
 const HAPPY_BUY := 0.9
 const HAPPY_SELL := 1.1
 const NEIGHBOUR_TILES := 40
-const TOWN_ORDER := ["salvewright", "versebroker", "wortstill", "latchwright"]
+const TOWN_ORDER := ["salvewright", "versebroker", "wortstill", "latchwright", "delver"]
 
 const ROSTER := {
 	"peddler": {
@@ -59,6 +59,17 @@ const ROSTER := {
 		"moved": "The Latchwright moved into your room.",
 		"left": "The Latchwright left (the room broke).",
 	},
+	"delver": {   # Milestone 1: freed from the underground townsfolk chamber (Pois). Placeholder look: the Wortstill's strips, tinted.
+		"name": "Delver",
+		"short": "Delver",
+		"art": "wortstill",
+		"tint": Color(0.86, 0.78, 0.66),
+		"need": "delver_rescued",
+		"likes": "latchwright",
+		"arrive": "The Delver would take a vacant room at dawn.",
+		"moved": "The Delver moved into your room.",
+		"left": "The Delver left (the room broke).",
+	},
 }
 
 static func def(kind: String) -> Dictionary:
@@ -81,6 +92,10 @@ static func plaque(key: String) -> String:
 
 static func art_kind(key: String) -> String:
 	return String(def(kind_of(key)).get("art", "trader"))
+
+## Placeholder tint for a townsfolk without their own strips yet (white = none).
+static func tint_of(key: String) -> Color:
+	return def(kind_of(key)).get("tint", Color.WHITE)
 
 static func flag(ch: CharacterData, k: String) -> bool:
 	return ch != null and bool(ch.play_stats.get(k, false))
@@ -109,6 +124,8 @@ static func unlocked(main: Node, kind: String) -> bool:
 	if bool(d.get("camp", false)):
 		return true
 	var need := String(d.get("need", ""))
+	if need == "delver_rescued":
+		return main != null and main.world != null and Pois.rescued(main.world)
 	if need == "latchwright_freed":
 		return main != null and main.world != null and bool(main.world.latchwright_freed)
 	if need == "" or main == null or main.player == null:
@@ -199,6 +216,8 @@ static func will_buy(kind: String, item: String) -> bool:
 		return true
 	if k == "wortstill":
 		return item in ["ember_ore", "ember_resin", "rime_shard", "ice"]
+	if k == "delver":
+		return item in ["stone", "cutstone", "ember_ore", "ice"]
 	if k == "latchwright":
 		return item in ["ember_bar", "ember_ore", "wood", "cutstone"]
 	return false
@@ -217,6 +236,11 @@ static func roll_stock(kind: String, _tier: int, rng: RandomNumberGenerator, cha
 		out["rime_shard"] = rng.randi_range(1, 3)
 		out["ice"] = rng.randi_range(4, 8)
 		out["candle"] = rng.randi_range(2, 4)
+		return out
+	if k == "delver":
+		out["torch"] = rng.randi_range(10, 20)
+		out["cutstone"] = rng.randi_range(6, 12)
+		out["ember_ore"] = rng.randi_range(1, 3)
 		return out
 	if k == "latchwright":
 		out["ember_bar"] = rng.randi_range(1, 3)

@@ -383,6 +383,53 @@
       "cue_dur_mult": 1.5,
       "color": "#8fd98a",
       "cue": "Longer Regen"
+    },
+    "ore_pulse": {
+      "name": "Ore Pulse",
+      "tag": "Bind",
+      "element": "arcane",
+      "cost": 1,
+      "kind": "ore_pulse",
+      "utility": true,
+      "radius": 6,
+      "cue_radius": 8,
+      "duration": 6.0,
+      "cue_duration": 9.0,
+      "color": "#c8a86a",
+      "desc": "Reveals ore within 6 tiles for 6 s with a steady, dim outline.",
+      "cue": "Wider, longer reveal",
+      "from": "underground chests, fishing, spell shrines, the Embercantor"
+    },
+    "stone_bridge": {
+      "name": "Stone Bridge",
+      "tag": "Oath",
+      "element": "arcane",
+      "cost": 2,
+      "kind": "stone_bridge",
+      "utility": true,
+      "length": 4,
+      "cue_length": 5,
+      "duration": 12.0,
+      "cue_duration": 18.0,
+      "color": "#a89a88",
+      "desc": "Raises 4 temporary stone tiles ahead of you. They crumble after 12 s.",
+      "cue": "5 tiles, lasts longer",
+      "from": "underground chests, fishing, spell shrines, the Embercantor"
+    },
+    "short_blink": {
+      "name": "Short Blink",
+      "tag": "Step",
+      "element": "gale",
+      "cost": 1,
+      "kind": "short_blink",
+      "utility": true,
+      "distance": 64,
+      "cue_distance": 80,
+      "cooldown": 1.5,
+      "color": "#8ec8b0",
+      "desc": "A short step in the direction you aim. Stops short of solid ground.",
+      "cue": "A longer step",
+      "from": "underground chests, fishing, spell shrines, the Embercantor"
     }
   },
   "starter_deck": [
@@ -421,5 +468,93 @@
     "aegis_ward",
     "war_hymn",
     "mend_bloom"
-  ]
+  ],
+  "combos": {
+    "_doc": "Milestone 1: 2-card elemental combos. Play `from` then `to` within `window` seconds. Only combat cards count (no buffs, no utility). Bonus scales with deck focus (SpellCombos.scale_for).",
+    "window": 3.0,
+    "list": [
+      {
+        "id": "shatter",
+        "name": "Shatter",
+        "from": "frost",
+        "to": "arcane",
+        "damage": 12.0,
+        "reach": 96.0,
+        "color": "#a8cce8",
+        "desc": "Frost then Arcane: bonus shatter damage on the foe ahead."
+      },
+      {
+        "id": "gust",
+        "name": "Gust",
+        "from": "fire",
+        "to": "gale",
+        "damage": 5.0,
+        "reach": 110.0,
+        "push": 180.0,
+        "burn": 2,
+        "color": "#e8a060",
+        "desc": "Fire then Gale: a wider push that spreads Burn."
+      },
+      {
+        "id": "chain",
+        "name": "Chain",
+        "from": "shadow",
+        "to": "frost",
+        "damage": 8.0,
+        "reach": 160.0,
+        "jump": 110.0,
+        "jumps": 2,
+        "color": "#b8a0e0",
+        "desc": "Shadow then Frost: the hit chains to nearby foes."
+      }
+    ]
+  },
+  "explore_loot": {
+    "_doc": "Milestone 1: rare and utility spell pages from exploration. utility = the three utility cards, rare = strong combat cards.",
+    "utility": [
+      "ore_pulse",
+      "stone_bridge",
+      "short_blink"
+    ],
+    "rare": [
+      "guard_breaker",
+      "rift_step",
+      "flare_thrust",
+      "red_hour",
+      "vein_draw",
+      "star_fall"
+    ],
+    "sources": {
+      "cave": {
+        "chance": 0.25,
+        "utility_share": 0.7
+      },
+      "deep": {
+        "chance": 0.45,
+        "utility_share": 0.5
+      },
+      "cabin": {
+        "chance": 0.6,
+        "utility_share": 0.7
+      },
+      "vault": {
+        "chance": 1.0,
+        "utility_share": 0.25
+      },
+      "shrine": {
+        "chance": 1.0,
+        "utility_share": 0.6
+      },
+      "fishing": {
+        "chance": 0.03,
+        "bait_chance": 0.06,
+        "lode_chance": 0.1,
+        "utility_share": 0.6
+      },
+      "embercantor": {
+        "chance": 1.0,
+        "utility_share": 0.5
+      }
+    }
+  }
 }

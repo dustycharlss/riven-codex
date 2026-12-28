@@ -5,6 +5,8 @@ var cards: Dictionary = {}
 var card_rules: Dictionary = {}
 var starter_deck: Array = []
 var loot_pages: Array = []   # step 6: variety pages foes can drop
+var combos: Dictionary = {}   # Milestone 1: 2-card elemental combos (SpellCombos)
+var explore_loot: Dictionary = {}   # Milestone 1: rare / utility pages from exploration (SpellLoot)
 var spawn_tables: Dictionary = {}
 var enemies: Dictionary = {}
 var blocks: Array = []          # index = tile id
@@ -27,6 +29,8 @@ func reload() -> void:
 	card_rules = c.get("rules", {})
 	starter_deck = c.get("starter_deck", [])
 	loot_pages = c.get("loot_pages", [])
+	combos = c.get("combos", {})
+	explore_loot = c.get("explore_loot", {})
 	var ed := _load_json("res://data/enemies.json")
 	enemies = ed.get("enemies", {})
 	spawn_tables = ed.get("spawn_tables", {})

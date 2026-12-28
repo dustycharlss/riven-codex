@@ -10,6 +10,7 @@ static func resolve(p: Player, id: String, cue: bool) -> void:
 	for k in ["damage", "cue_damage", "detonate_per_stack"]:
 		if c.has(k):
 			c[k] = float(c[k]) * p.spell_mult * p.empower_mult()
+	SpellCombos.on_cast(p, id, c)   # Milestone 1: the combo bonus lands first, so the card keeps its own launch
 	match String(c.get("kind", "")):
 		"bolt": _bolt(p, c, cue)
 		"lunge_burst": _lunge_burst(p, c, cue)
@@ -23,6 +24,9 @@ static func resolve(p: Player, id: String, cue: bool) -> void:
 		"tempo_slam": _tempo_slam(p, c, cue)
 		"shape": _shape(p, c, cue)
 		"buff": _buff(p, c, cue)
+		"ore_pulse": UtilitySpells.ore_pulse(p, c, cue)
+		"stone_bridge": UtilitySpells.stone_bridge(p, c, cue)
+		"short_blink": UtilitySpells.short_blink(p, c, cue)
 		_: push_warning("Unknown card kind for %s" % id)
 
 static func _enemies(p: Player) -> Array:

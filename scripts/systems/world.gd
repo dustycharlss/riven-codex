@@ -27,6 +27,8 @@ var _stream_pending := false
 var highlight_cell := Vector2i(-1, -1)
 var highlight_ok := false
 var mine_progress := 0.0
+var smart_mode := ""      # Milestone 1: "mine" / "torch" while the smart cursor owns the highlight
+var _smart_drawn := ""
 var _clock := 0.0
 
 func setup(p_seed: int, w: int = 400, h: int = 110) -> void:
@@ -83,6 +85,10 @@ func setup_with(st: WorldSettings) -> void:
 		_free_chunk(c)
 	chunks.clear()
 	temp_tiles.clear()
+	var mfx := get_node_or_null("MilestoneFx") as MilestoneFx
+	if mfx:
+		mfx.clear_ore()
+		mfx.refresh_bridges()
 	for d in get_tree().get_nodes_in_group("drops"):
 		d.queue_free()
 	gen.generate_with(st)
@@ -459,6 +465,16 @@ func _paint_bw(bw: TileMapLayer, c: Vector2i) -> void:
 func _paint_bg(bg: TileMapLayer, c: Vector2i) -> void:
 	if c.y <= gen.surface[c.x]:
 		return
+	if not gen.poi_cells.is_empty() and gen.poi_cells.has(c):   # Milestone 1: a room's own backdrop (looks only)
+		var pk := String(gen.poi_cells[c])
+		if pk != "rescue":
+			var wood := pk == "cabin"
+			var sid := TilesetBuilder.SRC_PLANK if wood else TilesetBuilder.SRC_STONE
+			var bk: Dictionary = TilesetBuilder.wall_info(sid).back
+			var nm := _back_piece(c, wood)
+			if bk.has(nm):
+				bg.set_cell(c, sid, bk[nm])
+				return
 	if c.y > gen.surface[c.x] + 5:
 		bg.set_cell(c, 0, TilesetBuilder.coord_for(WorldGen.STONE, c, false))   # Chaz: natural caves keep the cobble
 		return
@@ -517,6 +533,9 @@ func break_tile(c: Vector2i, with_drop := true) -> String:
 		return ""
 	var was_built := built.has(c)
 	var was_temp := temp_tiles.has(c)
+	if was_temp and bool(temp_tiles[c].get("bridge", false)):   # Milestone 1: a Stone Bridge tile crumbles, no drop
+		_end_temp(c)
+		return ""
 	built.erase(c)
 	set_tile(c, WorldGen.AIR)
 	var item: String = b.get("drop", "")
@@ -557,9 +576,19 @@ func set_temp_tile(c: Vector2i, id: int, seconds: float, then_id := WorldGen.AIR
 func clear_temp_tiles() -> void:
 	restore_arena_tiles()
 	for c in temp_tiles.keys():
-		var then_id: int = temp_tiles[c].then
-		temp_tiles.erase(c)
-		set_tile(c, then_id)
+		_end_temp(c)
+
+## Turn a temporary tile into its `then` id. A Stone Bridge tile puts back the edit record the cell had before.
+func _end_temp(c: Vector2i) -> void:
+	var tt: Dictionary = temp_tiles[c]
+	temp_tiles.erase(c)
+	set_tile(c, int(tt.then))
+	if bool(tt.get("bridge", false)):
+		var had: Variant = tt.get("edit", null)
+		if had == null:
+			edits.erase(c)
+		else:
+			edits[c] = had
 
 func _process(delta: float) -> void:
 	_clock += delta
@@ -572,10 +601,8 @@ func _process(delta: float) -> void:
 			expired.append(c)
 	var melted := false
 	for c in expired:
-		var then_id: int = temp_tiles[c].then
 		melted = melted or get_tile(c) == WorldGen.ICE
-		temp_tiles.erase(c)
-		set_tile(c, then_id)
+		_end_temp(c)
 	if melted:
 		Sfx.cue("ice_melt")   # Beans pack 7, once per batch: the Rime Wall collapsing into its ledge, and the ledge melting
 
@@ -1200,7 +1227,8 @@ func cursor_tex_icon(name: String) -> Texture2D:
 	return _cursor[key]
 
 func set_highlight(c: Vector2i, ok: bool, progress: float) -> void:
-	if c != highlight_cell or ok != highlight_ok or absf(progress - mine_progress) > 0.01:
+	if c != highlight_cell or ok != highlight_ok or absf(progress - mine_progress) > 0.01 or smart_mode != _smart_drawn:
+		_smart_drawn = smart_mode
 		highlight_cell = c
 		highlight_ok = ok
 		mine_progress = progress
@@ -1212,6 +1240,10 @@ func _draw_overlay() -> void:
 		return
 	var r := Rect2(Vector2(highlight_cell * TILE), Vector2(TILE, TILE))
 	var ct := cursor_tex("cursor_tile_32" if highlight_ok else "cursor_tile_32_blocked")
+	if smart_mode != "" and highlight_ok:
+		var st := cursor_tex("cursor_smart_%s_32" % smart_mode)
+		if st:
+			ct = st
 	if ct:   # Squid's corner brackets (warm off-white / blocked red), steady: no pulse, no blink
 		overlay.draw_texture(ct, r.position)
 	else:

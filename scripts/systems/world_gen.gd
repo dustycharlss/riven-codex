@@ -3,13 +3,14 @@
 class_name WorldGen
 extends RefCounted
 
-const GEN_VERSION := 12  # 12: noise-perturbed soil / stone boundary + mixed transition tiles (batch 10 blend; own streams, older worlds keep their terrain); 11: Pale Fen reach + Stillvault for The Veilwick (own streams; older worlds keep their terrain); 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
+const GEN_VERSION := 13  # 13: four underground points of interest (Milestone 1, Pois; own stream, older worlds keep their terrain); 12: noise-perturbed soil / stone boundary + mixed transition tiles (batch 10 blend; own streams, older worlds keep their terrain); 11: Pale Fen reach + Stillvault for The Veilwick (own streams; older worlds keep their terrain); 10: mandatory frost cistern for the Rimelock (own stream; older worlds keep their terrain); 9: first-cave ember vein on Scarce/Harsh + Cinderblight crater (own streams; off/classic tiles match 8); 8: seeded Gulth chests (a read-only post-pass: terrain is the same as 7); 7: big round clumpy canopies (worlds made at <= 6 keep the old trees, see WorldSettings.gen_version); 3: mandatory nave + starter house; 4: nave +X of spawn, sized by ArenaSpec; 5: 32 px tiles; 6: 8x5 house, ash soil
 const CANOPY_VERSION := 7   # first gen_version with the 3-5 tall clumpy canopies
 const CHEST_VERSION := 8    # first gen_version with worldgen chests (older worlds keep their terrain and get none)
 const NINE_VERSION := 9     # first-cave Scarce vein + Cinderblight crater (older worlds keep their terrain)
 const TEN_VERSION := 10     # frost cistern for the Rimelock (older worlds keep their terrain)
 const ELEVEN_VERSION := 11  # Pale Fen + Stillvault (older worlds keep their terrain)
 const TWELVE_VERSION := 12  # batch 10: ragged soil / stone boundary + mixed transition band (older worlds keep their terrain)
+const THIRTEEN_VERSION := 13  # Milestone 1: underground points of interest (Pois)
 const STREAM_VERSION := 5   # feeds the noise sub-seeds: kept at 5 so v5 (32 px) saves keep their terrain under v6
 ## 32 px grid (Chaz, 2026-11-30): the world keeps its PIXEL size, so tile counts halve. Noise is sampled in
 ## 16 px-tile units (x * K) so terrain shapes match the 16 px build in pixels and old saves line up.
@@ -58,6 +59,9 @@ var blight_cells := {}              # surface cells marked Cinderblight at gen (
 var latchwright_cell := Vector2i(-1, -1)  # bound Latchwright air cell (prop, no tile write)
 var starter_vein: Array = []        # four ember-ore cells of the guaranteed Scarce/Harsh vein (tests / shots)
 var chests: Array = []              # [{"cell", "kind": ruin|cave|deep, "biome", "loot": {gulth, items, recipe, card}}]
+var poi_cells := {}                 # gen 13+: Vector2i -> room kind over each room footprint (kept dry)
+var pois: Array = []                # gen 13+: underground rooms (Pois.place)
+var poi_chests: Array = []          # gen 13+: the cabin and vault chests (same shape as chests)
 var structures: Array = []          # [{"type": "trader_camp"|"ruin"|"nave"|"house", "cell": Vector2i, ...}]
 const NAVE_W := 32                  # BOSS_01.md §4: 32 wide, 12 clear, closed box, flat floor
 const NAVE_CLEAR := 12
@@ -141,6 +145,11 @@ func generate_with(st: WorldSettings) -> void:
 		_place_starter_vein(_rng("starter_vein"))
 		_place_cinderblight(_rng("cinderblight"))
 	_place_latchwright(_rng("latchwright"))   # air prop only: tiles and checksum stay unchanged
+	pois.clear()
+	poi_chests.clear()
+	poi_cells.clear()
+	if settings.gen_version >= THIRTEEN_VERSION:
+		Pois.place(self, _rng("pois"))   # Milestone 1: own stream, carved into solid rock beside caves
 
 func _rng(stream: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()

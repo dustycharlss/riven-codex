@@ -212,6 +212,7 @@ func show_page(p: String) -> void:
 			_toggle("touch_left", "Left-handed (stick right, buttons left)", "touch_left_handed")
 			_toggle("touch_dpad", "Small d-pad instead of the stick", "touch_dpad")
 			_toggle("touch_aim", "Auto-aim USE at the nearest tile ahead", "touch_auto_aim")
+			_toggle("smart_cursor", "Smart cursor (aim digs, place torches)", "smart_cursor")
 			_btn("back", "Back", func(): show_page("comfort"))
 		"travel":
 			_title("Travel")
