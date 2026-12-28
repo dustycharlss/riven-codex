@@ -113,3 +113,7 @@ Format follows the newest bosses (rimelock, veilwick) and Squid's 2x foe/boss pi
 - `tools/perf_render.sh` (5-run medians, llvmpipe, logs in `docs/perf/milestone1/`):
   - walk: full 31.80 ms, mobile 32.11 ms, low 27.78 ms = +15.6 %. The walk "PERF FAIL" is the known 16.7 ms low-tier absolute rule on llvmpipe.
   - stress: full 43.11 ms, mobile 44.89 ms, low 40.30 ms = +11.4 % (target 25 %, gate 35 %).
+
+## Dec 28, 2026: live release
+Dustin lifted the previous limits. hd-preview (HD redraw, blending, dense rock / dark walls, torches, Milestone 1) was
+merged with master and released live on the web and the Android APK. Details: docs/design/live_release_notes.md.
