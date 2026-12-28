@@ -63,7 +63,7 @@ static func label(text: String, size := 10, col := Color(0.92, 0.9, 0.95)) -> La
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", int(round(size * Settings.text_scale)))
-	l.add_theme_color_override("font_color", RenderFX.ui_col(col))
+	RenderFX.set_font_col(l, col)
 	return l
 
 static func draw_backdrop(ci: CanvasItem, size: Vector2) -> void:

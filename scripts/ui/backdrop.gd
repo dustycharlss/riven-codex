@@ -168,7 +168,7 @@ func _draw_bg_layers(vs: Vector2, cam: Vector2, depth: float, horizon: Color) ->
 ## tier has bloom); its texture is the disc's own colours with the mask as alpha, so only the core / disc brighten.
 var _sun_glow: Sprite2D
 func _update_sun_glow(sun_a: float) -> void:
-	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and sun_a > 0.01 and ResourceLoader.exists("res://assets/sky/sun_disc_e.png")
+	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom_amt() > 0.01 and sun_a > 0.01 and ResourceLoader.exists("res://assets/sky/sun_disc_e.png")
 	if not on:
 		if _sun_glow:
 			_sun_glow.visible = false
@@ -194,11 +194,11 @@ func _update_sun_glow(sun_a: float) -> void:
 		_sun_glow.material = m
 		add_child(_sun_glow)
 	_sun_glow.visible = true
-	_sun_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * clampf(Settings.bloom, 0.0, 1.0) * sun_a)
+	_sun_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * Settings.bloom_amt() * sun_a)
 
 ## Glow-moss halo on the caves near layer (caves_near_e): additive, steady, Bloom-only, off on the low tier.
 func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
-	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom > 0.01 and depth > 0.0 and ResourceLoader.exists(BG_DIR + "caves_near_e.png") and HD.hd_path(BG_DIR + "caves_near.png") == ""   # 2x moss is dull: no halo
+	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom_amt() > 0.01 and depth > 0.0 and ResourceLoader.exists(BG_DIR + "caves_near_e.png") and HD.hd_path(BG_DIR + "caves_near.png") == ""   # 2x moss is dull: no halo
 	if _glow == null:
 		_glow = Node2D.new()
 		_glow.name = "NearGlow"
@@ -217,7 +217,7 @@ func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 		add_child(_glow)
 	_glow.visible = on
 	if on:
-		_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * clampf(Settings.bloom, 0.0, 1.0) * depth)
+		_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * Settings.bloom_amt() * depth)
 		_glow.queue_redraw()
 
 func _draw() -> void:

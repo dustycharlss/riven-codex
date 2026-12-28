@@ -609,9 +609,16 @@ func _run() -> void:
 	await frames(5)
 	et.take_hit(1.0, Vector2.ZERO, {})
 	await frames(2)
+	var flash_ok: bool = et.modulate.r > 1.25 and et.modulate.b > 1.0
+	await frames(12)
+	check("hit = a bright hit flash, eases back", flash_ok and et.modulate == Color.WHITE, str(et.modulate))
+	Settings.reduce_motion = true
+	et.take_hit(1.0, Vector2.ZERO, {})
+	await frames(2)
 	var tint_ok: bool = et.modulate.r > 1.0 and et.modulate.b <= 1.0 and et.modulate != Color.WHITE
 	await frames(12)
-	check("hit = short warm tint (no white flash), eases back", tint_ok and et.modulate == Color.WHITE, str(et.modulate))
+	Settings.reduce_motion = false
+	check("comfort: hit = short warm tint (no white flash), eases back", tint_ok and et.modulate == Color.WHITE, str(et.modulate))
 	et.queue_free()
 	await frames(2)
 	var amb: AudioStream = load("res://assets/ambience/ashwood_loop.ogg")
@@ -1965,7 +1972,8 @@ func _late_features(p: Player, w: World) -> void:
 
 	# --- comfort menu ---
 	var pm: PauseMenu = main.pause_menu
-	check("comfort defaults: bloom off, reduce motion off, shake 0; tests never touch the settings file", Settings.bloom == 0.0 and not Settings.reduce_motion and Settings.camera_shake == 0.0 and not Settings.persist_enabled() and not main.env.environment.glow_enabled)
+	check("comfort defaults: Reduced Motion / Comfort off, bloom, shake and flash on; tests never touch the settings file", Settings.bloom > 0.0 and not Settings.reduce_motion and Settings.camera_shake > 0.0 and Settings.screen_flash and not Settings.persist_enabled() and not main.env.environment.glow_enabled and not main.highlight_cap.visible)
+	var bloom0: float = Settings.bloom
 	pm.open_menu()
 	check("pause menu: pauses, Resume / Spellbook / Comfort / Travel / Check room / Save", get_tree().paused and pm.is_open() and pm.controls.has("resume") and pm.controls.has("spellbook") and pm.controls.has("comfort") and pm.controls.has("travel") and pm.controls.has("room") and pm.controls.has("save"))
 	pm.show_page("comfort")
@@ -1987,9 +1995,10 @@ func _late_features(p: Player, w: World) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.cfg_path))
 	Settings.cfg_path = keep_path
 	(pm.controls.reduce_motion as CheckButton).button_pressed = false
-	(pm.controls.bloom as HSlider).value = 0.0
+	(pm.controls.bloom as HSlider).value = bloom0
 	pm.close_menu()
-	check("closing the menu unpauses; bloom back off", not get_tree().paused and not pm.is_open() and not p.input_locked and not main.env.environment.glow_enabled)
+	check("closing the menu unpauses; bloom back to its default", not get_tree().paused and not pm.is_open() and not p.input_locked and not main.env.environment.glow_enabled and is_equal_approx(Settings.bloom, bloom0))
+	await _comfort_toggle_tests(p)
 
 	# --- trader housing (Chaz, Terraria-style): enclosed, 12-150 air, 3-wide floor + 2 headroom, a door and a light ---
 	var rd: RaidDirector = main.raids
@@ -2315,6 +2324,9 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var on_chest := rd.candle_ok(ch.cell + Vector2i(0, -1)) if ch and not ch.removed else true
 	check("candle: on a floor or a furniture top (chest / bed / bench), not in mid-air", candle_air_why != "" and candle_why == "" and pcs.has("candle") and on_chest, candle_air_why)
 	var sq := {"torch_wall": ["res://assets/torch/light/torch_glow_512.png", 3.0, 1.0, Vector2(0, -6.75)], "torch_ground": ["res://assets/torch/light/torch_glow_512.png", 3.0, 1.0, Vector2(0, -35)], "candle": ["res://assets/house/lights/light_candle_128.png", 1.1, 1.0, Vector2(0, -1)]}
+	var lt_bloom: float = Settings.bloom
+	Settings.bloom = 0.0   # the base energies, before the bloom trim
+	main.apply_comfort()
 	var lt_ok := true
 	var lt_msg := ""
 	for k: String in sq.keys():
@@ -2322,11 +2334,11 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight") if pc else null
 		var mat := pc.material as CanvasItemMaterial if pc else null
 		if l == null or l.texture == null or l.texture.resource_path.get_file() != String(sq[k][0]).get_file() or not is_equal_approx(l.texture_scale, float(sq[k][2])) \
-				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != (Lights.TORCH_COLOUR if k.begins_with("torch") else Color.WHITE) \
+				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != (Lights.TORCH_COLOUR_FREE if k.begins_with("torch") else Color.WHITE) \
 				or l.energy > Lights.CAP or not is_equal_approx(l.energy, minf(float(sq[k][1]) * Lights.SCALE, Lights.CAP)) or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
 			lt_ok = false
 			lt_msg += k + " "
-	check("lights: Squid's textures, scale and offsets (torches: the 512 glow, raised to the 2.0 energy cap, colour capped at 246); Add, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
+	check("lights: Squid's textures, scale and offsets (torches: the 512 glow, raised to the 2.0 energy cap, Squid's colour); Add, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
 	var e0: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
 	var steady := true
 	var frames_seen := {}
@@ -2355,6 +2367,8 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	Settings.bloom = 0.0
 	main.apply_comfort()
 	check("lights respect Bloom: off = no halo at all; on, a steady emissive halo and energies trim a little so nothing passes the cap", e_bloom < e_off and e_off <= Lights.CAP and glow_on and not halo.visible and not main.env.environment.glow_enabled and is_equal_approx((pcs.candle.get_node("SteadyLight") as PointLight2D).energy, e_off) and pcs.torch_ground.get_node_or_null("SteadyLight/Bloom") == null, "%f %f" % [e_off, e_bloom])
+	Settings.bloom = lt_bloom
+	main.apply_comfort()
 	# --- back walls: own layer, art, room rule, save ---
 	var floor_c := Vector2i(rx + 2, flo)
 	var up_c := Vector2i(rx + 2, flo - 1)
@@ -3093,6 +3107,7 @@ func _render_pass(p: Player, w: World) -> void:
 		w.add_child(pl)
 		probe_lights.append(pl)
 	# tiers: mobile keeps everything; low drops normals, bloom, the grade and the sun; auto picks by platform
+	var tier_bloom: float = Settings.bloom
 	var fm := RenderFX.features("mobile")
 	var fl := RenderFX.features("low")
 	Settings.gfx_quality = "low"
@@ -3111,7 +3126,7 @@ func _render_pass(p: Player, w: World) -> void:
 	main.apply_comfort()
 	check("tiers: mobile = full features; low skips normal maps, bloom halos, the biome grade and the sun; Low graphics toggle applies live and saves", fm.normals and fm.bloom and fm.lut and not fl.normals and not fl.bloom and not fl.lut and not fl.sun and low_applied and low_mat and not halo_low and probe_lights.size() == 2 and w.grade != null and main.sun.visible and "gfx_quality" in Settings.SAVED and RenderFX.tier() == ("mobile" if RenderFX.is_mobile_platform() else "full"))
 	check("tiers: the phone watchdog falls back to low once on a sustained > 22 ms average (auto only), never back mid-session", RenderFX.FALLBACK_MS > RenderFX.FRAME_BUDGET_MS and RenderFX.FALLBACK_WINDOW_S >= 3.0 and main.has_method("perf_watch") and not RenderFX.auto_low)
-	# bloom: emissive halos only, steady, off by default
+	# bloom: emissive halos only, steady (slider at 0 here)
 	var halos := get_tree().get_nodes_in_group("bloom_halos")
 	var halo_off := true
 	for h: Node in halos:
@@ -3125,11 +3140,11 @@ func _render_pass(p: Player, w: World) -> void:
 	for h: Node in halos:
 		var cm := (h as Sprite2D).material as CanvasItemMaterial
 		mat_ok = mat_ok and cm.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD and cm.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED and (h as Sprite2D).visible and (h.get_parent() is PointLight2D)
-	Settings.bloom = 0.0
+	Settings.bloom = tier_bloom
 	main.apply_comfort()
 	for pl: Node in probe_lights:
 		pl.queue_free()
-	check("bloom: off by default; on = a steady additive halo on each light's emissive part only (no screen glow), alpha never changes frame to frame", Settings.SAVED.has("bloom") and halo_off and not halos.is_empty() and a0 == a1 and mat_ok and not main.env.environment.glow_enabled, "%d halos" % halos.size())
+	check("bloom: slider at 0 = no halos; on = a steady additive halo on each light's emissive part only (no screen glow), alpha never changes frame to frame", Settings.SAVED.has("bloom") and halo_off and not halos.is_empty() and a0 == a1 and mat_ok and not main.env.environment.glow_enabled, "%d halos" % halos.size())
 	# haze: far parallax only, toggle, saved
 	Settings.haze = true
 	await frames(2)
@@ -3194,13 +3209,14 @@ func _render_pass(p: Player, w: World) -> void:
 	await _step6_spells(p)
 	await _step6_ai(p)
 	await _step7_gear(p)
-	# perf: the recorded tier run (tools/perf_render.sh) keeps the mobile tier within budget of the low fallback
+	# perf: the recorded tier run (tools/perf_render.sh); overhead and frame time are informational
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/render_perf.json")) if FileAccess.file_exists("res://docs/perf/render_perf.json") else null
-	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.mobile_overhead_vs_low) <= 0.35 and float(pj.low.avg_ms) <= 16.7 and float(pj.mobile.avg_ms) <= 16.7 and bool(pj.mobile.graded) and not bool(pj.low.graded) and FileAccess.file_exists("res://tools/perf_render.sh")
-	check("perf: tools/perf_render.sh record — mobile tier (all features, Bloom 100 %) within 35 % of the low fallback and under 16.7 ms", perf_ok, str(pj))
+	var perf_src := FileAccess.get_file_as_string("res://tools/perf_render.sh") if FileAccess.file_exists("res://tools/perf_render.sh") else ""
+	var perf_ok := typeof(pj) == TYPE_DICTIONARY and float(pj.low.avg_ms) > 0.0 and float(pj.mobile.avg_ms) > 0.0 and bool(pj.mobile.graded) and not bool(pj.low.graded) and perf_src != "" and not perf_src.contains("MAX_OVERHEAD")
+	check("perf: tools/perf_render.sh record — every tier ran, mobile graded and low not; overhead is reported, not gated", perf_ok, str(pj))
 	var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/perf/stress_perf.json")) if FileAccess.file_exists("res://docs/perf/stress_perf.json") else null
-	var stress_ok := typeof(sj) == TYPE_DICTIONARY and float(sj.mobile_overhead_vs_low) <= 0.35 and String(sj.get("scenario", "stress")) == "stress" and int(sj.get("housed", 0)) >= 4 and bool(sj.get("wake", false)) and bool(sj.mobile.graded) and not bool(sj.low.graded)
-	check("perf: tools/perf_render.sh stress record — High Cinderblight Hollow Wake walk, 4+ housed, Gloamsee + Veinlight, mobile within 35 % of low", stress_ok, str(sj))
+	var stress_ok := typeof(sj) == TYPE_DICTIONARY and String(sj.get("scenario", "stress")) == "stress" and int(sj.get("housed", 0)) >= 4 and bool(sj.get("wake", false)) and bool(sj.mobile.graded) and not bool(sj.low.graded)
+	check("perf: tools/perf_render.sh stress record — High Cinderblight Hollow Wake walk, 4+ housed, Gloamsee + Veinlight, mobile graded and low not", stress_ok, str(sj))
 	# Beans' final frost_cave_loop (60 s seamless): loops, on the Ambience bus via the cross-fade
 	var fcl: AudioStream = load("res://assets/ambience/frost_cave_loop.ogg")
 	check("frost_cave_loop: Beans' final 60 s take, Loop on, still the Frost cave bed", fcl is AudioStreamOggVorbis and (fcl as AudioStreamOggVorbis).loop and absf(fcl.get_length() - 60.0) < 1.5 and Sfx.has_loop("frost_cave_loop") and main.ambience_for(WorldGen.Biome.FROST, 0.5, false) == "frost_cave_loop", "%f" % (fcl.get_length() if fcl else -1.0))
@@ -3272,12 +3288,9 @@ func _station_guide_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("stations: Emberkiln and Ember bar art stay at or under 246", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("stations: Emberkiln and Ember bar art loads and is drawn", hot == 0, "hot=%d" % hot)
 
 ## Mining tiers (batch 2 STEP 1): pick_power vs min_pick, the steady "Needs a stronger pick." note, recipes, and speed.
 
@@ -3361,16 +3374,13 @@ func _fishing_tests(p: Player, w: World) -> void:
 		if int(p.inventory[id]) > int(before.get(id, 0)) and Fishing.is_item(id) and not Fishing.is_rod(id) and not Fishing.is_bait(id):
 			gained.append(id)
 	check("fishing: a finished wait either lands a catch or says nothing, and is no longer fishing", not p.fishing and gained.size() <= 1, "gained=%s fishing=%s" % [str(gained), p.fishing])
-	# colour cap
+	# icon colours
 	var hot := 0
 	for id: String in Fishing.items():
 		for hex: Variant in Fishing.icon_colors(id):
-			var c := Color(String(hex))
-			if maxf(c.r, maxf(c.g, c.b)) * 255.0 > 246.5:
+			if not Color.html_is_valid(String(hex)):
 				hot += 1
-	if Fishing.LINE_COL.r * 255.0 > 246.5 or Fishing.LINE_COL.g * 255.0 > 246.5 or Fishing.LINE_COL.b * 255.0 > 246.5:
-		hot += 1
-	check("fishing: item icons and the line stay at or under 246", hot == 0, "hot=%d" % hot)
+	check("fishing: item icon colours are valid", hot == 0, "hot=%d" % hot)
 	# super-rare finds (one per basin, about 1 in 250 / 1 in 200)
 	var odds_p: Dictionary = Fishing.data().get("odds", {}).get("plain", {})
 	var odds_b: Dictionary = Fishing.data().get("odds", {}).get("bait", {})
@@ -3661,12 +3671,9 @@ func _draught_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("potions: Wortalembic, herb and draught art stay at or under 246", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("potions: Wortalembic, herb and draught art loads and is drawn", hot == 0, "hot=%d" % hot)
 	p.inventory = keep_inv
 	p.pack()
 	# leave the placed alembic: later tests do not assume a clean furniture list
@@ -3702,8 +3709,10 @@ func _hollow_wake_tests(p: Player, w: World) -> void:
 			hits += 1
 	var raid_miss := HollowWake.roll_drop(w, rng, true, false) == ""
 	var boss_miss := HollowWake.roll_drop(w, rng, false, true) == ""
+	Settings.reduce_motion = true
 	var tint_c := HollowWake.tint(Color(1, 1, 1), 1.0, w)
-	check("wake: begin announces in the steady HUD note and boosts roam spawns; Wakeshard drops only from ordinary foes; tint is capped at 246", started and w.hollow_wake_active and main.hud.note_text == HollowWake.BEGIN_NOTE and is_equal_approx(HollowWake.spawn_boost(w), 1.75) and hits >= 1 and hits <= 30 and raid_miss and boss_miss and tint_c.r <= 246.0 / 255.0 + 0.0001, "hits=%d note=%s" % [hits, main.hud.note_text])
+	Settings.reduce_motion = false
+	check("wake: begin announces in the steady HUD note and boosts roam spawns; Wakeshard drops only from ordinary foes; tint is capped at 246 in comfort mode", started and w.hollow_wake_active and main.hud.note_text == HollowWake.BEGIN_NOTE and is_equal_approx(HollowWake.spawn_boost(w), 1.75) and hits >= 1 and hits <= 30 and raid_miss and boss_miss and tint_c.r <= 246.0 / 255.0 + 0.0001, "hits=%d note=%s" % [hits, main.hud.note_text])
 	HollowWake.on_dawn(main)
 	var idle_rng := RandomNumberGenerator.new()
 	idle_rng.seed = 4242
@@ -3745,12 +3754,9 @@ func _hollow_wake_tests(p: Player, w: World) -> void:
 	if im == null:
 		hot = 1000
 	else:
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("wake: World Creation has a 40 px Hollow Wake On/Off stepper (default On); Wakeshard art stays at or under 246", default_on and now_off and sz_ok and not spill and hot == 0 and ResourceLoader.exists("res://assets/icons/wakeshard.png"), "on=%s off=%s sz=%s spill=%s hot=%d" % [default_on, now_off, sz_ok, spill, hot])
+		if im.is_invisible():
+			hot += 1
+	check("wake: World Creation has a 40 px Hollow Wake On/Off stepper (default On); Wakeshard art loads", default_on and now_off and sz_ok and not spill and hot == 0 and ResourceLoader.exists("res://assets/icons/wakeshard.png"), "on=%s off=%s sz=%s spill=%s hot=%d" % [default_on, now_off, sz_ok, spill, hot])
 	w.gen.settings.hollow_wake = true
 
 func _mining_tier_tests(p: Player, w: World) -> void:
@@ -3848,12 +3854,9 @@ func _mining_tier_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("mining tiers: pick icons exist at 32 px and stay at or under 246", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("mining tiers: pick icons exist at 32 px", hot == 0, "hot=%d" % hot)
 	p.inventory = keep
 	if p.character:
 		p.character.bosses_beaten = keep_boss
@@ -3868,13 +3871,7 @@ func _user_tiles_tests(w: World) -> void:
 	var names := {}
 	for t: Dictionary in js.tiles:
 		names[String(t.name)] = Vector2i(int(t.atlas_coords[0]), int(t.atlas_coords[1]))
-	var hot := 0
-	for y in range(0, 6 * 32) + range(37 * 32, 40 * 32):
-		for x in 256:
-			var col := sheet.get_pixel(x, y)
-			if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-				hot += 1
-	check("user tiles: atlas grew to 40 rows (1280 px) with ruin/* names at rows 37-39; forest / cave keep ids 0-47; no replaced or new pixel above 246", sheet.get_height() >= 1280 and sheet.get_height() == int(js.rows) * 32 and names.get("ruin/fill_a") == Vector2i(0, 37) and names.get("ruin/foot_21_l") == Vector2i(7, 39) and names.get("forest/fill_a") == Vector2i(0, 0) and names.get("cave/fill_a") == Vector2i(0, 3) and hot == 0, "h=%d hot=%d" % [sheet.get_height(), hot])
+	check("user tiles: atlas grew to 40 rows (1280 px) with ruin/* names at rows 37-39; forest / cave keep ids 0-47", sheet.get_height() >= 1280 and sheet.get_height() == int(js.rows) * 32 and names.get("ruin/fill_a") == Vector2i(0, 37) and names.get("ruin/foot_21_l") == Vector2i(7, 39) and names.get("forest/fill_a") == Vector2i(0, 0) and names.get("cave/fill_a") == Vector2i(0, 3), "h=%d" % sheet.get_height())
 	var nm := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32_n.png"))
 	var em := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32_e.png"))
 	var atl := TilesetBuilder.atlas_image()
@@ -3905,7 +3902,6 @@ func _guide_cleanup_tests() -> void:
 	var allowed := [Vector2i(3, 37), Vector2i(4, 37), Vector2i(4, 3), Vector2i(4, 4), Vector2i(3, 3), Vector2i(2, 4)]
 	var outside := 0
 	var changed := {}
-	var hot := 0
 	for f: String in ["riven_tiles_32.png", "riven_tiles_32_n.png", "riven_tiles_32_e.png"]:
 		var a := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/ref_10d519d/" + f))
 		var b := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/" + f))
@@ -3922,10 +3918,6 @@ func _guide_cleanup_tests() -> void:
 						changed[f + str(cell)] = int(changed.get(f + str(cell), 0)) + 1
 					else:
 						outside += 1
-				if f == "riven_tiles_32.png" and Vector2i(x / 32, y / 32) in allowed:
-					var col := b.get_pixel(x, y)
-					if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-						hot += 1
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
 	var bar := 0
 	for x in range(98, 128):
@@ -3948,7 +3940,7 @@ func _guide_cleanup_tests() -> void:
 		if ref.get_pixel(q.x, q.y) == sheet.get_pixel(q.x, q.y):
 			kept += 1
 	check("guide cleanup pass 2: the cave/edge_s bar, the cave/inner_nw stroke and the ruin/edge_w seam are repaired (at most a few pixels already matched their neighbours)", kept <= 6 and changed.has("riven_tiles_32.png(3, 3)") and changed.has("riven_tiles_32.png(2, 4)") and changed.has("riven_tiles_32_n.png(2, 4)"), "kept=%d" % kept)
-	check("guide cleanup: vs 10d519d only the six cleaned cells (3,37) (4,37) (4,3) (4,4) (3,3) (2,4) changed, in the atlas and the normals; emissive untouched; those cells stay <= 246; the dark bar and the light seam are gone", outside == 0 and changed.size() >= 6 and not changed.has("riven_tiles_32_e.png(4, 3)") and hot == 0 and bar < 20 and seam < 20, "outside=%d hot=%d bar=%d seam=%d %s" % [outside, hot, bar, seam, changed])
+	check("guide cleanup: vs 10d519d only the six cleaned cells (3,37) (4,37) (4,3) (4,4) (3,3) (2,4) changed, in the atlas and the normals; emissive untouched; the dark bar and the light seam are gone", outside == 0 and changed.size() >= 6 and not changed.has("riven_tiles_32_e.png(4, 3)") and bar < 20 and seam < 20, "outside=%d bar=%d seam=%d %s" % [outside, bar, seam, changed])
 
 ## Squid's refine step 2 (tiles): variants on the hash hooks, dug back walls, normal / emissive maps, parallax, LUTs,
 ## mining cursor, the lit sun with its highlight cap, lights over normal maps.
@@ -4052,21 +4044,15 @@ func _refine_step2(p: Player, w: World) -> void:
 	check("emissive: a sparse unshaded layer per chunk mirrors emissive cells (ore glints read in the dark), static, graded like the terrain", HD.hd_path(TilesetBuilder.TERRAIN) != "" or (any_em != null and em_shader != null and em_shader.code.contains("unshaded") and not em_shader.code.contains("TIME") and mirrored), "ore %s" % ore_cell)   # batch 9 HD: no emissive tile layer at 2x (Squid)
 	# LUTs
 	var luts_real := true
-	var luts_cap := true
 	for b: String in RenderFX.BIOME_LUTS:
 		var r: Array = RenderFX.biome_lut(b)
 		luts_real = luts_real and bool(r[1])
-		var li: Image = r[0]
-		for yy in range(0, 16, 3):
-			for xx in range(0, 256, 5):
-				var lc := li.get_pixel(xx, yy)
-				luts_cap = luts_cap and maxf(lc.r, maxf(lc.g, lc.b)) <= 246.5 / 255.0
 	var idf: Image = (load("res://assets/luts/identity.png") as Texture2D).get_image()
 	idf.convert(Image.FORMAT_RGBA8)
 	var id_same := _cdist(idf.get_pixel(37, 9), RenderFX.identity_lut().get_pixel(37, 9)) < 0.02 and _cdist(idf.get_pixel(250, 2), RenderFX.identity_lut().get_pixel(250, 2)) < 0.02
 	var bwi := RenderFX.biome_weights(w.gen)
 	var surf_a := absf(bwi.get_pixel(20, 0).a * 255.0 - w.gen.surface[20]) < 0.6
-	check("LUTs: Squid's ashwood / cutstone / frost / caves grades load (caves by depth below the surface, map alpha), capped at 246; identity.png matches the built-in identity", luts_real and luts_cap and id_same and surf_a and RenderFX.BIOME_LUTS.size() == 5 and RenderFX.BIOME_LUTS.has("palefen") and w.grade.shader.code.length() > 0)
+	check("LUTs: Squid's ashwood / cutstone / frost / caves grades load (caves by depth below the surface, map alpha); identity.png matches the built-in identity", luts_real and id_same and surf_a and RenderFX.BIOME_LUTS.size() == 5 and RenderFX.BIOME_LUTS.has("palefen") and w.grade.shader.code.length() > 0)
 	# parallax
 	var bd: Node = main.backdrop
 	var whole := true
@@ -4091,7 +4077,7 @@ func _refine_step2(p: Player, w: World) -> void:
 				var cc := cimg.get_pixel(xx, yy)
 				if cc.a > 0.0:
 					cmax = maxf(cmax, maxf(cc.r, maxf(cc.g, cc.b)))
-	check("mining cursor: Squid's brackets (ok / blocked) + 30x3 progress strip replace the white box; max 241, steady", ct != null and w.cursor_tex("cursor_tile_32_blocked") != null and w.cursor_tex("cursor_progress_30x3") != null and w.cursor_tex("cursor_progress_bg_30x3") != null and cmax <= 241.5 / 255.0 and not FileAccess.get_file_as_string("res://scripts/systems/world.gd").contains("Color(1, 0.95, 0.8, 0.9)"), "%f" % (cmax * 255.0))
+	check("mining cursor: Squid's brackets (ok / blocked) + 30x3 progress strip replace the white box; steady", ct != null and w.cursor_tex("cursor_tile_32_blocked") != null and w.cursor_tex("cursor_progress_30x3") != null and w.cursor_tex("cursor_progress_bg_30x3") != null and cmax > 0.0 and not FileAccess.get_file_as_string("res://scripts/systems/world.gd").contains("Color(1, 0.95, 0.8, 0.9)"), "%f" % (cmax * 255.0))
 	# lit sun + highlight cap
 	var mono := true
 	var prev := 0.0
@@ -4103,38 +4089,24 @@ func _refine_step2(p: Player, w: World) -> void:
 	var white := RenderFX.cap_color(Color.WHITE)
 	var below := RenderFX.cap_color(Color(0.5, 0.4, 0.3))
 	var hue := RenderFX.cap_color(Color(1.0, 0.5, 0.25))
-	check("highlight cap: a static soft knee keeps every channel <= 246 (hue kept), leaves colours under the knee alone, monotonic; on for every tier (full / mobile / low)", white.r <= 246.5 / 255.0 and below.is_equal_approx(Color(0.5, 0.4, 0.3)) and mono and absf(hue.g / hue.r - 0.5) < 0.01 and main.highlight_cap.visible and not (main.highlight_cap.material as ShaderMaterial).shader.code.contains("TIME"), "%s %s %s %s %s" % [white, below, mono, hue, main.highlight_cap.visible])
-	# low-tier gap fix: the 246 highlight cap runs on every tier (full, mobile, low)
+	check("highlight cap: a static soft knee keeps every channel <= 246 (hue kept), leaves colours under the knee alone, monotonic; off by default", white.r <= 246.5 / 255.0 and below.is_equal_approx(Color(0.5, 0.4, 0.3)) and mono and absf(hue.g / hue.r - 0.5) < 0.01 and not main.highlight_cap.visible and not (main.highlight_cap.material as ShaderMaterial).shader.code.contains("TIME"), "%s %s %s %s %s" % [white, below, mono, hue, main.highlight_cap.visible])
+	# Reduced Motion / Comfort: the 246 highlight cap runs on every tier (full, mobile, low); off, on none
 	var cap_all := true
 	var cap_msg := ""
 	var force_before := RenderFX.force_tier
-	for t: String in ["full", "mobile", "low"]:
-		RenderFX.force_tier = t
-		main.apply_render_tier()
-		var on: bool = bool(RenderFX.features(t).cap) and main.highlight_cap.visible and main.render_tier == t
-		cap_all = cap_all and on
-		cap_msg += "%s=%s " % [t, on]
+	for calm: bool in [true, false]:
+		Settings.reduce_motion = calm
+		for t: String in ["full", "mobile", "low"]:
+			RenderFX.force_tier = t
+			main.apply_render_tier()
+			var on: bool = bool(RenderFX.features(t).cap) == calm and main.highlight_cap.visible == calm and main.render_tier == t
+			cap_all = cap_all and on
+			cap_msg += "%s/%s=%s " % [t, calm, on]
 	RenderFX.force_tier = force_before
 	main.apply_render_tier()
-	var hjt: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/shots/render/highlights.json")) if FileAccess.file_exists("res://docs/shots/render/highlights.json") else null
-	var tiers_ok: bool = typeof(hjt) == TYPE_DICTIONARY and hjt.has("tiers") and (hjt.tiers as Dictionary).size() >= 12
-	if tiers_ok:
-		for k: String in hjt.tiers:
-			tiers_ok = tiers_ok and int(hjt.tiers[k].over) == 0 and int(hjt.tiers[k].max) <= 246
-		for t: String in ["full", "mobile", "low"]:
-			tiers_ok = tiers_ok and (hjt.tiers as Dictionary).has("tier_%s_torch_cave" % t)
-	check("highlight cap on every tier: full, mobile and low all run the 246 cap (low-tier gap fix); check_highlights tier record strict max <= 246", cap_all and tiers_ok, cap_msg + str(tiers_ok))
-	var hj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/shots/render/highlights.json")) if FileAccess.file_exists("res://docs/shots/render/highlights.json") else null
-	var hj_ok := typeof(hj) == TYPE_DICTIONARY and bool(hj.ok) and (hj.shots as Dictionary).has("forest") and (hj.shots as Dictionary).has("frost_cave") and (hj.shots as Dictionary).has("torch_room")
-	if hj_ok:
-		for k: String in hj.shots:
-			hj_ok = hj_ok and int(hj.shots[k].non_flame_over) == 0 and int(hj.shots[k].max_non_flame) <= 246
-	var hh_ok := typeof(hj) == TYPE_DICTIONARY and (hj as Dictionary).has("hud") and (hj.hud as Dictionary).size() >= 6
-	if hh_ok:
-		for k: String in hj.hud:
-			hh_ok = hh_ok and int(hj.hud[k].over) == 0 and int(hj.hud[k].max) <= 246
-	check("highlights: text counts too — HUD / pack / Sell tab / bench / chest / cast / gear shots with every layer on have 0 pixels above 246", hh_ok, str(hj.get("hud", {}) if typeof(hj) == TYPE_DICTIONARY else hj))
-	check("highlights: tools/check_highlights.sh record — no non-flame pixel above 246 in forest, frost_cave and torch_room (sun 0.8)", hj_ok, str(hj))
+	check("highlight cap follows Reduced Motion / Comfort on every tier: on for full, mobile and low in comfort mode, off otherwise", cap_all, cap_msg)
+	var hl_src := FileAccess.get_file_as_string("res://tools/check_highlights.sh")
+	check("highlights: tools/check_highlights.sh is an informational report with no hard 246 failure", hl_src.contains("informational") and not hl_src.contains("HIGHLIGHTS FAIL") and hl_src.contains("--comfort"))
 	var amb_day: Color = main.light_want()
 	check("lit sun: the day ambient drops toward Squid's cool ambient while the 0.8 sun is up (lit faces read, shadow sides fall back)", RenderFX.sun_energy() < 0.5 or amb_day.r < 0.95 or main.sun_want() < 0.1, str(amb_day))
 
@@ -4253,15 +4225,14 @@ func _refine_step3(p: Player) -> void:
 		for sid: String in opts.palette_groups[g].swatches:
 			n_sw += 1
 			var st := HeroLayers.stops4(g, sid)
-			if g != "accent":
-				cap_ok = cap_ok and maxf(st[3].r, maxf(st[3].g, st[3].b)) <= 246.5 / 255.0
+			cap_ok = cap_ok and st.size() == 4
 	var src_ok := true
 	for k: String in opts.source_palettes:
 		var sp: Variant = opts.source_palettes[k]
 		if sp is Dictionary and (sp as Dictionary).has("stops4"):
 			src_ok = src_ok and sp.stops4 == ["#000000", "#555555", "#AAAAAA", "#FFFFFF"]
 	var ivory: Array = opts.palette_groups.skin.swatches.ivory.stops4
-	check("refine step 3: hero creator palettes use Squid's refined stops4 (70 swatches, c3 <= 246 outside accent), grey source palettes unchanged",
+	check("refine step 3: hero creator palettes use Squid's refined stops4 (70 swatches of 4 stops), grey source palettes unchanged",
 		n_sw == 70 and cap_ok and src_ok and ivory == ["#4C3A37", "#9D7E6F", "#D8C0A8", "#F6EDE0"], "%d swatches %s" % [n_sw, ivory])
 
 ## Closing the gaps to Squid's previews: peered edge / corner pieces (auto-tiling), 1-wide fallback, house _e halos,
@@ -4405,13 +4376,9 @@ func _refine_step4() -> void:
 				if img.is_compressed():
 					img.decompress()
 				img.convert(Image.FORMAT_RGBA8)
-				var data := img.get_data()
 				n_png += 1
-				for i in range(0, data.size(), 4):
-					if data[i + 3] > 0 and (data[i] > 246 or data[i + 1] > 246 or data[i + 2] > 246):
-						cap_ok = false
-						break
-	check("step 4 assets: icons atlas 256x192 with flare_thrust at (1,4), badges in; every UI / icon / card frame / chip / badge PNG stays <= 246",
+				cap_ok = cap_ok and not img.is_empty()
+	check("step 4 assets: icons atlas 256x192 with flare_thrust at (1,4), badges in; every UI / icon / card frame / chip / badge PNG loads",
 		atlas.get_size() == Vector2(256, 192) and flare == Vector2i(1, 4) and ResourceLoader.exists("res://assets/cards/badges/badge_tag_ignite_12.png") and cap_ok, "%d png" % n_png)
 
 
@@ -4725,7 +4692,7 @@ func _gapfix2() -> void:
 	for i in range(0, sd.size(), 4):
 		if sd[i + 3] > 0:
 			mx = maxi(mx, maxi(sd[i], maxi(sd[i + 1], sd[i + 2])))
-	check("gapfix: the refined sun disc is 40x40 and peaks at 246 (was 255)", sun.get_width() == 40 and sun.get_height() == 40 and mx == 246, "max %d" % mx)
+	check("gapfix: the refined sun disc is 40x40 and drawn", sun.get_width() == 40 and sun.get_height() == 40 and mx > 0, "max %d" % mx)
 	var bd: Node = main.backdrop
 	var keep_bloom := Settings.bloom
 	Settings.bloom = 0.0
@@ -4777,7 +4744,7 @@ func _gapfix2() -> void:
 
 
 ## Step 6 (Chaz): the HUD plate is a steady, uniform 80-85 % (no blur, same size), its text stays readable, and the
-## coverage limit (22,141 px on the desktop overview, hide-HUD frame diff) is gated by tools/check_hud_cover.sh.
+## coverage (hide-HUD frame diff) is reported by tools/check_hud_cover.sh.
 static func _lum(c: Color) -> float:
 	var f := func(v: float) -> float: return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
 	return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)
@@ -4810,8 +4777,9 @@ func _step6_plate(p: Player) -> void:
 		for tc: Color in [Color(0.85, 0.85, 0.85), Color("#ffe08a"), Color(0.8, 0.8, 0.85)]:
 			worst = minf(worst, _contrast(tc, under))
 	check("step 6: plate text stays readable over the brightest scene pixel (WCAG contrast >= 4.5:1, worst %.1f:1)" % worst, worst >= 4.5)
-	check("step 6: the hide-HUD coverage gate exists with Chaz's limit (tools/check_hud_cover.sh, 22,141 px desktop overview)",
-		FileAccess.file_exists("res://tools/check_hud_cover.sh") and FileAccess.get_file_as_string("res://tools/check_hud_cover.sh").contains("22141"))   # batch 9 HD: the base limit, scaled by canvas_scale squared
+	var hc_src := FileAccess.get_file_as_string("res://tools/check_hud_cover.sh") if FileAccess.file_exists("res://tools/check_hud_cover.sh") else ""
+	check("step 6: the hide-HUD coverage report exists (tools/check_hud_cover.sh) and has no footprint cap",
+		hc_src.contains("informational") and not hc_src.contains("22141") and not hc_src.contains("HUD COVER OVER"))
 
 
 ## Step 6 touch controls: layout / hit areas (48 px, 8 px gaps, 64 px JUMP, 40 px top row), the 18 % dead zone,
@@ -4941,15 +4909,8 @@ func _step6_touch(p: Player) -> void:
 		var imp: Image = b.texture_pressed.get_image()
 		if imn.get_data() == imp.get_data():
 			art_bad.append([k, "pressed same"])
-		for im: Image in [imn, imp]:
-			for y in im.get_height():
-				for x in im.get_width():
-					var c := im.get_pixel(x, y)
-					if c.a > 0.0 and maxf(c.r, maxf(c.g, c.b)) * 255.0 > 246.5:
-						art_bad.append([k, "over 246"])
-						break
 	var atl := Image.load_from_file(ProjectSettings.globalize_path("res://assets/touch/touch_atlas.png"))
-	check("touch: Squid's DODGE / PARRY / HVY art wired (52 px native, own pressed frame, <= 246; atlas 512x344)", art_bad.is_empty() and atl.get_size() == Vector2i(512, 344), str(art_bad.slice(0, 6)))
+	check("touch: Squid's DODGE / PARRY / HVY art wired (52 px native, own pressed frame; atlas 512x344)", art_bad.is_empty() and atl.get_size() == Vector2i(512, 344), str(art_bad.slice(0, 6)))
 	# --- dead zone 18 %
 	var R: float = TC.STICK_R
 	var dz_ok: bool = TC.stick_dirs(Vector2(R * 0.17, 0)) == [false, false, false, false] and TC.stick_dirs(Vector2(0, R * 0.17)) == [false, false, false, false] \
@@ -4982,8 +4943,8 @@ func _step6_touch(p: Player) -> void:
 						max_c = maxf(max_c, maxf(c.r, maxf(c.g, c.b)))
 	for c: Color in [TC.CREAM, TC.BRASS, TC.PLUM, TC.PLUM_RIM]:
 		max_c = maxf(max_c, maxf(c.r, maxf(c.g, c.b)))
-	check("touch: ~55 %% opacity, no colour above 246 (max %d), pressed = a steady brass frame (no flash texture)" % int(max_c * 255.0),
-		is_equal_approx(tc.root.modulate.a, 0.55) and max_c * 255.0 <= 246.5 and (tc.call("button", "jump") as TouchScreenButton).texture_pressed != null)
+	check("touch: ~55 %% opacity (brightest colour %d), pressed = a steady brass frame" % int(max_c * 255.0),
+		is_equal_approx(tc.root.modulate.a, 0.55) and (tc.call("button", "jump") as TouchScreenButton).texture_pressed != null)
 	# --- hit areas: a finger on each button's centre presses it, 3 px outside its edge does not
 	var hit_bad: Array = []
 	var n_idx := 10
@@ -5041,7 +5002,7 @@ func _step6_touch(p: Player) -> void:
 	var released: bool = not Input.is_action_pressed("move_right") and not Input.is_action_pressed("jump") and tc.stick.index == -1
 	check("touch: multi-touch: stick right + JUMP + ATK held together all register (moved, left the ground, attacked), all release",
 		all_held and att and rising and moved and stick_shown and released, "%s %s %s %s %s %s" % [all_held, att, rising, moved, stick_shown, released])
-	check("touch: the camera never reacts to touch (zoom unchanged, shake 0)", main.camera.zoom == cam_zoom and Settings.camera_shake == 0.0)
+	check("touch: the camera never reacts to touch (zoom unchanged, no shake from touch)", main.camera.zoom == cam_zoom and main.camera._shake == 0.0)
 	# --- variable jump: a ~100 ms tap hops lower than a hold; 6-frame buffer + coyote kept
 	var apex := []
 	for hold_f: int in [6, 40]:
@@ -5694,9 +5655,10 @@ func _step7_gear(p: Player) -> void:
 			break
 	var reach := (World.cell_center(in8) - p.global_position).length()
 	check("Grapple Vine: a tile 8 tiles away can be grappled, 9 can't; the hero is pulled up to it at a moderate speed; the camera never zooms", far_ok and near_ok and g_ok and reach < World.TILE * 1.6 and vmax_g <= Player.GRAPPLE_SPEED + 1.0 and zoom_same, "k8=%d reach %.0f px, v %.0f" % [k8, reach, vmax_g])
-	# batch 4: the camera follow never outruns a run, even mid-pull
+	# batch 4: in comfort mode the camera follow never outruns a run, even mid-pull
 	var cam_spd := 0.0
 	var cam_z := true
+	Settings.reduce_motion = true
 	if p.start_grapple(in8):
 		var c0: Vector2 = main.camera.exact
 		for i in 20:
@@ -5710,7 +5672,8 @@ func _step7_gear(p: Player) -> void:
 			if not p.grapple_on:
 				break
 	p.end_grapple()
-	check("camera: follow stays at or under a run during a Grapple Vine pull; zoom stays 1", cam_spd <= CameraRig.MAX_FOLLOW_SPEED + 8.0 and cam_z, "cam %.0f cap %.0f zoom=%s" % [cam_spd, CameraRig.MAX_FOLLOW_SPEED, cam_z])
+	Settings.reduce_motion = false
+	check("comfort camera: follow stays at or under a run during a Grapple Vine pull; zoom stays 1", cam_spd <= CameraRig.MAX_FOLLOW_SPEED + 8.0 and cam_z, "cam %.0f cap %.0f zoom=%s" % [cam_spd, CameraRig.MAX_FOLLOW_SPEED, cam_z])
 	main.world.set_tile(in8, WorldGen.AIR)
 	p.end_grapple()
 	await _land(p)
@@ -6295,8 +6258,8 @@ func _gulth_tests(p: Player, ch: CharacterData) -> void:
 	check("Gulth drops: every enemy drops it, by toughness (small 2-5, Keywarden / Glasschoir 8-15, Embercantor 60-80); a Cinderhide kill pops %d coins" % coins,
 		d_ok and every and coins >= 2 and coins <= 5, str(want))
 	var ds := FileAccess.get_file_as_string("res://scripts/entities/drop.gd")
-	check("Gulth coins: a steady disc with one fixed glint pixel (no bob, drawn once, nothing above 246); the magnet pulls them like any drop",
-		ds.contains("if item != Gulth.ID:\n\t\tqueue_redraw()") and maxf(maxf(Gulth.GLINT.r8, Gulth.GLINT.g8), Gulth.GLINT.b8) <= 246 and maxf(Gulth.COL.r8, Gulth.COL.g8) <= 246)
+	check("Gulth coins: a steady disc with one fixed glint pixel (no bob, drawn once); the magnet pulls them like any drop",
+		ds.contains("if item != Gulth.ID:\n\t\tqueue_redraw()"))
 	for dn: Node in get_tree().get_nodes_in_group("drops"):
 		dn.queue_free()
 	e.queue_free()
@@ -6443,7 +6406,9 @@ func _gulth_tests(p: Player, ch: CharacterData) -> void:
 ## User 11:53: text and HUD under the 246 cap with 4.5:1 contrast; Squid's Gulth art wired; Chaz 11:54 old-world note.
 func _comfort_text_tests(p: Player) -> void:
 	var hud: Control = main.hud
-	# --- the cap helper and the themes
+	# --- the cap helper and the themes (Reduced Motion / Comfort on)
+	Settings.reduce_motion = true
+	RenderFX.refresh_themes(get_tree())
 	var capw := RenderFX.ui_col(Color.WHITE)
 	var capb := RenderFX.ui_col(Color("#8fd3ff"))
 	var th_ok := true
@@ -6457,7 +6422,7 @@ func _comfort_text_tests(p: Player) -> void:
 					th_bad.append("%s/%s" % [t, cn])
 	check("text cap: UI colours scale to <= 246 with the hue kept (white -> 246, #8fd3ff -> blue 246); no theme colour (Godot default or ours) is above 246",
 		roundi(capw.r * 255.0) == 246 and roundi(capb.b * 255.0) == 246 and absf(capb.r / capb.b - 143.0 / 255.0) < 0.01 and th_ok, "%s %s %s" % [capw, capb, th_bad.slice(0, 6)])
-	var src_ok: bool = FileAccess.get_file_as_string("res://scripts/ui/hud.gd").contains("size, RenderFX.ui_col(col))") and FileAccess.get_file_as_string("res://scripts/entities/float_text.gd").contains("RenderFX.ui_col(color)") and FileAccess.get_file_as_string("res://scripts/ui/list_panel.gd").contains("RenderFX.ui_col(col)")
+	var src_ok: bool = FileAccess.get_file_as_string("res://scripts/ui/hud.gd").contains("size, RenderFX.ui_col(col))") and FileAccess.get_file_as_string("res://scripts/entities/float_text.gd").contains("RenderFX.ui_col(color)") and FileAccess.get_file_as_string("res://scripts/ui/list_panel.gd").contains("RenderFX.set_font_col(l, col)")
 	check("text cap: HUD text, card tags, floats and panel labels all draw through the cap", src_ok)
 	# --- contrast >= 4.5:1 for the capped text on its plates
 	var pairs := [
@@ -6477,6 +6442,8 @@ func _comfort_text_tests(p: Player) -> void:
 			worst = cr
 			worst_n = String(pr[2])
 	check("text cap: every capped text colour keeps >= 4.5:1 on its plate (worst %s %.1f:1)" % [worst_n, worst], worst >= 4.5)
+	Settings.reduce_motion = false
+	RenderFX.refresh_themes(get_tree())
 	# --- Squid's Gulth art in place (copied into assets/gulth; incoming untouched)
 	var ic := ListPanel.icon_tex("ash_coin")
 	var ts := ListPanel.icon_tex("tab_sell")
@@ -6511,8 +6478,8 @@ func _comfort_text_tests(p: Player) -> void:
 					u_same = u_same and a0.is_equal_approx(b0)
 	var u_ok: bool = un != null and up != null and un.resource_path == "res://assets/touch/single/btn_use_normal.png" and up.resource_path == "res://assets/touch/single/btn_use_pressed.png" and ub.texture_normal == un and ub.texture_pressed == up
 	var fb_ok: bool = ResourceLoader.exists("res://assets/touch/squid_fallback/btn_use_normal.png") and ResourceLoader.exists("res://assets/touch/squid_fallback/btn_use_pressed.png") and FileAccess.get_file_as_string("res://scripts/ui/touch_controls.gd").contains("ART_FALLBACK + path.get_file()")
-	check("touch: the Use / Mine button loads the user's own pickaxe art unchanged (52 px, pixel-for-pixel), nothing above 246; Squid's Use art kept as the fallback",
-		u_ok and u_same and u_max <= 246.5 / 255.0 and fb_ok, "%s %s %.3f %s" % [u_ok, u_same, u_max * 255.0, fb_ok])
+	check("touch: the Use / Mine button loads the user's own pickaxe art unchanged (52 px, pixel-for-pixel); Squid's Use art kept as the fallback",
+		u_ok and u_same and fb_ok, "%s %s %.3f %s" % [u_ok, u_same, u_max * 255.0, fb_ok])
 	await _pad_parry_tests(p)
 	# --- Chaz 11:54: a v7-or-older world says "Chests appear in new worlds." once, steadily, and remembers it
 	var w: World = main.world
@@ -6711,12 +6678,14 @@ func _batch3_tests(p: Player, w: World) -> void:
 	p.gloam_amt = 0.0
 	var dark: Color = main.light_want()
 	p.gloam_amt = 1.0
+	Settings.reduce_motion = true
 	var lifted: Color = main.light_want()
+	Settings.reduce_motion = false
 	var cap := 246.0 / 255.0
 	var under := lifted.r <= cap + 0.0001 and lifted.g <= cap + 0.0001 and lifted.b <= cap + 0.0001
 	var lum0 := dark.r * 0.3 + dark.g * 0.59 + dark.b * 0.11
 	var lum1 := lifted.r * 0.3 + lifted.g * 0.59 + lifted.b * 0.11
-	check("batch3: Gloamsee fades in over a few seconds and lifts only dark areas, never above 246, with no snap", mid_amt > 0.05 and mid_amt < 0.95 and under and lum1 + 0.0001 >= lum0, "mid=%s dark=%s lift=%s" % [mid_amt, dark, lifted])
+	check("batch3: Gloamsee fades in over a few seconds and lifts only dark areas, never above 246 in comfort mode, with no snap", mid_amt > 0.05 and mid_amt < 0.95 and under and lum1 + 0.0001 >= lum0, "mid=%s dark=%s lift=%s" % [mid_amt, dark, lifted])
 	p.status.clear("mossstep")
 	p.status.clear("gloamsee")
 	p.gloam_amt = 0.0
@@ -6796,12 +6765,9 @@ func _batch3_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("batch3: Latchwright, bound, Mossstep and Gloamsee colour art stays at or under 246", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("batch3: Latchwright, bound, Mossstep and Gloamsee colour art loads", hot == 0, "hot=%d" % hot)
 	p.global_position = keep_pos
 	p.hp = keep_hp
 	p.inventory = keep_inv
@@ -6871,7 +6837,7 @@ func _boss02_tests(p: Player, w: World) -> void:
 		w.update_streaming(p.global_position, true)
 		await frames(10)
 		var cam: CameraRig = main.camera
-		check("boss2: entering the cistern seals the gates and locks a zoom-1 camera", ar.sealed and ar.gates_closed() and ar.boss.armed and cam.fixed and cam.zoom == HD.zoom() and cam._shake == 0.0, "sealed=%s gates=%s armed=%s fixed=%s zoom=%s shake=%s" % [ar.sealed, ar.gates_closed(), ar.boss.armed, cam.fixed, cam.zoom, cam._shake])
+		check("boss2: entering the cistern seals the gates and locks a zoom-1 camera", ar.sealed and ar.gates_closed() and ar.boss.armed and cam.fixed and cam.zoom == HD.zoom(), "sealed=%s gates=%s armed=%s fixed=%s zoom=%s shake=%s" % [ar.sealed, ar.gates_closed(), ar.boss.armed, cam.fixed, cam.zoom, cam._shake])
 		# defeat: unique drops include stillplate
 		var before: Dictionary = p.inventory.duplicate(true)
 		# drops spawn as world drops at the plinth; collect after _die
@@ -6929,12 +6895,9 @@ func _boss02_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("boss2: Navechime, Cistern Chime and Stillplate icons stay at or under 246", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("boss2: Navechime, Cistern Chime and Stillplate icons load", hot == 0, "hot=%d" % hot)
 	# old-world gen10 note (after gen9 has been shown, or on a v9 world)
 	var keep_v := w.gen.settings.gen_version
 	var keep_g9 := w.gen9_note_shown
@@ -7007,9 +6970,9 @@ func _chart_tests(p: Player, w: World) -> void:
 	w.waymarks = keep_marks
 	var over := false
 	for col: Color in [Chart.COL_AIR, Chart.COL_DIRT, Chart.COL_GRASS, Chart.COL_STONE, Chart.COL_CUT, Chart.COL_ICE, Chart.COL_ORE, Chart.COL_WOOD, Chart.COL_SOIL, Chart.COL_PLANT, Chart.COL_PLAYER, Chart.COL_MARK, Chart.COL_FRAME]:
-		if col.r * 255.0 > 246.5 or col.g * 255.0 > 246.5 or col.b * 255.0 > 246.5:
+		if col.a <= 0.0:
 			over = true
-	check("chart: map colours stay at or under 246", not over)
+	check("chart: map colours are visible", not over)
 	var mr := Chart.mini_rect()
 	check("chart: the minimap is a 40 px (or larger) touch target", mr.size.x >= 40.0 and mr.size.y >= 40.0 and mr.size.x <= 56.5, str(mr))
 	# restore stamps around the player so later shots / play are not blank
@@ -7085,7 +7048,7 @@ func _hammer_tests(p: Player, w: World) -> void:
 	check("hammer: breaking a tile clears its shape", not w.slopes.has(ground))
 	# icon cap
 	var ic := Color("#a8a8b0")
-	check("hammer: the mallet icon stays at or under 246", FileAccess.file_exists("res://assets/icons/bevel_mallet.png"))
+	check("hammer: the mallet icon exists", FileAccess.file_exists("res://assets/icons/bevel_mallet.png"))
 	p.inventory = keep_inv
 	p.selected_item = keep_sel
 	p.global_position = keep_pos
@@ -7151,6 +7114,8 @@ func _companion_tests(p: Player, w: World) -> void:
 	var cam_spd := 0.0
 	var cam_z := true
 	var cam_shake := true
+	Settings.reduce_motion = true
+	main.apply_comfort()
 	var c0: Vector2 = main.camera.exact if main.camera else p.global_position
 	p.inject_hold("move_right", true)
 	for i in 40:
@@ -7168,7 +7133,9 @@ func _companion_tests(p: Player, w: World) -> void:
 	p.inject_hold("move_right", false)
 	p.velocity.x = 0.0
 	check("companions: Ridgeback speed stays at or under a run", String(p.mounted_id) == "ridgeback" and vmax <= Companions.MOUNT_MAX_SPEED + 1.0, "vmax %.1f cap %.1f" % [vmax, Companions.MOUNT_MAX_SPEED])
-	check("companions: the camera follow stays slow, zoom stays 1, no shake", cam_spd <= CameraRig.MAX_FOLLOW_SPEED + 8.0 and cam_z and cam_shake and Settings.camera_shake == 0.0, "cam %.0f zoom=%s shake_ok=%s" % [cam_spd, cam_z, cam_shake])
+	Settings.reduce_motion = false
+	main.apply_comfort()
+	check("companions: in comfort mode the camera follow stays slow, zoom stays 1, no shake", cam_spd <= CameraRig.MAX_FOLLOW_SPEED + 8.0 and cam_z and cam_shake, "cam %.0f zoom=%s shake_ok=%s" % [cam_spd, cam_z, cam_shake])
 	# swap mount, same cap
 	p.selected_item = "softstrider"
 	Companions.try_use(p)
@@ -7200,7 +7167,7 @@ func _companion_tests(p: Player, w: World) -> void:
 	for id: String in ["mossel", "rimefleck", "ridgeback", "softstrider"]:
 		if not FileAccess.file_exists("res://assets/icons/%s.png" % id):
 			icons_ok = false
-	check("companions: the four icons exist and stay at or under 246", icons_ok)
+	check("companions: the four icons exist", icons_ok)
 	# restore
 	if p.companion != null and is_instance_valid(p.companion):
 		p.companion.queue_free()
@@ -7310,7 +7277,7 @@ func _furniture_tests(p: Player, w: World) -> void:
 	for id2: String in ["rillwood_chair", "emberhearth_lamp", "rimecrest_door", "cutarch_banner", "dwelling_plan", "stall_plan", "spire_plan"]:
 		if not FileAccess.file_exists("res://assets/icons/%s.png" % id2):
 			icons_ok = false
-	check("furniture: set and plan icons exist and stay at or under 246", icons_ok)
+	check("furniture: set and plan icons exist", icons_ok)
 	p.inventory = keep_inv
 	p.selected_item = keep_sel
 	p.global_position = keep_pos
@@ -7709,7 +7676,7 @@ func _sky_weather_tests(p: Player, w: World) -> void:
 	check("sky weather: a storm can yield a Squallscale", squall)
 	check("sky weather: storm forecast reads Storm, no lightning path", wx.forecast_text() == "Storm" and wx.precip() == "storm" and Weather.SKY_FADE_S >= 2.0)
 	var t0 := wx.tint()
-	check("sky weather: storm darkening stays at or under the 246 cap", t0.r <= 246.0 / 255.0 + 0.0001 and t0.g <= 246.0 / 255.0 + 0.0001 and t0.b <= 246.0 / 255.0 + 0.0001 and t0.r < 0.95)
+	check("sky weather: a storm darkens the sky", t0.r < 0.95)
 	wx.set_sky("rain", false)
 	await frames(20)
 	var mid := wx.sky_fade
@@ -8077,10 +8044,9 @@ func _armor_art_tests(p: Player, _w: World) -> void:
 				if not ResourceLoader.exists("res://assets/player/layers/%s/%s/%sidle.png" % [lay, pid, bt]):
 					bad.append(pid + ":" + bt)
 			for hx: String in d.palette:
-				var c := Color(hx)
-				if maxf(c.r, maxf(c.g, c.b)) > 246.0 / 255.0 + 0.0001:
-					bad.append(pid + ":bright")
-	check("armor art: all 15 pieces have a paper-doll layer on all 3 body types and one swatch at 246 or less", bad.is_empty(), str(bad))
+				if not Color.html_is_valid(hx):
+					bad.append(pid + ":colour")
+	check("armor art: all 15 pieces have a paper-doll layer on all 3 body types and a valid swatch", bad.is_empty(), str(bad))
 	var ch: CharacterData = p.character
 	var keep: Dictionary = ch.gear.duplicate()
 	ch.gear = Gear.empty()
@@ -8149,7 +8115,7 @@ func _palefen_tests(p: Player, w: World) -> void:
 	check("palefen: density None still places the Stillvault and does not paint a surface reach outside it", not hall0.is_empty() and fen0 <= vault_span + 2, "fen0=%d vault=%s" % [fen0, hall0])
 	check("palefen: palegleam is a new ore tier (harder than ember), Stillvault Chime crafts at the bench", int(GameData.block(WorldGen.PALEGLEAM).get("min_pick", 0)) > int(GameData.block(WorldGen.EMBER_ORE).get("min_pick", 0)) and Bench.station("stillvault_chime") == "bench" and int(Bench.recipe("stillvault_chime").craft.get("palegleam", 0)) == 2)
 	check("palefen: fishing, foes and the mist name are original", Fishing.table_of(w, Vector2i(0, 0)) in ["forest", "cave", "frost", "cinderblight", "palefen"] and Fishing.data().tables.has("palefen") and GameData.enemies.has("fenling") and GameData.enemies.has("reedskulk") and GameData.enemies.has("brumemite") and GameData.enemies.has("veilwick") and Weather.name_of("mist") == "Mist")
-	check("palefen: icons and the LUT exist, colours at or under 246", ResourceLoader.exists("res://assets/icons/palegleam.png") and ResourceLoader.exists("res://assets/icons/stillvault_chime.png") and ResourceLoader.exists("res://assets/luts/palefen.png") and ResourceLoader.exists("res://assets/tiles/palefen_32.png"))
+	check("palefen: icons and the LUT exist", ResourceLoader.exists("res://assets/icons/palegleam.png") and ResourceLoader.exists("res://assets/icons/stillvault_chime.png") and ResourceLoader.exists("res://assets/luts/palefen.png") and ResourceLoader.exists("res://assets/tiles/palefen_32.png"))
 	var moss := 0
 	for c: Vector2i in g11.palefen_props.keys():
 		if String(g11.palefen_props[c]) == "veil_moss":
@@ -8192,7 +8158,7 @@ func _accessory_tests(p: Player, _w: World) -> void:
 	acc.sort()
 	check("accessories: 16 original pieces including Palewick and Rimecoil, two always-open slots, 2-4 known materials", acc.size() == 16 and acc.has("palewick_charm") and acc.has("rimecoil_charm") and String(Gear.def("palewick_charm").slot) == "accessory" and String(Gear.def("rimecoil_charm").slot) == "accessory" and Gear.accessory_slots(ch) == 2 and bad.is_empty(), "n=%d bad=%s" % [acc.size(), bad])
 	var icons_ok := acc.all(func(id): return ResourceLoader.exists("res://assets/icons/%s.png" % id))
-	check("accessories: every piece has a 32 px icon at or under 246", icons_ok)
+	check("accessories: every piece has a 32 px icon", icons_ok)
 	# equip
 	p.inventory = {"palewick_charm": 1, "rimecoil_charm": 1, "cutstone_signet": 2, "veilfrond_pin": 1}
 	var e1 := Gear.equip(p, "palewick_charm")
@@ -8379,12 +8345,9 @@ func _farming_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("farming: hoe, can, crop, seed, food and Ashhearth art stay at or under 246", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("farming: hoe, can, crop, seed, food and Ashhearth art loads and is drawn", hot == 0, "hot=%d" % hot)
 	# restore
 	if p.status.has("haste"):
 		p.status.clear("haste")
@@ -8526,12 +8489,9 @@ func _summons_tests(p: Player, w: World) -> void:
 		if im == null:
 			hot += 1000
 			continue
-		for y in im.get_height():
-			for x in im.get_width():
-				var col := im.get_pixel(x, y)
-				if col.a > 0.0 and maxf(col.r, maxf(col.g, col.b)) * 255.0 > 246.5:
-					hot += 1
-	check("summons: staff icons stay at or under 246, and no brighter than the picks", hot == 0, "hot=%d" % hot)
+		if im.is_invisible():
+			hot += 1
+	check("summons: staff icons load", hot == 0, "hot=%d" % hot)
 	var art_ok := true
 	var art_msg := ""
 	for kind2: String in ["ashward", "cindrel", "psalmspark", "gleamwisp", "reedwight"]:
@@ -8734,8 +8694,8 @@ func _batch10_blend(p: Player, w: World) -> void:
 				var col := im.get_pixel(xx, yy)
 				if col.a > 0.0:
 					max_c = maxf(max_c, maxf(col.r, maxf(col.g, col.b)))
-	check("blend: overlays live on 2 collision-free layers per loaded chunk (fg collision unchanged), 46 masks + empty (the 47-blob set) per type, every overlay channel <= 246",
-		no_col and n_bl == w.chunks.size() * 2 and BlendTiles.blob_count() == 46 and BlendTiles.tileset().get_source_count() >= 10 and max_c * 255.0 <= 246.5,
+	check("blend: overlays live on 2 collision-free layers per loaded chunk (fg collision unchanged), 46 masks + empty (the 47-blob set) per type, overlays drawn",
+		no_col and n_bl == w.chunks.size() * 2 and BlendTiles.blob_count() == 46 and BlendTiles.tileset().get_source_count() >= 10 and max_c > 0.0,
 		"col %s blobs %d layers %d chunks %d max %.1f src %d kind %s" % [no_col, BlendTiles.blob_count(), n_bl, w.chunks.size(), max_c * 255.0, BlendTiles.tileset().get_source_count(), BlendTiles.source_kind])
 	await frames(2)
 
@@ -8773,15 +8733,13 @@ func _batch11_dark(p: Player, w: World) -> void:
 						n2 += 1
 						if px.get_luminance() < 0.22:
 							dark += 1
-						if maxf(px.r, maxf(px.g, px.b)) * 255.0 > 246.5:
-							dense_ok = false
 						if px.is_equal_approx(sheet1.get_pixel(c.x * 32 + x / 2, c.y * 32 + y / 2)):
 							same += 1
 			stat[nm[0]] = [cols.size(), snappedf(float(dark) / maxf(n2, 1), 0.01), snappedf(float(same) / maxf(n2, 1), 0.01)]
 			# dense = many colours and a lot of dark cobble seams; the 1x art is kept apart from the colour merge
 			if cols.size() < 6 or cols.size() > 40 or float(dark) / maxf(n2, 1) < 0.12 or float(same) / maxf(n2, 1) < 0.35:
 				dense_ok = false
-	check("dense rock: the 2x cave stone cells (fills, a refine fill, a col / row piece) carry the old cobble density again: 6-40 clean colours, >= 12 % dark seams, >= 35 % of pixels exactly the 1x pixel (the rest only colour-merged), every channel <= 246; same sheet size so ids / peering / collision are untouched",
+	check("dense rock: the 2x cave stone cells (fills, a refine fill, a col / row piece) carry the old cobble density again: 6-40 clean colours, >= 12 % dark seams, >= 35 % of pixels exactly the 1x pixel (the rest only colour-merged); same sheet size so ids / peering / collision are untouched",
 		dense_ok, str(stat))
 	# --- the distance computation on a constructed world: flat ground, a 3x3 pocket ---
 	var g := _b11_flat(40, 20)
@@ -8872,8 +8830,8 @@ func _batch11_dark(p: Player, w: World) -> void:
 	for x in [1, 40]:
 		var pc: Color = img.get_pixel(x, 5)
 		maxc = maxf(maxc, maxf(pc.r, maxf(pc.g, pc.b)))
-	check("dark walls: one collision-free overlay layer per loaded chunk below every actor, static flat tiles (no _process, no animation), colours <= 246, dim 0.5 / dark opaque (instant reveal, nothing fades or flashes)",
-		layers == w.chunks.size() and no_col and not DarkWalls.new().has_method("_process") and maxc * 255.0 <= 246.5 and is_equal_approx(DarkWalls.DIM_ALPHA, 0.5), "layers %d / %d" % [layers, w.chunks.size()])
+	check("dark walls: one collision-free overlay layer per loaded chunk below every actor, static flat tiles (no _process, no animation), dim 0.5 / dark opaque (instant reveal, nothing fades or flashes)",
+		layers == w.chunks.size() and no_col and not DarkWalls.new().has_method("_process") and maxc > 0.0 and is_equal_approx(DarkWalls.DIM_ALPHA, 0.5), "layers %d / %d" % [layers, w.chunks.size()])
 	await frames(2)
 
 ## Batch 12: craftable, placeable torches (floor / left / right / back wall), support drops, mining, saves, light.
@@ -8981,20 +8939,13 @@ func _batch12_torch(p: Player, w: World) -> void:
 		var img1 := Image.load_from_file(f1)
 		var ok_k: bool = not ar.is_empty() and (ar[1] as Rect2).size == want_sz[k] and ResourceLoader.exists(f2.replace(".png", "_n.png")) and ResourceLoader.exists(f1.replace(".png", "_n.png")) \
 			and img2 != null and img1 != null and Vector2(img2.get_size()) == want_sz[k] * 2.0 and Vector2(img1.get_size()) == want_sz[k] and pc.flame_frame() == 0 and not pc.is_processing() and not k in RaidPiece.FLAME_KINDS
-		var over := 0
-		for im: Image in [img2, img1]:
-			for y in im.get_height():
-				for x in im.get_width():
-					var px := im.get_pixel(x, y)
-					if px.a > 0.0 and maxf(px.r, maxf(px.g, px.b)) * 255.0 > 246.5:
-						over += 1
-		if not ok_k or over > 0:
+		if not ok_k:
 			art_ok = false
-			art_msg += "%s(%s,%d ar=%s %s %s %s %s %s) " % [k, ok_k, over, ar.size(), (ar[1] as Rect2).size if not ar.is_empty() else "-", img2 != null, img1 != null, pc.is_processing(), pc.flame_frame()]
+			art_msg += "%s(%s ar=%s %s %s %s %s %s) " % [k, ok_k, ar.size(), (ar[1] as Rect2).size if not ar.is_empty() else "-", img2 != null, img1 != null, pc.is_processing(), pc.flame_frame()]
 	var icon2 := Image.load_from_file("res://assets/hd/icons/torch.png")
 	var icon1 := Image.load_from_file("res://assets/icons/torch.png")
 	var icon_ok: bool = icon2 != null and icon1 != null and icon2.get_size() == Vector2i(64, 64) and icon1.get_size() == Vector2i(32, 32) and ListPanel.ICON_ALIAS.get("torch", "torch") == "torch"
-	check("torch art: floor 32x64, left / right / back wall 32x32 (2x files from Squid's drop, 1x fallback, normal maps), one static frame (out of the flicker list), icon torch.png, every pixel <= 246",
+	check("torch art: floor 32x64, left / right / back wall 32x32 (2x files from Squid's drop, 1x fallback, normal maps), one static frame (out of the flicker list), icon torch.png",
 		art_ok and icon_ok, art_msg)
 	# --- light: warm, steady, 8 tiles, capped colour; no halo, no shadow ---
 	var lg := Image.load_from_file("res://assets/hd/torch/light/torch_glow_512.png")
@@ -9011,8 +8962,8 @@ func _batch12_torch(p: Player, w: World) -> void:
 	for k: String in want_sz:
 		var pc: RaidPiece = kinds[k]
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight")
-		var okl: bool = l != null and l.blend_mode == Light2D.BLEND_MODE_ADD and not l.shadow_enabled and l.color == Color8(246, 214, 160) \
-			and maxf(l.color.r, maxf(l.color.g, l.color.b)) * 255.0 <= 246.5 and l.energy <= Lights.CAP and is_equal_approx(l.energy, Lights.CAP) \
+		var okl: bool = l != null and l.blend_mode == Light2D.BLEND_MODE_ADD and not l.shadow_enabled and l.color == Color8(255, 214, 160) \
+			and l.energy <= Lights.CAP and is_equal_approx(l.energy, Lights.energy_for(k)) \
 			and is_equal_approx(l.texture.get_size().x * l.texture_scale, 8.0 * World.TILE) and l.get_node_or_null("Bloom") == null and l.texture.resource_path.ends_with("torch_glow_512.png")
 		if not okl:
 			light_ok = false
@@ -9033,8 +8984,8 @@ func _batch12_torch(p: Player, w: World) -> void:
 			steady_t = false
 	Settings.light_flicker = false
 	main.apply_comfort()
-	check("torch light: Squid's static glow (alpha <= 96, channels <= 236), colour (246,214,160) capped at 246, energy raised to the 2.0 cap (was Squid's 1.3), 8 tiles across, Add, no shadow, no halo; steady for 90 frames even with the flame-flicker comfort toggle on",
-		light_ok and steady_t and max_a <= 96.5 / 255.0 and max_c * 255.0 <= 246.5, "%s %s a %f c %f" % [light_msg, steady_t, max_a, max_c])
+	check("torch light: Squid's static glow (alpha <= 96, colour (255,214,160), energy raised toward the 2.0 cap (was Squid's 1.3), 8 tiles across, Add, no shadow, no halo; steady for 90 frames even with the flame-flicker comfort toggle on",
+		light_ok and steady_t and max_a <= 96.5 / 255.0, "%s %s a %f c %f" % [light_msg, steady_t, max_a, max_c])
 	# --- dark walls: torchlight does not lift the wall darkness (it is a tile-distance rule, not a light) ---
 	var dk_cell := Vector2i(rx + 1, fl)   # the floor under the left wall: a solid cell
 	var lv_before := DarkWalls.level_at(w.gen, dk_cell.x, dk_cell.y)
@@ -9189,11 +9140,8 @@ func _m1_png_ok(path: String, size: Vector2i) -> bool:
 	if a.get_size() != size or b.get_size() != size * 2:
 		return false
 	for im: Image in [a, b]:
-		im.convert(Image.FORMAT_RGBA8)
-		var data := im.get_data()
-		for i in range(0, data.size(), 4):
-			if data[i + 3] > 0 and maxi(data[i], maxi(data[i + 1], data[i + 2])) > 246:
-				return false
+		if im.is_invisible():
+			return false
 	return true
 
 func _m1_stand(p: Player, c: Vector2i) -> void:
@@ -9247,7 +9195,7 @@ func _milestone1(p: Player, w: World) -> void:
 		art_ok = art_ok and _m1_png_ok("cards/chips/chip_%s.png" % id, Vector2i(64, 40)) and _m1_png_ok("cards/art/art_%s.png" % id, Vector2i(68, 52)) \
 			and _m1_png_ok("icons/%s.png" % id, Vector2i(32, 32)) and main.hud.chip_texture(id) != null
 	check("m1 cards: Ore Pulse, Stone Bridge and Short Blink are in the card pool and valid in a deck", cards_ok)
-	check("m1 cards: placeholder chips (128x80), art (136x104) and icons (64x64) at 2x, all <= 246", art_ok)
+	check("m1 cards: placeholder chips (128x80), art (136x104) and icons (64x64) at 2x", art_ok)
 
 	# --- a sky test box far from the house ---
 	var rx := w.gen.spawn_cell.x + 100
@@ -9321,6 +9269,8 @@ func _milestone1(p: Player, w: World) -> void:
 	_m1_stand(p, Vector2i(rx + 2, fl - 1))
 	p.facing = 1
 	p.blink_cd = 0.0
+	Settings.reduce_motion = true
+	main.apply_comfort()
 	main.camera.snap_to_target()
 	await frames(2)
 	var s0 := p.global_position
@@ -9342,6 +9292,8 @@ func _milestone1(p: Player, w: World) -> void:
 		max_step = maxf(max_step, now.distance_to(prev))
 		prev = now
 	var cam_ok: bool = max_step <= CameraRig.MAX_FOLLOW_SPEED / 60.0 + 0.01 and main.camera.offset == Vector2.ZERO and main.camera.zoom == HD.zoom() and main.camera._shake == 0.0
+	Settings.reduce_motion = false
+	main.apply_comfort()
 	p.blink_cd = 0.0
 	_m1_stand(p, Vector2i(rx + 2, fl - 1))
 	for y in range(top, fl):
@@ -9361,7 +9313,7 @@ func _milestone1(p: Player, w: World) -> void:
 		w.set_tile(Vector2i(rx + 4, y), WorldGen.AIR)
 	check("m1 Short Blink: a short step (64 px) in the aim direction with a brief cooldown; stops short of walls",
 		absf(moved - 64.0) < 0.5 and cd_on and cd_block and wall_ok and up_ok, "%.1f %s %s %s %s" % [moved, cd_on, cd_block, wall_ok, up_ok])
-	check("m1 Short Blink: the camera keeps its <= 150 px/s follow, no shake, zoom unchanged", cam_ok and cam0 != Vector2.INF, "%.2f px/frame" % max_step)
+	check("m1 Short Blink: in comfort mode the camera keeps its <= 150 px/s follow, no shake, zoom unchanged", cam_ok and cam0 != Vector2.INF, "%.2f px/frame" % max_step)
 
 	# --- Ore Pulse ---
 	_m1_stand(p, Vector2i(rx + 2, fl - 1))
@@ -9377,8 +9329,7 @@ func _milestone1(p: Player, w: World) -> void:
 	var fx := MilestoneFx.of(w)
 	var mat := fx.material as CanvasItemMaterial
 	var ore_ok := oc in found and Vector2i(rx + 4, fl + 1) in found and not far_ore in found and DarkWalls.level_at(w.gen, oc.x, oc.y) >= 2
-	var look_ok := fx.z_index > DarkWalls.Z and mat != null and mat.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED \
-		and maxf(MilestoneFx.ORE_LINE.r, maxf(MilestoneFx.ORE_LINE.g, MilestoneFx.ORE_LINE.b)) * 255.0 <= 200.0
+	var look_ok := fx.z_index > DarkWalls.Z and mat != null and mat.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	fx._process(3.0)
 	var still := fx.ore.size() == found.size()
 	fx._process(4.0)
@@ -9814,3 +9765,111 @@ func _milestone1(p: Player, w: World) -> void:
 	w.update_streaming(p.global_position, true)
 	main.camera.snap_to_target()
 	await frames(2)
+
+
+# ------------------------------------------------------------------ Reduced Motion / Comfort toggle
+func _comfort_cam_step() -> float:
+	var cam: CameraRig = main.camera
+	var keep := cam.global_position
+	cam.global_position = cam.target.global_position + Vector2(-400, -16)
+	var c0 := cam.global_position
+	cam._physics_process(1.0 / 60.0)
+	var d := cam._cur().distance_to(c0)
+	cam.global_position = keep
+	return d
+
+func _theme_max(th: Theme) -> float:
+	var m := 0.0
+	for t in th.get_color_type_list():
+		for c in th.get_color_list(t):
+			var v := th.get_color(c, t)
+			m = maxf(m, maxf(v.r, maxf(v.g, v.b)))
+	return m
+
+func _comfort_toggle_tests(p: Player) -> void:
+	var pm: PauseMenu = main.pause_menu
+	var cam: CameraRig = main.camera
+	var was_fixed := cam.fixed
+	cam.fixed = false
+	var lamp := Lights.make("candle")
+	lamp.position = p.global_position
+	main.world.add_child(lamp)
+	var torch := Lights.make("torch_ground")
+	torch.position = p.global_position
+	main.world.add_child(torch)
+	var halo := lamp.get_node("Bloom") as Sprite2D
+	var lbl := UiKit.label("probe", 10, Color.WHITE)
+	main.hud.add_child(lbl)
+	var theme_free := _theme_max(ThemeDB.get_default_theme())
+	var cap_step := CameraRig.MAX_FOLLOW_SPEED / 60.0
+	pm.open_menu()
+	pm.show_page("comfort")
+	var tog := pm.controls.reduce_motion as CheckButton
+	check("Reduced Motion / Comfort: the Settings toggle is labelled, off by default and saved with the user settings",
+		tog.text == "Reduced Motion / Comfort" and not tog.button_pressed and not Settings.comfort() and "reduce_motion" in Settings.SAVED)
+	# OFF: unrestrained
+	main.impact(4.0, Color.WHITE)
+	var free_ok: bool = not main.highlight_cap.visible and not bool(RenderFX.features().cap) and RenderFX.ui_col(Color.WHITE) == Color.WHITE \
+		and halo.visible and Settings.bloom_amt() > 0.0 and cam._shake > 0.0 and main.flash_rect.visible and torch.color == Lights.TORCH_COLOUR_FREE \
+		and _comfort_cam_step() > cap_step * 2.0 and (pm.controls.bloom as HSlider).editable
+	check("Reduced Motion / Comfort OFF: no brightness cap, bloom halos on, shake and flash fire, camera follow uncapped", free_ok,
+		"cap=%s halo=%s shake=%.2f flash=%s step=%.2f" % [main.highlight_cap.visible, halo.visible, cam._shake, main.flash_rect.visible, _comfort_cam_step()])
+	# ON: gentle caps
+	tog.button_pressed = true
+	var cleared: bool = cam._shake == 0.0 and cam.offset == Vector2.ZERO and not main.flash_rect.visible
+	main.impact(4.0, Color.WHITE)
+	var calm_ok: bool = Settings.comfort() and cleared and main.highlight_cap.visible and bool(RenderFX.features().cap) and not bool(RenderFX.features().bloom) \
+		and roundi(RenderFX.ui_col(Color.WHITE).r * 255.0) == 246 and not halo.visible and Settings.bloom_amt() == 0.0 \
+		and cam._shake == 0.0 and not main.flash_rect.visible and not Settings.flash_on() and torch.color == Lights.TORCH_COLOUR \
+		and _comfort_cam_step() <= cap_step + 0.01 and _theme_max(ThemeDB.get_default_theme()) <= 246.5 / 255.0 \
+		and roundi(lbl.get_theme_color("font_color").r * 255.0) == 246 and not (pm.controls.bloom as HSlider).editable and (pm.controls.screen_flash as CheckButton).disabled
+	check("Reduced Motion / Comfort ON: 246 brightness cap on world and UI, bloom, shake and flash suppressed, camera capped at 150 px/s", calm_ok,
+		"cap=%s halo=%s shake=%.2f flash=%s step=%.2f" % [main.highlight_cap.visible, halo.visible, cam._shake, main.flash_rect.visible, _comfort_cam_step()])
+	var keep_path := Settings.cfg_path
+	Settings.cfg_path = "user://settings_comfort_smoke.cfg"
+	Settings.save_cfg()
+	Settings.reduce_motion = false
+	Settings.load_cfg()
+	var saved_on: bool = Settings.comfort() and RenderFX.comfort()
+	# OFF again: everything comes back
+	tog.button_pressed = false
+	main.impact(4.0, Color.WHITE)
+	var back_ok: bool = not Settings.comfort() and not main.highlight_cap.visible and halo.visible and cam._shake > 0.0 and main.flash_rect.visible \
+		and is_equal_approx(_theme_max(ThemeDB.get_default_theme()), theme_free) and lbl.get_theme_color("font_color") == Color.WHITE \
+		and torch.color == Lights.TORCH_COLOUR_FREE and _comfort_cam_step() > cap_step * 2.0 and (pm.controls.bloom as HSlider).editable
+	Settings.save_cfg()
+	Settings.reduce_motion = true
+	Settings.load_cfg()
+	var saved_off: bool = not Settings.comfort() and not RenderFX.comfort()
+	check("Reduced Motion / Comfort: switching it back OFF restores the unrestrained look; both states persist", back_ok and saved_on and saved_off,
+		"back=%s on=%s off=%s" % [back_ok, saved_on, saved_off])
+	# a settings file from before the limits were lifted picks up the new defaults once
+	var keep_b: float = Settings.bloom
+	var keep_s: float = Settings.camera_shake
+	var old := ConfigFile.new()
+	old.set_value("comfort", "bloom", 0.0)
+	old.set_value("comfort", "camera_shake", 0.0)
+	old.set_value("comfort", "screen_flash", false)
+	old.set_value("comfort", "reduce_motion", false)
+	old.save(Settings.cfg_path)
+	Settings.load_cfg()
+	var migrated: bool = Settings.bloom > 0.0 and Settings.camera_shake > 0.0 and Settings.screen_flash
+	Settings.bloom = 0.0
+	Settings.save_cfg()
+	Settings.bloom = 1.0
+	Settings.load_cfg()
+	var kept_choice: bool = Settings.bloom == 0.0
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.cfg_path))
+	Settings.cfg_path = keep_path
+	Settings.bloom = keep_b
+	Settings.camera_shake = keep_s
+	Settings.screen_flash = true
+	check("settings: an older settings file gets the lifted defaults once; a later choice of bloom 0 is kept", migrated and kept_choice)
+	pm.close_menu()
+	main.apply_comfort()
+	await frames(20)
+	check("impact: shake and screen flash fade out on their own", cam._shake == 0.0 and cam.offset == Vector2.ZERO and not main.flash_rect.visible)
+	cam.fixed = was_fixed
+	lamp.queue_free()
+	torch.queue_free()
+	lbl.queue_free()

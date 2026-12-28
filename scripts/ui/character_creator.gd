@@ -126,12 +126,17 @@ func _build() -> void:
 	for p in ["Idle", "Turn", "Run", "Cast"]:
 		chips.add_child(UiKit.button(p, func(): preview.play_pose(p.to_lower()), Vector2(46, 40)))
 	var rm := CheckBox.new()
-	rm.text = "Reduce motion"
+	rm.text = "Reduced Motion
+/ Comfort"
 	rm.button_pressed = Settings.reduce_motion
 	rm.position = Vector2(138, 2)
 	rm.custom_minimum_size = Vector2(102, 40)
 	rm.add_theme_font_size_override("font_size", 8)
-	rm.toggled.connect(func(on): Settings.reduce_motion = on)
+	rm.toggled.connect(func(on):
+		Settings.reduce_motion = on
+		RenderFX.refresh_themes(get_tree())
+		if Settings.persist_enabled():
+			Settings.save_cfg())
 	pane.add_child(rm)
 	# options pane
 	scroll = ScrollContainer.new()

@@ -1,4 +1,4 @@
-## Batch 9 HD preview (branch hd-preview only): the engine renders at 1280x720 and draws the 640x360 game at 2x.
+## Batch 9 HD: the engine renders at 1280x720 and draws the 640x360 game at 2x.
 ## Project settings:
 ##   riven/render/canvas_scale  (2)  internal pixels per world / UI unit. The viewport is 640x360 * this.
 ##   riven/render/art_scale     (2)  2 = use assets/hd/<path> (2x pixel size) when present; 1 = 1x art only.

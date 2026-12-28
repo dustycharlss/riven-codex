@@ -145,7 +145,7 @@ func show_page(p: String) -> void:
 			_btn("inventory", "Inventory (V): gear and pack", func():
 				close_menu()
 				main.open_inventory())
-			_btn("comfort", "Comfort", func(): show_page("comfort"))
+			_btn("comfort", "Settings & Comfort", func(): show_page("comfort"))
 			_btn("travel", "Travel", func(): show_page("travel"))
 			_btn("craft", "Craft (C): torches, wood back walls", open_craft)
 			_btn("room", "Check room for a trader", check_room)
@@ -173,8 +173,9 @@ func show_page(p: String) -> void:
 				main.save_all()
 				_set_msg("Saved."))
 		"comfort":
-			_title("Comfort")
-			_toggle("reduce_motion", "Reduce motion", "reduce_motion")
+			_title("Settings & Comfort")
+			var rm := _toggle("reduce_motion", "Reduced Motion / Comfort", "reduce_motion")
+			rm.tooltip_text = "Caps camera speed and brightness; turns off shake, flash and bloom."
 			_slider("bloom", "Bloom", "bloom")
 			_toggle("haze", "Haze (far background)", "haze")
 			_slider("camera_shake", "Camera shake", "camera_shake")
@@ -186,6 +187,7 @@ func show_page(p: String) -> void:
 			_toggle("touch", "Touch controls", "show_touch_controls")
 			_btn("touch_page", "Touch layout (size, opacity, hand)", func(): show_page("touch"))
 			_low_gfx_toggle()
+			_sync_comfort_controls()
 			_btn("back", "Back", func(): show_page("main"))
 		"help":
 			_title("Controls")
@@ -244,10 +246,23 @@ func _travel_done(why: String) -> void:
 ## One comfort value: applied right away and saved (tests / shots never write the file — Settings.persist_enabled).
 func set_comfort(key: String, v: Variant) -> void:
 	Settings.set(key, v)
+	if key == "reduce_motion":
+		_sync_comfort_controls()
 	if main:
 		main.apply_comfort()
 	if Settings.persist_enabled():
 		Settings.save_cfg()
+
+## Bloom, shake, flash and flicker are held off while Reduced Motion / Comfort is on.
+func _sync_comfort_controls() -> void:
+	for k: String in ["bloom", "camera_shake", "screen_flash", "light_flicker"]:
+		var c: Control = controls.get(k)
+		if c is BaseButton:
+			(c as BaseButton).disabled = Settings.comfort()
+		elif c is Slider:
+			(c as Slider).editable = not Settings.comfort()
+		if c:
+			c.modulate.a = 0.5 if Settings.comfort() else 1.0
 
 func open_spellbook() -> void:
 	close_menu()

@@ -187,7 +187,7 @@ static func spark(at: Vector2, col: Color) -> void:
 	particles.append({
 		"at": at,
 		"vel": Vector2(randf_range(-18.0, 18.0), randf_range(-28.0, -8.0)),
-		"col": Color(minf(col.r, 246.0 / 255.0), minf(col.g, 246.0 / 255.0), minf(col.b, 246.0 / 255.0), 0.9),
+		"col": Color(RenderFX.ui_col(col), 0.9),
 		"t": 0.0,
 		"life": 0.28,
 	})

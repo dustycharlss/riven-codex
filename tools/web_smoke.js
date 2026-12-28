@@ -7,7 +7,22 @@
 const path = require('path');
 const NM = process.env.RIVEN_NODE_MODULES || '/workspace/riven-webcheck/node_modules';
 const { chromium } = require(path.join(NM, 'playwright-core'));
-const CHROME = process.env.RIVEN_CHROME || (process.env.HOME + '/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
+const fs = require('fs');
+// Chromium: RIVEN_CHROME if set, else the build this playwright-core expects, else the newest one installed.
+const findChrome = () => {
+  if (process.env.RIVEN_CHROME) return process.env.RIVEN_CHROME;
+  try { const own = chromium.executablePath(); if (own && fs.existsSync(own)) return own; } catch (e) { /* fall through */ }
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(process.env.HOME, '.cache/ms-playwright');
+  const dirs = fs.existsSync(root) ? fs.readdirSync(root).filter(d => /^chromium-\d+$/.test(d)) : [];
+  dirs.sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+  for (const d of dirs) for (const sub of ['chrome-linux64', 'chrome-linux']) {
+    const c = path.join(root, d, sub, 'chrome');
+    if (fs.existsSync(c)) return c;
+  }
+  console.error('SMOKE FAIL: no Chromium found; run `node ' + NM + '/playwright-core/cli.js install chromium` or set RIVEN_CHROME');
+  process.exit(2);
+};
+const CHROME = findChrome();
 const url0 = process.argv[2];
 const shots = process.argv[3] || '';
 const STEP_MS = +(process.env.SMOKE_STEP_MS || 60000);
@@ -102,7 +117,7 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   });
   await waitFor('autosave on tab hidden', s => s.last_save === 'hidden' && s.autosaves >= 1);
   await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); });
-  await p.waitForTimeout(Number(process.env.SMOKE_SYNC_MS || 1500));   // let the IndexedDB sync land (batch 9 HD preview: 8000, the 2x build runs slower on software GL)
+  await p.waitForTimeout(Number(process.env.SMOKE_SYNC_MS || 8000));   // let the IndexedDB sync land (the 2x build runs slower on software GL)
   if (errors.length) await fail('console error: ' + errors[0]);
   await p.reload({ waitUntil: 'load' });
   await waitFor('title after reload', s => s.buttons.some(x => x.text.trim() === 'Play'));

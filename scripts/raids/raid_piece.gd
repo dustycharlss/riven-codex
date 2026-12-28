@@ -109,7 +109,7 @@ func _ready() -> void:
 
 ## Flame frame: 0 always, unless the comfort flicker toggle is on (then the calm 0.7 s lean).
 func flame_frame() -> int:
-	if not Settings.light_flicker or not kind in FLAME_KINDS:
+	if not Settings.flicker_on() or not kind in FLAME_KINDS:
 		return 0
 	return int(anim_t / FLAME_FRAME_S) % 2
 

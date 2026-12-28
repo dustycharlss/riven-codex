@@ -1,6 +1,5 @@
-## Motion-sickness-safe camera (GDD: Camera — a hard constraint).
-## Slow exponential follow, gentle look-ahead with a long blend, vertical dead zone while airborne,
-## no zoom, no punch-in, no freeze. Shake exists only as a slider (Settings.camera_shake, default 0).
+## Follow camera. Exponential follow, look-ahead, vertical dead zone while airborne, no zoom.
+## With Reduced Motion / Comfort on the follow is slow and capped at MAX_FOLLOW_SPEED and shake is off.
 class_name CameraRig
 extends Camera2D
 
@@ -9,8 +8,9 @@ var look_ahead := 0.0
 const LOOK_AHEAD_PX := 40.0
 const LOOK_BLEND := 0.9        # per-second blend toward look-ahead (long)
 const VERTICAL_DEADZONE := 28.0
-const MAX_FOLLOW_SPEED := 150.0  # never faster than a run (Player.RUN_SPEED)
+const MAX_FOLLOW_SPEED := 150.0  # comfort mode only: never faster than a run (Player.RUN_SPEED)
 var _shake := 0.0
+var _shake_rng := RandomNumberGenerator.new()   # own stream: shake never shifts gameplay rolls
 ## Fixed framing (boss arena): the camera eases to a fixed point and stops following. No zoom, ever —
 ## the arena is sized in tiles to fit the internal resolution instead.
 var fixed := false
@@ -60,17 +60,17 @@ func set_world_limits(size: Vector2) -> void:
 	limit_bottom = int(size.y)
 
 func add_shake(amount: float) -> void:
-	_shake = maxf(_shake, amount * Settings.camera_shake)
+	_shake = maxf(_shake, amount * Settings.shake_amt())
 
 func _physics_process(delta: float) -> void:
 	if target == null:
 		return
 	if fixed:   # same slow exponential ease as the follow, just toward the arena centre
-		var kf := 1.0 - exp(-Settings.camera_follow_speed * delta)
+		var kf := 1.0 - exp(-Settings.follow_speed() * delta)
 		var cf := _cur()
 		var nf := cf.lerp(fixed_point, kf)
 		_place(Vector2(settle(cf.x, nf.x, fixed_point.x), settle(cf.y, nf.y, fixed_point.y)))
-		offset = Vector2.ZERO
+		_step_shake(delta)
 		zoom = HD.zoom()   # a render scale (batch 9 HD): the same tiles on screen as zoom 1 at 640x360
 		return
 	var facing := 0.0
@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	look_ahead = lerpf(look_ahead, want_ahead, 1.0 - exp(-LOOK_BLEND * delta))
 	if not moving and absf(look_ahead) < SETTLE_PX:
 		look_ahead = 0.0   # the decaying look-ahead would otherwise nudge the goal across a pixel now and then
-	var k := 1.0 - exp(-Settings.camera_follow_speed * delta)
+	var k := 1.0 - exp(-Settings.follow_speed() * delta)
 	var goal := target.global_position + Vector2(look_ahead, -16)
 	var cur := _cur()
 	var nx := settle(cur.x, lerpf(cur.x, goal.x, k), goal.x)
@@ -90,17 +90,21 @@ func _physics_process(delta: float) -> void:
 	var dy := goal.y - cur.y
 	if grounded or absf(dy) > VERTICAL_DEADZONE:
 		ny = settle(cur.y, lerpf(cur.y, goal.y, k * 0.7), goal.y)   # vertical re-centres slower; settles in the last px
-	# High-speed cap: the follow never outruns a run, so a Grapple Vine pull or a dodge does not yank the frame.
-	# The exponential ease already stays slow; this is the hard ceiling.
+	# Comfort-mode speed cap: the follow never outruns a run, so a Grapple Vine pull or a dodge does not yank the frame.
 	var next := Vector2(nx, ny)
 	var step := next - cur
 	var max_step := MAX_FOLLOW_SPEED * delta
-	if step.length() > max_step and max_step > 0.0:
+	if Settings.comfort() and step.length() > max_step and max_step > 0.0:
 		next = cur + step.normalized() * max_step
 	_place(next)
 	zoom = HD.zoom()   # a render scale (batch 9 HD): the same tiles on screen as zoom 1 at 640x360
+	_step_shake(delta)
+
+func _step_shake(delta: float) -> void:
+	if Settings.shake_amt() <= 0.0:
+		_shake = 0.0
 	if _shake > 0.0:
-		offset = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 3.0).round()
-		_shake = maxf(_shake - delta * 2.0, 0.0)
+		offset = (Vector2(_shake_rng.randf_range(-1, 1), _shake_rng.randf_range(-1, 1)) * _shake * 2.0).round()
+		_shake = maxf(_shake - delta * 8.0, 0.0)
 	else:
 		offset = Vector2.ZERO

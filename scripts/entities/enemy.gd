@@ -30,6 +30,7 @@ var hitstop := 0.0
 var flash := 0.0          # hit tint timer (warm modulate, eased; never a white full-sprite flash)
 const TINT_TIME := 0.1    # ~6 frames
 const TINT := Color(1.25, 1.1, 1.0)
+const HIT_FLASH := Color(2.2, 2.0, 1.9)   # brighter hit flash with Reduced Motion / Comfort off
 var art: CreatureArt = null
 var anim_t := 0.0         # clip time for idle/move/hurt/stagger/death
 var last_anim := ""
@@ -139,13 +140,13 @@ func _physics_process(delta: float) -> void:
 	if hitstop > 0.0:
 		hitstop -= delta
 		flash = maxf(flash - delta, 0.0)
-		modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
+		modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 		queue_redraw()
 		return
 	slow_t = maxf(slow_t - delta, 0.0)
 	state_t += delta * (slow_factor() if state in [S.CHASE, S.WINDUP, S.HOLD] else 1.0)
 	flash = maxf(flash - delta, 0.0)
-	modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
+	modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 	root_t = maxf(root_t - delta, 0.0)
 	_tick_ignite(delta)
 	if not status.fx.is_empty() and state != S.DEAD:

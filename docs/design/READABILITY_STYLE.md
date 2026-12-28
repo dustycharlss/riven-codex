@@ -18,8 +18,8 @@ This page has two halves. **Engine side** (Fern, below) says what the engine doe
    shapes, and no outlines. The far layer is the calmest.
 6. **Capped detail density.** At most about one detail feature (rivet, crack, highlight, rune) per 8x8 px block at 2x on characters,
    per 16x16 on tiles, and fewer on backgrounds.
-7. **Max colour 246, no flashing.** No channel above 246 in diffuse art, UI or text. No flashing, strobing or pulsing frames;
-   glows are steady.
+7. **Brightness and flashing.** The 246 cap and the no-flash rule are optional (Dec 28, 2026): they apply only while the
+   player has Reduced Motion / Comfort on.
 
 ## Engine side (Fern)
 - **Resolution:** internal render 1280x720 (`project.godot` viewport), shown with integer nearest scaling. World and UI are laid
@@ -29,9 +29,10 @@ This page has two halves. **Engine side** (Fern, below) says what the engine doe
 - **Filtering:** nearest everywhere (`default_texture_filter=0`), no mipmaps, no smoothing. The camera snaps to whole old units, so
   motion and scroll feel the same as at 640x360; sprites keep their old-unit positions (a 2x sprite may land on a half old unit,
   which is a whole 2x pixel). Tile atlases run without texture padding at 2x (padding rebuilds a 2x sheet in 1x coords).
-- **Comfort, unchanged:** camera follow <= 150 old px/s, perceived zoom 1, shake 0, bloom off by default, no flash, no pulse.
-- **Checks:** the highlight gate (max 246, shots at 1280x720) covers the HD art. The HUD cover limit scales with canvas_scale
-  squared (88,564 px at 2x = the same 9.61 % of the screen). Touch targets stay >= 40 old px (80 device px at 1280x720).
+- **Comfort, optional:** by default the camera follows freely and bloom, hit shake and hit flash are on. The Settings toggle
+  "Reduced Motion / Comfort" restores camera follow <= 150 old px/s, no shake, no flash, no bloom and the 246 brightness cap.
+- **Checks:** highlights, HUD cover and render overhead are reported for information only. Touch targets stay >= 40 old px
+  (80 device px at 1280x720).
 - **Measurable checks to add once 2x art lands** (planned, tools/style_check.py): colours per sprite frame (<= 16 including
   outline), isolated-pixel ratio inside opaque areas (noise / dither detector), outline coverage on the silhouette edge, background
   vs tile contrast (RMS) ratio < 1, and the 246 cap.

@@ -144,7 +144,7 @@ func phase_tint(ph: int) -> void:
 	var t: Dictionary = GameData.enemies.get("rimelock", {}).get("phase_tint", {})
 	tint = Color(String(t.get(str(ph), "#dce6ee")))
 	# keep every channel at or under 246
-	tint = Color(minf(tint.r, 246.0 / 255.0), minf(tint.g, 246.0 / 255.0), minf(tint.b, 246.0 / 255.0), 1.0)
+	tint = Color(RenderFX.ui_col(tint), 1.0)
 	tint_on = true
 
 func banner(text: String, secs: float) -> void:

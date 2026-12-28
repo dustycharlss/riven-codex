@@ -157,7 +157,7 @@ func _label(at: Vector2, fs: int, col: Color) -> Label:
 	var l := Label.new()
 	l.position = at
 	l.add_theme_font_size_override("font_size", fs)
-	l.add_theme_color_override("font_color", RenderFX.ui_col(col))
+	RenderFX.set_font_col(l, col)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	return l

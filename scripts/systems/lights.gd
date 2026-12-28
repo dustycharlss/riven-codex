@@ -35,7 +35,7 @@ static func energy_for(kind: String) -> float:
 	var d: Array = DEFS.get(kind, [])
 	if d.is_empty():
 		return 0.0
-	return minf(float(d[1]) * SCALE * (1.0 - BLOOM_TRIM * clampf(Settings.bloom, 0.0, 1.0)), CAP)
+	return minf(float(d[1]) * SCALE * (1.0 - BLOOM_TRIM * Settings.bloom_amt()), CAP)
 
 ## A configured light for `kind`, positioned relative to the painted cell centre; null if the kind gives no light.
 static func make(kind: String) -> PointLight2D:
@@ -48,7 +48,7 @@ static func make(kind: String) -> PointLight2D:
 	l.texture = HD.tex(String(d[0])) if ResourceLoader.exists(String(d[0])) else FX.radial_texture(128)
 	l.texture_scale = float(d[2])
 	l.position = d[3]
-	l.color = TORCH_COLOUR if RaidPiece.is_torch(kind) else Color.WHITE   # lamps: the warmth is in the texture
+	l.color = colour_for(kind)   # lamps: the warmth is in the texture
 	l.blend_mode = Light2D.BLEND_MODE_ADD
 	l.shadow_enabled = false
 	l.energy = energy_for(kind)
@@ -65,10 +65,18 @@ static func make(kind: String) -> PointLight2D:
 	l.add_child(h)
 	return l
 
+const TORCH_COLOUR_FREE := Color8(255, 214, 160)   # Squid's own colour, with Reduced Motion / Comfort off
+
+static func colour_for(kind: String) -> Color:
+	if not RaidPiece.is_torch(kind):
+		return Color.WHITE
+	return TORCH_COLOUR if RenderFX.comfort() else TORCH_COLOUR_FREE
+
 ## Re-apply energies after the Bloom slider moves (a settings change, not an animation).
 static func refresh(tree: SceneTree) -> void:
 	for l: Node in tree.get_nodes_in_group(GROUP):
 		(l as PointLight2D).energy = energy_for(String(l.get_meta("kind", "")))
+		(l as PointLight2D).color = colour_for(String(l.get_meta("kind", "")))
 	for h: Node in tree.get_nodes_in_group("bloom_halos"):
 		RenderFX.apply_halo(h as Sprite2D)
 

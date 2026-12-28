@@ -626,6 +626,7 @@ func _update_attack() -> void:
 				Sfx.play("hit_heavy" if attack_is_heavy or attack_index == 2 else "hit_light")
 				deck.add_charge(0.2)   # melee builds a little; defense builds more
 				hitstop = 0.05
+				_impact(2.5 if attack_is_heavy or attack_index == 2 else 1.5)
 	elif phase == "recovery":
 		# cancels: light -> next light; late string hits -> spell; heavy recovery -> dodge (costs 1 Charge)
 		if queued_light and not attack_is_heavy and attack_index < STRING.size() - 1:
@@ -749,6 +750,7 @@ func receive_attack(atk: Dictionary, attacker: Node) -> String:
 			Sfx.play("card_draw")
 		feedback.emit("PARRY +2" + (" +CARD" if drew else (" +CARD next" if deck.bonus_draws > 0 else "")), Color("#ffe08a"), global_position + Vector2(0, -26))
 		hitstop = 0.08
+		_impact(2.5, Color("#ffe08a"))
 		parry_timer = 0.0
 		_set_state(S.FREE)
 		stats.parries += 1
@@ -769,6 +771,11 @@ func receive_attack(atk: Dictionary, attacker: Node) -> String:
 		(attacker as Enemy).take_hit(g("thorns"), Vector2.ZERO, {"source": self, "thorns": true})
 	last_result = "hit"
 	return last_result
+
+func _impact(shake: float, flash: Color = Color(0, 0, 0, 0)) -> void:
+	var m := get_parent()
+	if m and m.has_method("impact"):
+		m.impact(shake, flash)
 
 func _reward(text: String, charge: float, col: Color) -> void:
 	deck.add_charge(charge)
@@ -791,6 +798,7 @@ func take_damage(amount: float, knock: Vector2) -> void:
 	hp_changed.emit(hp, max_hp)
 	mercy = mercy_time
 	hitstop = 0.06
+	_impact(4.0, Color("#ff6b5b"))
 	velocity = knock
 	feedback.emit("-%d" % int(amount), Color("#ff6b5b"), global_position + Vector2(0, -20))
 	if hp <= 0.0:

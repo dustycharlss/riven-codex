@@ -18,10 +18,26 @@ const CAVE_GRADE_FULL := 8
 ## 1.28); 0.4 keeps its glow-moss lift with less indigo.
 const CAVE_GRADE_STRENGTH := 0.4
 const LUT_SIZE := 16
-const UI_CAP := 246.0 / 255.0   # comfort rule for every screen pixel, text and HUD included (user 2026-11-30 11:53)
+const UI_CAP := 246.0 / 255.0   # Reduced Motion / Comfort only: every screen pixel, text and HUD included
 
-## A UI / text colour held at the cap: the brightest channel scaled down to 246, hue kept (alpha untouched).
+static var comfort_on := false   # mirrored from Settings.reduce_motion
+
+## True while the optional Reduced Motion / Comfort mode is on.
+static func comfort() -> bool:
+	return comfort_on
+
+## A label's font colour, remembered so toggling comfort mode can re-cap or restore it.
+static func set_font_col(l: Control, c: Color) -> void:
+	l.set_meta("ui_col", c)
+	l.add_theme_color_override("font_color", ui_col(c))
+
+## A UI / text colour held at the cap in comfort mode: the brightest channel scaled down to 246, hue kept (alpha untouched).
 static func ui_col(c: Color) -> Color:
+	if not comfort():
+		return c
+	return capped(c)
+
+static func capped(c: Color) -> Color:
 	var m := maxf(c.r, maxf(c.g, c.b))
 	if m <= UI_CAP:
 		return c
@@ -33,15 +49,39 @@ static func ui_col(c: Color) -> Color:
 static func cap_theme(th: Theme) -> int:
 	if th == null:
 		return 0
-	var n := 0
-	for t in th.get_color_type_list():
-		for c in th.get_color_list(t):
-			var v := th.get_color(c, t)
-			var w := ui_col(v)
-			if w != v:
-				th.set_color(c, t, w)
-				n += 1
-	return n
+	var orig: Dictionary = th.get_meta("cap_orig", {})
+	for k: Array in orig:   # back to the uncapped colours first, so toggling off restores them
+		th.set_color(k[0], k[1], orig[k])
+	orig = {}
+	if comfort():
+		for t in th.get_color_type_list():
+			for c in th.get_color_list(t):
+				var v := th.get_color(c, t)
+				var w := capped(v)
+				if w != v:
+					orig[[c, t]] = v
+					th.set_color(c, t, w)
+	th.set_meta("cap_orig", orig)
+	return orig.size()
+
+## Re-apply (or lift) the theme cap on every theme in use.
+static func refresh_themes(tree: SceneTree) -> void:
+	cap_theme(ThemeDB.get_default_theme())
+	cap_theme(ThemeDB.get_project_theme())
+	if tree == null or tree.root == null:
+		return
+	var seen := {}
+	var stack: Array = [tree.root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is Control and n.has_meta("ui_col"):
+			(n as Control).add_theme_color_override("font_color", ui_col(n.get_meta("ui_col")))
+		if n is CanvasItem:
+			(n as CanvasItem).queue_redraw()
+		if n is Control and (n as Control).theme != null and not seen.has((n as Control).theme):
+			seen[(n as Control).theme] = true
+			cap_theme((n as Control).theme)
+		stack.append_array(n.get_children())
 const FRAME_BUDGET_MS := 16.7                          # 60 fps target on phones
 const FALLBACK_MS := 22.0                              # avg over FALLBACK_WINDOW_S above this -> low tier (once)
 const FALLBACK_WINDOW_S := 5.0
@@ -116,7 +156,8 @@ static func tier() -> String:
 static func features(t := "") -> Dictionary:
 	var tt := tier() if t == "" else t
 	var rich: bool = tt != "low"
-	return {"tier": tt, "normals": rich, "bloom": rich, "lut": rich, "sun": rich, "emissive": rich, "cap": true}   # comfort: the 246 highlight cap runs on EVERY tier (low too)
+	var calm := comfort()
+	return {"tier": tt, "normals": rich, "bloom": rich and not calm, "lut": rich, "sun": rich, "emissive": rich, "cap": calm}   # the 246 cap only in Reduced Motion / Comfort
 
 # ------------------------------------------------------------------ normal maps
 ## Normal map path for an art file: foo.png -> foo_n.png.
@@ -372,9 +413,9 @@ static func make_halo(kind: String, at: Vector2) -> Sprite2D:
 	return s
 
 static func apply_halo(s: Sprite2D) -> void:
-	var on: bool = bool(features().bloom) and Settings.bloom > 0.01
+	var on: bool = bool(features().bloom) and Settings.bloom_amt() > 0.01
 	s.visible = on
-	s.modulate = Color(1, 1, 1, BLOOM_ALPHA * clampf(Settings.bloom, 0.0, 1.0))
+	s.modulate = Color(1, 1, 1, BLOOM_ALPHA * Settings.bloom_amt())
 
 # ------------------------------------------------------------------ haze (far parallax only)
 const HAZE_FAR := 0.35    # far ruins

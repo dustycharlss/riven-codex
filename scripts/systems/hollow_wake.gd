@@ -35,11 +35,7 @@ static func tint(base: Color, night_amt: float, w: World) -> Color:
 	if not is_active(w) or night_amt <= 0.0:
 		return base
 	var c := base.lerp(TINT, TINT_MIX * clampf(night_amt, 0.0, 1.0))
-	const CAP := 246.0 / 255.0
-	c.r = minf(c.r, CAP)
-	c.g = minf(c.g, CAP)
-	c.b = minf(c.b, CAP)
-	return c
+	return RenderFX.ui_col(c)
 
 ## Call at dusk. Starts the night if this day is due. announce=false when restoring a mid-night save.
 static func on_dusk(main: Node, announce := true) -> bool:

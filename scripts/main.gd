@@ -98,6 +98,12 @@ func _ready() -> void:
 	capm.set_shader_parameter("cap", RenderFX.HIGHLIGHT_CAP / 255.0)
 	highlight_cap.material = capm
 	cap_layer.add_child(highlight_cap)
+	flash_rect = ColorRect.new()
+	flash_rect.name = "ScreenFlash"
+	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash_rect.visible = false
+	cap_layer.add_child(flash_rect)
 	var wx_layer := HD.layer(CanvasLayer.new())
 	wx_layer.layer = 4
 	add_child(wx_layer)
@@ -465,6 +471,34 @@ func apply_comfort() -> void:
 		Lights.refresh(get_tree())   # Bloom trims light energy a little; never animated
 		for pc in get_tree().get_nodes_in_group("raid_pieces"):
 			pc.queue_redraw()        # flame flicker toggle: back to the still _0 frame at once
+		RenderFX.refresh_themes(get_tree())
+	if Settings.comfort() and camera:
+		camera._shake = 0.0
+		camera.offset = Vector2.ZERO
+	_step_flash(0.0)
+
+var flash_rect: ColorRect
+var flash_t := 0.0
+var flash_col := Color.WHITE
+const FLASH_TIME := 0.12
+const FLASH_ALPHA := 0.18
+
+## Combat impact: a short shake and an optional screen flash. Both are off in Reduced Motion / Comfort.
+func impact(shake: float, flash: Color = Color(0, 0, 0, 0)) -> void:
+	if camera and shake > 0.0:
+		camera.add_shake(shake)
+	if flash.a > 0.0 and Settings.flash_on() and flash_rect:
+		flash_col = flash
+		flash_t = FLASH_TIME
+		_step_flash(0.0)
+
+func _step_flash(delta: float) -> void:
+	if flash_rect == null:
+		return
+	flash_t = maxf(0.0, flash_t - delta) if Settings.flash_on() else 0.0
+	flash_rect.visible = flash_t > 0.0
+	if flash_rect.visible:
+		flash_rect.color = Color(flash_col, FLASH_ALPHA * flash_t / FLASH_TIME)
 
 ## Autosave (beta): every AUTOSAVE_S of play when nothing temporary is on the map (no raid, sealed nave, spell ice or
 ## downed player: retried a few seconds later), and always when the window closes, the app is backgrounded (Android)
@@ -584,6 +618,7 @@ func spawn_float(text: String, col: Color, at: Vector2) -> void:
 	add_child(f)
 
 func _physics_process(delta: float) -> void:
+	_step_flash(delta)
 	world.update_streaming(player.global_position)
 	Wiring.tick(self, delta)
 	Chart.reveal_at(world, player.global_position)
@@ -686,7 +721,7 @@ func sky_openness(c: Vector2i) -> float:
 ## A steady loop: never keyed to the 0.7 s flame lean, and light energy never changes.
 const CRACKLE_PX := 112.0
 func crackle_wanted() -> bool:
-	if not Settings.light_flicker or player == null:
+	if not Settings.flicker_on() or player == null:
 		return false
 	for l: Node in get_tree().get_nodes_in_group(Lights.GROUP):
 		if l is Node2D and String(l.get_meta("kind", "")).begins_with("torch") and (l as Node2D).global_position.distance_to(player.global_position) <= CRACKLE_PX:
@@ -807,10 +842,7 @@ func light_want() -> Color:
 		c.r = lerpf(c.r, maxf(c.r, floor_c.r), a)
 		c.g = lerpf(c.g, maxf(c.g, floor_c.g), a)
 		c.b = lerpf(c.b, maxf(c.b, floor_c.b), a)
-		var cap := 246.0 / 255.0
-		c.r = minf(c.r, cap)
-		c.g = minf(c.g, cap)
-		c.b = minf(c.b, cap)
+		c = RenderFX.ui_col(c)
 	return c
 
 func _maintain_enemies() -> void:

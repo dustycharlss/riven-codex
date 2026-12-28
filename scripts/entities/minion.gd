@@ -110,7 +110,7 @@ func _physics_process(delta: float) -> void:
 			_dash_t = 0.0
 			_windup_t = WINDUP
 			var mark: Array = d.get("mark", [200, 160, 70])
-			Summons.spark(global_position, Color8(int(mini(int(mark[0]), 246)), int(mini(int(mark[1]), 246)), int(mini(int(mark[2]), 246))))
+			Summons.spark(global_position, RenderFX.ui_col(Color8(int(mark[0]), int(mark[1]), int(mark[2]))))
 		else:
 			if absf(home.x - global_position.x) > 1.5:
 				face = 1 if home.x > global_position.x else -1
@@ -212,8 +212,8 @@ func _draw() -> void:
 	var d: Dictionary = Summons.minion_def(kind)
 	var body_a: Array = d.get("body", [140, 130, 110])
 	var mark_a: Array = d.get("mark", [200, 160, 70])
-	var body := Color8(int(mini(int(body_a[0]), 246)), int(mini(int(body_a[1]), 246)), int(mini(int(body_a[2]), 246)))
-	var mark := Color8(int(mini(int(mark_a[0]), 246)), int(mini(int(mark_a[1]), 246)), int(mini(int(mark_a[2]), 246)))
+	var body := RenderFX.ui_col(Color8(int(body_a[0]), int(body_a[1]), int(body_a[2])))
+	var mark := RenderFX.ui_col(Color8(int(mark_a[0]), int(mark_a[1]), int(mark_a[2])))
 	draw_rect(Rect2(-8, -8, 16, 16), body)
 	draw_rect(Rect2(-8, -8, 16, 16), Color8(40, 36, 32), false, 1.0)
 	draw_rect(Rect2(-4, -4, 8, 8), mark)

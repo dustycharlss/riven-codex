@@ -46,13 +46,13 @@ func _physics_process(delta: float) -> void:
 	if hitstop > 0.0:
 		hitstop -= delta
 		flash = maxf(flash - delta, 0.0)
-		modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
+		modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 		queue_redraw()
 		return
 	state_t += delta
 	anim_t += delta
 	flash = maxf(flash - delta, 0.0)
-	modulate = Color.WHITE.lerp(TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
+	modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 	root_t = maxf(root_t - delta, 0.0)
 	facing_lock = maxf(facing_lock - delta, 0.0)
 	_tick_ignite(delta)
