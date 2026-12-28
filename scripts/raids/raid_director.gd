@@ -432,7 +432,7 @@ func house_wall_cells() -> Array:
 func eligible() -> bool:
 	if not enabled or not world.gen.settings.raids_enabled():
 		return false
-	if (main.arena and main.arena.sealed) or (main.cistern and main.cistern.sealed):
+	if (main.arena and main.arena.sealed) or (main.cistern and main.cistern.sealed) or (main.get("field") and main.field.sealed):
 		return false   # never during the Embercantor fight (BOSS_01)
 	if house_age_s < float(rules.get("interval_seconds", {}).get("grace_first_house_s", 600)):
 		return false
@@ -458,7 +458,7 @@ func _physics_process(delta: float) -> void:
 	_tick_hold(delta)
 	match state:
 		"idle", "omen":
-			if (main.arena and main.arena.sealed) or (main.cistern and main.cistern.sealed):
+			if (main.arena and main.arena.sealed) or (main.cistern and main.cistern.sealed) or (main.get("field") and main.field.sealed):
 				pass   # paused in the nave fight
 			elif enabled:
 				grace_t = maxf(grace_t - delta, 0.0)
@@ -930,7 +930,10 @@ func _tick_trader(delta: float) -> void:
 			near.take_hit(float(tr.get("bolt_damage", 6)), Vector2.ZERO, {})
 			Sfx.play("trader_bolt")
 			trader.call("bolt_cast")
-			bolts.append({"from": trader.global_position + Vector2(0, -30), "to": near.global_position, "t": 0.25})
+			var bolt := {"from": trader.call("bolt_origin") if trader.has_method("bolt_origin") else trader.global_position + Vector2(0, -30), "to": near.global_position, "t": 0.25}
+			if trader is TraderNPC and (trader as TraderNPC).kind == "delver" and (trader as TraderNPC).art != null:
+				bolt["tex"] = (trader as TraderNPC).art.texture("fx_bolt")
+			bolts.append(bolt)
 
 # ---------------------------------------------------------------- player: place / repair / door / chest
 func can_place(kind: String, cell: Vector2i) -> String:
@@ -1572,6 +1575,13 @@ func banner(text: String, t: float) -> void:
 func _draw_fx() -> void:
 	for b: Dictionary in bolts:
 		fx.draw_line(b.from, b.to, Color("#cfe8ff", clampf(b.t / 0.25, 0.0, 1.0)), 2.0)
+		if b.get("tex") != null:   # the Delver's fx_bolt flies from bolt_spawn to the target
+			var k := 1.0 - clampf(float(b.t) / 0.25, 0.0, 1.0)
+			var from: Vector2 = b.from
+			var to: Vector2 = b.to
+			fx.draw_set_transform(from.lerp(to, k), (to - from).angle(), Vector2.ONE)
+			fx.draw_texture(b.tex, Vector2(-15, -3))
+			fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for e: Enemy in raiders:
 		var id := e.get_instance_id() if is_instance_valid(e) else -1
 		if channel.has(id):

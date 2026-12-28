@@ -64,9 +64,23 @@ func gear_rows() -> Array:
 			"price": Summons.cost_text(id3), "enabled": why3 == "", "color": "#8a6a4a"})
 	return out
 
+## Boss chimes made at this station, listed under the gear.
+func chime_rows() -> Array:
+	var out: Array = []
+	for r: Dictionary in Bench.recipes():
+		var id := String(r.id)
+		if not BossSummons.is_chime(id) or Bench.station(id) != gear_station():
+			continue
+		var why := Bench.why_not(main, id)
+		var have := int(main.player.inventory.get(id, 0))
+		var info := why if why.begins_with("Needs ") else Bench.cost_text(r)
+		out.append({"id": id, "name": Bench.name_of(id) + (" (have %d)" % have if have > 0 else ""), "info": info,
+			"price": "", "enabled": why == "", "color": "#8a6a4a"})
+	return out
+
 func rows() -> Array:
 	if tab == "gear":
-		return gear_rows()
+		return gear_rows() + chime_rows()
 	var out: Array = []
 	for r: Dictionary in Bench.recipes():
 		if (hand_only and not bool(r.get("hand", false))) or (not hand_only and String(r.tab) != tab):

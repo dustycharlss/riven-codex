@@ -1933,6 +1933,8 @@ func _physics_process(_d: float) -> void:
 				_save()
 		"m1_poi", "m1_smart", "m1_utility":   # Milestone 1: underground rooms, smart cursor, utility cards
 			_m1_shot(p)
+		"m2_rootwarden", "m2_lodekeeper", "m2_polish":   # Milestone 2: the two new bosses and the Milestone 1 polish
+			_m2_shot(p)
 		"torch_cave":   # batch 12: the torch-lit cave (deep tunnel, four looks); also in check_highlights' strict 246 run
 			if frame == 5:
 				_dig_shot(p, "ashwood", ["--solid", "--torches", "--deep"])
@@ -2514,3 +2516,136 @@ func _shot_town_setup(p: Player, _open_later: bool) -> void:
 	main.refresh_room_markers()
 	p.velocity = Vector2.ZERO
 
+
+
+## Milestone 2 shots: m2_rootwarden (Ashwood), m2_lodekeeper (deep caves), m2_polish (Delver, POI props, cards, smart cursor).
+func _m2_shot(p: Player) -> void:
+	var w: World = main.world
+	var g: WorldGen = w.gen
+	if frame == 2:
+		for e in get_tree().get_nodes_in_group("enemies"):
+			e.queue_free()
+		Settings.smart_cursor = false
+		p.use_mouse_aim = false
+		main.clock.clock_s = 300.0
+		main.clock.set_physics_process(false)
+	if frame == 5:
+		var x0 := int(g.spawn_cell.x)
+		var best := 1e9
+		for x in range(30, g.width - 30):
+			if absi(x - g.spawn_cell.x) < 40 or main.is_quiet(x):
+				continue
+			var ash := true
+			for k0 in range(-14, 15, 2):
+				ash = ash and g.biome_at(x + k0) == WorldGen.Biome.ASHWOOD
+			if not ash:
+				continue
+			var lo := 999
+			var hi := 0
+			var near_st := false
+			for st: Dictionary in g.structures:
+				var sc: Vector2i = st.get("cell", Vector2i(int(st.get("x0", -999)), 0))
+				if absi(sc.x - x) < 22:
+					near_st = true
+			if near_st:
+				continue
+			for k in range(-12, 13):
+				lo = mini(lo, w.surface_y(x + k))
+				hi = maxi(hi, w.surface_y(x + k))
+			if hi - lo < best:
+				best = hi - lo
+				x0 = x
+		var fl := w.surface_y(x0)
+		if shot == "m2_rootwarden":
+			for k in range(-12, 13):
+				var top := fl + maxi(absi(k) - 6, 0) / 2
+				for y in range(fl - 4, fl + 6):
+					var c := Vector2i(x0 + k, y)
+					if y >= top and not w.is_solid_cell(c):
+						w.set_tile(c, WorldGen.ASH_GRASS if y == top else WorldGen.DIRT)
+					elif y < top and w.is_solid_cell(c):
+						w.set_tile(c, WorldGen.AIR)
+		else:
+			fl = mini(FieldArena.deep_row(w, x0) + 8, g.height - 6) if shot == "m2_lodekeeper" else fl + 24
+			var half := 11
+			for k in range(-half - 3, half + 4):
+				for y in range(fl - 10, fl + 4):
+					var c2 := Vector2i(x0 + k, y)
+					var roof := fl - 7 + (1 if absi(k) > 7 else 0) + (1 if absi(k) > 9 else 0) + (1 if posmod(k * 7, 5) == 0 else 0)
+					var inside := absi(k) <= half and y >= roof and y < fl
+					if inside:
+						w.set_tile(c2, WorldGen.AIR)
+					elif not w.is_solid_cell(c2):
+						w.set_tile(c2, WorldGen.STONE)
+			for o: Vector2i in [Vector2i(-5, 1), Vector2i(-4, 1), Vector2i(-4, 2), Vector2i(6, 1), Vector2i(7, 2), Vector2i(2, -8), Vector2i(3, -8), Vector2i(-8, -7)]:
+				var c3 := Vector2i(x0, fl) + o
+				if w.is_solid_cell(c3):
+					w.set_tile(c3, WorldGen.EMBER_ORE)
+		for k4 in range(-16, 17):   # keep the staged floor dry (no still-water overlay over the cast)
+			for y4 in range(fl - 3, fl + 4):
+				g.poi_cells[Vector2i(x0 + k4, y4)] = "rescue"
+		var stand := Vector2i(x0 - (4 if shot == "m2_polish" else 2), fl - 1)
+		p.global_position = Vector2((stand.x + 0.5) * World.TILE, fl * World.TILE - Player.SIZE.y * 0.5 - 0.5)
+		p.spawn_point = p.global_position
+		p.velocity = Vector2.ZERO
+		p.facing = 1
+		w.update_streaming(p.global_position, true)
+		var rd: RaidDirector = main.raids
+		if shot == "m2_polish":
+			var dv := TownNpcs.spawn(main, "delver", Vector2i(x0 - 2, fl - 1))
+			dv.facing = -1
+			PoiProp.make(w, "shrine", Vector2i(x0, fl - 1))
+			PoiProp.make(w, "decor", Vector2i(x0 + 1, fl - 1), {}, "cabin_crate")
+			PoiProp.make(w, "page", Vector2i(x0 + 2, fl - 1)).page = "ore_pulse"
+			PoiProp.make(w, "rescue", Vector2i(x0 + 4, fl - 1), {"dir": 1})
+			PoiProp.make(w, "trap", Vector2i(x0 + 5, fl - 1))
+			var tr := PoiProp.make(w, "trap", Vector2i(x0 + 6, fl - 1))
+			tr.trap_fired = true
+			for k2 in [-6, -1, 3, 6]:
+				rd.place_light("torch", Vector2i(x0 + k2, fl - 3))
+			w.set_tile(Vector2i(x0 - 3, fl), WorldGen.EMBER_ORE)
+			p.inventory = {"splinter_pick": 1, "roothollow_chime": 1, "heartsap_amber": 1, "deepvein_chime": 1, "lode_crystal": 1}
+			p.slots.clear()
+			var sl: Array = p.pack()
+			for i in sl.size():
+				if not (sl[i] as Dictionary).is_empty() and String(sl[i].id) == "splinter_pick":
+					p.hot_select(i)
+			Settings.show_touch_controls = true
+			main.touch.visible = true
+			main.touch.relayout()
+			Settings.smart_cursor = true
+		else:
+			w.cursor_hidden = true
+			var kind := shot.substr(3)
+			p.character.bosses_beaten = ["embercantor"]
+			var fa: FieldArena = main.field
+			fa.start(kind, Vector2i(x0 + 2, fl - 1))
+			fa.banner_t = 0.0
+			var b: FieldBoss = fa.boss
+			b.facing = -1
+			b.gap_t = 999.0
+			b.hp = b.max_hp * 0.78
+			if shot == "m2_lodekeeper":
+				for k3 in [-8, -4, 0, 5, 8]:
+					rd.place_light("torch", Vector2i(x0 + k3, fl - 3))
+		main.camera.snap_to_target()
+		main.camera.lock_to(Vector2((x0 + (2.5 if shot == "m2_polish" else 0.5)) * World.TILE, fl * World.TILE - (40.0 if shot == "m2_polish" else 100.0)))
+	if frame == 20:
+		p.deck.hand[0] = "ore_pulse"
+		p.deck.hand[1] = "stone_bridge"
+		p.deck.hand[2] = "short_blink"
+		if shot != "m2_polish":
+			var b2: FieldBoss = main.field.boss
+			b2.force_no_delay = true
+			b2.start_attack("bough_slam" if shot == "m2_rootwarden" else "shard_sweep")
+			b2.attack = b2.attack.duplicate()
+			b2.attack.windup = 1.2
+	if frame == 40 and shot == "m2_lodekeeper":
+		var b3: FieldBoss = main.field.boss
+		b3._activate()
+		b3.attack.active = 0.6
+		b3.attack_resolved = true
+	if frame == 58:
+		if shot == "m2_polish":
+			print("[m2] smart %s %s" % [w.smart_mode, w.highlight_cell])
+		_save()

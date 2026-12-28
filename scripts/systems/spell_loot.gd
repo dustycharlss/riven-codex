@@ -24,6 +24,9 @@ static func roll(src: String, rng: RandomNumberGenerator, ch: CharacterData = nu
 	var util := rng.randf() < float(s.get("utility_share", 0.5))
 	var first := pool("utility" if util else "rare")
 	var second := pool("rare" if util else "utility")
+	if bool(s.get("rare_only", false)):   # the Lodekeeper: always a rare page
+		first = pool("rare")
+		second = []
 	for pl: Array in [first, second]:
 		var fresh := pl.filter(func(id: Variant) -> bool: return ch == null or not ch.collection.has(String(id)))
 		if not fresh.is_empty():

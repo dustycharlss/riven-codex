@@ -554,6 +554,15 @@
       "embercantor": {
         "chance": 1.0,
         "utility_share": 0.5
+      },
+      "rootwarden": {
+        "chance": 1.0,
+        "utility_share": 0.6
+      },
+      "lodekeeper": {
+        "chance": 1.0,
+        "utility_share": 0.0,
+        "rare_only": true
       }
     }
   }

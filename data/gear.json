@@ -1158,6 +1158,41 @@
         "#b0c0c8",
         "#303840"
       ]
+    },
+    "heartsap_amber": {
+      "name": "Heartsap Amber",
+      "slot": "accessory",
+      "tier": 1,
+      "station": "found",
+      "fx": {
+        "armor": 1,
+        "charge_gain": 0.1,
+        "run_speed": 0.05
+      },
+      "stat": "+1 armor · +10% charge gain · +5% run speed",
+      "from": "The Rootwarden",
+      "icon": [
+        "#f0b040",
+        "#4a2c14"
+      ]
+    },
+    "lode_crystal": {
+      "name": "Lode Crystal",
+      "slot": "accessory",
+      "tier": 3,
+      "station": "found",
+      "fx": {
+        "armor": 2,
+        "mine_speed": 0.25,
+        "lamp_tiles": 3,
+        "reach_tiles": 1
+      },
+      "stat": "+2 armor · +25% mining speed · +3 tiles of light · +1 tile of reach",
+      "from": "The Lodekeeper",
+      "icon": [
+        "#70e0d0",
+        "#203040"
+      ]
     }
   },
   "materials": {

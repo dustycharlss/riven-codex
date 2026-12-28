@@ -24,6 +24,7 @@ var trap_fired := false
 var _tex: Texture2D
 var _tex2: Texture2D
 var _npc: CreatureArt
+var glow: Sprite2D   # optional _e mask (shrine gem, card pickup star), drawn unshaded
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -45,6 +46,25 @@ func _ready() -> void:
 		_:
 			_tex = HD.tex(ART + art_id + ".png")
 	set_physics_process(kind == "trap")
+	var gp := ART + ("shrine.png" if kind == "shrine" else ("card_pickup.png" if kind == "page" else art_id + ".png"))
+	if kind in ["shrine", "page", "decor"] and ResourceLoader.exists(RenderFX.emissive_path(gp)):
+		glow = Sprite2D.new()
+		glow.name = "Glow"
+		glow.centered = false
+		glow.position = Vector2(0, -World.TILE if kind == "shrine" else 0)
+		glow.material = RenderFX.emissive_material()
+		glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		glow.set_meta("path", gp)
+		add_child(glow)
+		refresh_glow()
+
+## The _e glow follows the render tier and the prop's state (a used shrine has no gem left).
+func refresh_glow() -> void:
+	if glow == null:
+		return
+	glow.texture = RenderFX.load_emissive(String(glow.get_meta("path")))
+	glow.visible = glow.texture != null and not used
+	glow.modulate = RenderFX.emissive_mod()
 
 func rect() -> Rect2:
 	var tall := kind in ["shrine", "rescue"]
@@ -83,6 +103,7 @@ func use(main: Node) -> String:
 		world.opened_chests.erase(page_key(page, cell))
 		remove_from_group(GROUP)
 		queue_free()
+	refresh_glow()
 	queue_redraw()
 	return msg
 
@@ -116,6 +137,7 @@ func _draw() -> void:
 				draw_texture(t, Vector2(0, -World.TILE))
 		"rescue":
 			if used:
+				CreatureArt.clear_emissive(self)
 				return
 			if _npc:
 				_npc.draw_frame(self, "idle", 0, Vector2(World.TILE * 0.5, World.TILE), -int(poi.get("dir", 1)), TownNpcs.tint_of(Pois.RESCUE_KIND))
@@ -144,6 +166,7 @@ static func spawn_all(w: World) -> void:
 			"shrine", "rescue":
 				var pp := make(w, String(poi2.kind), poi2.cell, poi2)
 				pp.used = Pois.done(w, poi2)
+				pp.refresh_glow()
 			"vault":
 				for c: Vector2i in poi2.trap:
 					make(w, "trap", c, poi2)

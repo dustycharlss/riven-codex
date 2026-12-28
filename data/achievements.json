@@ -56,9 +56,27 @@
    "group": "Combat"
   },
   {
+   "id": "root_felled",
+   "name": "Root Felled",
+   "desc": "Defeat the Rootwarden.",
+   "kind": "boss",
+   "key": "rootwarden",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
+   "id": "lode_claimed",
+   "name": "Lode Claimed",
+   "desc": "Defeat the Lodekeeper.",
+   "kind": "boss",
+   "key": "lodekeeper",
+   "n": 1,
+   "group": "Combat"
+  },
+  {
    "id": "three_wardens",
    "name": "Three Wardens",
-   "desc": "Defeat all three bosses.",
+   "desc": "Defeat three bosses.",
    "kind": "bosses",
    "key": "",
    "n": 3,

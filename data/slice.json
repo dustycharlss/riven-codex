@@ -779,6 +779,32 @@
    }
   },
   {
+   "id": "roothollow_chime",
+   "name": "Roothollow Chime",
+   "tab": "gear",
+   "station": "bench",
+   "craft": {
+    "wood": 6,
+    "ember_resin": 2,
+    "ash_coin": 3
+   },
+   "note": "Use on the Ashwood surface to call the Rootwarden"
+  },
+  {
+   "id": "deepvein_chime",
+   "name": "Deepvein Chime",
+   "tab": "gear",
+   "station": "bench",
+   "requires_boss": "embercantor",
+   "craft": {
+    "ember_bar": 3,
+    "cutstone": 4,
+    "ember_ore": 4,
+    "ash_coin": 10
+   },
+   "note": "Use in the deep caves to call the Lodekeeper"
+  },
+  {
    "id": "giltstrand",
    "name": "Giltstrand",
    "tab": "house",
@@ -1259,7 +1285,11 @@
    "veilstew": 8,
    "siltcake": 6,
    "rillhoe": 8,
-   "rillcan": 6
+   "rillcan": 6,
+   "roothollow_chime": 8,
+   "deepvein_chime": 24,
+   "heartsap_amber": 20,
+   "lode_crystal": 40
   },
   "markup": 3
  }

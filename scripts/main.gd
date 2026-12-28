@@ -17,6 +17,7 @@ var light_tint: CanvasModulate
 var arena: NaveArena
 var cistern: CisternArena
 var vault: StillvaultArena
+var field: FieldArena   # Milestone 2: chime-called Rootwarden / Lodekeeper
 var raids: RaidDirector
 var clock: WorldClock
 var weather: Weather
@@ -240,6 +241,8 @@ func can_travel() -> String:
 		return "Not during a raid"
 	if arena and arena.sealed:
 		return "Not while the nave is sealed"
+	if field and field.sealed:
+		return "Not during a boss fight"
 	if player.state == Player.S.DEAD:
 		return "Not while downed"
 	return ""
@@ -290,6 +293,9 @@ func _clear_world_entities() -> void:
 	if vault:
 		vault.queue_free()
 		vault = null
+	if field:
+		field.queue_free()
+		field = null
 	if raids:
 		raids.cleanup()
 		raids.queue_free()
@@ -361,6 +367,9 @@ func _after_world_ready(ms: int) -> void:
 		vault = StillvaultArena.new()
 		add_child(vault)
 		vault.setup(self, world, vs)
+	field = FieldArena.new()
+	add_child(field)
+	field.setup(self, world)
 	if not home.is_empty():
 		raids = RaidDirector.new()
 		add_child(raids)
@@ -514,6 +523,8 @@ func can_autosave() -> bool:
 	if raids and raids.state == "active":
 		return false
 	if arena and arena.sealed:
+		return false
+	if field and field.sealed:
 		return false
 	if player == null or player.state == Player.S.DEAD:
 		return false
@@ -754,7 +765,10 @@ func _update_light(delta: float) -> void:
 		_open_t = 0.25
 		cave_open = sky_openness(World.to_cell(player.global_position))
 		Sfx.set_loop("crackle", "torch_crackle" if crackle_wanted() else "")
-	light_tint.color = light_tint.color.lerp(light_want(), 1.0 - exp(-2.0 * delta))
+	var want := light_want()
+	if field and field.tint_on:
+		want = Color(want.r * field.tint.r, want.g * field.tint.g, want.b * field.tint.b, want.a)
+	light_tint.color = light_tint.color.lerp(want, 1.0 - exp(-2.0 * delta))
 	if sun:
 		sun.energy = lerpf(sun.energy, sun_want(), 1.0 - exp(-2.0 * delta))   # slow, steady ease, in step with the tint
 		# perf (batch 7): a sun with no energy left (caves, night) adds nothing, so skip its light pass entirely
@@ -779,6 +793,9 @@ func apply_render_tier() -> void:
 		sun.visible = bool(f.sun)
 	if highlight_cap:
 		highlight_cap.visible = bool(f.cap)
+	if is_inside_tree():
+		for pp: Node in get_tree().get_nodes_in_group(PoiProp.GROUP):
+			(pp as PoiProp).refresh_glow()
 
 ## The sun's energy at the player's spot: RenderFX.sun_energy() by day on the surface, fading with depth and at night.
 func sun_want() -> float:
@@ -803,6 +820,8 @@ func settle_light() -> void:
 	if arena and arena.tint_on:
 		return
 	light_tint.color = light_want()
+	if field and field.tint_on:
+		light_tint.color = Color(light_tint.color.r * field.tint.r, light_tint.color.g * field.tint.g, light_tint.color.b * field.tint.b, light_tint.color.a)
 	if sun:
 		sun.energy = sun_want()
 
@@ -846,6 +865,8 @@ func light_want() -> Color:
 	return c
 
 func _maintain_enemies() -> void:
+	if field and field.sealed:
+		return   # no roaming foes join a chime-called boss
 	var near := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if (e.global_position - player.global_position).length() < 600.0:

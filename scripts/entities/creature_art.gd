@@ -158,13 +158,19 @@ func _draw_emissive(ci: CanvasItem, name: String, src: Rect2, at: Vector2, pv: V
 		return
 	var xf := Transform2D(0.0, Vector2(float(signi(facing) if facing != 0 else 1), 1.0), 0.0, at)
 	RenderingServer.canvas_item_add_set_transform(rid, xf)
-	RenderingServer.canvas_item_add_texture_rect_region(rid, Rect2(-pv, fs), et.get_rid(), src, mod)
+	RenderingServer.canvas_item_add_texture_rect_region(rid, Rect2(-pv, fs), et.get_rid(), src, mod * RenderFX.emissive_mod())
 	RenderingServer.canvas_item_add_set_transform(rid, Transform2D.IDENTITY)
 	if log_em:
 		var ent: Array = em_log.get(ci.get_instance_id(), [])
 		ent.append([RenderFX.emissive_path(dir + (name if name.ends_with(".png") else name + ".png")), src,
 			xf * Transform2D(0.0, -pv)])
 		em_log[ci.get_instance_id()] = ent
+
+## Drop a canvas item's emissive pass (a prop that no longer draws its creature).
+static func clear_emissive(ci: CanvasItem) -> void:
+	if ci.has_meta("_em_rid"):
+		RenderingServer.canvas_item_clear(ci.get_meta("_em_rid"))
+		em_log.erase(ci.get_instance_id())
 
 static func _em_item(ci: CanvasItem) -> RID:
 	if ci.has_meta("_em_rid"):

@@ -80,6 +80,14 @@ func bolt_cast() -> void:
 	if _has("cast"):
 		_play("cast")
 
+## Where a bolt leaves: the art's bolt_spawn anchor for the Delver, else the old fixed point.
+func bolt_origin() -> Vector2:
+	if kind == "delver" and art != null and art.meta.has("bolt_spawn"):
+		var xy: Array = art.meta.bolt_spawn.get("xy", [71, 34])
+		var rel := Vector2(float(xy[0]), float(xy[1])) - art.pivot
+		return global_position + Vector2(rel.x * (1.0 if facing >= 0 else -1.0), rel.y)
+	return global_position + Vector2(0, -30)
+
 ## Raid over: get up if downed (2 s), optionally deliver the rebuild crate at `via`, then walk home.
 func raid_over(home_pos: Vector2, via := Vector2.INF) -> void:
 	raid_mode = ""

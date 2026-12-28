@@ -213,6 +213,11 @@ static func load_emissive(path: String) -> Texture2D:
 		_em_cache[path] = ct
 	return _em_cache[path]
 
+## Emissive strength: full by default; Reduced Motion / Comfort keeps the glow but softens it under the 246 cap.
+const EMISSIVE_COMFORT := 0.7
+static func emissive_mod() -> Color:
+	return Color(1, 1, 1, EMISSIVE_COMFORT) if comfort() else Color.WHITE
+
 ## The shared unshaded material for character emissive passes (steady: no time input).
 static func emissive_material() -> ShaderMaterial:
 	if _em_mat == null:

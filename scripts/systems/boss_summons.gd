@@ -6,10 +6,18 @@ extends RefCounted
 const NAVES := "navechime"
 const CISTERN := "cistern_chime"
 const VAULT := "stillvault_chime"
-const IDS := [NAVES, CISTERN, VAULT]
+const ROOT := "roothollow_chime"
+const DEEP := "deepvein_chime"
+const IDS := [NAVES, CISTERN, VAULT, ROOT, DEEP]
+const FIELD := {ROOT: "rootwarden", DEEP: "lodekeeper"}
 
 static func is_chime(id: String) -> bool:
 	return id in IDS
+
+static func beaten(ch: CharacterData, boss: String) -> bool:
+	if ch == null:
+		return false
+	return Gear.boss_beaten(ch) if boss == "embercantor" else ch.bosses_beaten.has(boss)
 
 static func try_use(p: Player) -> bool:
 	if p == null or p.world == null:
@@ -19,7 +27,12 @@ static func try_use(p: Player) -> bool:
 		return false
 	var main: Node = p.get_tree().get_first_node_in_group("main")
 	var why := ""
-	if id == NAVES:
+	if FIELD.has(id):
+		if main == null or main.get("field") == null:
+			why = "No answer here"
+		else:
+			why = main.field.summon_from_chime(String(FIELD[id]))
+	elif id == NAVES:
 		if main == null or main.arena == null:
 			why = "No nave in this world"
 		else:

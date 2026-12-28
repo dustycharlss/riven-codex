@@ -52,6 +52,14 @@
   "veilwick": {
    "lore": "A warden of reed and lantern. The Stillvault's quiet is its doing.",
    "areas": "Pale Fen: the Stillvault"
+  },
+  "rootwarden": {
+   "lore": "The oldest root of the Ashwood stood up one spring and kept walking. Sap burns amber where its heart should be.",
+   "areas": "Ashwood surface: Roothollow Chime"
+  },
+  "lodekeeper": {
+   "lore": "A miner of the deep lodes who never came back up. Its pick is crystal now, and it guards every vein.",
+   "areas": "Deep caves: Deepvein Chime"
   }
  }
 }

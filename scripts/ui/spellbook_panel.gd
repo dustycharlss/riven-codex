@@ -10,6 +10,26 @@ func _ready() -> void:
 	skin = "bench"
 	super._ready()
 	set_tabs(["deck", "cards"], 14)
+	art_rect = _icon_rect(null, Vector2(68, 52))
+	art_rect.position = Vector2(COL_X + 16, 122)
+	art_rect.visible = false
+	_panel.add_child(art_rect)
+
+var art_rect: TextureRect   # the selected card's art (assets/cards/art/art_<id>.png)
+
+static func card_art(id: String) -> Texture2D:
+	var path := "res://assets/cards/art/art_%s.png" % id
+	return ui_tex(path) if id != "" and ResourceLoader.exists(path) else null
+
+func select(id: String) -> void:
+	msg = ""   # a new pick shows its card art
+	super.select(id)
+
+func refresh() -> void:
+	super.refresh()
+	if art_rect:
+		art_rect.texture = card_art(sel)
+		art_rect.visible = art_rect.texture != null and msg == ""
 
 func open_book() -> String:
 	var why := can_edit()
@@ -29,6 +49,8 @@ func can_edit() -> String:
 		return "Not during a raid"
 	if main.arena and main.arena.sealed:
 		return "Not in the nave fight"
+	if main.get("field") and main.field.sealed:
+		return "Not during a boss fight"
 	if p.state == Player.S.CAST or p.deck.reserved_slot >= 0:
 		return "Finish the cast first"
 	return ""

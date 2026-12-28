@@ -11,7 +11,7 @@ extends RefCounted
 const DATA := "res://data/achievements.json"
 const BEST := "res://data/bestiary.json"
 ## Display order of the Bestiary pages: the surface first, then each biome, then the three bosses.
-const ORDER := ["cinderhide", "pitchurn", "keywarden", "glasschoir", "rillskulk", "rimegnat", "galescour", "fenling", "reedskulk", "brumemite", "embercantor", "rimelock", "veilwick"]
+const ORDER := ["cinderhide", "pitchurn", "keywarden", "glasschoir", "rillskulk", "rimegnat", "galescour", "fenling", "reedskulk", "brumemite", "rootwarden", "embercantor", "rimelock", "veilwick", "lodekeeper"]
 const SYNC := {"parries": "parries", "dodges": "dodges", "casts": "casts", "blocks_mined": "blocks_mined", "blocks_placed": "blocks_placed"}
 const SEE_X := 300.0
 const SEE_Y := 170.0

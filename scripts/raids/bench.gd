@@ -54,6 +54,9 @@ static func why_not(main: Node, id: String, qty := 1) -> String:
 		return "Not during a raid"
 	if bool(r.get("once_per_character", false)) and Unlocks.knows(main, String(r.unlocks)):
 		return "Known"
+	var boss := String(r.get("requires_boss", ""))
+	if boss != "" and not BossSummons.beaten(main.player.character, boss):
+		return "Needs %s beaten" % Achievements.kind_name(boss)
 	var inv: Dictionary = main.player.inventory
 	for k: String in (r.get("craft", {}) as Dictionary).keys():
 		if int(inv.get(k, 0)) < int(r.craft[k]) * qty:

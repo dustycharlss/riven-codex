@@ -1603,6 +1603,7 @@ func _run() -> void:
 	await _batch11_dark(p, w)
 	await _batch12_torch(p, w)
 	await _milestone1(p, w)
+	await _milestone2(p, w)
 	await _late_features(p, w)
 	if main:
 		main.queue_free()
@@ -7917,13 +7918,13 @@ func _codex_tests(p: Player, w: World) -> void:
 	for a: Dictionary in list:
 		ids[String(a.id)] = true
 		kinds_ok = kinds_ok and String(a.kind) in ["stat", "boss", "bosses", "slain_all", "seen", "slain", "recipes", "worn", "homes", "biomes", "playtime", "companion", "mount"] and String(a.name) != "" and String(a.desc) != ""
-	check("achievements: 30 to 40 of them, unique ids, each with a name, a description and a known kind", list.size() >= 30 and list.size() <= 40 and ids.size() == list.size() and kinds_ok, str(list.size()))
+	check("achievements: 30 to 42 of them, unique ids, each with a name, a description and a known kind", list.size() >= 30 and list.size() <= 42 and ids.size() == list.size() and kinds_ok, str(list.size()))
 	var lore_bad: Array = []
 	for k: String in Achievements.kinds():
 		var li: Dictionary = Achievements.lore().get(k, {})
 		if not GameData.enemies.has(k) or String(li.get("lore", "")) == "" or String(li.get("areas", "")) == "" or Achievements.drops_line(k) == "":
 			lore_bad.append(k)
-	check("bestiary: every foe has lore, spawn areas and a drop line (13 pages)", lore_bad.is_empty() and Achievements.kinds().size() == 13, str(lore_bad))
+	check("bestiary: every foe has lore, spawn areas and a drop line (15 pages)", lore_bad.is_empty() and Achievements.kinds().size() == 15, str(lore_bad))
 	# sighting: a foe on screen opens its page; a kill counts and unlocks the first achievement
 	var foe: Enemy = main.spawn_enemy_at(World.to_cell(p.global_position).x + 4, "cinderhide")
 	await frames(2)
@@ -8005,7 +8006,7 @@ func _codex_tests(p: Player, w: World) -> void:
 		tall = tall and b.size.y >= 40.0 and b.size.x >= 40.0
 		inside = inside and Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(Rect2(b.position, b.size))
 	var pages: int = cp.page_count()
-	check("codex: the Achievements page has 40 px buttons inside 640x360 and 8 pages of 5 rows", cp.open and cp.tab == "ach" and tall and inside and pages == 8 and p.input_locked, str(pages))
+	check("codex: the Achievements page has 40 px buttons inside 640x360 and 9 pages of 5 rows", cp.open and cp.tab == "ach" and tall and inside and pages == 9 and p.input_locked, str(pages))
 	cp._page(1)
 	var pg1 := cp.page
 	cp._set_tab("best")
@@ -8156,7 +8157,7 @@ func _accessory_tests(p: Player, _w: World) -> void:
 		if c.size() < 2 or c.size() > 4 or not c.keys().all(func(k): return k in acc_mats) or not String(d.station) in ["hand", "bench", "anvil"]:
 			bad.append(id)
 	acc.sort()
-	check("accessories: 16 original pieces including Palewick and Rimecoil, two always-open slots, 2-4 known materials", acc.size() == 16 and acc.has("palewick_charm") and acc.has("rimecoil_charm") and String(Gear.def("palewick_charm").slot) == "accessory" and String(Gear.def("rimecoil_charm").slot) == "accessory" and Gear.accessory_slots(ch) == 2 and bad.is_empty(), "n=%d bad=%s" % [acc.size(), bad])
+	check("accessories: 18 original pieces including Palewick and Rimecoil, two always-open slots, 2-4 known materials", acc.size() == 18 and acc.has("palewick_charm") and acc.has("rimecoil_charm") and String(Gear.def("palewick_charm").slot) == "accessory" and String(Gear.def("rimecoil_charm").slot) == "accessory" and Gear.accessory_slots(ch) == 2 and bad.is_empty(), "n=%d bad=%s" % [acc.size(), bad])
 	var icons_ok := acc.all(func(id): return ResourceLoader.exists("res://assets/icons/%s.png" % id))
 	check("accessories: every piece has a 32 px icon", icons_ok)
 	# equip
@@ -9195,7 +9196,7 @@ func _milestone1(p: Player, w: World) -> void:
 		art_ok = art_ok and _m1_png_ok("cards/chips/chip_%s.png" % id, Vector2i(64, 40)) and _m1_png_ok("cards/art/art_%s.png" % id, Vector2i(68, 52)) \
 			and _m1_png_ok("icons/%s.png" % id, Vector2i(32, 32)) and main.hud.chip_texture(id) != null
 	check("m1 cards: Ore Pulse, Stone Bridge and Short Blink are in the card pool and valid in a deck", cards_ok)
-	check("m1 cards: placeholder chips (128x80), art (136x104) and icons (64x64) at 2x", art_ok)
+	check("m1 cards: chips (128x80), art (136x104) and icons (64x64) at 2x", art_ok)
 
 	# --- a sky test box far from the house ---
 	var rx := w.gen.spawn_cell.x + 100
@@ -9873,3 +9874,453 @@ func _comfort_toggle_tests(p: Player) -> void:
 	lamp.queue_free()
 	torch.queue_free()
 	lbl.queue_free()
+
+
+# ------------------------------------------------------------------ Milestone 2 + Milestone 1 art polish
+func _m2_duel(p: Player, b: FieldBoss, dist := 64.0) -> void:
+	p.hp = p.max_hp
+	p.mercy = 0.0
+	p.iframes = 0.0
+	p.parry_timer = 0.0
+	p.hitstop = 0.0
+	p.ignite_stacks = 0
+	p.status.fx.clear()
+	p._set_state(Player.S.FREE)
+	p.velocity = Vector2.ZERO
+	b.hitstop = 0.0
+	b.poise = b.max_poise
+	b.global_position.x = b.home_x
+	b.facing = -1
+	b.spikes.clear()
+	b._set_state(Enemy.S.CHASE)
+	b.gap_t = 999.0
+	p.global_position = Vector2(b.global_position.x - dist, b.foot_y() - Player.SIZE.y * 0.5 - 0.5)
+	p.facing = 1
+	await frames(12)
+	p.mercy = 0.0
+	p.iframes = 0.0
+
+func _m2_answer(p: Player, b: FieldBoss, attack: String, verb: String) -> String:
+	b.force_no_delay = true
+	b.start_attack(attack)
+	var windup := float(b.attack.windup)
+	var lead: float = {"parry": 0.06, "jump": 0.15, "dodge": 0.03}.get(verb, 0.0)
+	var answered := false
+	for i in 150:
+		await frames(1)
+		if not answered and verb != "none" and b.state == Enemy.S.WINDUP and b.state_t >= windup - lead:
+			answered = true
+			if verb == "jump":
+				p.inject_hold("jump", true)
+			p.inject_press(verb)
+		if b.last_outcome != "" or b.state == Enemy.S.RECOVERY:
+			break
+	p.inject_hold("jump", false)
+	var out := b.last_outcome
+	await frames(20)
+	return out
+
+func _m2_pad(w: World, x: int, fl: int) -> void:
+	for cx in range(x - 12, x + 13):
+		for cy in range(fl - 8, fl + 3):
+			var c := Vector2i(cx, cy)
+			w.set_tile(c, WorldGen.STONE if cy >= fl else WorldGen.AIR)
+			w.built.erase(c)
+
+func _m2_count(p: Player, id: String) -> int:
+	var n := int(p.inventory.get(id, 0))
+	for d: Node in get_tree().get_nodes_in_group("drops"):
+		if str(d.get("item")) == id and not d.is_queued_for_deletion():
+			n += 1
+	return n
+
+func _milestone2(p: Player, w: World) -> void:
+	var ch: CharacterData = p.character
+	var keep := {"pos": p.global_position, "facing": p.facing, "inv": p.inventory.duplicate(true), "sel": p.selected_item,
+		"hot": p.hot_sel, "col": ch.collection.duplicate(), "deck": ch.deck.duplicate(), "opened": w.opened_chests.duplicate(),
+		"hp": p.hp, "locked": p.input_locked, "mouse": p.use_mouse_aim, "beaten": ch.bosses_beaten.duplicate(),
+		"best": ch.bestiary.duplicate(true), "ach": ch.achievements.duplicate(), "stats": ch.ach_stats.duplicate(),
+		"gear": ch.gear.duplicate(true), "mods": ch.gear_mods.duplicate(true), "rm": Settings.reduce_motion}
+	var rd_state := String(main.raids.state) if main.raids else ""
+	if main.raids:
+		main.raids.state = "idle"
+	p.input_locked = false
+	p.use_mouse_aim = false
+	p._set_state(Player.S.FREE)
+	p.hitstop = 0.0
+	var parked: Array = []
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		parked.append([e, (e as Node2D).global_position, e.process_mode])
+		(e as Node2D).global_position += Vector2(0, -6000)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	for a: Variant in [main.arena, main.cistern, main.vault]:
+		if a != null and a.sealed:
+			a.unseal()
+	Settings.reduce_motion = false
+
+	# --- Batch A: Milestone 1 polish ---
+	var bad: Array = []
+	for id: String in ["ore_pulse", "stone_bridge", "short_blink"]:
+		var art := SpellbookPanel.card_art(id)
+		if main.hud.chip_texture(id) == null or ListPanel.icon_tex(id) == null or art == null or art.get_size() != Vector2(68, 52):
+			bad.append(id)
+	var sb: SpellbookPanel = main.spellbook
+	ch.collection["ore_pulse"] = maxi(int(ch.collection.get("ore_pulse", 0)), 1)
+	var opened := sb.open_book()
+	sb.select_tab("cards")
+	sb.select("ore_pulse")
+	var shown := sb.art_rect.visible and sb.art_rect.texture == SpellbookPanel.card_art("ore_pulse")
+	sb.close_panel()
+	check("m2 polish: utility card chips, icons and card art load; the spellbook shows the selected card's art", bad.is_empty() and opened == "" and shown, "%s %s" % [bad, opened])
+	bad.clear()
+	for id2: String in ["btn_smart", "btn_smart_on"]:
+		for pr in [false, true]:
+			var t: Texture2D = main.touch.art(id2, pr)
+			if t == null or t.get_size() != Vector2(40, 40) or not _m1_png_ok("touch/single/%s_%s.png" % [id2, "pressed" if pr else "normal"], Vector2i(40, 40)):
+				bad.append(id2)
+	for m: String in ["mine", "torch"]:
+		var r := w.cursor_tex("cursor_smart_%s_32" % m)
+		if r == null or r.get_size() != Vector2(32, 32):
+			bad.append(m)
+	check("m2 polish: smart-cursor touch buttons (off / on, normal / pressed) and both reticles load", bad.is_empty(), str(bad))
+	bad.clear()
+	for pp_id: String in ["shrine", "shrine_used", "rescue_cage", "trap_telegraph", "trap_armed", "cabin_crate", "card_pickup"]:
+		var sz := Vector2i(32, 64) if pp_id in ["shrine", "shrine_used", "rescue_cage"] else Vector2i(32, 32)
+		if not _m1_png_ok("poi/%s.png" % pp_id, sz):
+			bad.append(pp_id)
+	var far := Vector2i(4, 4)
+	var props: Array = [PoiProp.make(w, "shrine", far), PoiProp.make(w, "rescue", far + Vector2i(2, 0)), PoiProp.make(w, "trap", far + Vector2i(4, 0)),
+		PoiProp.make(w, "decor", far + Vector2i(6, 0), {}, "cabin_crate"), PoiProp.make(w, "page", far + Vector2i(8, 0))]
+	for pp: PoiProp in props:
+		if pp._tex == null or (pp.kind in ["shrine", "trap"] and pp._tex2 == null):
+			bad.append(pp.kind)
+	var shrine: PoiProp = props[0]
+	var page: PoiProp = props[4]
+	var glow_ok: bool = shrine.glow != null and page.glow != null and (props[2] as PoiProp).glow == null and (props[1] as PoiProp)._npc != null and (props[1] as PoiProp)._npc.id == "delver"
+	if glow_ok and RenderFX.features().emissive:
+		glow_ok = shrine.glow.visible and page.glow.visible and shrine.glow.modulate == Color.WHITE
+		Settings.reduce_motion = true
+		main.apply_render_tier()
+		glow_ok = glow_ok and is_equal_approx(shrine.glow.modulate.a, RenderFX.EMISSIVE_COMFORT)
+		Settings.reduce_motion = false
+		main.apply_render_tier()
+		shrine.used = true
+		shrine.refresh_glow()
+		glow_ok = glow_ok and not shrine.glow.visible
+	for pp2: PoiProp in props:
+		pp2.remove_from_group(PoiProp.GROUP)
+		pp2.queue_free()
+	check("m2 polish: every POI prop loads at 1x and 2x; shrine and card pickup glow through their _e masks", bad.is_empty() and glow_ok, str(bad))
+
+	var dv := TownNpcs.spawn(main, "delver", Vector2i(6, 6))
+	var clips_ok: bool = dv.art != null and dv.art.id == "delver" and TownNpcs.art_kind("delver") == "delver" and TownNpcs.tint_of("delver") == Color.WHITE
+	if clips_ok:
+		for clip: String in ["idle", "talk", "shop_open", "shop_loop", "defend", "cast", "kneel_down", "downed"]:
+			var ct := dv.art.texture(clip)
+			clips_ok = clips_ok and dv.art.has_anim(clip) and ct.get_width() == 80 * int(dv.art.anim(clip).frames) and ct.get_height() == 72 \
+				and ResourceLoader.exists("res://assets/hd/npc/delver/%s.png" % clip) and ResourceLoader.exists("res://assets/hd/npc/delver/%s_e.png" % clip)
+		clips_ok = clips_ok and dv.art.texture("fx_bolt") != null and dv.art.texture("fx_bolt").get_size() == Vector2(16, 6)
+	dv.facing = 1
+	var o1 := dv.bolt_origin() - dv.global_position
+	dv.facing = -1
+	var o2 := dv.bolt_origin() - dv.global_position
+	dv.bolt_cast()
+	check("m2 polish: the Delver uses its own untinted art, every clip loads, and bolts leave from bolt_spawn", clips_ok and o1 == Vector2(31, -30) and o2 == Vector2(-31, -30) and dv.anim == "cast", "%s %s" % [o1, o2])
+	dv.remove_from_group("traders")
+	dv.queue_free()
+
+	# --- Batch B: art and data ---
+	var specs := {
+		"rootwarden": {"hp": 320.0, "chime": "roothollow_chime", "drop": "heartsap_amber", "atk": ["bough_slam", "root_snare", "seed_volley"]},
+		"lodekeeper": {"hp": 700.0, "chime": "deepvein_chime", "drop": "lode_crystal", "atk": ["pick_fall", "vein_quake", "shard_sweep"]},
+	}
+	for k: String in specs:
+		var sp: Dictionary = specs[k]
+		var ca := CreatureArt.for_kind(k)
+		var miss: Array = []
+		var d: Dictionary = GameData.enemies.get(k, {})
+		if ca == null:
+			miss.append("art")
+		else:
+			for clip2: String in ["idle", "move", "hurt", "stagger", "transition", "heart_open", "death"] + sp.atk:
+				if not ca.has_anim(clip2) or ca.texture(clip2).get_size() != Vector2(192 * int(ca.anim(clip2).frames), 176):
+					miss.append(clip2)
+				if not ResourceLoader.exists("res://assets/hd/boss/%s/%s_e.png" % [k, clip2]) or not ResourceLoader.exists("res://assets/boss/%s/%s_e.png" % [k, clip2]):
+					miss.append(clip2 + "_e")
+			for fxn: String in ["fx_" + sp.atk[1], "fx_" + sp.atk[2]]:
+				if ca.fx(fxn).is_empty() or ca.texture(fxn) == null or not ResourceLoader.exists("res://assets/hd/boss/%s/%s_e.png" % [k, fxn]):
+					miss.append(fxn)
+			var ja := ca.anim(sp.atk[1])
+			if not ja.has("floor_line") or ca.texture(String(ja.floor_line)) == null:
+				miss.append("floor_line")
+			for ph: String in ["1", "2", "3"]:
+				var tab: Dictionary = d.get("phases", {}).get(ph, {})
+				var answers: Array = []
+				for an: String in sp.atk:
+					answers.append(Enemy.answer_of(tab.get(an, {})))
+				if answers != ["parry", "jump", "dodge"]:
+					miss.append("phase" + ph)
+			for an2: String in sp.atk:
+				var tm: Dictionary = ca.anim(an2).timing
+				var a1: Dictionary = d.phases["1"][an2]
+				for key: String in ["windup", "active", "recovery"]:
+					if not is_equal_approx(float(a1[key]), float(tm[key])):
+						miss.append(an2 + key)
+		for ic: String in [sp.chime, sp.drop]:
+			if not _m1_png_ok("icons/%s.png" % ic, Vector2i(32, 32)):
+				miss.append(ic)
+		check("m2 %s: art clips, fx, floor line, _e masks, icons and phase-1 timings match Squid's data" % k,
+			miss.is_empty() and float(d.get("hp", 0)) == float(sp.hp) and d.size == [60.0, 110.0] and k in Achievements.kinds(), str(miss))
+
+	# --- chime crafting ---
+	p.inventory = {"wood": 20, "ember_resin": 10, "ash_coin": 50, "ember_bar": 10, "cutstone": 20, "ember_ore": 20}
+	p.slots.clear()
+	ch.bosses_beaten = []
+	ch.collection.erase("downbeat")
+	var bu: BenchPanel = main.bench_ui
+	bu.open_bench()
+	bu.select_tab("gear")
+	var ids: Array = bu.rows().map(func(r: Dictionary) -> String: return String(r.id))
+	var locked := Bench.why_not(main, "deepvein_chime")
+	bu.select("roothollow_chime")
+	bu.confirm()
+	var made_r := int(p.inventory.get("roothollow_chime", 0)) == 1 and int(p.inventory.wood) == 14
+	ch.bosses_beaten = ["embercantor"]
+	bu.select("deepvein_chime")
+	bu.confirm()
+	var made_d := int(p.inventory.get("deepvein_chime", 0)) == 1 and int(p.inventory.ember_bar) == 7
+	bu.close_panel()
+	p.input_locked = false
+	check("m2 chimes: both are on the bench gear tab; Roothollow crafts from wood, Deepvein needs the Embercantor beaten and ember bars",
+		"roothollow_chime" in ids and "deepvein_chime" in ids and locked.begins_with("Needs ") and made_r and made_d, "%s %s %s" % [locked, made_r, made_d])
+
+	# --- the fights ---
+	var fa: FieldArena = main.field
+	var ax := -1
+	for x in range(20, w.gen.width - 20):
+		if w.gen.biome_at(x) == WorldGen.Biome.ASHWOOD and w.gen.biome_at(x - 14) == WorldGen.Biome.ASHWOOD and w.gen.biome_at(x + 14) == WorldGen.Biome.ASHWOOD \
+				and absi(x - w.gen.spawn_cell.x) > 30 and not main.is_quiet(x):
+			ax = x
+			break
+	if ax < 0:
+		ax = w.gen.spawn_cell.x
+	var rfl := int(w.gen.surface[ax])
+	var dfl := mini(FieldArena.deep_row(w, ax) + 6, w.gen.height - 5)
+	var saved := _m1_save_box(w, Rect2i(ax - 12, rfl - 8, 25, 11)) + _m1_save_box(w, Rect2i(ax - 12, dfl - 8, 25, 11))
+	_m2_pad(w, ax, rfl)
+	_m2_pad(w, ax, dfl)
+	ch.gear = {}
+	p.gear_changed()
+	for k2: String in specs:
+		var s2: Dictionary = specs[k2]
+		var fl := rfl if k2 == "rootwarden" else dfl
+		var other := dfl if k2 == "rootwarden" else rfl
+		p.inventory = {s2.chime: 2}
+		p.slots.clear()
+		p.selected_item = s2.chime
+		_m1_stand(p, Vector2i(ax - 2, other - 1))
+		w.update_streaming(p.global_position, true)
+		var refused := not p.try_place(World.to_cell(p.global_position)) and int(p.inventory.get(s2.chime, 0)) == 2 and not fa.sealed
+		_m1_stand(p, Vector2i(ax - 2, fl - 1))
+		p.facing = 1
+		w.update_streaming(p.global_position, true)
+		await frames(5)
+		if k2 == "lodekeeper":
+			ch.bosses_beaten = ["rootwarden"]
+			refused = refused and not BossSummons.try_use(p) and int(p.inventory.get(s2.chime, 0)) == 2
+			ch.bosses_beaten = ["rootwarden", "embercantor"]
+		var used := p.try_place(World.to_cell(p.global_position))
+		var b: FieldBoss = fa.boss
+		var spawned := used and b != null and b.kind == k2 and fa.sealed and b.armed and b.is_in_group("boss") and b.is_in_group("enemies")
+		check("m2 %s: the chime is refused elsewhere, then calls the boss here and is spent" % k2,
+			refused and spawned and int(p.inventory.get(s2.chime, 0)) == 1 and not BossSummons.try_use(p) and int(p.inventory.get(s2.chime, 0)) == 1, "refused=%s used=%s" % [refused, used])
+		if not spawned:
+			continue
+		check("m2 %s: spawns on the floor with its HP and a [60, 110] hurtbox; travel and autosave wait" % k2,
+			is_equal_approx(b.max_hp, float(s2.hp) * b.hp_mult) and b.hurtbox().size == Vector2(60, 110) and is_equal_approx(b.foot_y(), float(fl * World.TILE))
+			and main.can_travel() != "" and not main.can_autosave() and (b is Rootwarden if k2 == "rootwarden" else b is Lodekeeper))
+		# emissive pass
+		CreatureArt.log_em = true
+		b.queue_redraw()
+		for i in 3:
+			await get_tree().process_frame
+		var logged: Array = CreatureArt.em_log.get(b.get_instance_id(), [])
+		CreatureArt.log_em = false
+		CreatureArt.em_log.clear()
+		var em_full: bool = RenderFX.emissive_mod() == Color.WHITE and not RenderFX.features().cap
+		Settings.reduce_motion = true
+		var em_calm: bool = is_equal_approx(RenderFX.emissive_mod().a, RenderFX.EMISSIVE_COMFORT) and RenderFX.features().cap and not RenderFX.features().bloom
+		Settings.reduce_motion = false
+		check("m2 %s: emissive _e pass draws at full strength by default and softens under Reduced Motion / Comfort" % k2,
+			em_full and em_calm and (not RenderFX.features().emissive or (logged.size() >= 1 and String(logged[0][0]).contains("/boss/%s/" % k2))), str(logged.size()))
+		# the three attacks
+		var verbs := ["parry", "jump", "dodge"]
+		var want := ["parried", "jumped", "dodged"]
+		for i2 in 3:
+			var an3: String = s2.atk[i2]
+			await _m2_duel(p, b)
+			Sfx.history.clear()
+			b.force_no_delay = true
+			b.start_attack(an3)
+			var tell_ok: bool = b.state == Enemy.S.WINDUP and Sfx.history.size() > 0 and Sfx.history[0] == "tell_" + verbs[i2] and CreatureArt.glyph(String(b.art.anim(an3).glyph)) != null
+			if i2 == 1:
+				tell_ok = tell_ok and not b.spikes.is_empty() and String(b.spikes[0].state) == "tell" and bool(b.attack.low)
+			await _m2_duel(p, b)
+			var hit := await _m2_answer(p, b, an3, "none")
+			await _m2_duel(p, b)
+			var res := await _m2_answer(p, b, an3, verbs[i2])
+			check("m2 %s: %s telegraphs %s, lands unanswered and is %s by its counter" % [k2, an3, verbs[i2], want[i2]], tell_ok and hit == "hit" and res == want[i2], "tell=%s none=%s counter=%s" % [tell_ok, hit, res])
+		# hurt, stagger, phases
+		await _m2_duel(p, b)
+		b.take_hit(1.0, Vector2.ZERO, {})
+		var hurt := b.state == Enemy.S.FLINCH
+		b.take_hit(1.0, Vector2.ZERO, {"stagger": 0.3})
+		var stag := b.state == Enemy.S.STAGGER
+		await frames(40)
+		var back := b.state == Enemy.S.CHASE
+		b.hp = b.max_hp * 0.61
+		b.take_hit(b.max_hp * 0.02, Vector2.ZERO, {})
+		var t0 := b.trans_t >= 0.0
+		var h0 := b.hp
+		b.take_hit(50.0, Vector2.ZERO, {})
+		var armour := b.hp == h0
+		await frames(110)
+		var p2 := b.phase == 2 and b.trans_t < 0.0 and fa.tint == RenderFX.ui_col(Color(String(b.def.phase_tint["2"])))
+		b.gap_t = 999.0
+		var x0 := b.global_position.x
+		p.global_position.x = x0 - 140.0
+		await frames(30)
+		var walked := b.global_position.x < x0 and is_equal_approx(b.foot_y(), float(fl * World.TILE))
+		b.hp = b.max_hp * 0.31
+		b.take_hit(b.max_hp * 0.02, Vector2.ZERO, {})
+		await frames(110)
+		var heart := b.phase == 3 and b.heart_open()
+		var h1 := b.hp
+		b.take_hit(10.0, Vector2.ZERO, {})
+		check("m2 %s: hurt and stagger recover; phase 2 transition has super armour; phase 3 opens the heart for x1.5" % k2,
+			hurt and stag and back and t0 and armour and p2 and walked and heart and is_equal_approx(h1 - b.hp, 15.0), str([hurt, stag, back, t0, armour, p2, walked, heart, h1 - b.hp]))
+		# death and loot
+		for dn: Node in get_tree().get_nodes_in_group("drops"):
+			dn.queue_free()
+		await frames(1)
+		b.hp = 1.0
+		b.take_hit(10.0, Vector2.ZERO, {})
+		var pg: PoiProp = null
+		for n: Node in get_tree().get_nodes_in_group(PoiProp.GROUP):
+			if (n as PoiProp).kind == "page":
+				pg = n
+		var pool: Array = SpellLoot.pool("rare") if k2 == "lodekeeper" else SpellLoot.pool("rare") + SpellLoot.pool("utility")
+		var page_ok := pg != null and b.page_drop != "" and pg.page == b.page_drop and b.page_drop in pool and pg.cell.y == fl - 1
+		var loot_ok := _m2_count(p, s2.drop) == 1 and _m2_count(p, "ash_coin") > 0
+		check("m2 %s: death drops %s, Gulth and a spell page, and records the win" % [k2, s2.drop],
+			b.is_dead() and fa.won and not fa.sealed and loot_ok and page_ok and ch.bosses_beaten.has(k2) and Achievements.kills_of(ch, k2) >= 1 and not b.is_in_group("enemies"),
+			"loot=%s page=%s %s" % [loot_ok, page_ok, b.page_drop])
+		if pg:
+			var n0 := int(ch.collection.get(pg.page, 0))
+			var pid := pg.page
+			pg.use(main)
+			check("m2 %s: the dropped spell page joins the collection" % k2, int(ch.collection.get(pid, 0)) == n0 + 1)
+		for dn2: Node in get_tree().get_nodes_in_group("drops"):
+			dn2.queue_free()
+		p.inventory[s2.drop] = 1
+		p.slots.clear()
+		var armor0 := p.g("armor")
+		var eq := Gear.equip(p, s2.drop)
+		p.gear_changed()
+		check("m2 %s: %s is a wearable accessory" % [k2, s2.drop], eq == "" and Gear.is_worn(ch, s2.drop) and p.g("armor") > armor0, eq)
+		# rematch, then leaving ends it
+		p.selected_item = s2.chime
+		_m1_stand(p, Vector2i(ax - 2, fl - 1))
+		await frames(3)
+		var again := BossSummons.try_use(p) and fa.sealed and fa.boss != null and fa.boss.phase == 1
+		p.global_position.x += FieldArena.LEASH + 400.0
+		for i3 in 3:
+			await get_tree().process_frame
+		check("m2 %s: a second chime starts a rematch and leaving the fight ends it" % k2, again and not fa.sealed and fa.boss == null)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var rare_ok := true
+	for i4 in 40:
+		rare_ok = rare_ok and SpellLoot.roll("lodekeeper", rng, ch) in SpellLoot.pool("rare")
+	check("m2 lodekeeper: its spell page is always from the rare pool", rare_ok)
+
+	# --- saves ---
+	var cd: Dictionary = JSON.parse_string(JSON.stringify(ch.to_dict()))
+	var c2 := CharacterData.from_dict(cd)
+	var oldc := cd.duplicate(true)
+	oldc["bosses_beaten"] = ["embercantor"]
+	oldc["bestiary"] = {"embercantor": {"seen": 1, "kills": 1}}
+	var c3 := CharacterData.from_dict(oldc)
+	check("m2 saves: new boss wins and bestiary rows round-trip; an older character loads and can call the Lodekeeper",
+		c2.bosses_beaten.has("rootwarden") and c2.bosses_beaten.has("lodekeeper") and Achievements.kills_of(c2, "lodekeeper") >= 1
+		and BossSummons.beaten(c3, "embercantor") and not Achievements.seen(c3, "rootwarden"))
+	var vers := {11: B10_V11, 12: B10_V12, 13: M1_V13}
+	var save_bad: Array = []
+	for v: int in vers:
+		var st := WorldSettings.make(4242, "Medium", "Classic", 1)
+		st.gen_version = v
+		var wo := World.new()
+		add_child(wo)
+		wo.setup_with(st)
+		var wd: Dictionary = JSON.parse_string(JSON.stringify(Saves.world_to_dict(wo)))
+		var wo2 := World.new()
+		add_child(wo2)
+		Saves.apply_world_dict(wo2, wd)
+		var g := wo2.gen
+		var ok: bool = g.settings.gen_version == v and g.checksum() == String(vers[v]["4242|Medium|1"])
+		var sx := -1
+		for x2 in range(10, g.width - 10):
+			if g.biome_at(x2) == WorldGen.Biome.ASHWOOD:
+				sx = x2
+				break
+		ok = ok and sx >= 0 and FieldArena.where_not(wo2, "rootwarden", World.cell_center(Vector2i(sx, g.surface[sx] - 1))) == "" \
+			and FieldArena.where_not(wo2, "lodekeeper", World.cell_center(Vector2i(sx, FieldArena.deep_row(wo2, sx) + 1))) == "" \
+			and FieldArena.find_spot(wo2, World.cell_center(Vector2i(sx, wo2.surface_y(sx) - 1)), 1).x >= 0
+		if not ok:
+			save_bad.append(v)
+		wo.queue_free()
+		wo2.queue_free()
+	check("m2 saves: v11, v12 and v13 worlds round-trip unchanged and can host both new bosses", save_bad.is_empty(), str(save_bad))
+
+	# --- restore ---
+	fa.end_fight()
+	fa.banner_t = 0.0
+	_m1_restore_box(w, saved)
+	for dn3: Node in get_tree().get_nodes_in_group("drops"):
+		dn3.queue_free()
+	for pr3: Array in parked:
+		if is_instance_valid(pr3[0]):
+			(pr3[0] as Node2D).global_position = pr3[1]
+			(pr3[0] as Node).process_mode = pr3[2]
+	ch.collection = keep.col
+	ch.deck.assign(keep.deck)
+	ch.bosses_beaten = keep.beaten
+	ch.bestiary = keep.best
+	ch.achievements = keep.ach
+	ch.ach_stats = keep.stats
+	ch.gear = keep.gear
+	ch.gear_mods = keep.mods
+	p.gear_changed()
+	p.rebuild_deck()
+	w.opened_chests = keep.opened
+	main.spawn_world_chests()
+	p.inventory = keep.inv
+	p.slots.clear()
+	p.hot_sel = keep.hot
+	p.selected_item = keep.sel
+	p.global_position = keep.pos
+	p.velocity = Vector2.ZERO
+	p.facing = keep.facing
+	p.hp = keep.hp
+	p.hitstop = 0.0
+	p.mercy = 0.0
+	p._set_state(Player.S.FREE)
+	p.use_mouse_aim = keep.mouse
+	p.input_locked = keep.locked
+	Settings.reduce_motion = keep.rm
+	if main.raids:
+		main.raids.state = rd_state
+	w.update_streaming(p.global_position, true)
+	main.camera.snap_to_target()
+	await frames(2)

@@ -1,0 +1,227 @@
+{
+ "id": "rootwarden",
+ "name": "The Rootwarden",
+ "frame_size": [
+  192,
+  176
+ ],
+ "pivot": [
+  96,
+  170
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "strip": "1152x176"
+  },
+  "move": {
+   "fps": 6,
+   "loop": true,
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "bough_slam": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "parry",
+   "timing": {
+    "windup": 0.75,
+    "delay": 0.3,
+    "active": 0.18,
+    "recovery": 0.85
+   },
+   "light": "gold",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "diamond",
+   "glyph_anchor": [
+    -25,
+    -150
+   ],
+   "hold_outline": "bough_slam_hold_outline.png"
+  },
+  "root_snare": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2
+    ],
+    "active": [
+     3,
+     4
+    ],
+    "recovery": [
+     5,
+     6,
+     7
+    ]
+   },
+   "hold": 2,
+   "answer": "jump",
+   "low": true,
+   "reach_px": 36,
+   "timing": {
+    "windup": 0.7,
+    "delay": 0.28,
+    "active": 0.18,
+    "recovery": 0.85
+   },
+   "light": "mint",
+   "fx": "fx_root_snare",
+   "frames": 8,
+   "strip": "1536x176",
+   "tell_frame": 2,
+   "glyph": "chevron_down",
+   "glyph_anchor": [
+    29,
+    -125
+   ],
+   "hold_outline": "root_snare_hold_outline.png",
+   "floor_line": "root_snare_floorline.png"
+  },
+  "seed_volley": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "dodge",
+   "timing": {
+    "windup": 0.8,
+    "delay": 0.35,
+    "active": 0.22,
+    "recovery": 0.9
+   },
+   "light": "cool",
+   "fx": "fx_seed_volley",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_side",
+   "glyph_anchor": [
+    -8,
+    -151
+   ],
+   "hold_outline": "seed_volley_hold_outline.png"
+  },
+  "hurt": {
+   "fps": 10,
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "stagger": {
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "strip": "768x176"
+  },
+  "transition": {
+   "fps": 5,
+   "note": "phase change: play the 8 frames evenly over transition_time (1.6 s); super armour",
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "heart_open": {
+   "fps": 5,
+   "note": "frame 0->2 over 12 f when the heart window opens, hold frame 2 for heart_window (steady), 2->0 over 12 f",
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "death": {
+   "fps": 6,
+   "note": "once; hold the last frame (toppled trunk on a root heap, heart dim and steady)",
+   "frames": 10,
+   "strip": "1920x176"
+  }
+ },
+ "fx": {
+  "fx_root_snare": {
+   "frames": 5,
+   "frame_size": [
+    32,
+    64
+   ],
+   "fps": 12,
+   "pivot": [
+    16,
+    63
+   ],
+   "note": "root_snare spikes at each target cell (same use as veilwick.gd lances[]). Frame 0 = tell (state \"tell\", whole windup + hold); frames 1-4 spread over ACTIVE (state \"up\"), hold 4. Pivot = floor point at the cell centre: draw at (cell.x*TILE + 16, (cell.y + 1)*TILE). Hurtbox stays the code box (one tile wide, two tall)."
+  },
+  "fx_seed_volley": {
+   "frames": 4,
+   "frame_size": [
+    96,
+    48
+   ],
+   "fps": 12,
+   "pivot": [
+    0,
+    24
+   ],
+   "note": "seed_volley ACTIVE: frames 0-3 spread over the active time, in front of the boss (flip with facing), anchored at seed_volley_anchor. Straight (not pre-multiplied) alpha, translucent wake with opaque projectiles; not a screen overlay."
+  }
+ },
+ "boss": true,
+ "anchors": {
+  "sap_heart_idle": [
+   6,
+   -67
+  ],
+  "sap_heart_heart_open": [
+   1,
+   -64
+  ],
+  "seed_volley_anchor": [
+   40,
+   -63
+  ],
+  "note": "pixels from the pivot (+x = facing). The chest sap_heart is the heart: aim the heart-window hit marker at sap_heart_heart_open. fx_seed_volley attaches its left-middle pivot at seed_volley_anchor."
+ },
+ "hurtbox_note": "Suggested data/enemies.json size [60, 110] (centred, bottom on the floor). Art: standing about 143 px tall, 71 px wide overall; crouched (root_snare tell) about 115 px; raised (bough_slam tell) about 140 px.",
+ "phases": {
+  "1": "same strips; stands still (speed 0)",
+  "2": "same strips + move",
+  "3": "same strips; heart window uses heart_open"
+ },
+ "tells": {
+  "bough_slam": "PARRY: leans back, the knotted bough arm hauled up behind and over the crown with a gold knot of sap, then slams down in front; heart eases to gold",
+  "root_snare": "JUMP: drops into a deep crouch (silhouette drops ~22 px), root-claws driven into the floor ahead, heart eases to mint; fx_root_snare at the snare cells",
+  "seed_volley": "DODGE: leans back, bough drawn back level, bark-pods on shoulders and chest open with glowing seeds, heart eases to cool blue; fx_seed_volley in front on active"
+ },
+ "comfort": "Visual limits lifted (Dec 2026): full-range colour, emissive <clip>_e.png masks (8-bit L) on every clip and fx strip. Tell colour eases one way over the windup, holds through ACTIVE and eases back over recovery. transition swells the core glow once. Hold the tell frame for HOLD; hold outline is steady. Phase tint is the data phase_tint (game side)."
+}

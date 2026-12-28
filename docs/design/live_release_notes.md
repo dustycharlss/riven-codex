@@ -1,5 +1,16 @@
 # Live release notes
 
+## Dec 28, 2026: Milestone 2 and Milestone 1 art polish
+
+Shipped to master, the live web build and the Android APK (v0.2.0-beta-android). Details in `docs/design/milestone2_progress.md`.
+
+- **The Rootwarden** (320 HP), an early Ashwood boss. Craft a Roothollow Chime (6 wood, 2 ember resin, 3 Gulth) and use it on the Ashwood surface. Drops Heartsap Amber and a spell page.
+- **The Lodekeeper** (700 HP), a deep-cave boss after the Embercantor. Craft a Deepvein Chime (3 ember bars, 4 cutstone, 4 ember ore, 10 Gulth) and use it in the deep caves. Drops Lode Crystal and a rare spell page.
+- Boss chimes are listed on the bench's gear tab.
+- New art for the utility cards, smart cursor, POI props and the Delver. The spellbook shows the selected card's art.
+- Emissive glows on the new art; Reduced Motion / Comfort softens them.
+- Existing saves keep working; world generation is unchanged.
+
 ## Dec 28, 2026: limits lifted, HD build + Milestone 1 live
 
 Dustin (12:51 AM CT): "Remove all previous limits (visual/comfort, preview-only gate, and engine/perf gates)".

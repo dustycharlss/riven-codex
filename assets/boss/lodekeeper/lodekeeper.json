@@ -1,0 +1,227 @@
+{
+ "id": "lodekeeper",
+ "name": "The Lodekeeper",
+ "frame_size": [
+  192,
+  176
+ ],
+ "pivot": [
+  96,
+  170
+ ],
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "strip": "1152x176"
+  },
+  "move": {
+   "fps": 6,
+   "loop": true,
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "pick_fall": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "parry",
+   "timing": {
+    "windup": 0.7,
+    "delay": 0.3,
+    "active": 0.18,
+    "recovery": 0.8
+   },
+   "light": "gold",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "diamond",
+   "glyph_anchor": [
+    -3,
+    -164
+   ],
+   "hold_outline": "pick_fall_hold_outline.png"
+  },
+  "vein_quake": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2
+    ],
+    "active": [
+     3,
+     4
+    ],
+    "recovery": [
+     5,
+     6,
+     7
+    ]
+   },
+   "hold": 2,
+   "answer": "jump",
+   "low": true,
+   "reach_px": 128,
+   "timing": {
+    "windup": 0.65,
+    "delay": 0.28,
+    "active": 0.2,
+    "recovery": 0.85
+   },
+   "light": "mint",
+   "fx": "fx_vein_quake",
+   "frames": 8,
+   "strip": "1536x176",
+   "tell_frame": 2,
+   "glyph": "chevron_down",
+   "glyph_anchor": [
+    13,
+    -114
+   ],
+   "hold_outline": "vein_quake_hold_outline.png",
+   "floor_line": "vein_quake_floorline.png"
+  },
+  "shard_sweep": {
+   "seg": {
+    "windup": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "active": [
+     4,
+     5
+    ],
+    "recovery": [
+     6,
+     7,
+     8
+    ]
+   },
+   "hold": 3,
+   "answer": "dodge",
+   "timing": {
+    "windup": 0.8,
+    "delay": 0.35,
+    "active": 0.22,
+    "recovery": 0.9
+   },
+   "light": "cool",
+   "fx": "fx_shard_sweep",
+   "frames": 9,
+   "strip": "1728x176",
+   "tell_frame": 3,
+   "glyph": "chevron_side",
+   "glyph_anchor": [
+    -10,
+    -132
+   ],
+   "hold_outline": "shard_sweep_hold_outline.png"
+  },
+  "hurt": {
+   "fps": 10,
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "stagger": {
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "strip": "768x176"
+  },
+  "transition": {
+   "fps": 5,
+   "note": "phase change: play the 8 frames evenly over transition_time (1.6 s); super armour",
+   "frames": 8,
+   "strip": "1536x176"
+  },
+  "heart_open": {
+   "fps": 5,
+   "note": "frame 0->2 over 12 f when the heart window opens, hold frame 2 for heart_window (steady), 2->0 over 12 f",
+   "frames": 3,
+   "strip": "576x176"
+  },
+  "death": {
+   "fps": 6,
+   "note": "once; hold the last frame (collapsed basalt heap, pick resting beside it, core dim and steady)",
+   "frames": 10,
+   "strip": "1920x176"
+  }
+ },
+ "fx": {
+  "fx_vein_quake": {
+   "frames": 5,
+   "frame_size": [
+    32,
+    64
+   ],
+   "fps": 12,
+   "pivot": [
+    16,
+    63
+   ],
+   "note": "vein_quake spikes at each target cell (same use as veilwick.gd lances[]). Frame 0 = tell (state \"tell\", whole windup + hold); frames 1-4 spread over ACTIVE (state \"up\"), hold 4. Pivot = floor point at the cell centre: draw at (cell.x*TILE + 16, (cell.y + 1)*TILE). Hurtbox stays the code box (one tile wide, two tall)."
+  },
+  "fx_shard_sweep": {
+   "frames": 4,
+   "frame_size": [
+    96,
+    48
+   ],
+   "fps": 12,
+   "pivot": [
+    0,
+    24
+   ],
+   "note": "shard_sweep ACTIVE: frames 0-3 spread over the active time, in front of the boss (flip with facing), anchored at shard_sweep_anchor. Straight (not pre-multiplied) alpha, translucent wake with opaque projectiles; not a screen overlay."
+  }
+ },
+ "boss": true,
+ "anchors": {
+  "core_idle": [
+   5,
+   -65
+  ],
+  "core_heart_open": [
+   2,
+   -62
+  ],
+  "shard_sweep_anchor": [
+   33,
+   -60
+  ],
+  "note": "pixels from the pivot (+x = facing). The chest core is the heart: aim the heart-window hit marker at core_heart_open. fx_shard_sweep attaches its left-middle pivot at shard_sweep_anchor."
+ },
+ "hurtbox_note": "Suggested data/enemies.json size [60, 110] (centred, bottom on the floor). Art: standing about 125 px tall, 111 px wide overall; crouched (vein_quake tell) about 104 px; raised (pick_fall tell) about 154 px.",
+ "phases": {
+  "1": "same strips; stands still (speed 0)",
+  "2": "same strips + move",
+  "3": "same strips; heart window uses heart_open"
+ },
+ "tells": {
+  "pick_fall": "PARRY: rears back, the crystal-edged greatpick raised high overhead with its rune charged gold, then a vertical cleave in front; core eases to gold",
+  "vein_quake": "JUMP: sinks into a low crouch (silhouette drops ~20 px), pick head driven into the floor ahead, core eases to mint; fx_vein_quake at the quake cells",
+  "shard_sweep": "DODGE: twists back, pick drawn back level with crystal shards gathering behind, core eases to cool blue; fx_shard_sweep in front on active"
+ },
+ "comfort": "Visual limits lifted (Dec 2026): full-range colour, emissive <clip>_e.png masks (8-bit L) on every clip and fx strip. Tell colour eases one way over the windup, holds through ACTIVE and eases back over recovery. transition swells the core glow once. Hold the tell frame for HOLD; hold outline is steady. Phase tint is the data phase_tint (game side)."
+}

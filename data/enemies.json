@@ -1397,6 +1397,450 @@
           }
         }
       }
+    },
+    "rootwarden": {
+      "name": "The Rootwarden",
+      "theme": "Antlered warden of the Ashwood roots. Spec: docs/design/milestone2_progress.md",
+      "role": "Boss",
+      "boss": true,
+      "hp": 320,
+      "poise": 55,
+      "speed": 32,
+      "aggro_range": 9999,
+      "attack_range": 9999,
+      "size": [
+        60,
+        110
+      ],
+      "color": "#4a3424",
+      "glow": "#f0b040",
+      "body": "boss",
+      "biomes": [],
+      "speeds": {
+        "1": 0,
+        "2": 26,
+        "3": 32
+      },
+      "idle_gap": [
+        1.2,
+        1.6
+      ],
+      "facing_min": 0.4,
+      "band_tiles": 14,
+      "phase_hp": {
+        "2": 0.6,
+        "3": 0.3
+      },
+      "transition_time": 1.6,
+      "heart_window": 3.0,
+      "phase_tint": {
+        "1": "#f4e6cc",
+        "2": "#f0dcb8",
+        "3": "#ecd2a4"
+      },
+      "attacks": {},
+      "phases": {
+        "1": {
+          "bough_slam": {
+            "windup": 0.75,
+            "delay_chance": 0.2,
+            "delay": 0.3,
+            "active": 0.18,
+            "recovery": 0.85,
+            "damage": 10,
+            "reach": 60,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "hauls the bough up behind its crown",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear",
+            "kind": "parry"
+          },
+          "root_snare": {
+            "windup": 0.7,
+            "delay_chance": 0.2,
+            "delay": 0.28,
+            "active": 0.18,
+            "recovery": 0.85,
+            "damage": 9,
+            "reach": 36,
+            "low": true,
+            "parryable": false,
+            "weight": 0.8,
+            "tell": "crouches and drives its roots into the floor",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear",
+            "kind": "jump"
+          },
+          "seed_volley": {
+            "windup": 0.8,
+            "delay_chance": 0.2,
+            "delay": 0.35,
+            "active": 0.22,
+            "recovery": 0.9,
+            "damage": 9,
+            "reach": 96,
+            "low": false,
+            "parryable": false,
+            "weight": 0.6,
+            "tell": "opens its bark-pods of glowing seeds",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear",
+            "kind": "dodge"
+          }
+        },
+        "2": {
+          "bough_slam": {
+            "windup": 0.68,
+            "delay_chance": 0.18,
+            "delay": 0.27,
+            "active": 0.18,
+            "recovery": 0.77,
+            "damage": 12,
+            "reach": 60,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "hauls the bough up behind its crown",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear",
+            "kind": "parry"
+          },
+          "root_snare": {
+            "windup": 0.63,
+            "delay_chance": 0.18,
+            "delay": 0.25,
+            "active": 0.18,
+            "recovery": 0.77,
+            "damage": 11,
+            "reach": 36,
+            "low": true,
+            "parryable": false,
+            "weight": 0.9,
+            "tell": "crouches and drives its roots into the floor",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear",
+            "kind": "jump"
+          },
+          "seed_volley": {
+            "windup": 0.72,
+            "delay_chance": 0.18,
+            "delay": 0.32,
+            "active": 0.22,
+            "recovery": 0.81,
+            "damage": 11,
+            "reach": 96,
+            "low": false,
+            "parryable": false,
+            "weight": 0.8,
+            "tell": "opens its bark-pods of glowing seeds",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear",
+            "kind": "dodge"
+          }
+        },
+        "3": {
+          "bough_slam": {
+            "windup": 0.6,
+            "delay_chance": 0.15,
+            "delay": 0.24,
+            "active": 0.18,
+            "recovery": 0.68,
+            "damage": 14,
+            "reach": 60,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "hauls the bough up behind its crown",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear",
+            "kind": "parry"
+          },
+          "root_snare": {
+            "windup": 0.56,
+            "delay_chance": 0.15,
+            "delay": 0.22,
+            "active": 0.18,
+            "recovery": 0.68,
+            "damage": 13,
+            "reach": 36,
+            "low": true,
+            "parryable": false,
+            "weight": 1.0,
+            "tell": "crouches and drives its roots into the floor",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear",
+            "kind": "jump"
+          },
+          "seed_volley": {
+            "windup": 0.64,
+            "delay_chance": 0.15,
+            "delay": 0.28,
+            "active": 0.22,
+            "recovery": 0.72,
+            "damage": 13,
+            "reach": 96,
+            "low": false,
+            "parryable": false,
+            "weight": 0.9,
+            "tell": "opens its bark-pods of glowing seeds",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear",
+            "kind": "dodge"
+          }
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          30,
+          45
+        ],
+        "ember_resin": [
+          2,
+          4
+        ],
+        "heartsap_amber": [
+          1,
+          1
+        ]
+      },
+      "arena": {
+        "field": true,
+        "band_tiles": 12
+      },
+      "heart_anchor": "sap_heart_heart_open"
+    },
+    "lodekeeper": {
+      "name": "The Lodekeeper",
+      "theme": "Crystal-picked keeper of the deep lodes. Spec: docs/design/milestone2_progress.md",
+      "role": "Boss",
+      "boss": true,
+      "hp": 700,
+      "poise": 90,
+      "speed": 36,
+      "aggro_range": 9999,
+      "attack_range": 9999,
+      "size": [
+        60,
+        110
+      ],
+      "color": "#2e3444",
+      "glow": "#70e0d0",
+      "body": "boss",
+      "biomes": [],
+      "speeds": {
+        "1": 0,
+        "2": 28,
+        "3": 36
+      },
+      "idle_gap": [
+        1.0,
+        1.4
+      ],
+      "facing_min": 0.4,
+      "band_tiles": 14,
+      "phase_hp": {
+        "2": 0.6,
+        "3": 0.3
+      },
+      "transition_time": 1.6,
+      "heart_window": 3.0,
+      "phase_tint": {
+        "1": "#d8e8f0",
+        "2": "#c8dcf0",
+        "3": "#b8d0f0"
+      },
+      "attacks": {},
+      "phases": {
+        "1": {
+          "pick_fall": {
+            "windup": 0.7,
+            "delay_chance": 0.2,
+            "delay": 0.3,
+            "active": 0.18,
+            "recovery": 0.8,
+            "damage": 18,
+            "reach": 64,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "raises the greatpick overhead",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear",
+            "kind": "parry"
+          },
+          "vein_quake": {
+            "windup": 0.65,
+            "delay_chance": 0.2,
+            "delay": 0.28,
+            "active": 0.2,
+            "recovery": 0.85,
+            "damage": 16,
+            "reach": 128,
+            "low": true,
+            "parryable": false,
+            "weight": 0.8,
+            "tell": "drives the pick head into the floor",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear",
+            "kind": "jump"
+          },
+          "shard_sweep": {
+            "windup": 0.8,
+            "delay_chance": 0.2,
+            "delay": 0.35,
+            "active": 0.22,
+            "recovery": 0.9,
+            "damage": 16,
+            "reach": 96,
+            "low": false,
+            "parryable": false,
+            "weight": 0.7,
+            "tell": "gathers crystal shards behind the pick",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear",
+            "kind": "dodge"
+          }
+        },
+        "2": {
+          "pick_fall": {
+            "windup": 0.63,
+            "delay_chance": 0.18,
+            "delay": 0.27,
+            "active": 0.18,
+            "recovery": 0.72,
+            "damage": 20,
+            "reach": 64,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "raises the greatpick overhead",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear",
+            "kind": "parry"
+          },
+          "vein_quake": {
+            "windup": 0.59,
+            "delay_chance": 0.18,
+            "delay": 0.25,
+            "active": 0.2,
+            "recovery": 0.77,
+            "damage": 18,
+            "reach": 128,
+            "low": true,
+            "parryable": false,
+            "weight": 0.9,
+            "tell": "drives the pick head into the floor",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear",
+            "kind": "jump"
+          },
+          "shard_sweep": {
+            "windup": 0.72,
+            "delay_chance": 0.18,
+            "delay": 0.32,
+            "active": 0.22,
+            "recovery": 0.81,
+            "damage": 18,
+            "reach": 96,
+            "low": false,
+            "parryable": false,
+            "weight": 0.8,
+            "tell": "gathers crystal shards behind the pick",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear",
+            "kind": "dodge"
+          }
+        },
+        "3": {
+          "pick_fall": {
+            "windup": 0.56,
+            "delay_chance": 0.15,
+            "delay": 0.24,
+            "active": 0.18,
+            "recovery": 0.64,
+            "damage": 22,
+            "reach": 64,
+            "low": false,
+            "parryable": true,
+            "weight": 1.0,
+            "tell": "raises the greatpick overhead",
+            "answer": "parry (or dodge)",
+            "glyph": "diamond",
+            "pose": "rear",
+            "kind": "parry"
+          },
+          "vein_quake": {
+            "windup": 0.52,
+            "delay_chance": 0.15,
+            "delay": 0.22,
+            "active": 0.2,
+            "recovery": 0.68,
+            "damage": 20,
+            "reach": 128,
+            "low": true,
+            "parryable": false,
+            "weight": 1.0,
+            "tell": "drives the pick head into the floor",
+            "answer": "jump",
+            "glyph": "chevron_down",
+            "pose": "rear",
+            "kind": "jump"
+          },
+          "shard_sweep": {
+            "windup": 0.64,
+            "delay_chance": 0.15,
+            "delay": 0.28,
+            "active": 0.22,
+            "recovery": 0.72,
+            "damage": 20,
+            "reach": 96,
+            "low": false,
+            "parryable": false,
+            "weight": 1.0,
+            "tell": "gathers crystal shards behind the pick",
+            "answer": "dodge",
+            "glyph": "chevron_side",
+            "pose": "rear",
+            "kind": "dodge"
+          }
+        }
+      },
+      "drops": {
+        "ash_coin": [
+          80,
+          110
+        ],
+        "ember_bar": [
+          2,
+          4
+        ],
+        "lode_crystal": [
+          1,
+          1
+        ]
+      },
+      "arena": {
+        "field": true,
+        "band_tiles": 12
+      },
+      "heart_anchor": "core_heart_open"
     }
   },
   "spawn_tables": {

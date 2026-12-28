@@ -59,11 +59,10 @@ const ROSTER := {
 		"moved": "The Latchwright moved into your room.",
 		"left": "The Latchwright left (the room broke).",
 	},
-	"delver": {   # Milestone 1: freed from the underground townsfolk chamber (Pois). Placeholder look: the Wortstill's strips, tinted.
+	"delver": {   # Milestone 1: freed from the underground townsfolk chamber (Pois). Squid's own Delver strips.
 		"name": "Delver",
 		"short": "Delver",
-		"art": "wortstill",
-		"tint": Color(0.86, 0.78, 0.66),
+		"art": "delver",
 		"need": "delver_rescued",
 		"likes": "latchwright",
 		"arrive": "The Delver would take a vacant room at dawn.",
