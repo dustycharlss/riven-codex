@@ -3202,6 +3202,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_visual_layer2_tests(w)
 	_visual_layer2_v2_tests()
 	_visual_layer2_v3_tests()
+	await _visual_layer3_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4278,6 +4279,95 @@ func _visual_layer2_v3_tests() -> void:
 		var mat := layer.material as ShaderMaterial if layer != null else null
 		shaders_ok = shaders_ok and mat != null and mat.shader != null and mat.shader.resource_path == "res://shaders/cloud_depth.gdshader" and layer.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
 	check("visual layer 2 v3: closer clouds have warm tops and cool shadows, while distant clouds have lower contrast", colors_ok and shaders_ok)
+
+func _visual_layer3_tests(w: World) -> void:
+	var LV = preload("res://scripts/systems/liquid_view.gd")
+	var depth_ok := true
+	var previous: Color = LV.depth_color(0.0)
+	for depth in range(0, 129, 2):
+		var col: Color = LV.depth_color(float(depth))
+		depth_ok = depth_ok and _l2_lum(col) <= _l2_lum(previous) + 0.0001 and col.a >= previous.a and col.a < 0.82 and col.b > col.r
+		previous = col
+	var shallow: Color = LV.depth_color(2.0)
+	var deep: Color = LV.depth_color(80.0)
+	depth_ok = depth_ok and shallow.g > deep.g + 0.3 and shallow.a < deep.a
+	check("visual layer 3: water steps from clear teal to deeper blue while remaining translucent", depth_ok)
+
+	var day: PackedColorArray = LV.reflection_palette(300.0)
+	var dusk: PackedColorArray = LV.reflection_palette(685.0)
+	var dawn: PackedColorArray = LV.reflection_palette(1050.0)
+	var night: PackedColorArray = LV.reflection_palette(860.0)
+	var storm: PackedColorArray = LV.reflection_palette(685.0, Vector2(0, 1))
+	check("visual layer 3: water reflections follow daylight, twilight, night and weather", day[0].b > day[0].r and dusk[0].r > dusk[0].b and dawn[0].r > dawn[0].b and _l2_lum(night[0]) < _l2_lum(day[0]) and storm[0] != dusk[0])
+
+	var keep_liquids: Liquids = w.liquids
+	var keep_comfort: bool = Settings.reduce_motion
+	var keep_time: float = main.clock.clock_s
+	var test_liquids := Liquids.new(w)
+	test_liquids.ready = true
+	test_liquids.suspended = true
+	w.liquids = test_liquids
+	var view: Node2D = LV.new()
+	view.world = w
+	w.add_child(view)
+	var f := World.to_cell(main.player.global_position)
+	var a := f + Vector2i(0, -2)
+	test_liquids._put(a, 26, Liquids.WATER)
+	test_liquids._put(a + Vector2i.DOWN, Liquids.FULL, Liquids.WATER)
+	test_liquids._put(a + Vector2i(3, 0), Liquids.FULL, Liquids.LAVA)
+	var snapshot := test_liquids.cells.duplicate()
+	view._focus = f
+	view.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var mesh_ok: bool = view.water_view.mesh != null
+	if mesh_ok:
+		var arrays: Array = view.water_view.mesh.surface_get_arrays(0)
+		var verts: PackedVector2Array = arrays[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		mesh_ok = verts.size() == 8
+		for i in verts.size():
+			mesh_ok = mesh_ok and verts[i].x < float((a.x + 2) * World.TILE)
+		if uvs.size() == 8:
+			mesh_ok = mesh_ok and int(uvs[0].x) % 2 == 1 and int(uvs[4].x) % 2 == 0 and uvs[7].y > uvs[3].y - 0.01
+	check("visual layer 3: water and connected lower water share one mesh, separate from lava", mesh_ok and view.material == null and view.water_view.material == view.water_material)
+
+	Settings.reduce_motion = false
+	var start: float = view._t
+	view._process(0.25)
+	var running: float = view._t
+	Settings.reduce_motion = true
+	for i in 10:
+		view._process(0.1)
+	var paused: float = view._t
+	var shader_paused: Variant = view.water_material.get_shader_parameter("anim_time")
+	check("visual layer 3: Comfort pauses water animation at its current phase", is_equal_approx(running, start + 0.25) and paused == running and shader_paused != null and is_equal_approx(float(shader_paused), running) and is_equal_approx(float(LV.advance(2.0, 1.0, true)), 2.0))
+
+	main.clock.clock_s = 300.0
+	view._process(0.1)
+	var day_live: Variant = view.water_material.get_shader_parameter("reflection_color")
+	main.clock.clock_s = 685.0
+	view._process(0.1)
+	var dusk_live: Variant = view.water_material.get_shader_parameter("reflection_color")
+	check("visual layer 3: sky reflections still update with time of day during Comfort", day_live is Color and dusk_live is Color and day_live != dusk_live and float(view._t) == paused)
+
+	Settings.reduce_motion = false
+	view._process(0.1)
+	var shader_resumed: Variant = view.water_material.get_shader_parameter("anim_time")
+	check("visual layer 3: water animation resumes from the paused phase without changing liquid", is_equal_approx(float(view._t), paused + 0.1) and shader_resumed != null and is_equal_approx(float(shader_resumed), float(view._t)) and test_liquids.cells == snapshot)
+
+	test_liquids._put(a, 0, 0)
+	test_liquids._put(a + Vector2i.DOWN, 0, 0)
+	view.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check("visual layer 3: draining water clears its mesh when only lava remains", view.water_view.mesh == null and test_liquids.kind(a + Vector2i(3, 0)) == Liquids.LAVA)
+
+	w.remove_child(view)
+	view.free()
+	w.liquids = keep_liquids
+	Settings.reduce_motion = keep_comfort
+	main.clock.clock_s = keep_time
 
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
