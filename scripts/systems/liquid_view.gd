@@ -13,7 +13,7 @@ const WATER_COLORS := [
 	Color(0.12, 0.23, 0.49, 0.72),
 	Color(0.14, 0.16, 0.40, 0.76),
 ]
-const DEPTH_STEPS := [8.0, 17.0, 29.0, 43.0, 64.0]
+const GRADIENT_STEPS := [Vector2(0, 12), Vector2(12, 24), Vector2(24, 36), Vector2(36, 52), Vector2(52, 76)]
 const UNIFORMS := ["shallow_color", "upper_color", "middle_color", "lower_color", "deep_color", "bottom_color"]
 
 var water_view: MeshInstance2D
@@ -29,12 +29,14 @@ static func advance(t: float, delta: float, comfort: bool) -> float:
 	return t + delta
 
 static func depth_color(depth: float) -> Color:
-	for i in DEPTH_STEPS.size():
-		if depth < float(DEPTH_STEPS[i]):
-			return WATER_COLORS[i]
-	return WATER_COLORS[WATER_COLORS.size() - 1]
+	var col: Color = WATER_COLORS[0]
+	for i in GRADIENT_STEPS.size():
+		var a: float = GRADIENT_STEPS[i].x
+		var b: float = GRADIENT_STEPS[i].y
+		col = col.lerp(WATER_COLORS[i + 1], smoothstep(a, b, maxf(depth, 0.0)))
+	return col
 
-## Bright reflected streaks and the cooler band beneath them, derived from the sky.
+## Sky reflection colours and the cooler band beneath them, derived from the sky.
 static func reflection_palette(t: float, cover := Vector2.ZERO) -> PackedColorArray:
 	var sky := SkyAtmosphere.sky_palette(t, cover)
 	var twi := SkyAtmosphere.twilight(t)

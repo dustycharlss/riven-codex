@@ -4288,10 +4288,15 @@ func _visual_layer3_tests(w: World) -> void:
 		var col: Color = LV.depth_color(float(depth))
 		depth_ok = depth_ok and _l2_lum(col) <= _l2_lum(previous) + 0.0001 and col.a >= previous.a and col.a < 0.82 and col.b > col.r
 		previous = col
+	var last: Color = LV.depth_color(0.0)
+	for depth in range(1, 81):
+		var next: Color = LV.depth_color(float(depth))
+		depth_ok = depth_ok and absf(next.r - last.r) < 0.025 and absf(next.g - last.g) < 0.025 and absf(next.b - last.b) < 0.025
+		last = next
 	var shallow: Color = LV.depth_color(2.0)
 	var deep: Color = LV.depth_color(80.0)
 	depth_ok = depth_ok and shallow.g > deep.g + 0.3 and shallow.a < deep.a
-	check("visual layer 3: water steps from clear teal to deeper blue while remaining translucent", depth_ok)
+	check("visual layer 3: water fades smoothly from clear teal to deeper blue while remaining translucent", depth_ok)
 
 	var day: PackedColorArray = LV.reflection_palette(300.0)
 	var dusk: PackedColorArray = LV.reflection_palette(685.0)
