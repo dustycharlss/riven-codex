@@ -4,6 +4,7 @@ extends Node
 
 const SEED := 4242
 const CAMERA := Vector2(7936, 1344)
+const UNDER_CAMERA := Vector2(7936, 2208)
 const SIZE := Vector2i(1280, 720)
 const TIME := 685.0   # golden-hour dusk
 const GROUND := 44
@@ -121,6 +122,36 @@ func _stage(w: World) -> void:
 		for y in range(35, 51):
 			w._repaint(Vector2i(x, y))
 
+
+func _stage_underground(w: World) -> void:
+	# Locked cavern chamber, deep enough that the camera is fully underground.
+	# x 238..259, ceiling 64, floor 73. Staging exists only in this capture process.
+	for x in range(236, 262):
+		for y in range(60, 78):
+			var c := Vector2i(x, y)
+			var inside := x >= 239 and x <= 258 and y >= 65 and y <= 72
+			_set_tile(w, x, y, WorldGen.AIR if inside else WorldGen.STONE)
+			w.back_walls.erase(c)
+			if w.liquids.cells.has(c):
+				w.liquids.set_liquid(c, 0)
+	# Stone pillars so the cavern depth reads through gaps.
+	for y in range(65, 71):
+		_set_tile(w, 243, y, WorldGen.STONE)
+		_set_tile(w, 254, y, WorldGen.STONE)
+	# Ores in the chamber walls and pillars.
+	for c: Vector2i in [Vector2i(238, 67), Vector2i(238, 68), Vector2i(259, 66), Vector2i(243, 67), Vector2i(250, 73), Vector2i(256, 73)]:
+		_set_tile(w, c.x, c.y, WorldGen.EMBER_ORE)
+	for c: Vector2i in [Vector2i(259, 69), Vector2i(254, 68), Vector2i(241, 73), Vector2i(247, 64)]:
+		_set_tile(w, c.x, c.y, WorldGen.PALEGLEAM)
+	# Small underground pool in a basin.
+	for x in range(248, 252):
+		_set_tile(w, x, 73, WorldGen.AIR)
+		_set_tile(w, x, 74, WorldGen.STONE)
+		w.liquids.set_liquid(Vector2i(x, 73), Liquids.FULL if x in [249, 250] else 22)
+	for x in range(236, 262):
+		for y in range(60, 78):
+			w._repaint(Vector2i(x, y))
+
 func _clear_actors() -> void:
 	for group in ["enemies", "drops", "traders"]:
 		for n in get_tree().get_nodes_in_group(group):
@@ -155,10 +186,16 @@ func _run() -> void:
 	main.auto_spawn = false
 	var w := main.world
 	var p := main.player
-	w.update_streaming(CAMERA, true)
+	var underground := "--visual-underground" in OS.get_cmdline_user_args()
+	var cam := UNDER_CAMERA if underground else CAMERA
+	w.update_streaming(cam, true)
 	_stage(w)
+	if underground:
+		_stage_underground(w)
 	_clear_actors()
 	p.global_position = Vector2(247 * 32 + 16, GROUND * 32 - 13)
+	if underground:
+		p.global_position = Vector2(246 * 32 + 16, 72 * 32 - 13)
 	p.velocity = Vector2.ZERO
 	p.facing = 1
 	p._light.enabled = false
@@ -174,19 +211,23 @@ func _run() -> void:
 	main.raids.place_room_piece("torch_wall", Vector2i(240, 41))
 	main.raids.place_room_piece("torch_wall", Vector2i(254, 42))
 	main.raids.place_room_piece("torch_wall", Vector2i(252, 47))
+	if underground:
+		main.raids.place_room_piece("torch_wall", Vector2i(241, 67))
+		main.raids.place_room_piece("torch_wall", Vector2i(256, 67))
+		main.raids.place_room_piece("torch_wall", Vector2i(246, 66))
 
 	main.clock.clock_s = TIME
 	w.clock_s = TIME
 	main.clock.set_physics_process(false)
-	main.camera.lock_to(CAMERA)
-	main.camera.global_position = CAMERA
+	main.camera.lock_to(cam)
+	main.camera.global_position = cam
 	main.camera.reset_physics_interpolation()
 	_hide_ui()
 	await frames(30)
 	_clear_actors()
 	p._light.enabled = false
 	main.clock.clock_s = TIME
-	main.camera.global_position = CAMERA
+	main.camera.global_position = cam
 	await frames(3)
 
 	if "--visual-bloom" in OS.get_cmdline_user_args():
@@ -195,7 +236,7 @@ func _run() -> void:
 		Settings.bloom = 0.6
 		Lights.refresh(get_tree())
 		await frames(2)
-		main.camera.global_position = CAMERA
+		main.camera.global_position = cam
 
 	if "--visual-rain" in OS.get_cmdline_user_args():
 		# Rain needs motion; preserve the original Comfort setting for every non-rain capture.
@@ -209,7 +250,7 @@ func _run() -> void:
 		rain.clear()
 		rain.invalidate()
 		rain.rng.seed = SEED
-		var view := Rect2(CAMERA - Vector2(320, 180), Vector2(640, 360))
+		var view := Rect2(cam - Vector2(320, 180), Vector2(640, 360))
 		for i in 150:
 			rain.advance(1.0 / 60.0, view)
 		var counts := {}
@@ -219,7 +260,7 @@ func _run() -> void:
 		if perf:
 			rain.set_process(true)
 		await frames(1)
-		main.camera.global_position = CAMERA
+		main.camera.global_position = cam
 
 	if perf:
 		await _measure(out)

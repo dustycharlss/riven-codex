@@ -17,6 +17,12 @@ The staging exists only during capture and uses isolated user data.
 - `06_layer6_rain_after.jpg`: Layer 6 with Layer 5 rain, captured with `--rain`. Rain captures turn Reduced Motion off, but this harness still sets bloom to 0.
 - `06_layer6_bloom_after.jpg`: Layer 6 with `--bloom`, which turns Reduced Motion off and sets bloom to the default 0.6 so the warm torch and hearth halos and the cool crystal shimmer are visible. Earlier locked dry and rain captures are unchanged.
 
+- `07_underground_before.jpg`: locked underground cavern on `f79d79a0`, captured with `--underground` before Layer 7.
+- `07_underground_after.jpg`: the same locked underground camera after Layer 7.
+- `07_surface_cave_after.jpg`: the original locked Ashwood camera after Layer 7, showing the cave room beside the house.
+
+`--underground` locks the camera at (7936, 2208) in a staged stone/ore cavern with torches and a small water pool.
+
 Use `--perf` with a `.json` output to measure the mobile tier, or `--light-test` to save additional
 comparisons with local lights on/off and normal maps replaced by flat normals.
 Add `--rain` to a capture or performance run to enable rain; without it, the default dry capture is unchanged.

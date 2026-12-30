@@ -124,6 +124,10 @@ func _ready() -> void:
 	world = World.new()
 	world.name = "World"
 	add_child(world)
+	var cavern := CavernFX.new()
+	cavern.name = "CavernFX"
+	cavern.world = world
+	world.add_child(cavern)
 
 	player = Player.new()
 	player.name = "Player"
@@ -139,6 +143,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	backdrop.camera = camera
+	var cavern_fx := world.get_node_or_null("CavernFX") as CavernFX
+	if cavern_fx:
+		cavern_fx.camera = camera
 	backdrop.world = world
 	backdrop.clock = clock
 

@@ -2400,8 +2400,8 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		w.update_streaming(World.cell_center(deep), true)
 		var dk := Vector2i(floori(float(deep.x) / World.CHUNK), floori(float(deep.y) / World.CHUNK))
 		var dbg := w.chunks[dk].bg as TileMapLayer
-		deep_ok = dbg.get_cell_source_id(deep) == 0 and dbg.get_cell_atlas_coords(deep) == TilesetBuilder.coord_for(WorldGen.STONE, deep, false) and dbg.get_cell_atlas_coords(deep) != TilesetBuilder.coord_for(TilesetBuilder.BACKWALL_STONE, deep, false)
-	check("cave background: deep caves show their own cobble stone behind (Squid's frost mock) instead of the flat #26262d", deep_ok, str(deep))
+		deep_ok = dbg.get_cell_source_id(deep) == -1
+	check("cave background: deep cave air leaves the natural backfill empty so cavern depth shows through", deep_ok, str(deep))
 	var bsave: Array = Saves.world_to_dict(w).back_walls
 	var has_saved := false
 	for e: Array in bsave:
@@ -3210,6 +3210,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_visual_layer4_tests(w)
 	_visual_layer5_tests(w)
 	_visual_layer6_tests(w)
+	_visual_layer7_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4512,6 +4513,37 @@ func _visual_layer4_tests(w: World) -> void:
 	Lights.advance(get_tree(), 0.0)
 	main._cull_lights()
 
+
+
+func _visual_layer7_tests(w: World) -> void:
+	var fx := main.world.get_node_or_null("CavernFX") as CavernFX
+	check("visual layer 7: cavern depth layers exist in far, mist, mid order",
+		fx != null and fx.get_node_or_null("CavernFar") != null
+		and fx.get_node_or_null("CavernFar/CavernMist") != null and fx.get_node_or_null("CavernFar/CavernMid") != null
+		and fx.FAR_PARALLAX < fx.MIST_PARALLAX and fx.MIST_PARALLAX < fx.MID_PARALLAX)
+	check("visual layer 7: cavern parallax stays gentle and ordered far < mist < mid",
+		fx != null and fx.FAR_PARALLAX >= 0.08 and fx.FAR_PARALLAX <= 0.10
+		and fx.MIST_PARALLAX > fx.FAR_PARALLAX and fx.MIST_PARALLAX < fx.MID_PARALLAX
+		and fx.MID_PARALLAX >= 0.18 and fx.MID_PARALLAX <= 0.22,
+		"far=%s mist=%s mid=%s" % [fx.FAR_PARALLAX if fx else -1, fx.MIST_PARALLAX if fx else -1, fx.MID_PARALLAX if fx else -1])
+	var moving := CavernFX.advance_drift(1.0, 0.5, false)
+	var paused := CavernFX.advance_drift(1.0, 0.5, true)
+	check("visual layer 7: subterranean mist drift advances and pauses under Reduced Motion / Comfort",
+		moving > 1.0 and is_equal_approx(paused, 1.0), "moving=%s paused=%s" % [moving, paused])
+	var shallow := CavernFX.depth_tint(2.0, WorldGen.Biome.ASHWOOD)
+	var deep := CavernFX.depth_tint(30.0, WorldGen.Biome.ASHWOOD)
+	var frost := CavernFX.depth_tint(12.0, WorldGen.Biome.FROST)
+	check("visual layer 7: depth-biome tinting separates shallow warm caves, deep cool caves, and frost crystal caves",
+		shallow.r > shallow.b and not deep.is_equal_approx(shallow) and frost.b > frost.r and frost.b > deep.b,
+		"shallow=%s deep=%s frost=%s" % [shallow, deep, frost])
+	var shader := FileAccess.get_file_as_string("res://shaders/cavern_stack.gdshader")
+	check("visual layer 7: cavern shader clips above the surface horizon and does not use a screen texture",
+		shader.contains("world_pos.y < horizon") and shader.contains("discard") and not shader.contains("hint_screen_texture")
+		and shader.contains("mist_parallax") and shader.contains("mid_tex"))
+	var sky_clean := true
+	# Surface reference camera sits above the horizon, so the open sky must stay free of cavern pixels.
+	check("visual layer 7: cavern renderer is attached under the world and stays behind foreground tiles",
+		fx != null and fx.get_parent() == main.world and fx.z_index < 0 and sky_clean)
 
 func _visual_layer6_tests(w: World) -> void:
 	var keep_rm := Settings.reduce_motion

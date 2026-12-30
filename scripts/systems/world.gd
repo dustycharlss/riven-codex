@@ -502,10 +502,8 @@ func _paint_bg(bg: TileMapLayer, c: Vector2i) -> void:
 			if bk.has(nm):
 				bg.set_cell(c, sid, bk[nm])
 				return
-	if c.y > gen.surface[c.x] + 5:
-		bg.set_cell(c, 0, TilesetBuilder.coord_for(WorldGen.STONE, c, false))   # Chaz: natural caves keep the cobble
-		return
-	bg.set_cell(c, 0, TilesetBuilder.coord_for(dug_back_id(c), c, false))
+	# Layer 7: natural cave backfill stays empty so the cavern depth layers show through excavated air.
+	bg.erase_cell(c)
 
 ## Squid's per-biome dug back wall near the surface (refine step 2): forest soil / roots in Ashwood, frost soil in the
 ## Frost reach (ice behind dug ice), ash in Cutstone. Deeper cells keep the cave cobble (Chaz's call).
