@@ -6,6 +6,7 @@ The staging exists only during capture and uses isolated user data.
 
 - `00_baseline_before.jpg`: before Layer 1.
 - `01_layer1_after.jpg`: Layer 1 silhouette and tile polish, with normal-mapped surfaces.
+- `02_layer2_after.jpg`: Layer 2 parallax clouds and sky, weather, and time-of-day ambient lighting.
 
 Use `--perf` with a `.json` output to measure the mobile tier, or `--light-test` to save additional
 comparisons with local lights on/off and normal maps replaced by flat normals.

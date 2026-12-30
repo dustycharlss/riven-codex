@@ -3199,6 +3199,7 @@ func _render_pass(p: Player, w: World) -> void:
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
 	await _refine_step2(p, w)
 	_visual_layer1_tests(w)
+	_visual_layer2_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -3952,6 +3953,156 @@ func _visual_layer1_tests(w: World) -> void:
 	ore._sync_material()
 	ore.refresh()
 	check("visual layer 1: low tier uses flat tiles and ore, and switching back restores normal maps", low and bool(lit.call(ore.ore_texture())))
+
+func _l2_lum(c: Color) -> float:
+	return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+
+func _l2_weather(kind: String, at: float, _w: World) -> Color:
+	var wx = main.weather
+	wx.sky_state = kind if kind in ["rain", "storm"] else "clear"
+	wx.sky_prev = wx.sky_state
+	wx.sky_fade = 1.0
+	wx.active = kind == "overcast"
+	wx.state = "overcast" if kind == "overcast" else "clear"
+	wx.prev = wx.state
+	wx.fade = 1.0
+	main.clock.clock_s = at
+	main.settle_light()
+	return main.light_want()
+
+func _visual_layer2_tests(w: World) -> void:
+	var p = main.player
+	var wx = main.weather
+	var keep_pos: Vector2 = p.global_position
+	var keep_clock: float = main.clock.clock_s
+	var keep_light: Color = main.light_tint.color
+	var keep_sun: float = main.sun.energy
+	var keep_comfort: bool = Settings.reduce_motion
+	var keep_enabled: bool = Settings.weather_enabled
+	var keys := ["active", "state", "prev", "fade", "sky_state", "sky_prev", "sky_fade"]
+	var saved := {}
+	for k: String in keys:
+		saved[k] = wx.get(k)
+	var bd: Node = main.backdrop
+	var keep_offsets: PackedFloat32Array = bd.cloud_offsets.duplicate()
+	var checksum: String = w.gen.checksum()
+
+	Settings.weather_enabled = true
+	var cx := clampi(World.to_cell(p.global_position).x, 0, w.gen.width - 1)
+	p.global_position = Vector2(p.global_position.x, float(w.gen.surface[cx] * World.TILE) - 16.0)
+
+	var clear := _l2_weather("clear", 300.0, w)
+	var clear_sun: float = main.sun_want()
+	var clear_mult := SkyAtmosphere.ambient_multiplier(300.0, Vector2.ZERO)
+	check("visual layer 2: clear day has bright, slightly warm CanvasModulate ambient", SkyAtmosphere.state_at(300.0, SkyAtmosphere.coverage(wx)) == "clear" and clear.r > 0.5 and clear_mult.r >= clear_mult.g and clear_mult.g > clear_mult.b)
+	var over := _l2_weather("overcast", 300.0, w)
+	var over_sun: float = main.sun_want()
+	check("visual layer 2: overcast weather cools and dims ambient light", SkyAtmosphere.state_at(300.0, SkyAtmosphere.coverage(wx)) == "overcast" and _l2_lum(over) < _l2_lum(clear) and _l2_lum(over) > 0.35, str(over))
+	var rain := _l2_weather("rain", 300.0, w)
+	check("visual layer 2: rain uses overcast clouds and ambient lighting", SkyAtmosphere.state_at(300.0, SkyAtmosphere.coverage(wx)) == "overcast" and _l2_lum(rain) < _l2_lum(clear))
+	var storm := _l2_weather("storm", 300.0, w)
+	var storm_sun: float = main.sun_want()
+	check("visual layer 2: storm is cooler and darker than overcast but remains readable", SkyAtmosphere.state_at(300.0, SkyAtmosphere.coverage(wx)) == "storm" and _l2_lum(storm) < _l2_lum(over) and storm.b > storm.r and _l2_lum(storm) >= 0.32, str(storm))
+	check("visual layer 2: cloud cover progressively reduces directional sunlight", clear_sun >= over_sun and over_sun >= storm_sun and (clear_sun <= 0.0 or storm_sun < clear_sun))
+	var night := _l2_weather("clear", 860.0, w)
+	check("visual layer 2: night has cool readable ambient light", SkyAtmosphere.state_at(860.0, SkyAtmosphere.coverage(wx)) == "night" and night.b > night.r and _l2_lum(night) < _l2_lum(clear) and _l2_lum(night) > 0.35, str(night))
+	var dusk := _l2_weather("clear", 685.0, w)
+	check("visual layer 2: dusk shifts the world toward cool twilight", SkyAtmosphere.state_at(685.0, Vector2.ZERO) == "dusk" and dusk.b > dusk.r and _l2_lum(dusk) < _l2_lum(clear), str(dusk))
+
+	var arena_on: bool = main.arena != null and main.arena.tint_on
+	var field_on: bool = main.field != null and main.field.tint_on
+	check("visual layer 2: CanvasModulate receives the computed ambient colour", arena_on or field_on or main.light_tint.color.is_equal_approx(dusk))
+
+	var capped := true
+	var smooth := true
+	var deep := true
+	var largest := 0.0
+	for cover: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2(0.5, 0.5)]:
+		var previous := SkyAtmosphere.ambient(0.0, cover, WorldClock.surface_color(0.0))
+		for i in range(0, 1081):
+			var t := float(i)
+			var base := WorldClock.surface_color(t)
+			var c := SkyAtmosphere.ambient(t, cover, base)
+			for ch in 3:
+				capped = capped and c[["r", "g", "b"][ch]] <= base[["r", "g", "b"][ch]] + 0.0001 and c[["r", "g", "b"][ch]] >= 0.0
+				largest = maxf(largest, absf(float(c[["r", "g", "b"][ch]]) - float(previous[["r", "g", "b"][ch]])))
+			deep = deep and SkyAtmosphere.ambient(t, cover, base, 1.0).is_equal_approx(base)
+			previous = c
+	smooth = largest < 0.025
+	check("visual layer 2: ambient never exceeds the existing light and preserves deep-cave lighting", capped and deep)
+	check("visual layer 2: day, dusk, night and dawn ambient changes are gradual", smooth, str(largest))
+
+	var night_storm_base := WorldClock.surface_color(860.0) * Color(0.58, 0.60, 0.66)
+	var night_storm := SkyAtmosphere.ambient(860.0, Vector2(0, 1), night_storm_base)
+	check("visual layer 2: a night storm keeps the surface readability floor", night_storm.r >= minf(night_storm_base.r, 0.36) - 0.0001 and night_storm.g >= minf(night_storm_base.g, 0.40) - 0.0001 and night_storm.b >= minf(night_storm_base.b, 0.46) - 0.0001, str(night_storm))
+
+	_l2_weather("clear", 300.0, w)
+	wx.sky_prev = "clear"
+	wx.sky_state = "storm"
+	wx.sky_fade = 0.5
+	check("visual layer 2: weather cross-fades blend cloud coverage", is_equal_approx(SkyAtmosphere.coverage(wx).y, 0.5))
+	Settings.weather_enabled = false
+	check("visual layer 2: disabling weather removes weather coverage", SkyAtmosphere.coverage(wx) == Vector2.ZERO)
+	Settings.weather_enabled = true
+
+	var zero := PackedFloat32Array([0.0, 0.0, 0.0])
+	var moved := SkyAtmosphere.advance(zero, 2.0, Vector2.ZERO, false)
+	check("visual layer 2: cloud bands drift slowly at different speeds", moved[0] > 0.0 and moved[1] > moved[0] and moved[2] > moved[1] and moved[2] <= 16.0 and zero == PackedFloat32Array([0.0, 0.0, 0.0]))
+	var stormy := SkyAtmosphere.advance(zero, 2.0, Vector2(0, 1), false)
+	check("visual layer 2: storm clouds drift a little faster while staying below the speed cap", stormy[2] > moved[2] and stormy[2] <= 16.0)
+	var parallax_ok := true
+	for i in SkyAtmosphere.BANDS.size():
+		var a := SkyAtmosphere.screen_offset(i, 0.0, 100.0)
+		var b := SkyAtmosphere.screen_offset(i, 200.0, 100.0)
+		var shift := fposmod(a - b, SkyAtmosphere.WIDTH)
+		parallax_ok = parallax_ok and shift > 0.0 and shift < 200.0 * float(bd.FAR_PARALLAX) + 0.01
+		parallax_ok = parallax_ok and a <= 0.0 and a >= -SkyAtmosphere.WIDTH
+	check("visual layer 2: all cloud bands move with less parallax than the far skyline", parallax_ok)
+
+	wx.sky_state = "storm"
+	wx.sky_prev = "storm"
+	wx.sky_fade = 1.0
+	Settings.reduce_motion = false
+	bd.cloud_offsets = zero.duplicate()
+	bd._process(1.0)
+	var running: PackedFloat32Array = bd.cloud_offsets.duplicate()
+	check("visual layer 2: the backdrop advances cloud drift when Comfort is off", running[0] > 0.0 and running[1] > 0.0 and running[2] > 0.0)
+	Settings.reduce_motion = true
+	for i in 30:
+		bd._process(0.25)
+	var paused: PackedFloat32Array = bd.cloud_offsets.duplicate()
+	check("visual layer 2: Comfort pauses cloud drift in place, including storms", paused == running and bd.cloud_atlas != null)
+	Settings.reduce_motion = false
+	bd._process(1.0)
+	var expected := SkyAtmosphere.advance(paused, 1.0, SkyAtmosphere.coverage(wx), false)
+	check("visual layer 2: cloud drift resumes smoothly after Comfort is disabled", bd.cloud_offsets == expected)
+	var wrapped := SkyAtmosphere.advance(PackedFloat32Array([639.5, 639.5, 639.5]), 1.0, Vector2.ZERO, false)
+	check("visual layer 2: cloud offsets wrap seamlessly", wrapped[0] >= 0.0 and wrapped[0] < 8.0 and wrapped[1] < 8.0 and wrapped[2] < 8.0)
+
+	var atlas: Texture2D = bd.cloud_atlas
+	var crisp: bool = atlas != null and bd.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+	if atlas != null:
+		crisp = crisp and atlas.get_size() == Vector2(640, 576)
+		var data := atlas.get_image().get_data()
+		for i in range(3, data.size(), 4):
+			if data[i] != 0 and data[i] != 255:
+				crisp = false
+				break
+	check("visual layer 2: cloud atlas uses nearest filtering and crisp pixel edges", crisp)
+	var bg_layer := bd.get_parent() as CanvasLayer
+	var ui_layer := main.hud.get_parent() as CanvasLayer
+	check("visual layer 2: clouds stay behind the world and the HUD remains on its own UI layer", bg_layer != null and ui_layer != null and bg_layer.layer < 0 and ui_layer.layer > bg_layer.layer and ui_layer.layer >= 10 and bg_layer != ui_layer)
+	check("visual layer 2: sky and lighting updates leave the world unchanged", w.gen.checksum() == checksum and wx.sky_state == "storm" and wx.active == false)
+
+	for k: String in keys:
+		wx.set(k, saved[k])
+	Settings.weather_enabled = keep_enabled
+	Settings.reduce_motion = keep_comfort
+	p.global_position = keep_pos
+	main.clock.clock_s = keep_clock
+	main.light_tint.color = keep_light
+	main.sun.energy = keep_sun
+	bd.cloud_offsets = keep_offsets
 
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))

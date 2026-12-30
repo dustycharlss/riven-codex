@@ -8,6 +8,8 @@ var camera: Camera2D
 var world: World
 var clock: WorldClock
 var weather: Weather
+var cloud_offsets := PackedFloat32Array()
+var cloud_atlas: Texture2D
 var _sky: Dictionary = {}
 
 ## Squid's static sky (assets/sky). Held on the node so the textures outlive the draw call.
@@ -42,9 +44,14 @@ func _ready() -> void:
 	_hills.resize(2048)
 	for i in 2048:
 		_hills[i] = n.get_noise_1d(i)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	cloud_offsets.resize(SkyAtmosphere.BANDS.size())
+	cloud_offsets.fill(0.0)
+	cloud_atlas = load(SkyAtmosphere.ATLAS)
 
 func _process(d: float) -> void:
 	_update_bg(d)
+	cloud_offsets = SkyAtmosphere.advance(cloud_offsets, d, SkyAtmosphere.coverage(weather), Settings.comfort())
 	queue_redraw()
 
 # ------------------------------------------------------------------ painted parallax (refine step 2)
@@ -220,6 +227,57 @@ func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 		_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * Settings.bloom_amt() * depth)
 		_glow.queue_redraw()
 
+func _draw_parallax_clouds(vs: Vector2, cam: Vector2, depth: float, night: float) -> void:
+	if cloud_atlas == null or depth >= 0.9:
+		return
+	var t := clock.clock_s if clock else 120.0
+	var dusk := SkyAtmosphere.twilight(t)
+	var cover := SkyAtmosphere.coverage(weather)
+	var cloud := Color("#c5cbd0").lerp(Color("#596582"), night)
+	cloud = cloud.lerp(Color("#746681"), dusk * 0.85)
+	var rim := Color("#f2e9cf").lerp(Color("#a5b4d5"), night)
+	rim = rim.lerp(Color("#efb68d"), dusk)
+	var weather_cloud := Color("#929baa").lerp(Color("#303950"), night)
+	cloud = cloud.lerp(weather_cloud, cover.x * 0.65 + cover.y * 0.75)
+	rim = rim.lerp(Color("#b3bfd0").lerp(Color("#687795"), night), cover.x * 0.35 + cover.y * 0.55)
+	var visibility := 1.0 - depth
+	var vertical := 0.0
+	if world:
+		var cx := clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)
+		vertical = roundf(clampf((float(world.gen.surface[cx] * World.TILE) - cam.y) * 0.02, -12.0, 12.0) * 2.0) / 2.0
+
+	for i in SkyAtmosphere.BANDS.size():
+		var b: Array = SkyAtmosphere.BANDS[i]
+		var alpha := visibility
+		var body := cloud
+		match i:
+			0:
+				alpha *= lerpf(0.82, 0.95, maxf(cover.x, cover.y))
+				body = cloud.lerp(Color(cloud.r * 0.86, cloud.g * 0.88, cloud.b * 0.96), 0.5)
+			1:
+				alpha *= 0.96
+			2:
+				alpha *= clampf(cover.x * 0.65 + cover.y, 0.0, 1.0)
+				if not Settings.weather_visuals:
+					alpha = 0.0
+				body = Color("#687386").lerp(Color("#282f48"), night)
+				body = body.lerp(Color("#555068"), dusk * 0.65)
+		if alpha <= 0.001:
+			continue
+		var drift := cloud_offsets[i] if i < cloud_offsets.size() else 0.0
+		var x := SkyAtmosphere.screen_offset(i, cam.x, drift)
+		var y := float(b[3]) + vertical
+		while x < vs.x:
+			for layer in 2:
+				var tint := Color(body.r, body.g, body.b, alpha) if layer == 0 else Color(rim.r, rim.g, rim.b, alpha)
+				for r: Rect2 in SkyCloudRects.RECTS[i][layer]:
+					var dx := x + r.position.x
+					if dx >= vs.x or dx + r.size.x <= 0.0:
+						continue
+					var src := Rect2(r.position + Vector2(0, float(b[1]) + float(layer) * SkyAtmosphere.RIM_ROW), r.size)
+					draw_texture_rect_region(cloud_atlas, Rect2(Vector2(dx, y + r.position.y), r.size), src, tint)
+			x += SkyAtmosphere.WIDTH
+
 func _draw() -> void:
 	var vs := HD.view_size(get_viewport())
 	var cam := camera.global_position if camera else Vector2.ZERO
@@ -241,6 +299,39 @@ func _draw() -> void:
 		# linear cross-fade of two static bands (sky.json): no easing, nothing moves
 		_tile_x(day_band, 0.0, 1.0, vs)
 		_tile_x(night_band, 0.0, night, vs)
+		var time_s := clock.clock_s if clock else 120.0
+		var twilight := SkyAtmosphere.twilight(time_s)
+		if twilight > 0.0:
+			# Combine the twilight sky and warm horizon into one set of flat, non-dithered bands.
+			var edges: Array[float] = [0.0, 45.0, 73.0, 86.0, 106.0, 112.0, 128.0, 130.0, 144.0, 160.0, 176.0, 190.0, 282.0]
+			for j in edges.size():
+				var y0 := edges[j]
+				if y0 >= vs.y:
+					break
+				var y1 := edges[j + 1] if j + 1 < edges.size() else vs.y
+				var di := 0
+				for k in SkyAtmosphere.DUSK_STARTS.size():
+					if y0 >= float(SkyAtmosphere.DUSK_STARTS[k]):
+						di = k
+				var dc := Color(String(SkyAtmosphere.DUSK_COLORS[di]))
+				var da := 0.72 * twilight
+				var wa := 0.0
+				if y0 >= 112.0:
+					wa = float(SkyAtmosphere.WARM_ALPHA[mini(4, int((y0 - 112.0) / 16.0))]) * twilight
+				var warm := Color("#d98763")
+				var alpha := wa + da * (1.0 - wa)
+				var k1 := wa / alpha
+				var k2 := da * (1.0 - wa) / alpha
+				var combined := Color(warm.r * k1 + dc.r * k2, warm.g * k1 + dc.g * k2, warm.b * k1 + dc.b * k2, alpha)
+				draw_rect(Rect2(0, y0, vs.x, minf(y1, vs.y) - y0), combined)
+		var cover := SkyAtmosphere.coverage(weather)
+		if cover.x + cover.y > 0.001:
+			var storm_sky := Color("#66717f").lerp(Color("#171c30"), night)
+			# Flat horizontal bands keep the weather sky in the same pixel-art style.
+			for i in 6:
+				var band := storm_sky.lightened(0.025 * float(i))
+				band.a = clampf(0.32 * cover.x + 0.62 * cover.y, 0.0, 0.75)
+				draw_rect(Rect2(0, vs.y * float(i) / 6.0, vs.x, vs.y / 6.0), band)
 		if depth > 0.0:
 			draw_rect(Rect2(Vector2.ZERO, vs), Color(0.03, 0.02, 0.04, depth))
 	else:
@@ -263,6 +354,7 @@ func _draw() -> void:
 			_update_sun_glow(0.0)
 			draw_circle(Vector2(vs.x * 0.78, vs.y * 0.2), 14.0, Color(1.0, 0.92, 0.7, (1.0 - night) * a))
 			draw_circle(Vector2(vs.x * 0.22, vs.y * 0.18), 9.0, Color(0.88, 0.9, 1.0, night * a))
+	_draw_parallax_clouds(vs, cam, depth, night)
 	# Relentless overcast sheets: above the sky, below the world; tinted by the clock colour themselves
 	if weather and weather.clouds_on() and depth < 0.9:
 		var ow := weather.weight("overcast") * (1.0 - depth)

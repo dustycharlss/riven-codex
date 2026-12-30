@@ -803,6 +803,14 @@ func sun_want() -> float:
 		return 0.0
 	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
+	var cover := SkyAtmosphere.coverage(weather)
+	var cloud_cut := 1.0 - (0.30 * cover.x + 0.60 * cover.y) * (1.0 - depth)
+	return _clear_sun_energy() * cloud_cut
+
+## Directional light before cloud cover; also the basis for the existing ambient compensation.
+func _clear_sun_energy() -> float:
+	var cx := clampi(World.to_cell(player.global_position).x, 0, world.gen.width - 1)
+	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var day := 1.0 - WorldClock.night_amount(clock.clock_s)
 	var open := maxf(1.0 - depth, CAVE_OPEN_LIFT * cave_open)
 	return RenderFX.sun_energy() * day * open
@@ -852,7 +860,8 @@ func light_want() -> Color:
 	var depth := clampf((player.global_position.y - world.gen.surface[cx] * World.TILE) / 240.0, 0.0, 1.0)
 	var surf := HollowWake.tint(WorldClock.surface_color(clock.clock_s) * weather.tint(), WorldClock.night_amount(clock.clock_s), world)
 	if RenderFX.sun_energy() > RenderFX.SUN_ENERGY_FLAT + 0.01:   # the lit sun carries the day: a cooler, lower ambient
-		surf *= Color.WHITE.lerp(RenderFX.SUN_AMBIENT, clampf(sun_want() / RenderFX.sun_energy(), 0.0, 1.0))
+		surf *= Color.WHITE.lerp(RenderFX.SUN_AMBIENT, clampf((_clear_sun_energy() if RenderFX.features().sun else 0.0) / RenderFX.sun_energy(), 0.0, 1.0))
+	surf = SkyAtmosphere.ambient(clock.clock_s, SkyAtmosphere.coverage(weather), surf, depth)
 	var cave := Color(0.92, 0.86, 0.84).lerp(cave_floor_color(cx), depth * (1.0 - CAVE_OPEN_LIFT * cave_open))
 	var c := Color(minf(surf.r, cave.r), minf(surf.g, cave.g), minf(surf.b, cave.b))
 	if player.gloam_amt > 0.001:
