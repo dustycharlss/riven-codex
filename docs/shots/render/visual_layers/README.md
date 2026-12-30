@@ -1,0 +1,12 @@
+# Visual layer reference shots
+
+`tools/visual_layer_shot.sh <output.jpg>` captures the same Ashwood reference scene for every visual layer:
+seed 4242, camera (7936, 1344), clock 685 s (golden-hour dusk), 1280x720.
+The staging exists only during capture and uses isolated user data.
+
+- `00_baseline_before.jpg`: before Layer 1.
+- `01_layer1_after.jpg`: Layer 1 silhouette and tile polish, with normal-mapped surfaces.
+
+Use `--perf` with a `.json` output to measure the mobile tier, or `--light-test` to save additional
+comparisons with local lights on/off and normal maps replaced by flat normals.
+Keep the scene settings unchanged for later layers.

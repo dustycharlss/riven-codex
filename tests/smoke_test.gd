@@ -3198,6 +3198,7 @@ func _render_pass(p: Player, w: World) -> void:
 	Settings.haze = true
 	check("haze: off = zero haze anywhere", off_amt == 0.0)
 	await _refine_step2(p, w)
+	_visual_layer1_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -3902,6 +3903,56 @@ func _mining_tier_tests(p: Player, w: World) -> void:
 
 ## The user's repainted terrain (13:05): forest rows 0-2 and cave rows 3-5 replaced in place, tan ruin cobble appended
 ## as rows 37-39 and drawn (visual only) on Cutstone-biome surface cutstone.
+func _visual_layer1_tests(w: World) -> void:
+	var ts: TileSet = w.tileset
+	var lit := func(t: Texture2D) -> bool:
+		return t is CanvasTexture and (t as CanvasTexture).normal_texture != null \
+			and (t as CanvasTexture).diffuse_texture != null \
+			and (t as CanvasTexture).texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+	var ore := w.get_node_or_null("OreView")
+	var wired: bool = ore != null and lit.call(ore.ore_texture())
+	for sid in [0, TilesetBuilder.SRC_PLANK, TilesetBuilder.SRC_STONE, TilesetBuilder.SRC_FROST]:
+		wired = wired and ts.has_source(sid) and bool(lit.call((ts.get_source(sid) as TileSetAtlasSource).texture))
+	check("visual layer 1: stone, ore, wood, brick and the ore overlay use nearest-filtered normal CanvasTextures", wired)
+
+	# Each representative material has a non-flat normal map aligned to doubled 2x pixels.
+	var aligned := true
+	var samples := [
+		["res://assets/hd/tiles/riven_tiles_32_n.png", Rect2i(0, 3*64, 64, 64)],
+		["res://assets/hd/tiles/riven_tiles_32_n.png", Rect2i(0, 6*64, 64, 64)],
+		["res://assets/hd/house/house_32_n.png", Rect2i(6*64, 64, 64, 64)],
+		["res://assets/hd/stone/stone_32_n.png", Rect2i(0, 0, 64, 64)],
+		["res://assets/hd/ore/ore_64_n.png", Rect2i(0, 0, 128, 64)]]
+	for sample: Array in samples:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(String(sample[0])))
+		if img == null:
+			aligned = false
+			continue
+		var r: Rect2i = sample[1]
+		var bevels := 0
+		for y in range(r.position.y, r.end.y, 2):
+			for x in range(r.position.x, r.end.x, 2):
+				var n := img.get_pixel(x, y)
+				if n != img.get_pixel(x+1, y) or n != img.get_pixel(x, y+1) or n != img.get_pixel(x+1, y+1):
+					aligned = false
+				if absf(n.r - 0.5) > 0.08 or absf(n.g - 0.5) > 0.08:
+					bevels += 1
+		aligned = aligned and bevels > 20
+	check("visual layer 1: stone, ore, wood and brick normals contain crisp bevels on the 2x pixel grid", aligned)
+
+	var old_tier := RenderFX.force_tier
+	RenderFX.force_tier = "low"
+	TilesetBuilder.apply_tier(ts)
+	ore._sync_material()
+	var low: bool = not ore.ore_texture() is CanvasTexture and ore.material is CanvasItemMaterial
+	for sid in [0, TilesetBuilder.SRC_PLANK, TilesetBuilder.SRC_STONE, TilesetBuilder.SRC_FROST]:
+		low = low and not (ts.get_source(sid) as TileSetAtlasSource).texture is CanvasTexture
+	RenderFX.force_tier = old_tier
+	TilesetBuilder.apply_tier(ts)
+	ore._sync_material()
+	ore.refresh()
+	check("visual layer 1: low tier uses flat tiles and ore, and switching back restores normal maps", low and bool(lit.call(ore.ore_texture())))
+
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
 	var js: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tiles/riven_tiles_32.json"))

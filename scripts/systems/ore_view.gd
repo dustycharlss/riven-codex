@@ -8,14 +8,51 @@ var _dirty := true
 var _t := 0.0
 var _anim := 0.0
 var _comfort := false
+var _diffuse: Texture2D
+var _normal: Texture2D
+var _lit: CanvasTexture
+var _lit_mat: ShaderMaterial
+var _flat_mat: CanvasItemMaterial
+var _tier_lit := true
+var _ambient: CanvasModulate
+
 
 func _ready() -> void:
 	z_index = 2
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var m := CanvasItemMaterial.new()
-	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = m
+	_diffuse = load("res://assets/hd/ore/ore_64.png")
+	_normal = load("res://assets/hd/ore/ore_64_n.png")
+	_lit = CanvasTexture.new()
+	_lit.diffuse_texture = _diffuse
+	_lit.normal_texture = _normal
+	_lit.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_lit.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_lit_mat = ShaderMaterial.new()
+	_lit_mat.shader = preload("res://shaders/ore_lit.gdshader")
+	_flat_mat = CanvasItemMaterial.new()
+	_flat_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_sync_material()
 	world.tile_changed.connect(func(_c, _o, _n): _dirty = true)
+
+func _sync_material() -> void:
+	var lit: bool = RenderFX.features().normals
+	if _ambient == null or not is_instance_valid(_ambient):
+		var parent := world.get_parent()
+		if parent != null:
+			for n in parent.get_children():
+				if n is CanvasModulate:
+					_ambient = n as CanvasModulate
+					break
+	if _ambient != null:
+		var c := _ambient.color
+		_lit_mat.set_shader_parameter("ambient", Vector3(c.r, c.g, c.b))
+	if material == null or lit != _tier_lit:
+		_tier_lit = lit
+		material = _lit_mat if lit else _flat_mat
+		queue_redraw()
+
+func ore_texture() -> Texture2D:
+	return _lit if _tier_lit else _diffuse
 
 func refresh() -> void:
 	_dirty = true
@@ -28,6 +65,7 @@ func _process(delta: float) -> void:
 		return
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	var f := World.to_cell(p.global_position) if p else Vector2i.ZERO
+	_sync_material()
 	_t += delta
 	_anim += delta
 	var comfort := Settings.comfort()
@@ -50,63 +88,20 @@ func _process(delta: float) -> void:
 		if not _cells.is_empty():
 			queue_redraw()
 
-func _poly(o: Vector2, pts: Array, col: Color) -> void:
-	var a := PackedVector2Array()
-	for p: Vector2 in pts:
-		a.append(o + p)
-	draw_colored_polygon(a, col)
-
-func _outline(o: Vector2, pts: Array, col: Color, width := 4.0) -> void:
-	var a := PackedVector2Array()
-	for p: Vector2 in pts:
-		a.append(o + p)
-	a.append(o + pts[0])
-	draw_polyline(a, col, width, false)
-
 func _draw() -> void:
+	var tex := ore_texture()
 	for rec: Array in _cells:
 		var c: Vector2i = rec[0]
 		var o := Vector2(c * World.TILE)
 		var alpha := 1.0 if int(rec[2]) <= 1 else 0.72
-		var dark := Color(0.055, 0.04, 0.07, 0.95 * alpha)
-		var main: Color
-		var light: Color
-		var shade: Color
-		if int(rec[1]) == WorldGen.EMBER_ORE:
-			main = Color8(245, 119, 40)
-			light = Color8(255, 220, 112)
-			shade = Color8(190, 61, 25)
-		else:
-			main = Color8(92, 218, 205)
-			light = Color8(210, 255, 235)
-			shade = Color8(40, 139, 155)
-		main.a = alpha
-		light.a = alpha
-		shade.a = alpha
-		var shapes: Array
-		if int(rec[1]) == WorldGen.EMBER_ORE:
-			shapes = [
-				[Vector2(5, 12), Vector2(10, 5), Vector2(18, 5), Vector2(22, 11), Vector2(18, 18), Vector2(9, 19)],
-				[Vector2(19, 23), Vector2(24, 16), Vector2(29, 20), Vector2(28, 28), Vector2(20, 29), Vector2(16, 26)],
-				[Vector2(4, 24), Vector2(8, 21), Vector2(13, 24), Vector2(12, 29), Vector2(5, 28)]]
-		else:
-			shapes = [
-				[Vector2(6, 26), Vector2(4, 14), Vector2(10, 7), Vector2(15, 15), Vector2(14, 27)],
-				[Vector2(14, 27), Vector2(14, 10), Vector2(21, 3), Vector2(27, 11), Vector2(25, 27)],
-				[Vector2(26, 27), Vector2(26, 19), Vector2(30, 16), Vector2(30, 27)]]
-		for sh: Array in shapes:
-			_outline(o, sh, dark, 4.0)
-			_poly(o, sh, main)
-			var center := Vector2.ZERO
-			for q: Vector2 in sh:
-				center += q
-			center = (center / float(sh.size())).round()
-			_poly(o, [sh[0], sh[1], center, sh[sh.size() - 1]], shade)
-			_poly(o, [sh[1], sh[2], center], light)
+		var ember := int(rec[1]) == WorldGen.EMBER_ORE
+		var half := tex.get_width() * 0.5
+		draw_texture_rect_region(tex, Rect2(o, Vector2(World.TILE, World.TILE)),
+			Rect2(0.0 if ember else half, 0.0, half, tex.get_height()), Color(1, 1, 1, alpha))
 		# Subtle glint: a small steady star in Comfort mode; otherwise it gently changes size.
 		var phase := fmod(_t * 0.7 + float(posmod(c.x * 7 + c.y * 13, 11)) / 11.0, 1.0)
 		var arm := 2.0 if Settings.comfort() else 2.0 + roundf(maxf(0.0, sin(phase * TAU)) * 2.0)
-		var g := o + (Vector2(13, 10) if int(rec[1]) == WorldGen.EMBER_ORE else Vector2(21, 10))
+		var g := o + (Vector2(12, 9) if ember else Vector2(18, 8))
 		var gc := Color(1.0, 0.98, 0.86, alpha)
 		draw_rect(Rect2(g - Vector2(arm, 0), Vector2(arm * 2 + 1, 1)), gc)
 		draw_rect(Rect2(g - Vector2(0, arm), Vector2(1, arm * 2 + 1)), gc)
