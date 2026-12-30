@@ -634,6 +634,7 @@ func _physics_process(delta: float) -> void:
 	Wiring.tick(self, delta)
 	Chart.reveal_at(world, player.global_position)
 	_cull_lights()
+	Lights.advance(get_tree(), delta)
 	var vl := player.status.has("veinlight")
 	if vl != _veinlight_on:
 		_veinlight_on = vl
@@ -817,12 +818,17 @@ func _clear_sun_energy() -> float:
 
 ## Snap the ambient tint and the sun to where they are easing (scripted shots, travel): no lerp-in.
 
+func lighting_center() -> Vector2:
+	if camera != null and camera.is_inside_tree() and camera.enabled:
+		return camera.get_screen_center_position()
+	return player.global_position if player != null else Vector2.ZERO
+
 func _cull_lights() -> void:
 	var vp := get_viewport()
 	if vp == null or player == null:
 		return
 	var half := HD.view_size(vp) * 0.5
-	Lights.cull(get_tree(), player.global_position, half)
+	Lights.cull(get_tree(), lighting_center(), half)
 
 func settle_light() -> void:
 	if arena and arena.tint_on:

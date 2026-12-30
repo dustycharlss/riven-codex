@@ -97,9 +97,11 @@ func setup(p_kind: String, p_cell: Vector2i) -> RaidPiece:
 	if lt:
 		add_child(lt)
 		lt.position += Vector2(World.TILE * 0.5, -World.TILE * 0.5)   # Squid's offsets are from the painted (foot) cell centre
-		var m := CanvasItemMaterial.new()
-		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED   # the flame is not lit by its own light
-		material = m
+		# Hearths, kilns and campfires retain their normal-mapped stone and wood surfaces.
+		if kind not in ["ashhearth", "emberkiln", "campfire"]:
+			var m := CanvasItemMaterial.new()
+			m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED   # the flame is not lit by its own light
+			material = m
 	set_process(kind in FLAME_KINDS)
 	return self
 

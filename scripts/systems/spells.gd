@@ -29,6 +29,15 @@ static func resolve(p: Player, id: String, cue: bool) -> void:
 		"short_blink": UtilitySpells.short_blink(p, c, cue)
 		_: push_warning("Unknown card kind for %s" % id)
 
+	if String(c.get("element", "")) == "fire" and String(c.get("kind", "")) != "bolt":
+		if not (String(c.get("kind", "")) == "shape" and String(c.get("range", "")) == "projectile"):
+			var at := p.global_position + Vector2(float(p.facing) * 24.0, -4.0)
+			if String(c.get("kind", "")) == "shape":
+				var a := area(p, c)
+				if String(a.get("aoe", "")) == "target_circle":
+					at = a["center"]
+			Lights.ember_burst(p.get_parent(), at)
+
 static func _enemies(p: Player) -> Array:
 	return p.get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_dead())
 
@@ -44,6 +53,7 @@ static func _bolt(p: Player, c: Dictionary, cue: bool) -> void:
 	b.ignite = int(c.get("ignite", 0)) + (int(c.get("cue_ignite", 0)) if cue else 0)
 	b.root = float(c.get("root", 0.0)) + (float(c.get("cue_root", 0.0)) if cue else 0.0)
 	b.tint = Color(String(c.get("color", "#ffb347")))
+	b.fire = String(c.get("element", "")) == "fire"
 	b.global_position = p.global_position + Vector2(p.facing * 10, -4)
 	p.get_parent().add_child(b)
 
@@ -253,6 +263,7 @@ static func _shape(p: Player, c: Dictionary, cue: bool) -> void:
 		b.ignite = 0
 		b.life = RANGE.projectile / b.speed
 		b.tint = Color(String(c.get("color", "#ffb347")))
+		b.fire = String(c.get("element", "")) == "fire"
 		b.global_position = p.global_position + Vector2(p.facing * 10, -4)
 		p.get_parent().add_child(b)
 		return

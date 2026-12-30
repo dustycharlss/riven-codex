@@ -11,14 +11,12 @@ var tint := Color("#ffb347")
 var life := 1.2
 var extra_opts: Dictionary = {}   # step 6 projectile cards: poise + statuses carried by the hit
 var _light: PointLight2D
+var fire := true
 
 func _ready() -> void:
 	z_index = 6
 	_light = PointLight2D.new()
-	_light.height = RenderFX.POINT_LIGHT_HEIGHT   # lights normal-mapped art from above, not edge-on
-	_light.texture = FX.radial_texture(64)
-	_light.color = tint
-	_light.energy = 0.9
+	Lights.register_bolt(_light, tint, fire)
 	add_child(_light)
 
 func _physics_process(delta: float) -> void:

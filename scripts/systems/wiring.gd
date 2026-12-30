@@ -301,9 +301,8 @@ static func _tick_light(pc: RaidPiece, delta: float) -> void:
 			pc.light_blend = maxf(pc.light_blend - step, goal)
 	for l: Node in pc.get_children():
 		if l is PointLight2D:
-			var kind := String(pc.kind)
-			(l as PointLight2D).energy = Lights.energy_for(kind) * pc.light_blend
-			(l as PointLight2D).enabled = pc.light_blend > 0.01
+			Lights.apply_energy(l as PointLight2D)
+			(l as PointLight2D).enabled = pc.light_blend > 0.01 and not bool(l.get_meta("culled", false))
 			for h: Node in l.get_children():
 				if h is CanvasItem:
 					(h as CanvasItem).modulate.a = pc.light_blend

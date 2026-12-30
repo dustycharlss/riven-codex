@@ -2335,12 +2335,12 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		var pc: RaidPiece = pcs.get(k)
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight") if pc else null
 		var mat := pc.material as CanvasItemMaterial if pc else null
-		if l == null or l.texture == null or l.texture.resource_path.get_file() != String(sq[k][0]).get_file() or not is_equal_approx(l.texture_scale, float(sq[k][2])) \
-				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != (Lights.TORCH_COLOUR_FREE if k.begins_with("torch") else Color.WHITE) \
-				or l.energy > Lights.CAP or not is_equal_approx(l.energy, minf(float(sq[k][1]) * Lights.SCALE, Lights.CAP)) or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
+		if l == null or l.texture == null or l.texture != Lights.falloff_texture() or not is_equal_approx(l.texture_scale, float(Lights.DEFS[k][2])) \
+				or l.position != Vector2(16, -16) + (sq[k][3] as Vector2) or l.blend_mode != Light2D.BLEND_MODE_ADD or l.shadow_enabled or l.color != (Lights.TORCH_COLOUR if Settings.comfort() else Lights.TORCH_COLOUR_FREE) \
+				or l.energy > Lights.CAP or absf(l.energy - Lights.energy_for(k)) > Lights.energy_for(k) * 0.05 + 0.0001 or mat == null or mat.light_mode != CanvasItemMaterial.LIGHT_MODE_UNSHADED:
 			lt_ok = false
 			lt_msg += k + " "
-	check("lights: Squid's textures, scale and offsets (torches: the 512 glow, raised to the 2.0 energy cap, Squid's colour); Add, no shadows; energy x0.9 under the 2.0 cap; flames unshaded", lt_ok, lt_msg)
+	check("lights: shared soft falloff and original offsets; warm amber additive lights without shadows under the energy cap; flames unshaded", lt_ok, lt_msg)
 	var e0: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
 	var steady := true
 	var frames_seen := {}
@@ -2354,12 +2354,16 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	for i in 100:
 		await frames(1)
 		var en: Array = pcs.values().map(func(pc: RaidPiece) -> float: return (pc.get_node("SteadyLight") as PointLight2D).energy)
-		if en != e0:
-			steady = false
+		var light_pieces: Array = pcs.values()
+		for j in en.size():
+			var pc_j: RaidPiece = light_pieces[j]
+			var base_j := Lights.energy_for(pc_j.kind) * pc_j.light_blend
+			if absf(float(en[j]) - base_j) > base_j * 0.05 + 0.0001 or float(en[j]) > Lights.CAP:
+				steady = false
 		frames_seen[(pcs.candle as RaidPiece).flame_frame()] = true
 	Settings.light_flicker = false
 	main.apply_comfort()
-	check("lights stay steady: flicker toggle defaults off (still _0 frame); on, only the 1 px flame lean alternates (0.7 s), never the light", off_frames.keys() == [0] and steady and frames_seen.size() == 2 and "light_flicker" in Settings.SAVED, "%s %s %s" % [off_frames, steady, frames_seen])
+	check("lights pulse gently within bounds; the flame-lean toggle defaults off and enables only the 1 px lean (0.7 s)", off_frames.keys() == [0] and steady and frames_seen.size() == 2 and "light_flicker" in Settings.SAVED, "%s %s %s" % [off_frames, steady, frames_seen])
 	var e_off := (pcs.candle.get_node("SteadyLight") as PointLight2D).energy
 	Settings.bloom = 1.0
 	main.apply_comfort()
@@ -3203,6 +3207,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_visual_layer2_v2_tests()
 	_visual_layer2_v3_tests()
 	await _visual_layer3_tests(w)
+	_visual_layer4_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4374,6 +4379,137 @@ func _visual_layer3_tests(w: World) -> void:
 	Settings.reduce_motion = keep_comfort
 	main.clock.clock_s = keep_time
 
+func _visual_layer4_tests(w: World) -> void:
+	var keep_comfort: bool = Settings.reduce_motion
+	var keep_tier: String = RenderFX.force_tier
+	var keep_bloom: float = Settings.bloom
+	Settings.reduce_motion = false
+	Settings.bloom = 0.0
+	RenderFX.force_tier = "mobile"
+	var center := Vector2(20000, 20000)
+	var holder := Node2D.new()
+	w.add_child(holder)
+	var pieces := {}
+	var registered := true
+	var kinds := ["torch_wall", "torch_ground", "ashhearth", "emberkiln", "campfire"]
+	for i in kinds.size():
+		var k: String = kinds[i]
+		var pc := RaidPiece.new().setup(k, Vector2i.ZERO)
+		holder.add_child(pc)
+		pc.global_position = center + Vector2(i * 8, 16)
+		var l := pc.get_node_or_null("SteadyLight") as PointLight2D
+		pieces[k] = pc
+		registered = registered and l != null and l.is_in_group(Lights.GROUP) and l.texture == Lights.falloff_texture() and l.color.r > l.color.g and l.color.g > l.color.b and l.height >= 48.0 and l.height < RenderFX.POINT_LIGHT_HEIGHT and not l.shadow_enabled
+	check("visual layer 4: torches, hearths, kilns and campfires register warm lights on a shared soft falloff", registered)
+
+	var tex_img := Lights.falloff_texture().get_image()
+	var falloff_ok := true
+	var prev := 1.0
+	for x in range(64, 128):
+		var a := tex_img.get_pixel(x, 64).a
+		falloff_ok = falloff_ok and a <= prev + 0.001
+		prev = a
+	falloff_ok = falloff_ok and prev < 0.01 and tex_img.get_pixel(64, 64).a > 0.95
+	check("visual layer 4: local light falls off smoothly to zero at its edge", falloff_ok)
+
+	var Bolt = preload("res://scripts/entities/bolt.gd")
+	var fire_bolt: Node2D = Bolt.new()
+	fire_bolt.fire = true
+	holder.add_child(fire_bolt)
+	fire_bolt.global_position = center
+	var frost_bolt: Node2D = Bolt.new()
+	frost_bolt.fire = false
+	frost_bolt.tint = Color("#cfe8ff")
+	holder.add_child(frost_bolt)
+	frost_bolt.global_position = center
+	var fl := fire_bolt.get_child(0) as PointLight2D
+	var il := frost_bolt.get_child(0) as PointLight2D
+	var bursts: Array[PointLight2D] = []
+	for i in 6:
+		var b := Lights.ember_burst(holder, center)
+		if b != null and not bursts.has(b):
+			bursts.append(b)
+	var spell_ok: bool = fl != null and il != null and fl.is_in_group(Lights.SPELL_GROUP) and String(fl.get_meta("kind", "")) == "ember_bolt" and fl.color.r > fl.color.b and il.color.b > il.color.r and bursts.size() == 4
+	check("visual layer 4: Ember projectiles and pooled Ember bursts cast warm light while frost keeps its colour", spell_ok)
+
+	var extra: Array[PointLight2D] = []
+	for i in 12:
+		var l := Lights.make("torch_wall")
+		holder.add_child(l)
+		l.global_position = center + Vector2(80 + i * 8, 0)
+		extra.append(l)
+	var offscreen := Lights.make("ashhearth")
+	holder.add_child(offscreen)
+	offscreen.global_position = center + Vector2(2000, 0)
+	var switched := (pieces["torch_ground"] as RaidPiece)
+	switched.lit = false
+	switched.light_blend = 0.0
+	Lights.cull(get_tree(), center, Vector2(320, 180))
+	var active := 0
+	for n in holder.find_children("*", "PointLight2D", true, false):
+		if (n as PointLight2D).enabled:
+			active += 1
+	var cap_ok := active == Lights.MOBILE_LIMIT and not offscreen.enabled and not (switched.get_node("SteadyLight") as PointLight2D).enabled and fl.enabled and not extra[-1].enabled
+	Wiring.sync_light(switched)
+	cap_ok = cap_ok and not (switched.get_node("SteadyLight") as PointLight2D).enabled
+	var switched_torch := (pieces["torch_wall"] as RaidPiece)
+	var torch_light := switched_torch.get_node("SteadyLight") as PointLight2D
+	Wiring.sync_light(switched_torch)
+	cap_ok = cap_ok and torch_light.enabled == not bool(torch_light.get_meta("culled", false))
+	var distant_torch := extra[-1]
+	var disabled_extra := not distant_torch.enabled
+	RenderFX.force_tier = "low"
+	Lights.cull(get_tree(), center, Vector2(320, 180))
+	var low_active := 0
+	for n in holder.find_children("*", "PointLight2D", true, false):
+		if (n as PointLight2D).enabled:
+			low_active += 1
+	RenderFX.force_tier = "mobile"
+	Lights.cull(get_tree(), center + Vector2(2000, 0), Vector2(320, 180))
+	cap_ok = cap_ok and disabled_extra and low_active == Lights.LOW_LIMIT and offscreen.enabled and not torch_light.enabled
+	Lights.cull(get_tree(), center, Vector2(320, 180))
+	check("visual layer 4: camera culling and mobile caps keep priority lights and respect switched-off torches", cap_ok, "active=%d low=%d" % [active, low_active])
+
+	var hearth := (pieces["ashhearth"] as RaidPiece).get_node("SteadyLight") as PointLight2D
+	Lights.advance(get_tree(), 0.1)
+	var samples: Array[float] = []
+	var gentle := true
+	for i in 40:
+		Lights.advance(get_tree(), 0.05)
+		samples.append(hearth.energy)
+		var base := Lights.energy_for("ashhearth")
+		gentle = gentle and absf(hearth.energy - base) <= base * 0.04 + 0.0001 and hearth.energy <= Lights.CAP
+		if i > 0:
+			gentle = gentle and absf(samples[i] - samples[i - 1]) < base * 0.01
+	var varied: bool = float(samples.max()) - float(samples.min()) > 0.001
+	check("visual layer 4: flame lights have a small, smooth warmth pulse", gentle and varied)
+
+	Settings.reduce_motion = true
+	Lights.advance(get_tree(), 0.01)
+	var frozen := hearth.energy
+	var calm_time := Lights._time
+	var calm := true
+	for i in 20:
+		Lights.advance(get_tree(), 0.1 if i < 3 else 0.0)
+		calm = calm and is_equal_approx(hearth.energy, frozen)
+	for k: String in kinds:
+		var l := (pieces[k] as RaidPiece).get_node("SteadyLight") as PointLight2D
+		calm = calm and Lights.energy_for(k) <= Lights.COMFORT_CAP and l.energy <= Lights.COMFORT_CAP and l.color.r <= 246.0 / 255.0 + 0.001
+	calm = calm and Lights._time == calm_time and fl.energy <= 0.65 and hearth.color.r <= 246.0 / 255.0 + 0.001
+	Settings.reduce_motion = false
+	Lights.advance(get_tree(), 0.2)
+	calm = calm and Lights._time > calm_time
+	check("visual layer 4: Comfort freezes flicker, caps warmth and allows animation to resume", calm)
+
+	w.remove_child(holder)
+	holder.free()
+	Settings.reduce_motion = keep_comfort
+	Settings.bloom = keep_bloom
+	RenderFX.force_tier = keep_tier
+	Lights.refresh(get_tree())
+	Lights.advance(get_tree(), 0.0)
+	main._cull_lights()
+
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
 	var js: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tiles/riven_tiles_32.json"))
@@ -4507,9 +4643,9 @@ func _refine_step2(p: Player, w: World) -> void:
 	check("normal maps: all four atlases ship _n.png at their own size; every tile source draws as a CanvasTexture (flat on the low tier)", n_ok and src_lit and TilesetBuilder.has_normals())
 	var lh := true
 	for l: Node in get_tree().get_nodes_in_group(Lights.GROUP):
-		lh = lh and is_equal_approx((l as PointLight2D).height, RenderFX.POINT_LIGHT_HEIGHT)
+		lh = lh and is_equal_approx((l as PointLight2D).height, Lights.height_for(String(l.get_meta("kind", "")))) and (l as PointLight2D).height >= 48.0
 	var pl := Lights.make("candle")
-	lh = lh and is_equal_approx(pl.height, RenderFX.POINT_LIGHT_HEIGHT) and RenderFX.POINT_LIGHT_HEIGHT >= 48.0
+	lh = lh and is_equal_approx(pl.height, Lights.height_for("candle")) and pl.height >= 48.0
 	pl.free()
 	check("lights over normal maps: every PointLight2D sits above the art (height), so flat refined fills still take the light", lh)
 	# emissive
@@ -9520,9 +9656,9 @@ func _batch12_torch(p: Player, w: World) -> void:
 	for k: String in want_sz:
 		var pc: RaidPiece = kinds[k]
 		var l: PointLight2D = pc.get_node_or_null("SteadyLight")
-		var okl: bool = l != null and l.blend_mode == Light2D.BLEND_MODE_ADD and not l.shadow_enabled and l.color == Color8(255, 214, 160) \
-			and l.energy <= Lights.CAP and is_equal_approx(l.energy, Lights.energy_for(k)) \
-			and is_equal_approx(l.texture.get_size().x * l.texture_scale, 8.0 * World.TILE) and l.get_node_or_null("Bloom") == null and l.texture.resource_path.ends_with("torch_glow_512.png")
+		var okl: bool = l != null and l.blend_mode == Light2D.BLEND_MODE_ADD and not l.shadow_enabled and l.color == Lights.colour_for(k) \
+			and l.energy <= Lights.CAP and absf(l.energy - Lights.energy_for(k)) <= Lights.energy_for(k) * 0.05 + 0.0001 \
+			and l.texture.get_size().x * l.texture_scale >= 8.0 * World.TILE and l.get_node_or_null("Bloom") == null and l.texture == Lights.falloff_texture()
 		if not okl:
 			light_ok = false
 			light_msg += k + " "
@@ -9538,11 +9674,13 @@ func _batch12_torch(p: Player, w: World) -> void:
 			en1.append(l2.energy if l2 else -1.0)
 			if (kinds[k] as RaidPiece).flame_frame() != 0:
 				steady_t = false
-		if en1 != en0:
-			steady_t = false
+		for j in en1.size():
+			var base_t := Lights.energy_for((kinds.values()[j] as RaidPiece).kind)
+			if absf(float(en1[j]) - base_t) > base_t * 0.05 + 0.0001 or float(en1[j]) > Lights.CAP:
+				steady_t = false
 	Settings.light_flicker = false
 	main.apply_comfort()
-	check("torch light: Squid's static glow (alpha <= 96, colour (255,214,160), energy raised toward the 2.0 cap (was Squid's 1.3), 8 tiles across, Add, no shadow, no halo; steady for 90 frames even with the flame-flicker comfort toggle on",
+	check("torch light: shared warm falloff at least 8 tiles across, Add, no shadow, no halo; gentle bounded pulse over 90 frames",
 		light_ok and steady_t and max_a <= 96.5 / 255.0, "%s %s a %f c %f" % [light_msg, steady_t, max_a, max_c])
 	# --- dark walls: torchlight does not lift the wall darkness (it is a tile-distance rule, not a light) ---
 	var dk_cell := Vector2i(rx + 1, fl)   # the floor under the left wall: a solid cell

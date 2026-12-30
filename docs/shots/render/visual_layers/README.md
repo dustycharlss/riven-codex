@@ -11,6 +11,7 @@ The staging exists only during capture and uses isolated user data.
 - `02_layer2_v3_after.jpg`: Layer 2 cloud refinement with organic billowing clouds and separate distant and closer cloud layers.
 - `03_layer3_after.jpg`: Layer 3 layered water with depth shading, animated pixel waves, shoreline foam, caustics, and sky reflections.
 - `03_layer3_v2_after.jpg`: Layer 3 water refinement with a smooth depth gradient and a subtle surface rim, without interior lines or bank outlines.
+- `04_layer4_after.jpg`: Layer 4 warm local lights from torches, hearths and spells, revealing normal-mapped surface relief.
 
 Use `--perf` with a `.json` output to measure the mobile tier, or `--light-test` to save additional
 comparisons with local lights on/off and normal maps replaced by flat normals.

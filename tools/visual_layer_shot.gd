@@ -168,7 +168,6 @@ func _run() -> void:
 	var hearth_ok := false
 	for x in [245, 244, 241, 240]:
 		if main.raids.place_room_piece("ashhearth", Vector2i(x, 43)) == "":
-			_light("emberhearth_lamp", Vector2i(x, 43), Vector2(0, 0), Color(1.0, 0.66, 0.36))
 			hearth_ok = true
 			break
 	print("[visual-layer] hearth ", hearth_ok)
@@ -208,12 +207,6 @@ func _run() -> void:
 		if light_test:
 			await _light_test(out.get_basename())
 	Sfx.clean_quit(0)
-
-func _light(kind: String, c: Vector2i, offset: Vector2, color: Color) -> void:
-	var l := Lights.make(kind)
-	l.position = World.cell_center(c) + offset
-	l.color = color
-	main.world.add_child(l)
 
 func _measure(out: String) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
