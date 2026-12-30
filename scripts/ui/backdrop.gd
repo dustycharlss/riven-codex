@@ -1,7 +1,5 @@
-## Sky + parallax backdrop. Squid's per-biome layers (assets/bg/<biome>_{far,mid,near}.png, 640x360, wrap horizontally,
-## no baked haze) when present, else the old procedural ruins / hills. Comfort: slow fixed scroll (far 0.08, mid 0.2,
-## near 0.3 — capped below Squid's 0.4 suggestion for the user), whole-pixel offsets, a 2 s cross-fade between biomes,
-## haze drawn in code on far / mid only (Settings.haze), nothing animates.
+## Sky + parallax backdrop. Continuous atmospheric sky, with separate high clouds, distant ridges,
+## lower cumulus, treeline and ruins, and near hills. Comfort pauses cloud drift; parallax ratios stay fixed.
 extends Node2D
 
 var camera: Camera2D
@@ -12,6 +10,22 @@ var cloud_offsets := PackedFloat32Array()
 var cloud_atlas: Texture2D
 var _sky: Dictionary = {}
 
+class PaintLayer extends Node2D:
+	var bg: Node2D
+	var kind: String
+
+	func _draw() -> void:
+		if bg != null:
+			bg._paint_layer(self, kind)
+
+const DEPTH_ORDER := ["sky", "upper_clouds", "far", "cave_far", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
+const DEPTH_LAYERS := {
+	"far": Vector3(0.0, 84.0, 316.0),   # atlas row, screen start, height
+	"mid": Vector3(316.0, 132.0, 268.0),
+	"near": Vector3(584.0, 216.0, 184.0),
+}
+var depth_layers: Dictionary = {}
+
 ## Squid's static sky (assets/sky). Held on the node so the textures outlive the draw call.
 func sky(name: String) -> Texture2D:
 	if not _sky.has(name):
@@ -19,42 +33,44 @@ func sky(name: String) -> Texture2D:
 		_sky[name] = HD.tex(path)   # 2x under assets/hd when present (batch 9)
 	return _sky[name]
 
-func _tile_x(t: Texture2D, y: float, a: float, vs: Vector2) -> void:
-	if a <= 0.001:
-		return
-	var x := 0.0
-	while x < vs.x:
-		draw_texture(t, Vector2(x, y), Color(1, 1, 1, a))
-		x += t.get_width()
-var _hills: PackedFloat32Array
 var last_far := Color.BLACK   # the far-layer colours drawn last frame (tests: haze reaches these, nothing else)
 var last_mid := Color.BLACK
 const FAR_PARALLAX := 0.08
 const MID_PARALLAX := 0.2
-## Whole-pixel scroll offsets for the far ruins / hill ridge (the camera is snapped too, so nothing shimmers).
+## Whole-pixel scroll offsets retained for the legacy parallax helpers.
 static func far_offset(cam_x: float) -> float:
 	return fposmod(floorf(cam_x * FAR_PARALLAX), 64.0)
 static func ridge_x0(cam_x: float, step := 8.0) -> float:
 	return -fposmod(floorf(cam_x * MID_PARALLAX), step)
 
 func _ready() -> void:
-	var n := FastNoiseLite.new()
-	n.seed = 99
-	n.frequency = 0.01
-	_hills.resize(2048)
-	for i in 2048:
-		_hills[i] = n.get_noise_1d(i)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	cloud_offsets.resize(SkyAtmosphere.BANDS.size())
 	cloud_offsets.fill(0.0)
 	cloud_atlas = load(SkyAtmosphere.ATLAS)
+	for kind: String in DEPTH_ORDER:
+		var layer := PaintLayer.new()
+		layer.name = "Depth_" + kind
+		layer.bg = self
+		layer.kind = kind
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if kind == "sky" or kind in ["far", "mid", "near"]:
+			var mat := ShaderMaterial.new()
+			mat.shader = load("res://shaders/sky_gradient.gdshader" if kind == "sky" else "res://shaders/landscape_depth.gdshader")
+			layer.material = mat
+		add_child(layer)
+		depth_layers[kind] = layer
 
 func _process(d: float) -> void:
 	_update_bg(d)
 	cloud_offsets = SkyAtmosphere.advance(cloud_offsets, d, SkyAtmosphere.coverage(weather), Settings.comfort())
-	queue_redraw()
+	_queue_layers()
 
-# ------------------------------------------------------------------ painted parallax (refine step 2)
+func _queue_layers() -> void:
+	for layer: Node2D in depth_layers.values():
+		layer.queue_redraw()
+
+# ------------------------------------------------------------------ painted parallax
 const BG_DIR := "res://assets/bg/"
 const BG_W := 640.0
 const BG_H := 360.0
@@ -67,7 +83,6 @@ var bg_key := ""          # current surface biome set
 var bg_prev := ""         # the set fading out
 var bg_fade := 1.0        # 0 -> 1 over BG_FADE_S
 var _bg: Dictionary = {}  # "biome/layer" -> Texture2D (only the sets in use stay loaded)
-var _sil: Dictionary = {} # "biome/layer" -> white silhouette (same alpha) for the code haze
 var _glow: Node2D
 
 static func biome_key(bio: int) -> String:
@@ -80,7 +95,7 @@ static func biome_key(bio: int) -> String:
 	return "ashwood"
 
 func has_bg() -> bool:
-	return ResourceLoader.exists(BG_DIR + "ashwood_far.png")
+	return ResourceLoader.exists(BG_DIR + "depth/ashwood.png")
 
 ## Whole-pixel horizontal offset of a layer (the camera is snapped too, so nothing shimmers).
 static func layer_offset(cam_x: float, layer: String) -> float:
@@ -92,21 +107,6 @@ func layer_tex(biome: String, layer: String) -> Texture2D:
 		var p := BG_DIR + "%s_%s.png" % [biome, layer]
 		_bg[k] = HD.tex(p)
 	return _bg[k]
-
-func _silhouette(biome: String, layer: String) -> Texture2D:
-	var k := biome + "/" + layer
-	if not _sil.has(k):
-		var t := layer_tex(biome, layer)
-		if t == null:
-			_sil[k] = null
-		else:
-			var img := t.get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_RGBA8)
-			img.adjust_bcs(1000.0, 1.0, 0.0)   # rgb -> white (Squid's art has no pure black), alpha untouched
-			_sil[k] = ImageTexture.create_from_image(img)
-	return _sil[k]
 
 ## Biome sets currently held in memory (tests: only the sets on screen stay loaded).
 func loaded_sets() -> Array:
@@ -136,40 +136,89 @@ func _update_bg(d: float) -> void:
 	for k: String in _bg.keys():
 		if not k.get_slice("/", 0) in keep:
 			_bg.erase(k)
-			_sil.erase(k)
 
-func _draw_layer(biome: String, layer: String, vs: Vector2, cam: Vector2, surf_px: float, mod: Color, haze: float, horizon: Color) -> void:
-	var t := layer_tex(biome, layer)
-	if t == null or mod.a <= 0.003:
+func depth_tex(biome: String) -> Texture2D:
+	var k := biome + "/depth"
+	if not _bg.has(k):
+		_bg[k] = load(BG_DIR + "depth/" + biome + ".png")
+	return _bg[k]
+
+func _view_depth() -> float:
+	if world == null or camera == null:
+		return 0.0
+	var cam := camera.global_position
+	var surf := float(world.gen.surface[clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)] * World.TILE)
+	return clampf((cam.y - surf) / 300.0, 0.0, 1.0)
+
+static func landscape_haze(layer: String, depth: float) -> Vector2:
+	if not Settings.haze:
+		return Vector2.ZERO
+	var h := Vector2.ZERO
+	match layer:
+		"far": h = Vector2(0.18, 0.40)
+		"mid": h = Vector2(0.06, 0.28)
+		"near": h = Vector2(0.0, 0.12)
+	return h * (1.0 - depth)
+
+func _paint_landscape(c: Node2D, layer: String, vs: Vector2, cam: Vector2, depth: float) -> void:
+	if not has_bg() or depth >= 1.0:
 		return
-	var vy := 0.0 if biome == "caves" else roundf(clampf((surf_px - cam.y) * float(BG_VSCROLL[layer]), -BG_VMAX, BG_VMAX))
-	var y := vs.y - BG_H + vy
+	var t := clock.clock_s if clock else 120.0
+	var cover := SkyAtmosphere.coverage(weather)
+	var biome := bg_key if bg_key != "" else "ashwood"
+	var body := SkyAtmosphere.landscape_color(layer, t, cover, biome)
+	var transition := bg_prev != "" and bg_fade < 1.0
+	if transition:
+		body = SkyAtmosphere.landscape_color(layer, t, cover, bg_prev).lerp(body, bg_fade)
+	var palette := SkyAtmosphere.sky_palette(t, cover)
+	var horizon := palette[2].lerp(palette[1], 0.48)
+	var hz := landscape_haze(layer, depth)
+	var mat := c.material as ShaderMaterial
+	mat.set_shader_parameter("body_color", body.lerp(Color("#0b0910"), depth * 0.65))
+	mat.set_shader_parameter("haze_color", horizon)
+	mat.set_shader_parameter("haze_top", hz.x)
+	mat.set_shader_parameter("haze_bottom", hz.y)
+	mat.set_shader_parameter("haze_start", 105.0 if layer == "far" else (165.0 if layer == "mid" else 225.0))
+	mat.set_shader_parameter("haze_end", 225.0 if layer == "far" else 255.0)
+
+	var shown := body.lerp(horizon, hz.x)
+	if layer == "far":
+		last_far = Color(shown, hz.x)
+	elif layer == "mid":
+		last_mid = Color(shown, hz.x)
+
+	if transition:
+		_draw_depth_texture(c, bg_prev, layer, vs, cam, (1.0 - depth) * (1.0 - bg_fade))
+	_draw_depth_texture(c, biome, layer, vs, cam, (1.0 - depth) * (bg_fade if transition else 1.0))
+	if layer == "near":
+		_update_glow(vs, cam, depth)
+
+func _draw_depth_texture(c: Node2D, biome: String, layer: String, vs: Vector2, cam: Vector2, alpha: float) -> void:
+	var tex := depth_tex(biome)
+	if tex == null or alpha <= 0.003:
+		return
+	var surf_px := cam.y
+	if world:
+		var cx := clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)
+		surf_px = float(world.gen.surface[cx] * World.TILE)
+	var vy := roundf(clampf((surf_px - cam.y) * float(BG_VSCROLL[layer]), -BG_VMAX, BG_VMAX))
+	var r: Vector3 = DEPTH_LAYERS[layer]
+	var y := vs.y - BG_H + vy + r.y
 	var x := layer_offset(cam.x, layer)
-	var sil := _silhouette(biome, layer) if haze > 0.001 else null
 	while x < vs.x:
-		draw_texture(t, Vector2(x, y), mod)
-		if sil:   # code haze: lerp toward the horizon colour where the layer is opaque (toggle-able, static)
-			draw_texture(sil, Vector2(x, y), Color(horizon.r, horizon.g, horizon.b, haze * mod.a))
+		c.draw_texture_rect_region(tex, Rect2(x, y, BG_W, r.z), Rect2(0, r.x, BG_W, r.z), Color(1, 1, 1, alpha))
 		x += BG_W
 
-func _draw_bg_layers(vs: Vector2, cam: Vector2, depth: float, horizon: Color) -> void:
-	var cx := clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)
-	var surf_px := float(world.gen.surface[cx] * World.TILE)
-	var day := WorldClock.surface_color(clock.clock_s) if clock else Color.WHITE
-	var surf_a := 1.0 - depth
-	last_far = Color(0, 0, 0, 0)
-	for layer: String in ["far", "mid", "near"]:
-		var hz := RenderFX.haze_amount(layer) * (1.0 - depth)
-		if bg_prev != "" and bg_fade < 1.0:
-			_draw_layer(bg_prev, layer, vs, cam, surf_px, Color(day.r, day.g, day.b, surf_a * (1.0 - bg_fade)), hz, horizon)
-		_draw_layer(bg_key, layer, vs, cam, surf_px, Color(day.r, day.g, day.b, surf_a * (bg_fade if bg_prev != "" else 1.0)), hz, horizon)
-		if depth > 0.0:
-			_draw_layer("caves", layer, vs, cam, surf_px, Color(1, 1, 1, depth), RenderFX.haze_amount(layer) * 0.5 * depth, Color(0.1, 0.09, 0.14))
-		if layer == "far":
-			last_far = Color(horizon, hz)
-		elif layer == "mid":
-			last_mid = Color(horizon, hz)
-	_update_glow(vs, cam, depth)
+func _paint_cave(c: Node2D, layer: String, vs: Vector2, cam: Vector2, depth: float) -> void:
+	if depth <= 0.0 or not has_bg():
+		return
+	var tex := layer_tex("caves", layer)
+	if tex == null:
+		return
+	var x := layer_offset(cam.x, layer)
+	while x < vs.x:
+		c.draw_texture(tex, Vector2(x, vs.y - BG_H), Color(1, 1, 1, depth))
+		x += BG_W
 
 ## Squid's sun_disc_e (gapfix): the sun's core in the bloom pass. Additive, steady, only while Bloom is on (and the
 ## tier has bloom); its texture is the disc's own colours with the mask as alpha, so only the core / disc brighten.
@@ -200,6 +249,7 @@ func _update_sun_glow(sun_a: float) -> void:
 		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		_sun_glow.material = m
 		add_child(_sun_glow)
+		move_child(_sun_glow, (depth_layers["far"] as Node).get_index())
 	_sun_glow.visible = true
 	_sun_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * Settings.bloom_amt() * sun_a)
 
@@ -227,14 +277,14 @@ func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 		_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * Settings.bloom_amt() * depth)
 		_glow.queue_redraw()
 
-func _draw_parallax_clouds(vs: Vector2, cam: Vector2, depth: float, night: float) -> void:
+func _draw_parallax_clouds(c: Node2D, upper: bool, vs: Vector2, cam: Vector2, depth: float, night: float) -> void:
 	if cloud_atlas == null or depth >= 0.9:
 		return
 	var t := clock.clock_s if clock else 120.0
 	var dusk := SkyAtmosphere.twilight(t)
 	var cover := SkyAtmosphere.coverage(weather)
 	var cloud := Color("#c5cbd0").lerp(Color("#596582"), night)
-	cloud = cloud.lerp(Color("#746681"), dusk * 0.85)
+	cloud = cloud.lerp(Color("#b08da7"), dusk * 0.85)
 	var rim := Color("#f2e9cf").lerp(Color("#a5b4d5"), night)
 	rim = rim.lerp(Color("#efb68d"), dusk)
 	var weather_cloud := Color("#929baa").lerp(Color("#303950"), night)
@@ -247,6 +297,9 @@ func _draw_parallax_clouds(vs: Vector2, cam: Vector2, depth: float, night: float
 		vertical = roundf(clampf((float(world.gen.surface[cx] * World.TILE) - cam.y) * 0.02, -12.0, 12.0) * 2.0) / 2.0
 
 	for i in SkyAtmosphere.BANDS.size():
+		var is_upper := i != 1
+		if is_upper != upper:
+			continue
 		var b: Array = SkyAtmosphere.BANDS[i]
 		var alpha := visibility
 		var body := cloud
@@ -275,133 +328,54 @@ func _draw_parallax_clouds(vs: Vector2, cam: Vector2, depth: float, night: float
 					if dx >= vs.x or dx + r.size.x <= 0.0:
 						continue
 					var src := Rect2(r.position + Vector2(0, float(b[1]) + float(layer) * SkyAtmosphere.RIM_ROW), r.size)
-					draw_texture_rect_region(cloud_atlas, Rect2(Vector2(dx, y + r.position.y), r.size), src, tint)
+					c.draw_texture_rect_region(cloud_atlas, Rect2(Vector2(dx, y + r.position.y), r.size), src, tint)
 			x += SkyAtmosphere.WIDTH
 
-func _draw() -> void:
+func _paint_layer(c: Node2D, kind: String) -> void:
 	var vs := HD.view_size(get_viewport())
 	var cam := camera.global_position if camera else Vector2.ZERO
-	var depth := 0.0
-	if world:
-		var surf := float(world.gen.surface[clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)] * World.TILE)
-		depth = clampf((cam.y - surf) / 300.0, 0.0, 1.0)
-	# sky bands: violet -> ember horizon
-	var top := Color("#1c1430").lerp(Color("#07060a"), depth)
-	var bot := Color("#b0533a").lerp(Color("#120d10"), depth)
-	var night := WorldClock.night_amount(clock.clock_s) if clock else 0.0
-	var day_top := Color("#5a6f96")
-	var day_bot := Color("#d9a27a")
-	top = day_top.lerp(top, night).lerp(Color("#07060a"), depth)
-	bot = day_bot.lerp(bot, night).lerp(Color("#120d10"), depth)
-	var day_band := sky("sky_day_band")
-	var night_band := sky("sky_night_band")
-	if day_band and night_band:
-		# linear cross-fade of two static bands (sky.json): no easing, nothing moves
-		_tile_x(day_band, 0.0, 1.0, vs)
-		_tile_x(night_band, 0.0, night, vs)
-		var time_s := clock.clock_s if clock else 120.0
-		var twilight := SkyAtmosphere.twilight(time_s)
-		if twilight > 0.0:
-			# Combine the twilight sky and warm horizon into one set of flat, non-dithered bands.
-			var edges: Array[float] = [0.0, 45.0, 73.0, 86.0, 106.0, 112.0, 128.0, 130.0, 144.0, 160.0, 176.0, 190.0, 282.0]
-			for j in edges.size():
-				var y0 := edges[j]
-				if y0 >= vs.y:
-					break
-				var y1 := edges[j + 1] if j + 1 < edges.size() else vs.y
-				var di := 0
-				for k in SkyAtmosphere.DUSK_STARTS.size():
-					if y0 >= float(SkyAtmosphere.DUSK_STARTS[k]):
-						di = k
-				var dc := Color(String(SkyAtmosphere.DUSK_COLORS[di]))
-				var da := 0.72 * twilight
-				var wa := 0.0
-				if y0 >= 112.0:
-					wa = float(SkyAtmosphere.WARM_ALPHA[mini(4, int((y0 - 112.0) / 16.0))]) * twilight
-				var warm := Color("#d98763")
-				var alpha := wa + da * (1.0 - wa)
-				var k1 := wa / alpha
-				var k2 := da * (1.0 - wa) / alpha
-				var combined := Color(warm.r * k1 + dc.r * k2, warm.g * k1 + dc.g * k2, warm.b * k1 + dc.b * k2, alpha)
-				draw_rect(Rect2(0, y0, vs.x, minf(y1, vs.y) - y0), combined)
-		var cover := SkyAtmosphere.coverage(weather)
-		if cover.x + cover.y > 0.001:
-			var storm_sky := Color("#66717f").lerp(Color("#171c30"), night)
-			# Flat horizontal bands keep the weather sky in the same pixel-art style.
-			for i in 6:
-				var band := storm_sky.lightened(0.025 * float(i))
-				band.a = clampf(0.32 * cover.x + 0.62 * cover.y, 0.0, 0.75)
-				draw_rect(Rect2(0, vs.y * float(i) / 6.0, vs.x, vs.y / 6.0), band)
-		if depth > 0.0:
-			draw_rect(Rect2(Vector2.ZERO, vs), Color(0.03, 0.02, 0.04, depth))
-	else:
-		var bands := 12
-		for i in bands:
-			var t := float(i) / bands
-			draw_rect(Rect2(0, vs.y * t, vs.x, vs.y / bands + 1), top.lerp(bot, t * t))
-	# static sun / moon discs cross-fade over the 60 s dusk / dawn (no twinkle, no movement)
-	if depth >= 0.9 and _sun_glow:
-		_sun_glow.visible = false
-	if depth < 0.9:
-		var a := 1.0 - depth
-		var sun := sky("sun_disc")
-		var moon := sky("moon_disc")
-		if sun and moon:
-			draw_texture(sun, Vector2(488, 70) - Vector2(20, 20), Color(1, 1, 1, (1.0 - night) * a))
-			_update_sun_glow((1.0 - night) * a)
-			draw_texture(moon, Vector2(150, 62) - Vector2(16, 16), Color(1, 1, 1, night * a))
-		else:
-			_update_sun_glow(0.0)
-			draw_circle(Vector2(vs.x * 0.78, vs.y * 0.2), 14.0, Color(1.0, 0.92, 0.7, (1.0 - night) * a))
-			draw_circle(Vector2(vs.x * 0.22, vs.y * 0.18), 9.0, Color(0.88, 0.9, 1.0, night * a))
-	_draw_parallax_clouds(vs, cam, depth, night)
-	# Relentless overcast sheets: above the sky, below the world; tinted by the clock colour themselves
-	if weather and weather.clouds_on() and depth < 0.9:
-		var ow := weather.weight("overcast") * (1.0 - depth)
-		if ow > 0.0:
-			var mod := WorldClock.surface_color(clock.clock_s) if clock else Color.WHITE
-			for layer: Array in [["overcast_far", 4.0, 20.0], ["overcast_near", 8.0, 0.0]]:
-				var t2 := Weather.tex(String(layer[0]))
-				if t2 == null:
-					continue
-				var w := float(t2.get_width())
-				var ox := fposmod(weather.cloud_offset(float(layer[1])), w)
-				var x := -ox
-				while x < vs.x:
-					draw_texture(t2, Vector2(x, float(layer[2])), Color(mod.r, mod.g, mod.b, ow))
-					x += w
-	if has_bg():
-		_draw_bg_layers(vs, cam, depth, top.lerp(bot, 0.55))
-		return
-	# far ruins (0.08 parallax). Offsets are whole pixels (no sub-pixel shimmer); haze lifts only these far layers
-	# toward the horizon colour (Settings.haze, comfort toggle) — static, nothing moves or pulses.
-	var horizon := top.lerp(bot, 0.55)   # aerial perspective: the far layers drift toward the sky between band and horizon
-	var far := Color("#2a1d2e").lerp(Color("#0a080c"), depth)
-	far = far.lerp(horizon, RenderFX.haze_amount("far") * (1.0 - depth))
-	last_far = far
-	var px_far := floorf(cam.x * FAR_PARALLAX)
-	var off := far_offset(cam.x)
-	for i in range(-1, int(vs.x / 64.0) + 2):
-		var x := i * 64.0 - off
-		var seed_i := int(floor(px_far / 64.0)) + i
-		var h := 40.0 + float(absi(seed_i * 37) % 50)
-		draw_rect(Rect2(x, roundf(vs.y * 0.62 - h), 18, h + vs.y), far)
-		if seed_i % 3 == 0:
-			draw_rect(Rect2(x + 4, roundf(vs.y * 0.62 - h - 10), 10, 10), far)   # bell tower cap
-	# burnt hills (0.2 parallax): the ridge scrolls with the camera in whole pixels (it used to resample in place)
-	var mid := Color("#1f1518").lerp(Color("#050405"), depth)
-	mid = mid.lerp(horizon, RenderFX.haze_amount("mid") * (1.0 - depth))
-	last_mid = mid
-	var step := 8.0
-	var base_y := roundf(vs.y * 0.72 - (cam.y - 1100.0) * 0.05)
-	var px_mid := floorf(cam.x * MID_PARALLAX)
-	var k0 := int(floor(px_mid / step))
-	var sx := ridge_x0(cam.x, step)
-	var pts := PackedVector2Array()
-	pts.append(Vector2(0, vs.y))
-	var k := 0
-	while sx + k * step <= vs.x + step:
-		pts.append(Vector2(sx + k * step, roundf(base_y + _hills[(k0 + k) & 2047] * 40.0)))
-		k += 1
-	pts.append(Vector2(vs.x, vs.y))
-	draw_colored_polygon(pts, mid)
+	var depth := _view_depth()
+	var t := clock.clock_s if clock else 120.0
+	var night := WorldClock.night_amount(t)
+	var cover := SkyAtmosphere.coverage(weather)
+
+	match kind:
+		"sky":
+			var pal := SkyAtmosphere.sky_palette(t, cover)
+			var mat := c.material as ShaderMaterial
+			mat.set_shader_parameter("top_color", pal[0])
+			mat.set_shader_parameter("mid_color", pal[1])
+			mat.set_shader_parameter("horizon_color", pal[2])
+			var twi := SkyAtmosphere.twilight(t)
+			var glow := Color("#eee0be").lerp(Color("#68749c"), night)
+			glow = glow.lerp(Color("#f0bd8c"), twi)
+			mat.set_shader_parameter("glow_color", glow)
+			mat.set_shader_parameter("glow_position", Vector2(488.0, 112.0 + 65.0 * twi))
+			var strength := lerpf(0.18, 0.06, night) + twi * 0.20
+			strength *= 1.0 - 0.65 * clampf(cover.x + cover.y, 0.0, 1.0)
+			mat.set_shader_parameter("glow_strength", strength)
+			mat.set_shader_parameter("cave_depth", depth)
+			c.draw_rect(Rect2(Vector2.ZERO, vs), Color.WHITE)
+		"upper_clouds":
+			# Static sun and moon discs cross-fade over dusk and dawn.
+			if depth >= 0.9 and _sun_glow:
+				_sun_glow.visible = false
+			if depth < 0.9:
+				var a := 1.0 - depth
+				var sun := sky("sun_disc")
+				var moon := sky("moon_disc")
+				if sun and moon:
+					c.draw_texture(sun, Vector2(488, 70) - Vector2(20, 20), Color(1, 1, 1, (1.0 - night) * a))
+					_update_sun_glow((1.0 - night) * a)
+					c.draw_texture(moon, Vector2(150, 62) - Vector2(16, 16), Color(1, 1, 1, night * a))
+				else:
+					_update_sun_glow(0.0)
+					c.draw_circle(Vector2(vs.x * 0.78, vs.y * 0.2), 14.0, Color(1.0, 0.92, 0.7, (1.0 - night) * a))
+					c.draw_circle(Vector2(vs.x * 0.22, vs.y * 0.18), 9.0, Color(0.88, 0.9, 1.0, night * a))
+			_draw_parallax_clouds(c, true, vs, cam, depth, night)
+		"lower_clouds":
+			_draw_parallax_clouds(c, false, vs, cam, depth, night)
+		"far", "mid", "near":
+			_paint_landscape(c, kind, vs, cam, depth)
+		"cave_far", "cave_mid", "cave_near":
+			_paint_cave(c, kind.trim_prefix("cave_"), vs, cam, depth)

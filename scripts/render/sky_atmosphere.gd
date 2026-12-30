@@ -8,13 +8,58 @@ const RIM_ROW := 288.0
 ## name, atlas y, height, screen y, parallax, drift in logical px/s
 const BANDS := [
 	["high", 0.0, 72.0, 2.0, 0.025, 1.6],
-	["low", 72.0, 96.0, 48.0, 0.050, 3.0],
-	["storm", 168.0, 120.0, -3.0, 0.075, 4.6],
+	["low", 72.0, 96.0, 70.0, 0.110, 3.0],
+	["storm", 168.0, 120.0, -3.0, 0.060, 4.6],
 ]
 
-const DUSK_STARTS := [0, 45, 73, 86, 106, 130, 160, 190, 282]
-const DUSK_COLORS := ["#2a2446", "#3a2d52", "#4e3658", "#664058", "#7e4c56", "#965a52", "#ae6c50", "#c4824e", "#d49a5a"]
-const WARM_ALPHA := [0.10, 0.18, 0.27, 0.36, 0.44]
+## Three colours for the continuous sky gradient: zenith, middle sky, horizon.
+static func sky_palette(t: float, cover: Vector2) -> PackedColorArray:
+	var night := WorldClock.night_amount(t)
+	var twi := smoothstep(0.0, 1.0, twilight(t))
+	var day := [Color("#426f9f"), Color("#78a4c2"), Color("#d5c5ad")]
+	var dark := [Color("#0d1228"), Color("#1a2240"), Color("#343c5c")]
+	var dusk := [Color("#292b59"), Color("#946487"), Color("#eab087")]
+	if WorldClock.phase_at(t) == "dawn":
+		dusk = [Color("#30365f"), Color("#9a708f"), Color("#edb9a0")]
+	var overcast := [Color("#526071"), Color("#707e8c"), Color("#929da5")]
+	var storm := [Color("#2e384d"), Color("#465268"), Color("#687487")]
+	var out := PackedColorArray()
+	for i in 3:
+		var c: Color = (day[i] as Color).lerp(dark[i], night)
+		c = c.lerp(dusk[i], twi * 0.96)
+		var oc: Color = (overcast[i] as Color).lerp((dark[i] as Color).lerp(Color("#30384e"), 0.35), night)
+		var sc: Color = (storm[i] as Color).lerp((dark[i] as Color).darkened(0.12), night)
+		c = c.lerp(oc, clampf(cover.x, 0.0, 1.0) * 0.88)
+		c = c.lerp(sc, clampf(cover.y, 0.0, 1.0) * 0.92)
+		out.append(c)
+	return out
+
+## Landscape colours receive their haze once, in the landscape shader.
+static func landscape_color(layer: String, t: float, cover: Vector2, biome := "ashwood") -> Color:
+	var night := WorldClock.night_amount(t)
+	var twi := smoothstep(0.0, 1.0, twilight(t))
+	var day := Color("#6d8eaf")
+	var dark := Color("#293451")
+	var dusk := Color("#746b9b")
+	if layer == "mid":
+		day = Color("#4d687e")
+		dark = Color("#1c233c")
+		dusk = Color("#443650")
+	elif layer == "near":
+		day = Color("#354e60")
+		dark = Color("#13182c")
+		dusk = Color("#3d304e")
+	var c := day.lerp(dark, night).lerp(dusk, twi * 0.9)
+	match biome:
+		"frost":
+			c = c.lerp(Color("#b2c8d9").lerp(dark, night), 0.18)
+		"palefen":
+			c = c.lerp(Color("#547d78").lerp(dark, night), 0.20)
+		"ashwood":
+			c = c.lerp(Color("#687e78").lerp(dark, night), 0.10)
+	var wet := clampf(cover.x + cover.y, 0.0, 1.0)
+	c = c.lerp(Color("#3e4b60").lerp(dark, night), wet * (0.18 + 0.20 * cover.y))
+	return c
 
 static func twilight(t: float) -> float:
 	var p := WorldClock.phase_at(t)

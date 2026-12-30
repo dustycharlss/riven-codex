@@ -3200,6 +3200,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _refine_step2(p, w)
 	_visual_layer1_tests(w)
 	_visual_layer2_tests(w)
+	_visual_layer2_v2_tests()
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4055,9 +4056,10 @@ func _visual_layer2_tests(w: World) -> void:
 		var a := SkyAtmosphere.screen_offset(i, 0.0, 100.0)
 		var b := SkyAtmosphere.screen_offset(i, 200.0, 100.0)
 		var shift := fposmod(a - b, SkyAtmosphere.WIDTH)
-		parallax_ok = parallax_ok and shift > 0.0 and shift < 200.0 * float(bd.FAR_PARALLAX) + 0.01
+		var limit: float = 200.0 * (float(bd.FAR_PARALLAX) if i != 1 else float(bd.MID_PARALLAX))
+		parallax_ok = parallax_ok and shift > 0.0 and shift < limit + 0.01
 		parallax_ok = parallax_ok and a <= 0.0 and a >= -SkyAtmosphere.WIDTH
-	check("visual layer 2: all cloud bands move with less parallax than the far skyline", parallax_ok)
+	check("visual layer 2: cloud parallax stays below the landscape layer in front of each band", parallax_ok)
 
 	wx.sky_state = "storm"
 	wx.sky_prev = "storm"
@@ -4103,6 +4105,131 @@ func _visual_layer2_tests(w: World) -> void:
 	main.light_tint.color = keep_light
 	main.sun.energy = keep_sun
 	bd.cloud_offsets = keep_offsets
+
+func _visual_layer2_v2_tests() -> void:
+	var bd: Node = main.backdrop
+	var sky_node := bd.depth_layers.get("sky") as Node2D
+	var sky_mat: ShaderMaterial = sky_node.material as ShaderMaterial if sky_node != null else null
+	var code := sky_mat.shader.code if sky_mat != null and sky_mat.shader != null else ""
+	check("visual layer 2 v2: sky uses a continuous per-pixel gradient with horizon glow", code.contains("smoothstep") and code.contains("glow_strength") and not code.contains("floor(") and not code.contains("TIME") and sky_node.get_parent() == bd)
+
+	var palette_ok := true
+	var smooth := true
+	var horizons: Array[Color] = []
+	for cover: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1)]:
+		for t: float in [300.0, 685.0, 860.0, 1050.0]:
+			var pal := SkyAtmosphere.sky_palette(t, cover)
+			palette_ok = palette_ok and pal.size() == 3
+			palette_ok = palette_ok and _l2_lum(pal[2]) > _l2_lum(pal[1]) and _l2_lum(pal[1]) > _l2_lum(pal[0])
+			if cover == Vector2.ZERO:
+				horizons.append(pal[2])
+		# Check every dawn/dusk boundary and sample the phases at one-frame intervals.
+		for boundary: float in [0.0, 660.0, 720.0, 1020.0, 1080.0]:
+			var before := SkyAtmosphere.sky_palette(boundary - 0.001, cover)
+			var after := SkyAtmosphere.sky_palette(boundary + 0.001, cover)
+			for j in 3:
+				for ch: String in ["r", "g", "b"]:
+					smooth = smooth and absf(float(before[j][ch]) - float(after[j][ch])) < 0.001
+		for start: float in [660.0, 680.0, 700.0, 1020.0, 1040.0, 1060.0]:
+			var prev := SkyAtmosphere.sky_palette(start, cover)
+			for i in range(1, 20 * 60 + 1):
+				var cur := SkyAtmosphere.sky_palette(start + float(i) / 60.0, cover)
+				for j in 3:
+					for ch: String in ["r", "g", "b"]:
+						smooth = smooth and absf(float(cur[j][ch]) - float(prev[j][ch])) < 0.002
+				prev = cur
+	check("visual layer 2 v2: day, dusk, night, dawn, overcast and storm skies brighten gradually toward the horizon", palette_ok)
+	var storm_pal := SkyAtmosphere.sky_palette(300.0, Vector2(0, 1))
+	var over_pal := SkyAtmosphere.sky_palette(300.0, Vector2(1, 0))
+	check("visual layer 2 v2: sky palettes distinguish day, dusk, night, overcast and storm", not horizons[0].is_equal_approx(horizons[1]) and not horizons[1].is_equal_approx(horizons[2]) and _l2_lum(storm_pal[1]) < _l2_lum(over_pal[1]) and not over_pal[1].is_equal_approx(SkyAtmosphere.sky_palette(300.0, Vector2.ZERO)[1]))
+	check("visual layer 2 v2: sky palette changes continuously across the full day and night", smooth)
+
+	var order_ok := true
+	var expected := ["sky", "upper_clouds", "far", "cave_far", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
+	var previous := -1
+	for kind: String in expected:
+		var layer := bd.depth_layers.get(kind) as Node2D
+		if layer == null:
+			order_ok = false
+			continue
+		order_ok = order_ok and layer.get_parent() == bd and layer.get_index() > previous and layer.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+		previous = layer.get_index()
+	check("visual layer 2 v2: high clouds, far ridges, lower cumulus, midground and near hills render in depth order", order_ok)
+
+	var art_ok := true
+	var crisp := true
+	for biome: String in ["ashwood", "cutstone", "frost", "palefen"]:
+		var path := "res://assets/bg/depth/%s.png" % biome
+		var tex: Texture2D = load(path) as Texture2D
+		if tex == null:
+			art_ok = false
+			continue
+		var img := tex.get_image()
+		art_ok = art_ok and img.get_width() == 640
+		for kind: String in ["far", "mid", "near"]:
+			var r: Vector3 = bd.DEPTH_LAYERS[kind]
+			var row := int(r.x)
+			var height := int(r.z)
+			art_ok = art_ok and row + height <= img.get_height() and int(r.y) + height >= 400
+			# Every region reaches its bottom edge, so vertical scrolling cannot expose a gap.
+			for x in range(0, 640, 16):
+				art_ok = art_ok and img.get_pixel(x, row + height - 1).a > 0.99
+			var transparent := 0
+			var opaque := 0
+			for y in range(row, row + height, 4):
+				for x in range(0, 640, 8):
+					var a := img.get_pixel(x, y).a
+					if a == 0.0:
+						transparent += 1
+					elif a == 1.0:
+						opaque += 1
+					else:
+						crisp = false
+			art_ok = art_ok and transparent > 0 and opaque > 0
+	check("visual layer 2 v2: every surface biome has three complete landscape layers with crisp pixel edges", art_ok and crisp)
+
+	var loaded: Array = bd.loaded_sets()
+	var loaded_ok: bool = bd.bg_key != "" and bd._bg.has(String(bd.bg_key) + "/depth")
+	for biome: String in loaded:
+		loaded_ok = loaded_ok and biome in [bd.bg_key, bd.bg_prev, "caves"]
+	check("visual layer 2 v2: the active background uses the new depth atlas and keeps only current biome sets", loaded_ok, str(loaded))
+
+	var far := float(bd.BG_SCROLL["far"])
+	var mid := float(bd.BG_SCROLL["mid"])
+	var near := float(bd.BG_SCROLL["near"])
+	var high_cloud := float(SkyAtmosphere.BANDS[0][4])
+	var low_cloud := float(SkyAtmosphere.BANDS[1][4])
+	check("visual layer 2 v2: parallax increases from distant sky and ridges to midground and near hills", high_cloud < far and far < low_cloud and low_cloud < mid and mid < near and near <= 0.3)
+
+	var keep_haze: bool = Settings.haze
+	var keep_comfort: bool = Settings.reduce_motion
+	Settings.haze = true
+	var fh: Vector2 = bd.landscape_haze("far", 0.0)
+	var mh: Vector2 = bd.landscape_haze("mid", 0.0)
+	var nh: Vector2 = bd.landscape_haze("near", 0.0)
+	var values_ok := true
+	for cover: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1)]:
+		for t: float in [300.0, 685.0, 860.0, 1050.0]:
+			var pal := SkyAtmosphere.sky_palette(t, cover)
+			var hor := pal[2].lerp(pal[1], 0.48)
+			var fc := SkyAtmosphere.landscape_color("far", t, cover).lerp(hor, fh.x)
+			var mc := SkyAtmosphere.landscape_color("mid", t, cover).lerp(hor, mh.x)
+			var nc := SkyAtmosphere.landscape_color("near", t, cover).lerp(hor, nh.x)
+			values_ok = values_ok and _l2_lum(fc) > _l2_lum(mc) and _l2_lum(mc) > _l2_lum(nc)
+	Settings.haze = false
+	var no_haze: bool = bd.landscape_haze("far", 0.0) == Vector2.ZERO and bd.landscape_haze("mid", 0.0) == Vector2.ZERO
+	Settings.haze = keep_haze
+	check("visual layer 2 v2: landscape values darken toward the foreground and atmospheric haze decreases with distance", values_ok and fh.x > mh.x and mh.x > nh.x and fh.y > fh.x and mh.y > mh.x and no_haze)
+
+	Settings.reduce_motion = true
+	var offsets: PackedFloat32Array = bd.cloud_offsets.duplicate()
+	var far_before: float = bd.layer_offset(bd.camera.global_position.x, "far")
+	var mid_before: float = bd.layer_offset(bd.camera.global_position.x, "mid")
+	bd._process(2.0)
+	var calm: bool = bd.cloud_offsets == offsets and far_before == bd.layer_offset(bd.camera.global_position.x, "far") and mid_before == bd.layer_offset(bd.camera.global_position.x, "mid")
+	Settings.reduce_motion = keep_comfort
+	var ui := main.hud.get_parent() as CanvasLayer
+	check("visual layer 2 v2: Comfort holds all background layers still and the HUD stays above the backdrop", calm and ui != null and ui.layer > (bd.get_parent() as CanvasLayer).layer)
 
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))

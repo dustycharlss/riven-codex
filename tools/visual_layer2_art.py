@@ -168,7 +168,7 @@ def main():
     high = wisps_art()
     # Positions are chosen so the locked reference view shows both depth bands.
     # Each strip is seamless; dragging the camera reveals the remaining clouds.
-    start = 397
+    start = round((7936 * 0.110) % W)
     def at(screen_x):
         return (screen_x + start) % W
     low = band(96, [
