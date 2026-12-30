@@ -118,7 +118,14 @@ func _process(delta: float) -> void:
 		if boss:
 			boss.reset_fight()
 	if tint_on and main.light_tint:
-		main.light_tint.color = main.light_tint.color.lerp(tint, 1.0 - exp(-2.0 * delta))   # ~1.5 s, no cut
+		var base: Color = main.light_tint.color
+		if main.biome_grade:
+			base = main.biome_grade.ungraded()
+		base = base.lerp(tint, 1.0 - exp(-2.0 * delta))
+		if main.biome_grade:
+			main.biome_grade.commit_base(base)
+		else:
+			main.light_tint.color = base   # ~1.5 s, no cut
 	if sealed or banner_t > 0.0:
 		bar.queue_redraw()
 

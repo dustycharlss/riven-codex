@@ -189,6 +189,14 @@ func _run() -> void:
 	main.camera.global_position = CAMERA
 	await frames(3)
 
+	if "--visual-bloom" in OS.get_cmdline_user_args():
+		# Default play uses bloom 0.6 with Reduced Motion off. Locked dry shots keep Comfort and bloom 0.
+		Settings.reduce_motion = false
+		Settings.bloom = 0.6
+		Lights.refresh(get_tree())
+		await frames(2)
+		main.camera.global_position = CAMERA
+
 	if "--visual-rain" in OS.get_cmdline_user_args():
 		# Rain needs motion; preserve the original Comfort setting for every non-rain capture.
 		Settings.reduce_motion = false

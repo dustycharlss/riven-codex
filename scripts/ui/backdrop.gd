@@ -7,6 +7,9 @@ var world: World
 var clock: WorldClock
 var weather: Weather
 var cloud_offsets := PackedFloat32Array()
+var mist_drift := 0.0
+const MIST_PARALLAX := 0.13
+const MIST_DRIFT_SPEED := 3.2
 var cloud_atlas: Texture2D
 var _sky: Dictionary = {}
 
@@ -18,7 +21,7 @@ class PaintLayer extends Node2D:
 		if bg != null:
 			bg._paint_layer(self, kind)
 
-const DEPTH_ORDER := ["sky", "upper_clouds", "far_clouds", "far", "cave_far", "storm_clouds", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
+const DEPTH_ORDER := ["sky", "upper_clouds", "far_clouds", "far", "cave_far", "storm_clouds", "lower_clouds", "mist", "mid", "cave_mid", "near", "cave_near"]
 const DEPTH_LAYERS := {
 	"far": Vector3(0.0, 84.0, 316.0),   # atlas row, screen start, height
 	"mid": Vector3(316.0, 132.0, 268.0),
@@ -54,13 +57,15 @@ func _ready() -> void:
 		layer.bg = self
 		layer.kind = kind
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if kind == "sky" or kind in ["far", "mid", "near", "far_clouds", "storm_clouds", "lower_clouds"]:
+		if kind == "sky" or kind == "mist" or kind in ["far", "mid", "near", "far_clouds", "storm_clouds", "lower_clouds"]:
 			var mat := ShaderMaterial.new()
 			var shader_path := "res://shaders/landscape_depth.gdshader"
 			if kind == "sky":
 				shader_path = "res://shaders/sky_gradient.gdshader"
 			elif kind in ["far_clouds", "storm_clouds", "lower_clouds"]:
 				shader_path = "res://shaders/cloud_depth.gdshader"
+			elif kind == "mist":
+				shader_path = "res://shaders/depth_mist.gdshader"
 			mat.shader = load(shader_path)
 			layer.material = mat
 		add_child(layer)
@@ -69,6 +74,7 @@ func _ready() -> void:
 func _process(d: float) -> void:
 	_update_bg(d)
 	cloud_offsets = SkyAtmosphere.advance(cloud_offsets, d, SkyAtmosphere.coverage(weather), Settings.comfort())
+	mist_drift = advance_mist(mist_drift, d, Settings.comfort())
 	_queue_layers()
 
 func _queue_layers() -> void:
@@ -164,6 +170,48 @@ static func landscape_haze(layer: String, depth: float) -> Vector2:
 		"mid": h = Vector2(0.06, 0.28)
 		"near": h = Vector2(0.0, 0.12)
 	return h * (1.0 - depth)
+
+static func advance_mist(drift: float, delta: float, comfort: bool) -> float:
+	if comfort or delta <= 0.0:
+		return drift
+	return fposmod(drift + MIST_DRIFT_SPEED * delta, 4096.0)
+
+func mist_color(t: float, cover: Vector2, biome: String, depth: float) -> Color:
+	var night := WorldClock.night_amount(t)
+	var twi := SkyAtmosphere.twilight(t)
+	var c := Color("#d7c6d4").lerp(Color("#6d7ea6"), night)
+	c = c.lerp(Color("#e2b39a"), twi * 0.72)
+	match biome:
+		"frost":
+			c = c.lerp(Color("#c5d7e6"), 0.38)
+		"palefen":
+			c = c.lerp(Color("#b7cfc4"), 0.32)
+		"cutstone":
+			c = c.lerp(Color("#c9c2d2"), 0.22)
+		_:
+			c = c.lerp(Color("#dcc4b4"), 0.16)
+	var wet := clampf(cover.x + cover.y, 0.0, 1.0)
+	c = c.lerp(Color("#9aa6b6").lerp(Color("#4c5870"), night), wet * 0.45)
+	c = c.lerp(Color("#1a1620"), depth * 0.55)
+	return c
+
+func _paint_mist(c: Node2D, vs: Vector2, cam: Vector2, depth: float) -> void:
+	if depth >= 0.92:
+		return
+	var t := clock.clock_s if clock else 120.0
+	var cover := SkyAtmosphere.coverage(weather)
+	var biome := bg_key if bg_key != "" else "ashwood"
+	var col := mist_color(t, cover, biome, depth)
+	if bg_prev != "" and bg_fade < 1.0:
+		col = mist_color(t, cover, bg_prev, depth).lerp(col, bg_fade)
+	var opacity := 0.42 * (1.0 - depth)
+	opacity *= 1.0 + 0.18 * clampf(cover.x + cover.y, 0.0, 1.0)
+	var mat := c.material as ShaderMaterial
+	mat.set_shader_parameter("mist_color", col)
+	mat.set_shader_parameter("opacity", opacity)
+	var scroll := cam.x * MIST_PARALLAX + mist_drift
+	mat.set_shader_parameter("drift", scroll)
+	c.draw_rect(Rect2(Vector2.ZERO, vs), Color.WHITE)
 
 func _paint_landscape(c: Node2D, layer: String, vs: Vector2, cam: Vector2, depth: float) -> void:
 	if not has_bg() or depth >= 1.0:
@@ -371,6 +419,8 @@ func _paint_layer(c: Node2D, kind: String) -> void:
 			_draw_parallax_clouds(c, 2, vs, cam, depth)
 		"lower_clouds":
 			_draw_parallax_clouds(c, 1, vs, cam, depth)
+		"mist":
+			_paint_mist(c, vs, cam, depth)
 		"far", "mid", "near":
 			_paint_landscape(c, kind, vs, cam, depth)
 		"cave_far", "cave_mid", "cave_near":

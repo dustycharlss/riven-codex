@@ -436,3 +436,47 @@ static func haze_amount(layer: String) -> float:
 # ------------------------------------------------------------------ pixel snapping
 static func snap(v: Vector2) -> Vector2:
 	return v.round()
+
+# ------------------------------------------------------------------ Layer 6 soft bloom halos
+const SOFT_HALO_ALPHA := 0.20
+static var _soft_halo: Texture2D
+
+## Shared soft radial halo. Smooth falloff, no hard edge, generated once.
+static func soft_halo_texture() -> Texture2D:
+	if _soft_halo == null:
+		var size := 64
+		var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+		for y in size:
+			for x in size:
+				var p := (Vector2(x + 0.5, y + 0.5) / float(size)) * 2.0 - Vector2.ONE
+				var r := minf(p.length(), 1.0)
+				var a := pow(1.0 - r * r, 2.0)
+				img.set_pixel(x, y, Color(1, 1, 1, a))
+		_soft_halo = ImageTexture.create_from_image(img)
+	return _soft_halo
+
+static func make_soft_halo(tint: Color, diameter: float) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.name = "SoftBloom"
+	s.texture = soft_halo_texture()
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var tex_size := float(s.texture.get_width())
+	s.scale = Vector2.ONE * (diameter / tex_size)
+	s.modulate = tint
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	s.material = mat
+	s.add_to_group("soft_bloom_halos")
+	apply_soft_halo(s)
+	return s
+
+static func apply_soft_halo(s: Sprite2D) -> void:
+	var on: bool = bool(features().bloom) and Settings.bloom_amt() > 0.01
+	var parent := s.get_parent()
+	if parent is PointLight2D:
+		on = on and (parent as PointLight2D).enabled and (parent as CanvasItem).visible
+	s.visible = on
+	var tint := s.modulate
+	tint.a = SOFT_HALO_ALPHA * Settings.bloom_amt()
+	s.modulate = tint

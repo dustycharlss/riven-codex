@@ -13,6 +13,7 @@ var camera: CameraRig
 var hud: Control
 var touch: CanvasLayer
 var backdrop: Node2D
+var biome_grade: BiomeGrade
 var light_tint: CanvasModulate
 var arena: NaveArena
 var cistern: CisternArena
@@ -86,6 +87,14 @@ func _ready() -> void:
 	add_child(clock)
 	clock.day_began.connect(_on_day_began)
 	clock.dusk_began.connect(_on_dusk_began)
+	biome_grade = BiomeGrade.new()
+	biome_grade.main = self
+	add_child(biome_grade)
+	var bg_grade := CanvasModulate.new()
+	bg_grade.name = "BackdropGrade"
+	bg_layer.add_child(bg_grade)
+	biome_grade.backdrop_tint = bg_grade
+
 	var cap_layer := HD.layer(CanvasLayer.new())   # highlight cap over world + backdrop, under the weather sheets and the UI
 	cap_layer.layer = 3
 	cap_layer.name = "HighlightCap"
@@ -776,7 +785,14 @@ func _update_light(delta: float) -> void:
 	var want := light_want()
 	if field and field.tint_on:
 		want = Color(want.r * field.tint.r, want.g * field.tint.g, want.b * field.tint.b, want.a)
-	light_tint.color = light_tint.color.lerp(want, 1.0 - exp(-2.0 * delta))
+	var base: Color = light_tint.color
+	if biome_grade:
+		base = biome_grade.ungraded()
+	base = base.lerp(want, 1.0 - exp(-2.0 * delta))
+	if biome_grade:
+		biome_grade.commit_base(base)
+	else:
+		light_tint.color = base
 	if sun:
 		sun.energy = lerpf(sun.energy, sun_want(), 1.0 - exp(-2.0 * delta))   # slow, steady ease, in step with the tint
 		# perf (batch 7): a sun with no energy left (caves, night) adds nothing, so skip its light pass entirely
@@ -840,9 +856,13 @@ func _cull_lights() -> void:
 func settle_light() -> void:
 	if arena and arena.tint_on:
 		return
-	light_tint.color = light_want()
+	var settled := light_want()
 	if field and field.tint_on:
-		light_tint.color = Color(light_tint.color.r * field.tint.r, light_tint.color.g * field.tint.g, light_tint.color.b * field.tint.b, light_tint.color.a)
+		settled = Color(settled.r * field.tint.r, settled.g * field.tint.g, settled.b * field.tint.b, settled.a)
+	if biome_grade:
+		biome_grade.commit_base(settled)
+	else:
+		light_tint.color = settled
 	if sun:
 		sun.energy = sun_want()
 

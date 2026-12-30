@@ -303,6 +303,9 @@ static func _tick_light(pc: RaidPiece, delta: float) -> void:
 		if l is PointLight2D:
 			Lights.apply_energy(l as PointLight2D)
 			(l as PointLight2D).enabled = pc.light_blend > 0.01 and not bool(l.get_meta("culled", false))
+			for halo: Node in l.get_children():
+				if halo is Sprite2D and halo.is_in_group("soft_bloom_halos"):
+					RenderFX.apply_soft_halo(halo as Sprite2D)
 			for h: Node in l.get_children():
 				if h is CanvasItem:
 					(h as CanvasItem).modulate.a = pc.light_blend

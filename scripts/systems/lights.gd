@@ -96,6 +96,9 @@ static func make(kind: String) -> PointLight2D:
 	l.set_meta("kind", kind)
 	l.add_to_group(GROUP)
 	if RaidPiece.is_torch(kind) or kind in ["ashhearth", "emberkiln", "campfire"]:
+		var warm := Color(1.0, 0.72, 0.42, 1.0)
+		var diameter := 54.0 if RaidPiece.is_torch(kind) else 78.0
+		l.add_child(RenderFX.make_soft_halo(warm, diameter))
 		return l
 	var fh := RenderFX.flame_halo(kind)
 	var h := RenderFX.make_halo(kind, (fh.centre as Vector2) - (d[3] as Vector2) if not fh.is_empty() else Vector2.ZERO)
@@ -143,6 +146,7 @@ static func refresh(tree: SceneTree) -> void:
 			_apply_spell(light)
 	for h: Node in tree.get_nodes_in_group("bloom_halos"):
 		RenderFX.apply_halo(h as Sprite2D)
+	refresh_soft_halos(tree)
 
 static func limit() -> int:
 	match RenderFX.tier():
@@ -200,6 +204,17 @@ static func _set_active(l: PointLight2D, active: bool) -> void:
 		l.enabled = active
 	if bool(l.get_meta("culled", false)) == active or not l.has_meta("culled"):
 		l.set_meta("culled", not active)
+	for h: Node in l.get_children():
+		if h is Sprite2D and h.is_in_group("soft_bloom_halos"):
+			RenderFX.apply_soft_halo(h as Sprite2D)
+
+static func refresh_soft_halos(tree: SceneTree) -> void:
+	if tree == null:
+		return
+	for h: Node in tree.get_nodes_in_group("soft_bloom_halos"):
+		RenderFX.apply_soft_halo(h as Sprite2D)
+	for glow: Node in tree.get_nodes_in_group("crystal_glow"):
+		glow.queue_redraw()
 
 static func advance(tree: SceneTree, delta: float) -> void:
 	if tree == null:
@@ -254,6 +269,8 @@ static func register_bolt(l: PointLight2D, tint: Color, fire: bool) -> void:
 	l.set_meta("kind", "ember_bolt" if fire else "spell_bolt")
 	l.set_meta("spell_energy", 0.90 if fire else 0.65)
 	_apply_spell(l)
+	if fire and l.get_node_or_null("SoftBloom") == null:
+		l.add_child(RenderFX.make_soft_halo(Color(1.0, 0.70, 0.40, 1.0), 42.0))
 
 ## Reuse a bounded pool for short-lived Ember spell illumination.
 static func ember_burst(parent: Node, at: Vector2) -> PointLight2D:
@@ -285,6 +302,7 @@ static func ember_burst(parent: Node, at: Vector2) -> PointLight2D:
 			chosen.add_to_group(POOL_GROUP)
 			chosen.add_to_group(SPELL_GROUP)
 			chosen.set_meta("kind", "ember_burst")
+			chosen.add_child(RenderFX.make_soft_halo(Color(1.0, 0.70, 0.40, 1.0), 56.0))
 			parent.add_child(chosen)
 		else:
 			chosen = oldest

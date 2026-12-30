@@ -3209,6 +3209,7 @@ func _render_pass(p: Player, w: World) -> void:
 	await _visual_layer3_tests(w)
 	_visual_layer4_tests(w)
 	_visual_layer5_tests(w)
+	_visual_layer6_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4020,7 +4021,7 @@ func _visual_layer2_tests(w: World) -> void:
 
 	var arena_on: bool = main.arena != null and main.arena.tint_on
 	var field_on: bool = main.field != null and main.field.tint_on
-	check("visual layer 2: CanvasModulate receives the computed ambient colour", arena_on or field_on or main.light_tint.color.is_equal_approx(dusk))
+	check("visual layer 2: CanvasModulate receives the computed ambient colour", arena_on or field_on or main.biome_grade.ungraded().is_equal_approx(dusk))
 
 	var capped := true
 	var smooth := true
@@ -4510,6 +4511,100 @@ func _visual_layer4_tests(w: World) -> void:
 	Lights.refresh(get_tree())
 	Lights.advance(get_tree(), 0.0)
 	main._cull_lights()
+
+
+func _visual_layer6_tests(w: World) -> void:
+	var keep_rm := Settings.reduce_motion
+	var keep_bloom := Settings.bloom
+	var keep_tier := RenderFX.force_tier
+	var bd: Node = main.backdrop
+	var order: Array = bd.DEPTH_ORDER
+	var mist_i := order.find("mist")
+	var far_i := order.find("far")
+	var mid_i := order.find("mid")
+	check("visual layer 6: depth mist is ordered after the far ridges and before the midground silhouettes",
+		mist_i > far_i and mist_i >= 0 and mid_i > mist_i and bd.MIST_PARALLAX > bd.FAR_PARALLAX and bd.MIST_PARALLAX < bd.MID_PARALLAX,
+		"order=%s parallax=%s" % [order, bd.MIST_PARALLAX])
+	var moving: float = bd.advance_mist(1.0, 0.5, false)
+	var paused: float = bd.advance_mist(1.0, 0.5, true)
+	var stopped: float = bd.advance_mist(1.0, 0.0, false)
+	check("visual layer 6: mist drift advances normally and pauses under Reduced Motion / Comfort",
+		moving > 1.0 and is_equal_approx(paused, 1.0) and is_equal_approx(stopped, 1.0),
+		"moving=%s paused=%s" % [moving, paused])
+	var mist_node: Node = bd.depth_layers.get("mist")
+	var mist_shader := ""
+	if mist_node is CanvasItem and (mist_node as CanvasItem).material is ShaderMaterial:
+		mist_shader = ((mist_node as CanvasItem).material as ShaderMaterial).shader.resource_path
+	check("visual layer 6: mist uses a smooth procedural shader with no texture bands",
+		mist_shader.ends_with("depth_mist.gdshader"))
+
+	Settings.reduce_motion = false
+	Settings.bloom = 0.6
+	RenderFX.force_tier = "mobile"
+	var torch := Lights.make("torch_ground")
+	var hearth := Lights.make("ashhearth")
+	var kiln := Lights.make("emberkiln")
+	w.add_child(torch)
+	w.add_child(hearth)
+	w.add_child(kiln)
+	var th := torch.get_node_or_null("SoftBloom") as Sprite2D
+	var hh := hearth.get_node_or_null("SoftBloom") as Sprite2D
+	var kh := kiln.get_node_or_null("SoftBloom") as Sprite2D
+	var shared := th != null and hh != null and kh != null and th.texture == hh.texture and hh.texture == kh.texture
+	var warm := th != null and th.modulate.r > th.modulate.b and th.visible and th.modulate.a <= 0.22
+	check("visual layer 6: torches, hearths and kilns share one restrained warm soft halo, and the old Bloom child stays absent",
+		shared and warm and torch.get_node_or_null("Bloom") == null,
+		"shared=%s warm=%s alpha=%s" % [shared, warm, th.modulate.a if th else -1])
+	Settings.bloom = 0.0
+	Lights.refresh(get_tree())
+	var bloom_off := th != null and not th.visible
+	Settings.bloom = 0.6
+	Settings.reduce_motion = true
+	Lights.refresh(get_tree())
+	var comfort_off := th != null and not th.visible and is_equal_approx(Settings.bloom_amt(), 0.0)
+	Settings.reduce_motion = false
+	Lights.refresh(get_tree())
+	var restored := th != null and th.visible
+	check("visual layer 6: soft halos follow the bloom slider and stay off under Reduced Motion / Comfort",
+		bloom_off and comfort_off and restored)
+	var shimmer_a := preload("res://scripts/systems/ore_view.gd").crystal_shimmer(0.2, Vector2i(3, 4), false)
+	var shimmer_b := preload("res://scripts/systems/ore_view.gd").crystal_shimmer(1.4, Vector2i(3, 4), false)
+	var calm_a := preload("res://scripts/systems/ore_view.gd").crystal_shimmer(0.2, Vector2i(3, 4), true)
+	var calm_b := preload("res://scripts/systems/ore_view.gd").crystal_shimmer(1.4, Vector2i(3, 4), true)
+	check("visual layer 6: crystal shimmer animates gently and stays static in Comfort",
+		not is_equal_approx(shimmer_a, shimmer_b) and is_equal_approx(calm_a, 1.0) and is_equal_approx(calm_b, 1.0),
+		"%s %s" % [shimmer_a, shimmer_b])
+	torch.queue_free()
+	hearth.queue_free()
+	kiln.queue_free()
+
+	var grades := ["ashwood", "cutstone", "frost", "palefen"]
+	var covered := true
+	var subtle := true
+	for g in grades:
+		var c: Color = BiomeGrade.biome_grade(g)
+		if c == Color.WHITE and g != "ashwood":
+			covered = false
+		var delta := absf(c.r - 1.0) + absf(c.g - 1.0) + absf(c.b - 1.0)
+		if delta > 0.12 or c.r < 0.92 or c.g < 0.92 or c.b < 0.92:
+			subtle = false
+	var distinct := BiomeGrade.biome_grade("frost") != BiomeGrade.biome_grade("ashwood") and BiomeGrade.biome_grade("palefen") != BiomeGrade.biome_grade("cutstone")
+	var cave: Color = BiomeGrade.grade_for("ashwood", 1.0)
+	var surface: Color = BiomeGrade.grade_for("ashwood", 0.0)
+	var cave_warm := cave.b < surface.b and cave.r >= cave.b
+	var ui := main.hud.get_parent() as CanvasLayer
+	var overlay := main.get_node_or_null("BiomeGradeLayer")
+	var backdrop_graded: bool = main.backdrop != null and main.biome_grade.backdrop_tint != null and main.biome_grade.backdrop_tint.color.is_equal_approx(main.biome_grade.grade)
+	var world_graded: bool = main.light_tint != null and main.biome_grade.grade != Color.WHITE
+	var hud_isolated: bool = overlay == null and ui != null and (main.hud as CanvasItem).modulate == Color.WHITE and backdrop_graded and world_graded
+	check("visual layer 6: per-biome grades cover Ashwood, Cutstone, Frost and Pale Fen, stay subtle, warm caves, and do not tint the HUD",
+		covered and subtle and distinct and cave_warm and hud_isolated,
+		"overlay=%s backdrop=%s grade=%s cave=%s" % [overlay, main.biome_grade.backdrop_tint.color if main.biome_grade.backdrop_tint else Color.BLACK, main.biome_grade.grade, cave])
+
+	Settings.reduce_motion = keep_rm
+	Settings.bloom = keep_bloom
+	RenderFX.force_tier = keep_tier
+	Lights.refresh(get_tree())
 
 func _visual_layer5_tests(w: World) -> void:
 	var keep_en := Settings.weather_enabled

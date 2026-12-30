@@ -15,6 +15,7 @@ var _lit_mat: ShaderMaterial
 var _flat_mat: CanvasItemMaterial
 var _tier_lit := true
 var _ambient: CanvasModulate
+var _crystal_glow: Node2D
 
 
 func _ready() -> void:
@@ -33,6 +34,17 @@ func _ready() -> void:
 	_flat_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_sync_material()
 	world.tile_changed.connect(func(_c, _o, _n): _dirty = true)
+	_crystal_glow = Node2D.new()
+	_crystal_glow.name = "CrystalGlow"
+	_crystal_glow.z_index = -1
+	_crystal_glow.show_behind_parent = true
+	var glow_mat := CanvasItemMaterial.new()
+	glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_crystal_glow.material = glow_mat
+	_crystal_glow.draw.connect(_draw_crystal_glow)
+	_crystal_glow.add_to_group("crystal_glow")
+	add_child(_crystal_glow)
 
 func _sync_material() -> void:
 	var lit: bool = RenderFX.features().normals
@@ -83,10 +95,14 @@ func _process(delta: float) -> void:
 					if lv < 3:
 						_cells.append([c, id, lv])
 		queue_redraw()
+		if _crystal_glow:
+			_crystal_glow.queue_redraw()
 	elif not comfort and _anim >= 0.2:
 		_anim = 0.0
 		if not _cells.is_empty():
 			queue_redraw()
+			if _crystal_glow:
+				_crystal_glow.queue_redraw()
 
 func _draw() -> void:
 	var tex := ore_texture()
@@ -105,3 +121,27 @@ func _draw() -> void:
 		var gc := Color(1.0, 0.98, 0.86, alpha)
 		draw_rect(Rect2(g - Vector2(arm, 0), Vector2(arm * 2 + 1, 1)), gc)
 		draw_rect(Rect2(g - Vector2(0, arm), Vector2(1, arm * 2 + 1)), gc)
+
+func _draw_crystal_glow() -> void:
+	if _crystal_glow == null:
+		return
+	var on: bool = bool(RenderFX.features().bloom) and Settings.bloom_amt() > 0.01
+	_crystal_glow.visible = on
+	if not on:
+		return
+	var halo := RenderFX.soft_halo_texture()
+	for rec: Array in _cells:
+		if int(rec[1]) != WorldGen.PALEGLEAM:
+			continue
+		var c: Vector2i = rec[0]
+		var alpha := 1.0 if int(rec[2]) <= 1 else 0.72
+		var shimmer := crystal_shimmer(_t, c, Settings.comfort())
+		var size := 48.0
+		var centre := Vector2(c * World.TILE) + Vector2(World.TILE, World.TILE) * 0.5
+		_crystal_glow.draw_texture_rect(halo, Rect2(centre - Vector2(size, size) * 0.5, Vector2(size, size)), false, Color(0.58, 0.84, 1.0, 0.18 * Settings.bloom_amt() * alpha * shimmer))
+
+static func crystal_shimmer(t: float, cell: Vector2i, comfort: bool) -> float:
+	if comfort:
+		return 1.0
+	var phase := fmod(t * 0.45 + float(posmod(cell.x * 5 + cell.y * 9, 13)) / 13.0, 1.0)
+	return 0.88 + 0.12 * (0.5 + 0.5 * sin(phase * TAU))
