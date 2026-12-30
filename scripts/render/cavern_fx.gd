@@ -23,6 +23,9 @@ var _far_mat: ShaderMaterial
 var _mid_mat: ShaderMaterial
 var _mist_mat: ShaderMaterial
 var _built_width := 0
+var _zone_tex: ImageTexture
+var _zone_img: Image
+var _zone_key := ""
 var _draw_key := ""
 
 func _ready() -> void:
@@ -40,6 +43,8 @@ func _ready() -> void:
 	_mid_mat = _far_mat
 	_far_mat.set_shader_parameter("far_tex", load("res://assets/hd/bg/cavern/far.png"))
 	_far_mat.set_shader_parameter("mid_tex", load("res://assets/hd/bg/cavern/mid.png"))
+	_far_mat.set_shader_parameter("organic_far_tex", load("res://assets/hd/bg/cavern/organic_far.png"))
+	_far_mat.set_shader_parameter("organic_mid_tex", load("res://assets/hd/bg/cavern/organic_mid.png"))
 	_far_mat.set_shader_parameter("far_parallax", FAR_PARALLAX)
 	_far_mat.set_shader_parameter("mist_parallax", MIST_PARALLAX)
 	_far_mat.set_shader_parameter("mid_parallax", MID_PARALLAX)
@@ -121,10 +126,65 @@ func _rebuild_surface() -> void:
 	elif changed:
 		_surface_tex.update(_surface_img)
 
+
+static func is_special_kind(kind: String) -> bool:
+	return kind in ["cabin", "shrine", "vault", "rescue", "ruin", "nave", "cistern", "stillvault"]
+
+func special_zone_at(c: Vector2i) -> bool:
+	if world == null or world.gen == null:
+		return false
+	var gen := world.gen
+	if not gen.poi_cells.is_empty() and gen.poi_cells.has(c):
+		return is_special_kind(String(gen.poi_cells[c]))
+	for st: Dictionary in gen.structures:
+		var kind := String(st.get("type", ""))
+		if kind not in ["nave", "cistern", "stillvault"]:
+			continue
+		if not st.has("x0") or not st.has("x1"):
+			continue
+		if c.x < int(st["x0"]) or c.x > int(st["x1"]):
+			continue
+		var floor_y := int(st.get("floor_y", c.y))
+		var clear := int(st.get("clear", 8))
+		if c.y >= floor_y - clear - 2 and c.y <= floor_y + 1:
+			return true
+	return false
+
+func _rebuild_zones() -> void:
+	if world == null or world.gen == null:
+		return
+	var gen := world.gen
+	var key := "%d:%d:%d:%d" % [gen.width, gen.height, gen.poi_cells.size(), gen.structures.size()]
+	if _zone_tex != null and key == _zone_key:
+		return
+	_zone_key = key
+	_zone_img = Image.create(gen.width, gen.height, false, Image.FORMAT_RGBA8)
+	_zone_img.fill(Color(0, 0, 0, 1))
+	for c: Vector2i in gen.poi_cells.keys():
+		if is_special_kind(String(gen.poi_cells[c])) and c.x >= 0 and c.y >= 0 and c.x < gen.width and c.y < gen.height:
+			_zone_img.set_pixel(c.x, c.y, Color(1, 0, 0, 1))
+	for st: Dictionary in gen.structures:
+		var kind := String(st.get("type", ""))
+		if kind not in ["nave", "cistern", "stillvault"] or not st.has("x0") or not st.has("x1"):
+			continue
+		var floor_y := int(st.get("floor_y", 0))
+		var clear := int(st.get("clear", 8))
+		for x in range(int(st["x0"]), int(st["x1"]) + 1):
+			for y in range(floor_y - clear - 2, floor_y + 2):
+				if x >= 0 and y >= 0 and x < gen.width and y < gen.height:
+					_zone_img.set_pixel(x, y, Color(1, 0, 0, 1))
+	if _zone_tex == null:
+		_zone_tex = ImageTexture.create_from_image(_zone_img)
+	else:
+		_zone_tex.update(_zone_img)
+	_far_mat.set_shader_parameter("zone_tex", _zone_tex)
+	_far_mat.set_shader_parameter("zone_size", Vector2(gen.width, gen.height))
+
 func _process(delta: float) -> void:
 	if world == null or world.gen == null or camera == null:
 		return
 	_rebuild_surface()
+	_rebuild_zones()
 	var comfort := Settings.comfort()
 	mist_drift = advance_drift(mist_drift, delta, comfort)
 	if not comfort:

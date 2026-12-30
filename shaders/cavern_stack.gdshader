@@ -4,6 +4,10 @@ shader_type canvas_item;
 
 uniform sampler2D far_tex : repeat_enable, filter_nearest;
 uniform sampler2D mid_tex : repeat_enable, filter_nearest;
+uniform sampler2D organic_far_tex : repeat_enable, filter_nearest;
+uniform sampler2D organic_mid_tex : repeat_enable, filter_nearest;
+uniform sampler2D zone_tex : filter_nearest;
+uniform vec2 zone_size = vec2(1.0, 1.0);
 uniform sampler2D surface_tex : filter_nearest;
 uniform float far_parallax = 0.09;
 uniform float mist_parallax = 0.13;
@@ -34,8 +38,19 @@ void fragment() {
 	}
 	vec2 far_uv = vec2((world_pos.x - cam_x * (1.0 - far_parallax)) / tex_size.x, (world_pos.y - cam_y + tex_size.y * 0.5) / tex_size.y);
 	vec2 mid_uv = vec2((world_pos.x - cam_x * (1.0 - mid_parallax)) / tex_size.x, (world_pos.y - cam_y + tex_size.y * 0.5) / tex_size.y);
-	vec4 far_c = texture(far_tex, far_uv);
-	vec4 mid_c = texture(mid_tex, mid_uv);
+	vec2 cell = floor(world_pos / tile);
+	vec2 zuv = (cell + vec2(0.5)) / zone_size;
+	float special = texture(zone_tex, zuv).r;
+	vec4 far_c = texture(organic_far_tex, far_uv);
+	vec4 mid_c = texture(organic_mid_tex, mid_uv);
+	vec4 ruin_far = texture(far_tex, far_uv);
+	vec4 ruin_mid = texture(mid_tex, mid_uv);
+	far_c = mix(far_c, ruin_far, step(0.5, special));
+	mid_c = mix(mid_c, ruin_mid, step(0.5, special));
+	// Organic mid is opaque rock; keep it behind a light haze and darker than foreground.
+	if (special < 0.5) {
+		mid_c.a = 0.55;
+	}
 	vec3 col = far_c.rgb * tint.rgb;
 	float depth_below = world_pos.y - horizon;
 	float band = smoothstep(40.0, 120.0, depth_below) * (1.0 - smoothstep(220.0, 340.0, depth_below));

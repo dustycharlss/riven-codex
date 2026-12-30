@@ -4545,6 +4545,38 @@ func _visual_layer7_tests(w: World) -> void:
 	check("visual layer 7: cavern renderer is attached under the world and stays behind foreground tiles",
 		fx != null and fx.get_parent() == main.world and fx.z_index < 0 and sky_clean)
 
+	var special_ok := fx != null and CavernFX.is_special_kind("shrine") and CavernFX.is_special_kind("vault") and CavernFX.is_special_kind("cistern") and not CavernFX.is_special_kind("")
+	var found_special := Vector2i(-1, -1)
+	var found_normal := Vector2i(-1, -1)
+	if fx != null and w.gen != null:
+		for c: Vector2i in w.gen.poi_cells.keys():
+			if fx.special_zone_at(c):
+				found_special = c
+				break
+		for x in range(0, w.gen.width, 7):
+			var y := int(w.gen.surface[x]) + 12
+			var c := Vector2i(x, y)
+			if y < w.gen.height - 2 and not fx.special_zone_at(c):
+				found_normal = c
+				break
+	check("visual layer 7 v2: carved ruin backdrop is restricted to generated special zones",
+		special_ok and (found_special.x < 0 or fx.special_zone_at(found_special)) and (found_normal.x < 0 or not fx.special_zone_at(found_normal))
+		and shader.contains("organic_far_tex") and shader.contains("zone_tex") and shader.contains("special"),
+		"special=%s normal=%s" % [found_special, found_normal])
+	check("visual layer 7 v2: normal caves use the dark organic rock backdrop textures",
+		ResourceLoader.exists("res://assets/hd/bg/cavern/organic_far.png") and ResourceLoader.exists("res://assets/hd/bg/cavern/organic_mid.png")
+		and shader.contains("organic_mid_tex"))
+	var pond := Vector2i(249, 45)
+	w.update_streaming(World.cell_center(pond), true)
+	var pk := Vector2i(floori(float(pond.x) / World.CHUNK), floori(float(pond.y) / World.CHUNK))
+	var pond_bg := false
+	if w.chunks.has(pk):
+		var pbg := w.chunks[pk].bg as TileMapLayer
+		pond_bg = pbg.get_cell_source_id(pond) != -1
+	check("visual layer 7 v2: shallow surface pond keeps its back wall so cavern art cannot bleed through",
+		pond_bg, "pond=%s source kept=%s" % [pond, pond_bg])
+
+
 func _visual_layer6_tests(w: World) -> void:
 	var keep_rm := Settings.reduce_motion
 	var keep_bloom := Settings.bloom

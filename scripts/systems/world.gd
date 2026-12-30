@@ -494,6 +494,10 @@ func _paint_bg(bg: TileMapLayer, c: Vector2i) -> void:
 		return
 	if not gen.poi_cells.is_empty() and gen.poi_cells.has(c):   # Milestone 1: a room's own backdrop (looks only)
 		var pk := String(gen.poi_cells[c])
+		# Layer 7 v2: generated special rooms show the carved ruin backdrop instead of their flat room fill.
+		if pk in ["cabin", "shrine", "vault", "rescue"]:
+			bg.erase_cell(c)
+			return
 		if pk != "rescue":
 			var wood := pk == "cabin"
 			var sid := TilesetBuilder.SRC_PLANK if wood else TilesetBuilder.SRC_STONE
@@ -502,7 +506,16 @@ func _paint_bg(bg: TileMapLayer, c: Vector2i) -> void:
 			if bk.has(nm):
 				bg.set_cell(c, sid, bk[nm])
 				return
-	# Layer 7: natural cave backfill stays empty so the cavern depth layers show through excavated air.
+	# Layer 7 v2: shallow soil and shallow surface water keep their original back wall,
+	# so the cavern backdrop cannot show through the pond or shallow dirt.
+	var wet := liquids != null and liquids.cells.has(c)
+	if wet or c.y <= gen.surface[c.x] + 1:
+		if c.y > gen.surface[c.x] + 5:
+			bg.set_cell(c, 0, TilesetBuilder.coord_for(WorldGen.STONE, c, false))
+		else:
+			bg.set_cell(c, 0, TilesetBuilder.coord_for(dug_back_id(c), c, false))
+		return
+	# Deeper excavated air stays empty so the cavern depth layers show through.
 	bg.erase_cell(c)
 
 ## Squid's per-biome dug back wall near the surface (refine step 2): forest soil / roots in Ashwood, frost soil in the
