@@ -18,7 +18,7 @@ class PaintLayer extends Node2D:
 		if bg != null:
 			bg._paint_layer(self, kind)
 
-const DEPTH_ORDER := ["sky", "upper_clouds", "far", "cave_far", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
+const DEPTH_ORDER := ["sky", "upper_clouds", "far_clouds", "far", "cave_far", "storm_clouds", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
 const DEPTH_LAYERS := {
 	"far": Vector3(0.0, 84.0, 316.0),   # atlas row, screen start, height
 	"mid": Vector3(316.0, 132.0, 268.0),
@@ -54,9 +54,14 @@ func _ready() -> void:
 		layer.bg = self
 		layer.kind = kind
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if kind == "sky" or kind in ["far", "mid", "near"]:
+		if kind == "sky" or kind in ["far", "mid", "near", "far_clouds", "storm_clouds", "lower_clouds"]:
 			var mat := ShaderMaterial.new()
-			mat.shader = load("res://shaders/sky_gradient.gdshader" if kind == "sky" else "res://shaders/landscape_depth.gdshader")
+			var shader_path := "res://shaders/landscape_depth.gdshader"
+			if kind == "sky":
+				shader_path = "res://shaders/sky_gradient.gdshader"
+			elif kind in ["far_clouds", "storm_clouds", "lower_clouds"]:
+				shader_path = "res://shaders/cloud_depth.gdshader"
+			mat.shader = load(shader_path)
 			layer.material = mat
 		add_child(layer)
 		depth_layers[kind] = layer
@@ -277,59 +282,47 @@ func _update_glow(vs: Vector2, cam: Vector2, depth: float) -> void:
 		_glow.modulate = Color(1, 1, 1, RenderFX.BLOOM_ALPHA * Settings.bloom_amt() * depth)
 		_glow.queue_redraw()
 
-func _draw_parallax_clouds(c: Node2D, upper: bool, vs: Vector2, cam: Vector2, depth: float, night: float) -> void:
+func _draw_parallax_clouds(c: Node2D, i: int, vs: Vector2, cam: Vector2, depth: float) -> void:
 	if cloud_atlas == null or depth >= 0.9:
 		return
 	var t := clock.clock_s if clock else 120.0
-	var dusk := SkyAtmosphere.twilight(t)
 	var cover := SkyAtmosphere.coverage(weather)
-	var cloud := Color("#c5cbd0").lerp(Color("#596582"), night)
-	cloud = cloud.lerp(Color("#b08da7"), dusk * 0.85)
-	var rim := Color("#f2e9cf").lerp(Color("#a5b4d5"), night)
-	rim = rim.lerp(Color("#efb68d"), dusk)
-	var weather_cloud := Color("#929baa").lerp(Color("#303950"), night)
-	cloud = cloud.lerp(weather_cloud, cover.x * 0.65 + cover.y * 0.75)
-	rim = rim.lerp(Color("#b3bfd0").lerp(Color("#687795"), night), cover.x * 0.35 + cover.y * 0.55)
-	var visibility := 1.0 - depth
+	var alpha := 1.0 - depth
+	match i:
+		0:
+			alpha *= lerpf(0.78, 0.90, maxf(cover.x, cover.y))
+		1:
+			alpha *= 0.98
+		2:
+			alpha *= clampf(cover.x * 0.65 + cover.y, 0.0, 1.0)
+			if not Settings.weather_visuals:
+				alpha = 0.0
+	if alpha <= 0.001:
+		return
+
+	var palette := SkyAtmosphere.cloud_palette(i, t, cover)
+	var mat := c.material as ShaderMaterial
+	mat.set_shader_parameter("light_color", palette[0])
+	mat.set_shader_parameter("mid_color", palette[1])
+	mat.set_shader_parameter("shadow_color", palette[2])
+	mat.set_shader_parameter("opacity", alpha)
+
 	var vertical := 0.0
 	if world:
 		var cx := clampi(int(cam.x / World.TILE), 0, world.gen.width - 1)
 		vertical = roundf(clampf((float(world.gen.surface[cx] * World.TILE) - cam.y) * 0.02, -12.0, 12.0) * 2.0) / 2.0
-
-	for i in SkyAtmosphere.BANDS.size():
-		var is_upper := i != 1
-		if is_upper != upper:
-			continue
-		var b: Array = SkyAtmosphere.BANDS[i]
-		var alpha := visibility
-		var body := cloud
-		match i:
-			0:
-				alpha *= lerpf(0.82, 0.95, maxf(cover.x, cover.y))
-				body = cloud.lerp(Color(cloud.r * 0.86, cloud.g * 0.88, cloud.b * 0.96), 0.5)
-			1:
-				alpha *= 0.96
-			2:
-				alpha *= clampf(cover.x * 0.65 + cover.y, 0.0, 1.0)
-				if not Settings.weather_visuals:
-					alpha = 0.0
-				body = Color("#687386").lerp(Color("#282f48"), night)
-				body = body.lerp(Color("#555068"), dusk * 0.65)
-		if alpha <= 0.001:
-			continue
-		var drift := cloud_offsets[i] if i < cloud_offsets.size() else 0.0
-		var x := SkyAtmosphere.screen_offset(i, cam.x, drift)
-		var y := float(b[3]) + vertical
-		while x < vs.x:
-			for layer in 2:
-				var tint := Color(body.r, body.g, body.b, alpha) if layer == 0 else Color(rim.r, rim.g, rim.b, alpha)
-				for r: Rect2 in SkyCloudRects.RECTS[i][layer]:
-					var dx := x + r.position.x
-					if dx >= vs.x or dx + r.size.x <= 0.0:
-						continue
-					var src := Rect2(r.position + Vector2(0, float(b[1]) + float(layer) * SkyAtmosphere.RIM_ROW), r.size)
-					c.draw_texture_rect_region(cloud_atlas, Rect2(Vector2(dx, y + r.position.y), r.size), src, tint)
-			x += SkyAtmosphere.WIDTH
+	var b: Array = SkyAtmosphere.BANDS[i]
+	var drift := cloud_offsets[i] if i < cloud_offsets.size() else 0.0
+	var x := SkyAtmosphere.screen_offset(i, cam.x, drift)
+	var y := float(b[3]) + vertical
+	while x < vs.x:
+		for r: Rect2 in SkyCloudRects.RECTS[i]:
+			var dx := x + r.position.x
+			if dx >= vs.x or dx + r.size.x <= 0.0:
+				continue
+			var src := Rect2(r.position + Vector2(0, float(b[1])), r.size)
+			c.draw_texture_rect_region(cloud_atlas, Rect2(Vector2(dx, y + r.position.y), r.size), src)
+		x += SkyAtmosphere.WIDTH
 
 func _paint_layer(c: Node2D, kind: String) -> void:
 	var vs := HD.view_size(get_viewport())
@@ -372,9 +365,12 @@ func _paint_layer(c: Node2D, kind: String) -> void:
 					_update_sun_glow(0.0)
 					c.draw_circle(Vector2(vs.x * 0.78, vs.y * 0.2), 14.0, Color(1.0, 0.92, 0.7, (1.0 - night) * a))
 					c.draw_circle(Vector2(vs.x * 0.22, vs.y * 0.18), 9.0, Color(0.88, 0.9, 1.0, night * a))
-			_draw_parallax_clouds(c, true, vs, cam, depth, night)
+		"far_clouds":
+			_draw_parallax_clouds(c, 0, vs, cam, depth)
+		"storm_clouds":
+			_draw_parallax_clouds(c, 2, vs, cam, depth)
 		"lower_clouds":
-			_draw_parallax_clouds(c, false, vs, cam, depth, night)
+			_draw_parallax_clouds(c, 1, vs, cam, depth)
 		"far", "mid", "near":
 			_paint_landscape(c, kind, vs, cam, depth)
 		"cave_far", "cave_mid", "cave_near":

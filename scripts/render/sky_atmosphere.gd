@@ -4,13 +4,47 @@ extends RefCounted
 
 const ATLAS := "res://assets/sky/clouds_layer2.png"
 const WIDTH := 640.0
-const RIM_ROW := 288.0
 ## name, atlas y, height, screen y, parallax, drift in logical px/s
 const BANDS := [
-	["high", 0.0, 72.0, 2.0, 0.025, 1.6],
-	["low", 72.0, 96.0, 70.0, 0.110, 3.0],
-	["storm", 168.0, 120.0, -3.0, 0.060, 4.6],
+	["distant", 0.0, 72.0, 59.0, 0.035, 0.7],
+	["closer", 72.0, 96.0, 2.0, 0.130, 2.6],
+	["storm", 168.0, 120.0, -3.0, 0.100, 4.6],
 ]
+
+## Light, midtone and cool shadow for each cloud band.
+static func cloud_palette(band: int, t: float, cover: Vector2) -> PackedColorArray:
+	var night := WorldClock.night_amount(t)
+	var twi := smoothstep(0.0, 1.0, twilight(t))
+	var colors: Array[Color] = []
+	if band == 2:
+		colors = [Color("#a9aeb9"), Color("#626d80"), Color("#3d485e")]
+		var dark: Array[Color] = [Color("#59617e"), Color("#343b55"), Color("#252b43")]
+		var dusk: Array[Color] = [Color("#b58e96"), Color("#6d5c76"), Color("#48415f")]
+		for i in 3:
+			colors[i] = colors[i].lerp(dark[i], night).lerp(dusk[i], twi * 0.8)
+	else:
+		colors = [Color("#fff0d2"), Color("#d4dce0"), Color("#91a5bf")]
+		var dark: Array[Color] = [Color("#8b98ba"), Color("#4c5679"), Color("#303957")]
+		var dusk: Array[Color] = [Color("#e9b08b"), Color("#ae839e"), Color("#70618d")]
+		for i in 3:
+			colors[i] = colors[i].lerp(dark[i], night).lerp(dusk[i], twi * 0.92)
+
+		var wet := clampf(cover.x + cover.y, 0.0, 1.0)
+		var weather: Array[Color] = [
+			Color("#b8bec7").lerp(Color("#626b86"), night),
+			Color("#858f9f").lerp(Color("#414a65"), night),
+			Color("#626e83").lerp(Color("#2c344e"), night)]
+		for i in 3:
+			colors[i] = colors[i].lerp(weather[i], wet * 0.7)
+
+		if band == 0:
+			var sky := sky_palette(t, cover)
+			var haze := sky[1].lerp(sky[2], 0.38)
+			var pale := haze.lerp(colors[0], 0.25)
+			colors[0] = colors[0].lerp(pale, 0.38)
+			colors[1] = colors[1].lerp(haze, 0.42)
+			colors[2] = colors[2].lerp(haze, 0.50)
+	return PackedColorArray(colors)
 
 ## Three colours for the continuous sky gradient: zenith, middle sky, horizon.
 static func sky_palette(t: float, cover: Vector2) -> PackedColorArray:

@@ -3201,6 +3201,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_visual_layer1_tests(w)
 	_visual_layer2_tests(w)
 	_visual_layer2_v2_tests()
+	_visual_layer2_v3_tests()
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4056,7 +4057,7 @@ func _visual_layer2_tests(w: World) -> void:
 		var a := SkyAtmosphere.screen_offset(i, 0.0, 100.0)
 		var b := SkyAtmosphere.screen_offset(i, 200.0, 100.0)
 		var shift := fposmod(a - b, SkyAtmosphere.WIDTH)
-		var limit: float = 200.0 * (float(bd.FAR_PARALLAX) if i != 1 else float(bd.MID_PARALLAX))
+		var limit: float = 200.0 * (float(bd.FAR_PARALLAX) if i == 0 else float(bd.MID_PARALLAX))
 		parallax_ok = parallax_ok and shift > 0.0 and shift < limit + 0.01
 		parallax_ok = parallax_ok and a <= 0.0 and a >= -SkyAtmosphere.WIDTH
 	check("visual layer 2: cloud parallax stays below the landscape layer in front of each band", parallax_ok)
@@ -4084,7 +4085,7 @@ func _visual_layer2_tests(w: World) -> void:
 	var atlas: Texture2D = bd.cloud_atlas
 	var crisp: bool = atlas != null and bd.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
 	if atlas != null:
-		crisp = crisp and atlas.get_size() == Vector2(640, 576)
+		crisp = crisp and atlas.get_size() == Vector2(640, 288)
 		var data := atlas.get_image().get_data()
 		for i in range(3, data.size(), 4):
 			if data[i] != 0 and data[i] != 255:
@@ -4145,7 +4146,7 @@ func _visual_layer2_v2_tests() -> void:
 	check("visual layer 2 v2: sky palette changes continuously across the full day and night", smooth)
 
 	var order_ok := true
-	var expected := ["sky", "upper_clouds", "far", "cave_far", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
+	var expected := ["sky", "upper_clouds", "far_clouds", "far", "cave_far", "storm_clouds", "lower_clouds", "mid", "cave_mid", "near", "cave_near"]
 	var previous := -1
 	for kind: String in expected:
 		var layer := bd.depth_layers.get(kind) as Node2D
@@ -4230,6 +4231,53 @@ func _visual_layer2_v2_tests() -> void:
 	Settings.reduce_motion = keep_comfort
 	var ui := main.hud.get_parent() as CanvasLayer
 	check("visual layer 2 v2: Comfort holds all background layers still and the HUD stays above the backdrop", calm and ui != null and ui.layer > (bd.get_parent() as CanvasLayer).layer)
+
+func _visual_layer2_v3_tests() -> void:
+	var bd: Node = main.backdrop
+	var distant: Array = SkyAtmosphere.BANDS[0]
+	var closer: Array = SkyAtmosphere.BANDS[1]
+	var storm: Array = SkyAtmosphere.BANDS[2]
+	check("visual layer 2 v3: distant clouds move slower than closer clouds on both sides of the far ridge", float(distant[4]) < float(bd.BG_SCROLL["far"]) and float(closer[4]) > float(bd.BG_SCROLL["far"]) and float(storm[4]) < float(closer[4]) and float(distant[5]) < float(closer[5]) and float(distant[3]) > float(closer[3]))
+
+	var tex: Texture2D = bd.cloud_atlas
+	var img := tex.get_image() if tex != null else null
+	var tones_ok := img != null
+	var far_area := 0
+	var near_area := 0
+	if img != null:
+		for i in SkyAtmosphere.BANDS.size():
+			var b: Array = SkyAtmosphere.BANDS[i]
+			var counts := {}
+			for y in range(int(b[1]), int(b[1]) + int(b[2])):
+				for x in range(img.get_width()):
+					var c := img.get_pixel(x, y)
+					if c.a > 0.0:
+						var v := c.r8
+						counts[v] = int(counts.get(v, 0)) + 1
+						if i == 0:
+							far_area += 1
+						elif i == 1:
+							near_area += 1
+			tones_ok = tones_ok and counts.size() == 3 and counts.has(0) and counts.has(128) and counts.has(255)
+	check("visual layer 2 v3: distant, closer and storm clouds each use three flat shading tones", tones_ok and far_area > 0 and near_area > far_area)
+
+	var colors_ok := true
+	var shaders_ok := true
+	for cover: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1)]:
+		for t: float in [300.0, 685.0, 860.0, 1050.0]:
+			var f := SkyAtmosphere.cloud_palette(0, t, cover)
+			var n := SkyAtmosphere.cloud_palette(1, t, cover)
+			var st := SkyAtmosphere.cloud_palette(2, t, cover)
+			for pal: PackedColorArray in [f, n, st]:
+				colors_ok = colors_ok and pal.size() == 3 and _l2_lum(pal[0]) > _l2_lum(pal[1]) and _l2_lum(pal[1]) > _l2_lum(pal[2])
+			colors_ok = colors_ok and (_l2_lum(f[0]) - _l2_lum(f[2])) < (_l2_lum(n[0]) - _l2_lum(n[2]))
+	var dusk := SkyAtmosphere.cloud_palette(1, 685.0, Vector2.ZERO)
+	colors_ok = colors_ok and dusk[0].r > dusk[0].b and dusk[2].b > dusk[2].r
+	for kind: String in ["far_clouds", "storm_clouds", "lower_clouds"]:
+		var layer := bd.depth_layers.get(kind) as Node2D
+		var mat := layer.material as ShaderMaterial if layer != null else null
+		shaders_ok = shaders_ok and mat != null and mat.shader != null and mat.shader.resource_path == "res://shaders/cloud_depth.gdshader" and layer.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+	check("visual layer 2 v3: closer clouds have warm tops and cool shadows, while distant clouds have lower contrast", colors_ok and shaders_ok)
 
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))
