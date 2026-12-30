@@ -315,7 +315,8 @@ func _hud_stamp() -> String:
 	var casting := 0.0
 	if player.state == Player.S.CAST:
 		casting = snappedf(player.state_t, 0.05)
-	return "%d|%.2f|%s|%s|%s|%s|%.2f|%.1f|%s|%s|%d|%s|%.2f|%d|%s|%s" % [
+	var liquid_stamp := "|%s|%d|%s" % [player.breath_visible(), int(ceil(player.breath * 10.0)), player.burning_t > 0.0]
+	return liquid_stamp + "%d|%.2f|%s|%s|%s|%s|%.2f|%.1f|%s|%s|%d|%s|%.2f|%d|%s|%s" % [
 		int(round(player.hp)), charge, hand, biome, room_text, note_text, saved_t, hint, st, compass,
 		coins, sel, casting, touch_sel, seed_text, _chart_stamp()]
 
@@ -612,6 +613,8 @@ func _draw() -> void:
 		_text(Vector2(8, HINT_Y), HINT_1, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
 		_text(Vector2(8, HINT_Y + 10), HINT_2, 8, Color(0.8, 0.8, 0.85, 0.8 * ha), ha)
 	_draw_chart(vs)
+	if player.breath_visible() or (player.burning_t > 0.0 and player.state != Player.S.DEAD):
+		_draw_liquid_hud()
 	if Chart.prof_on:
 		Chart.prof_hud_draws += 1
 		Chart.prof_hud_us += Time.get_ticks_usec() - _hud_t0
@@ -691,3 +694,21 @@ func _draw_chart(vs: Vector2) -> void:
 		draw_rect(Rect2(r.position + Vector2(mx, my), Vector2.ONE), Chart.COL_MARK)
 	if Chart.prof_on:
 		Chart.prof_draw_us += Time.get_ticks_usec() - t0
+
+const BREATH_RECT := Rect2(246, 5, 112, 27)
+func _draw_liquid_hud() -> void:
+	var r := BREATH_RECT
+	draw_rect(r, Color(0.05, 0.07, 0.11, 0.92))
+	if player.breath_visible():
+		var frac := clampf(player.breath / Player.BREATH_MAX, 0.0, 1.0)
+		var col := Color("#79d8f5") if frac > 0.3 else Color("#ff8a70")
+		draw_rect(r, col, false, 1.0)
+		draw_arc(r.position + Vector2(10, 9), 3.5, 0, TAU, 12, col, 1.0)
+		draw_rect(Rect2(r.position + Vector2(15, 4), Vector2(2, 2)), col)
+		var label := "Drowning!" if player.breath <= 0.0 else "Breath  %ds" % int(ceil(player.breath))
+		_text(r.position + Vector2(21, 12), label, 10, Color("#f4fbff"))
+		draw_rect(Rect2(r.position + Vector2(5, 17), Vector2(r.size.x - 10, 6)), Color("#172332"))
+		draw_rect(Rect2(r.position + Vector2(5, 17), Vector2(roundf((r.size.x - 10) * frac), 6)), col)
+	else:
+		draw_rect(r, Color("#ff9a3c"), false, 1.0)
+		_text(r.position + Vector2(8, 17), "Burning in lava", 10, Color("#ffc27a"))

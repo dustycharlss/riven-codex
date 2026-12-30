@@ -157,15 +157,30 @@ func has_fx(key: String) -> bool:
 func pick_power() -> int:
 	return MinePicks.best_power(inventory)
 
+var _locked_touch_t := -100.0
+var _blocked_fx_t := -100.0
+var _blocked_fx_cell := Vector2i(-999, -999)
+
+func _blocked_mine(c: Vector2i, info: Dictionary, force: bool) -> void:
+	mine_t = 0.0
+	var gap := _dig_clock - _blocked_fx_t
+	if c == _blocked_fx_cell and gap < (0.12 if force else 0.65):
+		return
+	_blocked_fx_t = _dig_clock
+	_blocked_fx_cell = c
+	if String(info.get("state", "")) == "tier_locked":
+		_note_need(c)
+	Sfx.cue("pick_clink", "parry_fail")
+	if is_inside_tree():
+		var at := World.cell_center(c)
+		at += (global_position - at).limit_length(12.0)
+		preload("res://scripts/systems/contact_fx.gd").of(world).burst("clink", world.to_global(at))
+
 func _note_need(c: Vector2i) -> void:
+	# The locked cursor itself shows the exact requirement; a second centred HUD note would cover it.
 	if c == _pick_note_cell:
 		return
 	_pick_note_cell = c
-	if not is_inside_tree():
-		return
-	var h := get_tree().get_first_node_in_group("hud")
-	if h and h.has_method("show_note"):
-		h.show_note(MinePicks.NEED_MSG, 4.0)
 
 func mine_reach() -> float:
 	return MINE_REACH + g("reach_tiles")
@@ -295,6 +310,7 @@ func _input(event: InputEvent) -> void:
 
 # --- main loop -------------------------------------------------------------
 func _physics_process(delta: float) -> void:
+	_dig_clock += delta
 	if hitstop > 0.0:   # animation-only hit-stop: the fighter pauses, the camera does not
 		hitstop -= delta
 		# keep buffered input through hit-stop so strings don't drop presses
@@ -320,6 +336,7 @@ func _physics_process(delta: float) -> void:
 		if status.has("regen") and state != S.DEAD and hp < max_hp:
 			hp = minf(max_hp, hp + StatusSet.REGEN_PER * status.stacks("regen") * delta)
 			hp_changed.emit(hp, max_hp)
+	tick_liquids(delta)
 	var dir := _axis()
 	var on_floor := is_on_floor()
 	dash_cd = maxf(dash_cd - delta, 0.0)
@@ -337,6 +354,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# gravity + fast fall
+	var pre_liquid_vy := velocity.y
 	if not on_floor:
 		var gv := GRAVITY
 		if _held("move_down") and velocity.y > -50.0:
@@ -426,6 +444,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= JUMP_CUT
 		jumping = false
 
+	if in_water and state != S.DEAD:
+		# Replace dry-air gravity with water motion, preserving any upward knockback or movement.
+		if not on_floor and velocity.y > pre_liquid_vy:
+			velocity.y = pre_liquid_vy
+		_swim(delta)
 	var was_air := not on_floor
 	move_and_slide()
 	if fishing:
@@ -465,7 +488,10 @@ func _track_fall(was_air: bool) -> void:
 func finish_mine(target: Vector2i) -> void:
 	var was_ice := world.get_tile(target) == WorldGen.ICE
 	var natural := not world.built.has(target) and not world.temp_tiles.has(target)
+	var before_id := world.get_tile(target)
 	var item := world.break_tile(target)
+	if before_id != WorldGen.AIR and world.get_tile(target) == WorldGen.AIR:
+		_recent_dug[target] = {"t": _dig_clock, "item": selected_item}
 	if natural and item != "":
 		Quests.note_mined(world, item)
 	# Keeper's Satchel: 15 % chance of one bonus drop from a harvested (natural) tile or tree cell, seeded per world
@@ -520,6 +546,10 @@ func _move(dir: float, delta: float, control: float) -> void:
 		facing = 1 if dir > 0.0 else -1
 	var target := dir * run_speed * (1.0 + g("run_speed")) * control * (StatusSet.HASTE_MULT if status.has("haste") else 1.0)
 	target = Companions.cap_h_speed(self, target)
+	if in_water:
+		target *= SWIM_SPEED_MULT
+	elif liquid_contact == Liquids.WATER:
+		target *= 0.85
 	var accel := ACCEL_GROUND if is_on_floor() else ACCEL_AIR
 	if dir == 0.0 or control == 0.0:
 		accel = FRICTION if is_on_floor() else ACCEL_AIR * 0.5
@@ -553,6 +583,9 @@ func floor_friction() -> float:
 	return float(GameData.block(world.get_tile(c)).get("friction", 1.0))
 
 func _try_jump() -> void:
+	if in_water:
+		jump_buffer = 0.0
+		return
 	if jump_buffer > 0.0 and coyote > 0.0:
 		velocity.y = JUMP_VELOCITY
 		jump_buffer = 0.0
@@ -818,6 +851,11 @@ func apply_ignite(n: int) -> void:
 
 func _respawn() -> void:
 	hp = max_hp
+	breath = BREATH_MAX
+	_drown_t = 0.0
+	burning_t = 0.0
+	in_water = false
+	head_submerged = false
 	ignite_stacks = 0
 	status = StatusSet.new()
 	global_position = spawn_point
@@ -900,7 +938,13 @@ func _handle_building(delta: float) -> void:
 		return
 	if smart and target.x >= 0:
 		world.smart_mode = "mine"
-	if touch_cell.x >= 0 and (target != touch_cell or world.get_tile(touch_cell) == WorldGen.AIR):
+	var locked_expired := touch_cell.x >= 0 and _dig_clock - _locked_touch_t > 2.5 and MinePicks.is_locked(MinePicks.cell_state(world, touch_cell, pick_power()))
+	if touch_cell.x >= 0 and (target != touch_cell or world.get_tile(touch_cell) == WorldGen.AIR or locked_expired):
+		if locked_expired:
+			touch_cell = Vector2i(-1, -1)
+			touch_mining = false
+			target = mine_target()
+			mining = _held("mine")
 		touch_cell = Vector2i(-1, -1)   # broke, out of reach or the aim moved on: the tap job ends
 		touch_mining = false
 	if target != mine_cell:
@@ -956,6 +1000,10 @@ func _handle_building(delta: float) -> void:
 			_place_input()
 			return
 	back_t = 0.0
+	var info := MinePicks.cell_state(world, target, pick_power())
+	if MinePicks.is_locked(info):
+		ok = false
+		mine_t = 0.0
 	if mining and ok:
 		var tid := world.get_tile(target)
 		var hard := float(GameData.block(tid).get("hardness", 0.5))
@@ -963,8 +1011,6 @@ func _handle_building(delta: float) -> void:
 		if hard < 0.0 or why != "":
 			ok = false
 			mine_t = 0.0
-			if why == MinePicks.NEED_MSG:
-				_note_need(target)
 		else:
 			var before := mine_t
 			var rate := MinePicks.rate(pick_power(), int(GameData.block(tid).get("min_pick", 0)))
@@ -976,10 +1022,15 @@ func _handle_building(delta: float) -> void:
 				mine_t = 0.0
 	else:
 		mine_t = 0.0
-		if not mining:
+		if mining and MinePicks.is_locked(info):
+			_blocked_mine(target, info, false)
+		elif not mining:
 			_pick_note_cell = Vector2i(-999, -999)
 	_place_input()
-	world.set_highlight(target if target.x >= 0 else place_target(), ok, mine_t)
+	if target.x >= 0 and String(info.state) != "empty":
+		world.set_mining_highlight(target, MinePicks.cell_state(world, target, pick_power()), mine_t)
+	else:
+		world.set_highlight(target if target.x >= 0 else place_target(), ok, mine_t)
 
 func _aim_dir() -> Vector2i:
 	if _held("move_up"):
@@ -997,6 +1048,8 @@ func _mouse_cell() -> Vector2i:
 ## Touch (step 6): a tapped tile in reach is mined until it breaks (no hold needed); the tile cursor snaps to it.
 var touch_cell := Vector2i(-1, -1)
 var touch_mining := false
+var _recent_dug: Dictionary = {}
+var _dig_clock := 0.0
 
 func in_reach(c: Vector2i) -> bool:
 	return c.x >= 0 and (World.cell_center(c) - global_position).length() <= mine_reach() * World.TILE
@@ -1018,15 +1071,36 @@ func touch_tap(c: Vector2i) -> String:
 			Farming.maybe_seed_from_herb(self, got)
 			feedback.emit(Draughts.name_of(got), Draughts.COL.get(got, Color("#c8b46a")), global_position + Vector2(0, -26))
 		return "place"
+	if selected_item == "sapling" and world.is_solid_cell(c) and world.get_tile(c + Vector2i.UP) == WorldGen.AIR:
+		touch_cell = Vector2i(-1, -1)
+		touch_mining = false
+		return "place" if try_place(c) else ""
 	if world.get_tile(c) != WorldGen.AIR:
-		if float(GameData.block(world.get_tile(c)).get("hardness", 0.5)) < 0.0:
+		var info := MinePicks.cell_state(world, c, pick_power())
+		world.smart_mode = "mine" if SmartCursor.on(self) else ""
+		if MinePicks.is_locked(info):
+			touch_cell = c
+			touch_mining = true
+			_locked_touch_t = _dig_clock
+			mine_cell = c
+			mine_t = 0.0
+			world.set_mining_highlight(c, info, 0.0)
+			_blocked_mine(c, info, true)
 			return ""
 		touch_cell = c
 		touch_mining = true
-		world.set_highlight(c, true, 0.0)
+		world.set_mining_highlight(c, info, 0.0)
 		return "mine"
 	touch_cell = Vector2i(-1, -1)
 	touch_mining = false
+	# A second tap aimed at a block that has just broken is still a mining tap: never refill the hole with the selected block.
+	if _recent_dug.has(c):
+		var rec: Dictionary = _recent_dug[c]
+		if _dig_clock - float(rec.t) <= 2.0 and String(rec.item) == selected_item:
+			rec["t"] = _dig_clock
+			world.set_highlight(c, false, 0.0)
+			return ""
+		_recent_dug.erase(c)
 	world.set_highlight(c, true, 0.0)
 	return "place" if try_place(c) else ""
 
@@ -1196,6 +1270,18 @@ func _place_input() -> void:
 		line_anchor = Vector2i(-1, -1)
 
 func try_place(c: Vector2i) -> bool:
+	if selected_item == "sapling":
+		if int(inventory.get("sapling", 0)) <= 0:
+			return false
+		var at := c + Vector2i.UP if world.is_solid_cell(c) else c
+		if not world.plant_sapling(at):
+			feedback.emit("No room to plant a sapling", Color("#aaaaaa"), global_position + Vector2(0, -26))
+			return false
+		inventory["sapling"] = int(inventory["sapling"]) - 1
+		if int(inventory["sapling"]) <= 0:
+			inventory.erase("sapling")
+		stats.blocks_placed += 1
+		return true
 	if Hammer.is_mallet(selected_item):
 		return Hammer.try_shape(self, c)
 	if Companions.is_item(selected_item):
@@ -1463,3 +1549,126 @@ func _draw() -> void:
 func cast_glyph_anchor() -> Vector2:
 	var d := Vector2(44, 30) - Vector2(HeroLayers.PIVOT)
 	return Vector2(float(facing) * d.x, 13.0 + d.y)
+
+# --- liquids ---------------------------------------------------------------
+const BREATH_MAX := 10.0
+const SWIM_SPEED_MULT := 0.58
+var breath := BREATH_MAX
+var in_water := false
+var head_submerged := false
+var liquid_contact := 0
+var burning_t := 0.0
+var _drown_t := 0.0
+var _burn_t := 0.0
+var _swim_exit := false
+
+func head_under(l: Liquids) -> bool:
+	return l.at_point(global_position + Vector2(0, -SIZE.y * 0.5 + 3.0)) == Liquids.WATER
+
+func breath_visible() -> bool:
+	return state != S.DEAD and head_submerged
+
+func _liquid_damage(amount: float, label: String, col: Color) -> void:
+	hp = maxf(hp - amount, 0.0)
+	hp_changed.emit(hp, max_hp)
+	feedback.emit("%s -%d" % [label, int(amount)], col, global_position + Vector2(0, -22))
+	if hp <= 0.0:
+		_die()
+
+func tick_liquids(delta: float) -> void:
+	if world == null or world.liquids == null:
+		return
+	var l := world.liquids
+	l.ensure()
+	if state == S.DEAD:
+		in_water = false
+		head_submerged = false
+		liquid_contact = 0
+		breath = BREATH_MAX
+		burning_t = 0.0
+		return
+	var water_n := 0
+	var lava := false
+	var low_water := Vector2.INF
+	for i in 5:
+		var pt := global_position + Vector2(0, -SIZE.y * 0.5 + 2.0 + float(i) * (SIZE.y - 4.0) / 4.0)
+		var k := l.at_point(pt)
+		if k == Liquids.WATER:
+			water_n += 1
+			low_water = pt
+		elif k == Liquids.LAVA:
+			lava = true
+	var contact := Liquids.LAVA if lava else (Liquids.WATER if water_n > 0 else 0)
+	var fx = null
+	if contact != liquid_contact or contact == Liquids.LAVA:
+		if is_inside_tree():
+			fx = preload("res://scripts/systems/contact_fx.gd").of(world)
+	if contact != liquid_contact:
+		if contact == Liquids.WATER and fx:
+			fx.burst("splash", Vector2(global_position.x, l.surface_y(World.to_cell(low_water))))
+			Sfx.cue("water_splash")
+		elif liquid_contact == Liquids.WATER and contact == 0 and fx and is_inside_tree():
+			var below := World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 + 4))
+			if l.kind(below) == Liquids.WATER:
+				fx.burst("splash", Vector2(global_position.x, l.surface_y(below)))
+	liquid_contact = contact
+	# Shallow puddles are wading water: the hero can still walk and jump normally.
+	in_water = l.at_point(global_position + Vector2(0, SIZE.y * 0.5 - 12.0)) == Liquids.WATER or head_under(l)
+
+	head_submerged = l.at_point(global_position + Vector2(0, -SIZE.y * 0.5 + 3.0)) == Liquids.WATER
+	if head_submerged:
+		breath = maxf(0.0, breath - delta)
+		if breath <= 0.0:
+			_drown_t += delta
+			if _drown_t >= 1.0:
+				_drown_t -= 1.0
+				_liquid_damage(5.0, "Drowning", Color("#8fd3ff"))
+	else:
+		breath = BREATH_MAX
+		_drown_t = 0.0
+	if lava:
+		if burning_t <= 0.0:
+			_burn_t = 0.5   # first touch burns immediately
+		burning_t = 1.5
+		_burn_t += delta
+		if _burn_t >= 0.5:
+			_burn_t = 0.0
+			if fx:
+				fx.burst("lava", global_position)
+			_liquid_damage(8.0, "Burning", Color("#ff9a3c"))
+	elif burning_t > 0.0:
+		burning_t = 0.0 if contact == Liquids.WATER else maxf(0.0, burning_t - delta)
+		_burn_t = 0.0
+	if in_water:
+		fall_peak_y = global_position.y
+
+func _swim(delta: float) -> void:
+	if not in_water:
+		return
+	var l := world.liquids
+	var c := World.to_cell(global_position)
+	if l.kind(c) != Liquids.WATER:
+		c = World.to_cell(global_position + Vector2(0, SIZE.y * 0.5 - 2.0))
+	if l.kind(c) != Liquids.WATER:
+		c = World.to_cell(global_position + Vector2(0, -SIZE.y * 0.25))
+	if l.kind(c) != Liquids.WATER:
+		return
+	var sy := l.surface_y(c)
+	var want := clampf((sy + 8.0 - global_position.y) * 4.0, -70.0, 55.0)
+	var control := state in [S.FREE, S.ATTACK, S.CAST]
+	if control and _held("jump"):
+		want = -125.0
+		jumping = false
+		# Near the surface, rise past it enough to climb out onto a bank.
+		if global_position.y <= sy + 5.0:
+			want = -220.0
+			_swim_exit = true
+	elif control and _held("move_down"):
+		want = 105.0
+	else:
+		_swim_exit = false
+	if _swim_exit and control and _held("jump") and velocity.y < -125.0:
+		want = minf(want, velocity.y)
+	gliding = false
+	clinging = false
+	velocity.y = move_toward(velocity.y, want, (1800.0 if velocity.y > 100.0 else 480.0) * delta)

@@ -70,7 +70,13 @@ func _process(d: float) -> void:
 
 func plate() -> Rect2:
 	var w := (_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if _font else 6.0 * text.length()) + 20.0
-	return Rect2(roundf(320.0 - w * 0.5), Y, roundf(w), H)
+	var y := Y
+	var main := get_tree().get_first_node_in_group("main") if is_inside_tree() else null
+	if main and main.get("player"):
+		var p: Variant = main.player
+		if (p as Node).is_inside_tree() and (p.breath_visible() or (p.burning_t > 0.0 and p.state != Player.S.DEAD)):
+			y = Y + 28.0
+	return Rect2(roundf(320.0 - w * 0.5), y, roundf(w), H)
 
 func _draw() -> void:
 	if text == "":

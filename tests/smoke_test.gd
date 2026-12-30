@@ -1605,6 +1605,7 @@ func _run() -> void:
 	await _milestone1(p, w)
 	await _milestone2(p, w)
 	await _late_features(p, w)
+	await _phone_fixes(p, w)
 	if main:
 		main.queue_free()
 		main = null
@@ -3836,13 +3837,13 @@ func _mining_tier_tests(p: Player, w: World) -> void:
 	var still := true
 	for i in 40:
 		await frames(1)
-		if hud and String(hud.get("note_text")) == MinePicks.NEED_MSG:
+		if not w.highlight_ok and w.highlight_cell == below and String(w.mining_cursor.get("hint", "")) == "Requires Splinter Pick":
 			noted = true
 		if w.get_tile(below) != WorldGen.STONE:
 			still = false
 			break
 	p.inject_hold("mine", false)
-	check("mining tiers: bare hands on stone show a steady 'Needs a stronger pick.' note and leave the tile", noted and still and w.get_tile(below) == WorldGen.STONE, "noted=%s still=%s tile=%d note=%s" % [noted, still, w.get_tile(below), hud.get("note_text") if hud else "?"])
+	check("mining tiers: bare hands on stone show a steady 'Requires Splinter Pick' hint and leave the tile", noted and still and w.get_tile(below) == WorldGen.STONE, "noted=%s still=%s tile=%d note=%s" % [noted, still, w.get_tile(below), hud.get("note_text") if hud else "?"])
 	p.inventory = {"splinter_pick": 1}
 	p.mine_t = 0.0
 	p.mine_cell = Vector2i(-1, -1)
@@ -10408,3 +10409,448 @@ func _milestone2(p: Player, w: World) -> void:
 	w.update_streaming(p.global_position, true)
 	main.camera.snap_to_target()
 	await frames(2)
+
+# --- phone fixes: trees, liquids, mining clarity ---
+func _pf_arena(w: World, o: Vector2i, ww := 16, hh := 10) -> void:
+	w.liquids.ensure()
+	for y in range(-1, hh + 1):
+		for x in range(-1, ww + 1):
+			var c := o + Vector2i(x, y)
+			var edge := y == hh or x == -1 or x == ww
+			w.set_tile(c, WorldGen.STONE if edge else WorldGen.AIR)
+			w.built.erase(c)
+	for y in range(-1, hh + 1):
+		for x in range(-1, ww + 1):
+			w.liquids._put(o + Vector2i(x, y), 0, 0)
+
+func _pf_clear_liquids(w: World) -> void:
+	var l := w.liquids
+	l.reset()
+	l.ready = true
+
+func _pf_settle(l: Liquids, limit := 3000) -> bool:
+	for i in limit:
+		if l.pending() == 0:
+			return true
+		l.step()
+	return l.pending() == 0
+
+func _pf_player(w: World, p: Player, at: Vector2) -> void:
+	w.update_streaming(at, true)
+	p.global_position = at
+	p.velocity = Vector2.ZERO
+	p._prev_pos = at
+	p.fall_peak_y = at.y
+	p._set_state(Player.S.FREE)
+	p.touch_cell = Vector2i(-1, -1)
+	p.touch_mining = false
+	p.use_mouse_aim = false
+	p.input_locked = false
+	p.hitstop = 0.0
+
+func _phone_fixes(p: Player, w: World) -> void:
+	main.new_world(4242)
+	await frames(3)
+	p = main.player
+	w = main.world
+	var keep_smart := Settings.smart_cursor
+	var keep_rm := Settings.reduce_motion
+	Settings.smart_cursor = false
+	Settings.reduce_motion = false
+	p.input_locked = false
+
+	# Find a natural tree with a crown.
+	var base := Vector2i(-1, -1)
+	for x in range(260, w.gen.width - 10):
+		for y in range(5, mini(w.gen.height - 5, w.gen.surface[x] + 2)):
+			var c := Vector2i(x, y)
+			if w.get_tile(c) == WorldGen.TRUNK and w.is_solid_cell(c + Vector2i.DOWN) and w.get_tile(c + Vector2i.DOWN) != WorldGen.BEDROCK:
+				var top := c
+				while w.get_tile(top + Vector2i.UP) == WorldGen.TRUNK:
+					top += Vector2i.UP
+				if w.get_tile(top + Vector2i.LEFT) == WorldGen.LEAVES or w.get_tile(top + Vector2i.RIGHT) == WorldGen.LEAVES or w.get_tile(top + Vector2i.UP) == WorldGen.LEAVES:
+					base = c
+					break
+		if base.x >= 0:
+			break
+	check("tree dig: natural leafy tree found", base.x >= 0)
+	if base.x >= 0:
+		var ground := base + Vector2i.DOWN
+		var trunk: Array = []
+		var t := base
+		while w.get_tile(t) == WorldGen.TRUNK:
+			trunk.append(t)
+			t += Vector2i.UP
+		var crown := Vector2i(-1, -1)
+		for tc: Vector2i in trunk:
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+				if w.get_tile(tc + d) == WorldGen.LEAVES and crown.x < 0:
+					crown = tc + d
+		# Keep the player away while felling so every drop can be counted.
+		var before := {}
+		for d0 in get_tree().get_nodes_in_group("drops"):
+			before[d0.get_instance_id()] = true
+		_pf_player(w, p, World.cell_center(ground + Vector2i(-2, -1)))
+		p.selected_item = "dirt"
+		p.inventory["dirt"] = 20
+		var dirt_before := int(p.inventory.get("dirt", 0))
+		p.finish_mine(ground)
+		var wood := 0
+		var saplings := 0
+		for d1 in get_tree().get_nodes_in_group("drops"):
+			if not before.has(d1.get_instance_id()):
+				if d1.item == "wood":
+					wood += 1
+				elif d1.item == "sapling":
+					saplings += 1
+		var gone := true
+		for tc2: Vector2i in trunk:
+			gone = gone and w.get_tile(tc2) == WorldGen.AIR
+		check("tree dig: mining the supporting ground fells the whole tree and drops wood and a sapling",
+			gone and crown.x >= 0 and w.get_tile(crown) == WorldGen.AIR and wood >= trunk.size() * 2 and saplings == 1,
+			"ground=%s gone=%s crown=%s wood=%d saplings=%d" % [ground, gone, crown, wood, saplings])
+		p.selected_item = "dirt"
+		var repeat := p.touch_tap(ground)
+		check("tree dig: a repeated touch tap does not refill the freshly dug hole",
+			repeat == "" and w.get_tile(ground) == WorldGen.AIR and int(p.inventory.get("dirt", 0)) >= dirt_before,
+			"tap=%s tile=%d" % [repeat, w.get_tile(ground)])
+		var empty := true
+		for i in 90:
+			await frames(1)
+			empty = empty and w.get_tile(ground) == WorldGen.AIR
+		check("tree dig: dug ground stays empty across ticks and is recorded as an edit",
+			empty and w.edits.has(ground) and int(w.edits[ground]) == WorldGen.AIR and not w.is_solid_cell(ground))
+		var path := Saves.save_world(w)
+		var saved := Saves.load_world_dict(path)
+		Saves.apply_world_dict(w, saved)
+		await frames(3)
+		var gone2 := true
+		for tc3: Vector2i in trunk:
+			gone2 = gone2 and w.get_tile(tc3) == WorldGen.AIR
+		check("tree dig: dug ground and felled tree persist after save and reload",
+			w.get_tile(ground) == WorldGen.AIR and gone2 and w.get_tile(crown) == WorldGen.AIR)
+
+	# Deterministic liquid arena.
+	var o := Vector2i(40, 70)
+	var l := w.liquids
+	_pf_clear_liquids(w)
+	_pf_arena(w, o)
+	for x in range(0, 4):
+		w.set_tile(o + Vector2i(x, 3), WorldGen.STONE)
+	w.set_tile(o + Vector2i(4, 2), WorldGen.STONE)
+	w.set_tile(o + Vector2i(3, 2), WorldGen.STONE)
+	for x in range(0, 3):
+		l.set_liquid(o + Vector2i(x, 2), Liquids.FULL)
+	var start_total := l.total()
+	check("liquids: a contained pool starts settled", _pf_settle(l) and l.level(o + Vector2i(0, 2)) == Liquids.FULL)
+	w.set_tile(o + Vector2i(1, 3), WorldGen.AIR)
+	l.step()
+	check("liquids: digging under a pool drains water downward", l.level(o + Vector2i(1, 3)) > 0,
+		str(l.cells))
+	var settled := _pf_settle(l)
+	var bottom := 0
+	for x in range(0, 16):
+		bottom += l.level(o + Vector2i(x, 9))
+	check("liquids: drained water falls to the bottom of the cavity and spreads sideways",
+		settled and bottom > 0 and l.level(o + Vector2i(3, 9)) > 0 and l.level(o + Vector2i(15, 9)) >= 0,
+		"settled=%s bottom=%d %s" % [settled, bottom, str(l.cells)])
+	check("liquids: draining conserves the total amount", l.total() == start_total, "%d -> %d" % [start_total, l.total()])
+	var snapshot := l.cells.duplicate()
+	l.step()
+	check("liquids: settled water stays at rest", l.cells == snapshot and l.pending() == 0)
+
+	# Sideways through a removed wall onto a flat floor.
+	_pf_clear_liquids(w)
+	_pf_arena(w, o, 8, 3)
+	w.set_tile(o + Vector2i(2, 2), WorldGen.STONE)
+	l.set_liquid(o + Vector2i(0, 2), Liquids.FULL)
+	l.set_liquid(o + Vector2i(1, 2), Liquids.FULL)
+	_pf_settle(l)
+	w.set_tile(o + Vector2i(2, 2), WorldGen.AIR)
+	l.step()
+	var side_started := l.level(o + Vector2i(2, 2)) > 0
+	settled = _pf_settle(l)
+	var lo := 99
+	var hi := 0
+	for x in range(0, 8):
+		lo = mini(lo, l.level(o + Vector2i(x, 2)))
+		hi = maxi(hi, l.level(o + Vector2i(x, 2)))
+	check("liquids: opening a side wall spreads water evenly into partial levels",
+		side_started and settled and lo >= 7 and hi <= 9 and l.total() == 64,
+		"side=%s settled=%s lo=%d hi=%d total=%d" % [side_started, settled, lo, hi, l.total()])
+
+	# Large suspended pool: every physics tick is bounded.
+	_pf_clear_liquids(w)
+	_pf_arena(w, Vector2i(80, 60), 40, 12)
+	for y in range(0, 6):
+		for x in range(0, 40):
+			l.set_liquid(Vector2i(80 + x, 60 + y), Liquids.FULL)
+	var large_total := l.total()
+	var initial_pending := l.pending()
+	var bounded := true
+	var max_updates := 0
+	for i in 3:
+		l.tick(Liquids.INTERVAL)
+		max_updates = maxi(max_updates, l.last_updates)
+		bounded = bounded and l.last_updates <= Liquids.BUDGET
+	var still_pending := l.pending() > 0
+	check("liquids: a large draining pool respects the per-tick update budget",
+		initial_pending > Liquids.BUDGET and bounded and max_updates == Liquids.BUDGET and still_pending and l.total() == large_total,
+		"pending=%d max=%d total=%d/%d" % [initial_pending, max_updates, l.total(), large_total])
+
+	# Persistence mid-flow, with a separate lava cell and a partial water cell.
+	_pf_arena(w, Vector2i(80, 80), 3, 1)
+	l.set_liquid(Vector2i(80, 80), 11, Liquids.LAVA)
+	_pf_arena(w, Vector2i(90, 80), 3, 1)
+	l.set_liquid(Vector2i(91, 80), 19, Liquids.WATER)
+	var saved_cells := l.cells.duplicate()
+	var save_path := Saves.save_world(w)
+	var disk := Saves.load_world_dict(save_path)
+	Saves.apply_world_dict(w, disk)
+	check("liquids: partial water and lava persist exactly through save and reload",
+		disk.has("liquids") and w.liquids.cells == saved_cells and w.liquids.kind(Vector2i(80, 80)) == Liquids.LAVA and w.liquids.level(Vector2i(91, 80)) == 19 and w.liquids.pending() > 0,
+		"saved=%d loaded=%d" % [saved_cells.size(), w.liquids.cells.size()])
+	_pf_clear_liquids(w)
+	var empty_save := Saves.world_to_dict(w)
+	Saves.apply_world_dict(w, JSON.parse_string(JSON.stringify(empty_save)))
+	check("liquids: a saved empty liquid grid reloads empty instead of regenerating water", w.liquids.cells.is_empty())
+
+	for ver in [11, 12, 13]:
+		var st := WorldSettings.make(4242)
+		st.gen_version = ver
+		var legacy := World.new()
+		add_child(legacy)
+		legacy.setup_with(st)
+		var expected := {}
+		legacy.liquids.initialize()
+		expected = legacy.liquids.cells.duplicate()
+		var old := Saves.world_to_dict(legacy)
+		old.erase("liquids")
+		# Add an old-style open frost pool to verify initialization from pool tiles too.
+		Saves.apply_world_dict(w, JSON.parse_string(JSON.stringify(old)))
+		var same: bool = w.liquids.ready and w.liquids.cells == expected and not expected.is_empty() and w.gen.settings.gen_version == ver
+		var frost := Vector2i(45, 5)
+		for it in 3:
+			w.set_tile(frost + Vector2i(it, 0), WorldGen.AIR)
+		w.gen.pool[frost] = "water_top"
+		w.liquids.initialize()
+		var frost_ok := w.liquids.kind(frost) == Liquids.WATER and w.liquids.level(frost) == Liquids.FULL
+		check("liquids: v%d save without a liquid grid initializes from existing water" % ver, same and frost_ok,
+			"expected=%d loaded=%d frost=%s" % [expected.size(), w.liquids.cells.size(), frost_ok])
+		legacy.queue_free()
+
+	# Player swimming and breathing.
+	main.new_world(4242)
+	await frames(3)
+	p = main.player
+	w = main.world
+	l = w.liquids
+	_pf_clear_liquids(w)
+	var tank := Vector2i(120, 70)
+	_pf_arena(w, tank, 12, 8)
+	w.update_streaming(World.cell_center(tank), true)
+	await frames(3)
+
+	# Dry horizontal reference.
+	_pf_player(w, p, Vector2((tank.x + 1) * 32 + 16, (tank.y + 8) * 32 - 13))
+	await frames(3)
+	p.inject_hold("move_right", true)
+	await frames(20)
+	var dry_vx := p.velocity.x
+	p.inject_hold("move_right", false)
+
+	for y in range(1, 8):
+		for x in range(0, 12):
+			l.set_liquid(tank + Vector2i(x, y), Liquids.FULL)
+	_pf_settle(l)
+	_pf_player(w, p, World.cell_center(tank + Vector2i(1, 0)))
+	p.hp = p.max_hp
+	await frames(2)
+	_pf_player(w, p, World.cell_center(tank + Vector2i(1, 5)))
+	p.velocity = Vector2(0, 300)
+	await frames(15)
+	var fx = preload("res://scripts/systems/contact_fx.gd").of(w)
+	check("water: entering slows a fall and creates a splash",
+		p.in_water and p.velocity.y < 100.0 and int(fx.counts.splash) > 0,
+		"in=%s vy=%.1f splashes=%s" % [p.in_water, p.velocity.y, str(fx.counts)])
+	await frames(10)
+	var float_before := p.global_position.y
+	await frames(45)
+	check("water: buoyancy lifts an idle submerged player", p.global_position.y < float_before - 2.0,
+		"%.1f -> %.1f" % [float_before, p.global_position.y])
+
+	_pf_player(w, p, World.cell_center(tank + Vector2i(1, 6)))
+	await frames(1)
+	p.inject_hold("move_right", true)
+	p.inject_hold("move_down", true)
+	await frames(20)
+	var wet_vx := p.velocity.x
+	p.inject_hold("move_right", false)
+	p.inject_hold("move_down", false)
+	check("water: horizontal movement is slower than on dry ground", wet_vx > 10.0 and wet_vx < dry_vx * 0.75,
+		"dry=%.1f wet=%.1f" % [dry_vx, wet_vx])
+
+	_pf_player(w, p, World.cell_center(tank + Vector2i(6, 7)))
+	p.velocity = Vector2.ZERO
+	await frames(2)
+	var swim_start := p.global_position.y
+	p.inject_hold("jump", true)
+	await frames(20)
+	var swim_mid := p.global_position.y
+	var swim_v := p.velocity.y
+	p.inject_hold("jump", false)
+	check("water: holding jump swims upward", swim_mid < swim_start - 15.0 and swim_v < -60.0,
+		"%.1f -> %.1f vy=%.1f" % [swim_start, swim_mid, swim_v])
+
+	_pf_player(w, p, World.cell_center(tank + Vector2i(6, 6)))
+	p.hp = p.max_hp
+	p.breath = Player.BREATH_MAX
+	p.tick_liquids(0.0)
+	for i in 20:
+		p.tick_liquids(0.1)
+	var partial := p.breath
+	check("water: breath meter appears and drains while submerged", p.breath_visible() and absf(partial - 8.0) < 0.05, "breath=%.2f" % partial)
+	var hp0 := p.hp
+	for i in 100:
+		p.tick_liquids(0.1)
+	check("water: drowning gradually damages the player after breath runs out",
+		p.breath == 0.0 and p.hp < hp0 and p.hp >= hp0 - 15.0, "hp %.1f -> %.1f" % [hp0, p.hp])
+	p.global_position = World.cell_center(tank + Vector2i(6, -1))
+	p.tick_liquids(0.01)
+	check("water: surfacing instantly refills breath and hides the meter", p.breath == Player.BREATH_MAX and not p.breath_visible())
+
+	Settings.reduce_motion = true
+	fx.burst("splash", p.global_position)
+	check("water: Comfort mode uses a steady splash", bool(fx.effects[-1].calm))
+	Settings.reduce_motion = false
+
+	var lava_c := tank + Vector2i(10, 0)
+	l.set_liquid(lava_c, Liquids.FULL, Liquids.LAVA)
+	p.global_position = World.cell_center(lava_c)
+	p.hp = p.max_hp
+	p.tick_liquids(1.0 / 60.0)
+	check("lava: contact burns the player and shows burning feedback", p.hp < p.max_hp and p.burning_t > 0.0 and int(fx.counts.lava) > 0,
+		"hp=%.1f burn=%.2f" % [p.hp, p.burning_t])
+	l.set_liquid(lava_c, 0)
+	p.burning_t = 0.0
+	p.hp = p.max_hp
+
+	# Mining clarity.
+	_pf_clear_liquids(w)
+	var mine := Vector2i(140, 70)
+	_pf_arena(w, mine, 8, 4)
+	_pf_player(w, p, Vector2((mine.x + 3) * 32 + 16, (mine.y + 4) * 32 - 13))
+	await frames(3)
+	var mc := mine + Vector2i(4, 3)
+	p.inventory = {"splinter_pick": 1}
+	p.selected_item = ""
+	w.set_tile(mc, WorldGen.DIRT)
+	p.facing = 1
+	var st_mine := MinePicks.cell_state(w, mc, p.pick_power())
+	w.set_tile(mine + Vector2i(4, 4), WorldGen.EMBER_ORE)
+	var ore := mine + Vector2i(4, 4)
+	# Place target cells on the same row in front/below; direct state checks plus live cursor checks.
+	check("mining clarity: dirt is mineable with a Splinter Pick", st_mine.state == "mineable" and st_mine.hint == "")
+	var tier := MinePicks.cell_state(w, ore, 35)
+	check("mining clarity: tier-locked ore names the exact required pick",
+		tier.state == "tier_locked" and tier.hint == "Requires Emberlock Pick" and MinePicks.cell_state(w, ore, 80).state == "mineable", str(tier))
+
+	var live_ok := true
+	var crack_ok := true
+	var details := ""
+	for mode in [false, true]:
+		Settings.smart_cursor = mode
+		_pf_player(w, p, Vector2((mine.x + 3) * 32 + 16, (mine.y + 4) * 32 - 13))
+		p.facing = 1
+		w.set_tile(mc, WorldGen.CUTSTONE)
+		p.inventory = {"cantor_pick": 1}
+		await frames(2)
+		if mode:
+			p.inject_hold("move_right", true)
+		else:
+			p.touch_tap(mc)
+		if mode:
+			p.inject_hold("mine", true)
+		await frames(4)
+		var target_now := w.highlight_cell
+		live_ok = live_ok and w.highlight_ok and String(w.mining_cursor.get("state", "")) == "mineable"
+		details += " mode%s mine=%s/%s" % [mode, target_now, str(w.mining_cursor)]
+		await frames(8)
+		crack_ok = crack_ok and not w.current_cracks().is_empty()
+		p.inject_hold("mine", false)
+		p.inject_hold("move_right", false)
+		p.touch_cell = Vector2i(-1, -1)
+		p.touch_mining = false
+		await frames(2)
+
+	check("mining clarity: normal and smart cursors highlight mineable blocks", live_ok, details)
+	check("mining clarity: both cursor modes show progressive break cracks",
+		crack_ok and MinePicks.crack_lines(st_mine, 0.1).size() < MinePicks.crack_lines(st_mine, 0.9).size(), details)
+
+	var locked_ok := true
+	var no_cracks := true
+	var hint_ok := true
+	details = ""
+	for mode2 in [false, true]:
+		Settings.smart_cursor = mode2
+		for kind in [WorldGen.EMBER_ORE, WorldGen.BEDROCK]:
+			_pf_player(w, p, Vector2((mine.x + 3) * 32 + 16, (mine.y + 4) * 32 - 13))
+			p.inventory = {"splinter_pick": 1}
+			p.facing = 1
+			# Clear the neighbouring upper row so every direction meets the test material or air.
+			for yy in range(0, 4):
+				for xx in range(0, 8):
+					w.set_tile(mine + Vector2i(xx, yy), WorldGen.AIR)
+			w.set_tile(mc, kind)
+			await frames(2)
+			var clinks := int(fx.counts.clink)
+			if mode2:
+				# Surround the player so the smart cursor has only locked choices.
+				for yy in range(0, 5):
+					for xx in range(-1, 9):
+						if xx == 3 and yy < 4:
+							continue
+						if yy == 4 or (xx == 4 and yy >= 2):
+							w.set_tile(mine + Vector2i(xx, yy), kind)
+				p.inject_hold("mine", true)
+				await frames(3)
+			else:
+				p.touch_tap(mc)
+				await frames(3)
+			var info: Dictionary = w.mining_cursor
+			locked_ok = locked_ok and not w.highlight_ok and MinePicks.is_locked(info)
+			no_cracks = no_cracks and w.current_cracks().is_empty() and w.mine_progress == 0.0 and p.mine_t == 0.0
+			var want := "Requires Emberlock Pick" if kind == WorldGen.EMBER_ORE else "Unbreakable"
+			hint_ok = hint_ok and String(info.get("hint", "")) == want
+			details += " mode%s/%d=%s at %s clinks%d" % [mode2, kind, str(info), w.highlight_cell, int(fx.counts.clink) - clinks]
+			p.inject_hold("mine", false)
+			p.touch_cell = Vector2i(-1, -1)
+			p.touch_mining = false
+			await frames(1)
+			for dd: Vector2i in [Vector2i(4, 2), Vector2i(4, 3), Vector2i(5, 2), Vector2i(5, 3), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 1), Vector2i(2, 1), Vector2i(4, 1)]:
+				w.set_tile(mine + dd, WorldGen.AIR)
+			for fd: Vector2i in [Vector2i(3, 4), Vector2i(4, 4), Vector2i(2, 4)]:
+				w.set_tile(mine + fd, WorldGen.STONE)
+	check("mining clarity: normal and smart cursors lock tier-gated and unbreakable blocks", locked_ok, details)
+	check("mining clarity: unmineable blocks never show break cracks", no_cracks and MinePicks.crack_lines(tier, 0.8).is_empty(), details)
+	check("mining clarity: locked cursor hints explain the required pick or unbreakable block", hint_ok, details)
+
+	var hc := Vector2i(-1, -1)
+	for h: Vector2i in w.house_cells:
+		if w.is_solid_cell(h):
+			hc = h
+			break
+	var house_info := MinePicks.cell_state(w, hc, 110)
+	check("mining clarity: starter house is protected", house_info.state == "protected" and String(house_info.hint).begins_with("Protected"), str(house_info))
+	w.set_mining_highlight(mc, house_info, 0.9)
+	check("mining clarity: protected blocks suppress even an explicit progress value", w.current_cracks().is_empty() and w.mine_progress == 0.0)
+	Settings.reduce_motion = true
+	fx.burst("clink", p.global_position)
+	check("mining clarity: Comfort mode uses steady clink feedback", bool(fx.effects[-1].calm))
+
+	Settings.smart_cursor = keep_smart
+	Settings.reduce_motion = keep_rm
+	for a in ["jump", "mine", "move_right", "move_left", "move_down"]:
+		p.inject_hold(a, false)
+	p.touch_cell = Vector2i(-1, -1)
+	p.touch_mining = false

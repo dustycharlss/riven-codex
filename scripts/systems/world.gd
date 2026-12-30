@@ -18,6 +18,8 @@ var tileset: TileSet
 var chunks: Dictionary = {}            # Vector2i -> {"fg": TileMapLayer, "bg": TileMapLayer}
 var temp_tiles: Dictionary = {}        # Vector2i -> {"t": seconds_left, "then": id}
 var edits: Dictionary = {}             # Vector2i -> id : player/spell edits vs generated world (saved as diff)
+var liquids: Liquids
+var liquid_fx: Node2D
 var drop_scene_script: Script = preload("res://scripts/entities/drop.gd")
 var overlay: Node2D
 var herb_fx: Node2D
@@ -38,6 +40,12 @@ func setup(p_seed: int, w: int = 400, h: int = 110) -> void:
 	setup_with(st)
 
 func setup_with(st: WorldSettings) -> void:
+	var contact := get_node_or_null("ContactFx")
+	if contact:
+		contact.clear()
+	if liquids == null:
+		liquids = Liquids.new(self)
+	liquids.reset()
 	edits.clear()
 	raid_state = {}
 	clock_s = -1.0
@@ -128,6 +136,21 @@ func setup_with(st: WorldSettings) -> void:
 		herb_fx.z_index = 4
 		herb_fx.draw.connect(_draw_herbs)
 		add_child(herb_fx)
+	if liquid_fx == null:
+		liquid_fx = preload("res://scripts/systems/liquid_view.gd").new()
+		liquid_fx.name = "LiquidFx"
+		liquid_fx.world = self
+		add_child(liquid_fx)
+	liquid_fx.queue_redraw()
+	var ov := get_node_or_null("OreView")
+	if ov == null:
+		ov = preload("res://scripts/systems/ore_view.gd").new()
+		ov.name = "OreView"
+		ov.world = self
+		add_child(ov)
+	else:
+		ov.refresh()
+	mining_cursor = {}
 
 ## Per-biome grade (RenderFX.grade_material) on every chunk tile layer; null = ungraded (low tier).
 ## grade / grade_em are the cheaper path (no residual Pale Fen LUT). grade_pf* is used only on
@@ -350,6 +373,8 @@ func set_tile(c: Vector2i, id: int) -> void:
 	var old := gen.get_t(c.x, c.y)
 	if old == id:
 		return
+	if liquids != null and not liquids.ready and not liquids.suspended:
+		liquids.ensure()
 	gen.set_t(c.x, c.y, id)
 	_fish_water_stamp += 1
 	temp_tiles.erase(c)
@@ -372,6 +397,8 @@ func set_tile(c: Vector2i, id: int) -> void:
 	DarkWalls.update(self, c)   # batch 11: the 5x5 block whose visible depth can change
 	if house_cells.has(c):
 		_house_wall_changed()
+	if liquids != null and liquids.ready:
+		liquids.on_tile(c)
 	tile_changed.emit(c, old, id)
 	Farming.clear_if_gone(self, c)
 	Farming.clear_if_gone(self, c + Vector2i(0, 1))
@@ -538,6 +565,8 @@ func break_tile(c: Vector2i, with_drop := true) -> String:
 		return ""
 	built.erase(c)
 	set_tile(c, WorldGen.AIR)
+	if GameData.is_solid(id) and get_tile(c + Vector2i.UP) == WorldGen.TRUNK:
+		fell_tree(c + Vector2i.UP, with_drop)
 	var item: String = b.get("drop", "")
 	if with_drop and not was_built and not was_temp:   # gear materials (data/gear.json): tier-2 gates
 		if id == WorldGen.ICE:
@@ -589,6 +618,10 @@ func _end_temp(c: Vector2i) -> void:
 			edits.erase(c)
 		else:
 			edits[c] = had
+
+func _physics_process(delta: float) -> void:
+	if liquids != null and gen.width > 0 and gen.settings != null:
+		liquids.tick(delta)
 
 func _process(delta: float) -> void:
 	_clock += delta
@@ -955,10 +988,10 @@ func frost_art(c: Vector2i, id: int) -> Vector2i:
 		return Vector2i(-1, -1)
 	if id == WorldGen.AIR:
 		var pr := String(gen.pool.get(c, ""))
-		if pr == "water_top":
-			return TilesetBuilder.frost_coord("pond/water_surface")
-		if pr == "water_body":
-			return TilesetBuilder.frost_coord("pond/water_body")
+		if pr == "water_top" or pr == "water_body":
+			if liquids != null and liquids.ready and not (liquids.kind(c) == Liquids.WATER and liquids.level(c) == Liquids.FULL):
+				return Vector2i(-1, -1)
+			return TilesetBuilder.frost_coord("pond/water_surface" if pr == "water_top" else "pond/water_body")
 		var pk := String(gen.frost_props.get(c, ""))
 		if pk != "":
 			var hang := pk.begins_with("icicles")
@@ -1147,7 +1180,7 @@ func _draw_herbs() -> void:
 				herb_fx.draw_texture(texL, atL)
 	# Still water in fishable basins that have no frost-pool art (no waves, no pulse).
 	# Cached and span-scanned (Fishing.paint_still_water): same pixels, less work on each herb redraw.
-	if p:
+	if p and (liquids == null or not liquids.ready):
 		Fishing.paint_still_water(self, herb_fx, origin)
 	# Veinlight: steady outline + soft fill on ember ore and unopened chests in range
 	if p == null or not p.status.has("veinlight"):
@@ -1226,19 +1259,72 @@ func cursor_tex_icon(name: String) -> Texture2D:
 		_cursor[key] = HD.tex(path)
 	return _cursor[key]
 
+var mining_cursor: Dictionary = {}
+
 func set_highlight(c: Vector2i, ok: bool, progress: float) -> void:
-	if c != highlight_cell or ok != highlight_ok or absf(progress - mine_progress) > 0.01 or smart_mode != _smart_drawn:
+	_set_highlight(c, ok, progress, {})
+
+func set_mining_highlight(c: Vector2i, info: Dictionary, progress: float) -> void:
+	if String(info.get("state", "empty")) == "empty":
+		_set_highlight(c, false, 0.0, {})
+		return
+	var mineable := String(info.state) == "mineable"
+	_set_highlight(c, mineable, progress if mineable else 0.0, info)
+
+func _set_highlight(c: Vector2i, ok: bool, progress: float, info: Dictionary) -> void:
+	if c != highlight_cell or ok != highlight_ok or absf(progress - mine_progress) > 0.01 or smart_mode != _smart_drawn or info != mining_cursor:
 		_smart_drawn = smart_mode
 		highlight_cell = c
 		highlight_ok = ok
 		mine_progress = progress
+		mining_cursor = info.duplicate()
 		overlay.queue_redraw()
+
+func current_cracks() -> Array:
+	if highlight_cell.x < 0:
+		return []
+	return MinePicks.crack_lines(mining_cursor, mine_progress)
+
+func _draw_lock(at: Vector2, col: Color) -> void:
+	overlay.draw_rect(Rect2(at - Vector2(1, 1), Vector2(12, 13)), Color(0.05, 0.03, 0.05, 0.95))
+	overlay.draw_rect(Rect2(at + Vector2(2, 0), Vector2(6, 6)), col, false, 1.0)
+	overlay.draw_rect(Rect2(at + Vector2(1, 5), Vector2(8, 6)), col)
+	overlay.draw_rect(Rect2(at + Vector2(4, 6), Vector2(2, 3)), Color(0.12, 0.04, 0.05))
 
 var cursor_hidden := false   # scripted clean shots only
 func _draw_overlay() -> void:
 	if highlight_cell.x < 0 or cursor_hidden:
 		return
 	var r := Rect2(Vector2(highlight_cell * TILE), Vector2(TILE, TILE))
+	var locked := MinePicks.is_locked(mining_cursor)
+	if locked:
+		var red := Color8(255, 76, 72)
+		overlay.draw_rect(r.grow(-1), Color(0.08, 0.02, 0.03, 0.95), false, 4.0)
+		overlay.draw_rect(r.grow(-1), red, false, 2.0)
+		overlay.draw_rect(r.grow(-3), Color(1.0, 0.15, 0.12, 0.16))
+		_draw_lock(r.position + Vector2(21, 1), Color8(255, 220, 210))
+		var hint := String(mining_cursor.get("hint", ""))
+		if hint != "":
+			var font := ThemeDB.fallback_font
+			var fs := 11
+			var tw := ceilf(font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+			var box := Rect2((r.position + Vector2(TILE * 0.5 - (tw + 26.0) * 0.5, -25)).round(), Vector2(tw + 26.0, 21))
+			var tr := get_global_transform_with_canvas()
+			var vp := get_viewport().get_visible_rect()
+			var inv := tr.affine_inverse()
+			var lo := inv * vp.position
+			var hi := inv * vp.end
+			# Keep the hint below the top HUD and inside the screen.
+			box.position.x = clampf(box.position.x, lo.x + 4.0, maxf(lo.x + 4.0, hi.x - box.size.x - 4.0))
+			if box.position.y < lo.y + 98.0:
+				box.position.y = r.end.y + 4.0
+			box.position.y = clampf(box.position.y, lo.y + 4.0, maxf(lo.y + 4.0, hi.y - box.size.y - 4.0))
+			box.position = box.position.round()
+			overlay.draw_rect(box, Color(0.09, 0.035, 0.045, 0.95))
+			overlay.draw_rect(box, red, false, 1.0)
+			_draw_lock(box.position + Vector2(5, 5), Color8(255, 220, 210))
+			overlay.draw_string(font, box.position + Vector2(20, 15), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(255, 242, 232))
+		return
 	var ct := cursor_tex("cursor_tile_32" if highlight_ok else "cursor_tile_32_blocked")
 	if smart_mode != "" and highlight_ok:
 		var st := cursor_tex("cursor_smart_%s_32" % smart_mode)
@@ -1248,6 +1334,14 @@ func _draw_overlay() -> void:
 		overlay.draw_texture(ct, r.position)
 	else:
 		overlay.draw_rect(r, Color(0.95, 0.89, 0.77, 0.9) if highlight_ok else Color(1, 0.4, 0.3, 0.6), false, 1.0)
+	if String(mining_cursor.get("state", "")) == "mineable":
+		overlay.draw_rect(r.grow(-1), Color(0.96, 0.94, 0.82, 0.85) if smart_mode == "" else Color(0.65, 0.95, 0.85, 0.9), false, 1.0)
+	for line: Array in current_cracks():
+		var pts := PackedVector2Array()
+		for q: Vector2 in line:
+			pts.append(r.position + q)
+		overlay.draw_polyline(pts, Color(1.0, 0.93, 0.78, 0.8), 3.0, false)
+		overlay.draw_polyline(pts, Color(0.06, 0.04, 0.05, 1.0), 1.5, false)
 	if mine_progress > 0.0:
 		var bg_t := cursor_tex("cursor_progress_bg_30x3")
 		var fill := cursor_tex("cursor_progress_30x3")
@@ -1266,3 +1360,75 @@ func cursor_tex(name: String) -> Texture2D:
 		var p := "res://assets/ui/%s.png" % name
 		_cursor[name] = HD.tex(p)
 	return _cursor[name]
+
+## Mining the ground under a tree fells that tree. The support itself stays air; every removed tree cell is saved as an edit.
+func fell_tree(base: Vector2i, with_drop := true) -> int:
+	if get_tile(base) != WorldGen.TRUNK:
+		return 0
+	var seen := {base: true}
+	var queue: Array[Vector2i] = [base]
+	var head := 0
+	while head < queue.size():
+		var c: Vector2i = queue[head]
+		head += 1
+		for d: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+			var n := c + d
+			if seen.has(n) or n.y > base.y or absi(n.x - base.x) > 12:
+				continue
+			var t := get_tile(n)
+			if t != WorldGen.TRUNK and t != WorldGen.LEAVES:
+				continue
+			if t == WorldGen.TRUNK and n.x != base.x:
+				# A neighbouring rooted trunk is another tree; a twig on this crown belongs to this one.
+				var bottom := n
+				while get_tile(bottom + Vector2i.DOWN) == WorldGen.TRUNK:
+					bottom += Vector2i.DOWN
+				if get_tile(bottom + Vector2i.DOWN) != WorldGen.LEAVES:
+					continue
+			elif t == WorldGen.TRUNK and n.x == base.x:
+				# Do not travel down into a separate lower trunk (already bounded by base.y).
+				pass
+			if house_cells.has(n):
+				continue
+			seen[n] = true
+			queue.append(n)
+	var at := cell_center(base)
+	var wood := 0
+	var resin := 0
+	var leaves := 0
+	for c: Vector2i in queue:
+		var t := get_tile(c)
+		if t == WorldGen.TRUNK:
+			var b: Dictionary = GameData.block(t)
+			wood += 1 if built.has(c) else int(b.get("drop_count", 2))
+			if not built.has(c) and biome_name_at(cell_center(c)) == "Ashwood" and resin_roll(c):
+				resin += 1
+		elif t == WorldGen.LEAVES:
+			leaves += 1
+		built.erase(c)
+		set_tile(c, WorldGen.AIR)
+	if with_drop:
+		spawn_drop("wood", at, wood)
+		spawn_drop("ember_resin", at, resin)
+		if leaves > 0:
+			spawn_drop("sapling", at, 1)
+	return queue.size()
+
+## Plant a sapling as a small new tree if there is solid ground and room above it.
+func plant_sapling(c: Vector2i) -> bool:
+	if c.x < 2 or c.y < 5 or c.x >= gen.width - 2 or c.y >= gen.height - 1:
+		return false
+	if not is_solid_cell(c + Vector2i.DOWN) or house_cells.has(c) or house_back.has(c):
+		return false
+	var shape := {}
+	for dy in 3:
+		shape[c + Vector2i(0, -dy)] = WorldGen.TRUNK
+	for o: Vector2i in [Vector2i(-1, -3), Vector2i(1, -3), Vector2i(-1, -2), Vector2i(1, -2), Vector2i(0, -4), Vector2i(-1, -4), Vector2i(1, -4)]:
+		shape[c + o] = WorldGen.LEAVES
+	shape[c + Vector2i(0, -3)] = WorldGen.TRUNK
+	for n: Vector2i in shape:
+		if get_tile(n) != WorldGen.AIR:
+			return false
+	for n: Vector2i in shape:
+		set_tile(n, int(shape[n]))
+	return true

@@ -27,6 +27,11 @@ func _physics_process(delta: float) -> void:
 			global_position += velocity * delta
 			return
 	velocity.y = minf(velocity.y + 700.0 * delta, 300.0)
+	if world != null and world.liquids != null and world.liquids.ready:
+		var liquid := world.liquids.at_point(global_position)
+		if liquid == Liquids.WATER:
+			velocity.y = move_toward(velocity.y, -12.0, 1600.0 * delta)
+			velocity.x *= maxf(0.0, 1.0 - 3.0 * delta)
 	var next := global_position + Vector2(0, velocity.y * delta)
 	if world.is_solid_at(next + Vector2(0, 3)):
 		velocity.y = 0.0
@@ -49,6 +54,7 @@ func _draw() -> void:
 		"stone": col = Color("#7d7f8a")
 		"cutstone": col = Color("#b0a690")
 		"wood": col = Color("#9c6b3d")
+		"sapling": col = Color("#6fa64a")
 		"ember_ore": col = Color("#ff7a2f")
 		"ash_coin": col = Color("#f2d16b")
 		"rime_shard": col = Color("#bfe6f6")

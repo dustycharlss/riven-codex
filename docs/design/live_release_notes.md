@@ -1,5 +1,13 @@
 # Live release notes
 
+## Dec 30, 2026: digging under trees, liquid physics, mining clarity
+
+- **Digging under trees.** On touch, tapping the empty cell left by a mined block immediately placed the selected block there, which made the dirt appear to respawn. Repeated taps on a freshly dug cell no longer refill it. Mining the ground under a tree fells that tree, dropping wood, some resin and a sapling; the dug cell stays empty across ticks and save/reload.
+- **Liquid physics.** Water and lava use conserved tile levels: they fall downward, spread sideways when a pool is opened, and settle. The simulation updates at most 192 active cells per step. Water adds buoyancy, slower movement and splashes; holding jump swims upward. A breath meter appears while submerged, with gradual damage when breath runs out. Lava burns. Liquid levels are saved, and older v11/v12/v13 worlds without saved liquids initialize them from existing frost pools and enclosed fishing basins.
+- **Mining clarity.** Ore veins have high-contrast outlined shapes and subtle glints. Mineable blocks show a clear cursor and progressive cracks. Blocks that need a better pick, cannot be broken, or are protected show a red cursor with a lock, no cracks, a clink and sparks, and a short explanation. Splash, glint and spark effects respect Reduced Motion / Comfort.
+- Screenshots from emulated Pixel 8 landscape: `docs/shots/render/phone_fixes/`.
+- Full test suite run twice: 965 passed, 0 failed each time. `tools/check.sh`: PASS. Pixel 8 landscape capture: 0 console or page errors.
+
 ## Dec 28, 2026: mobile UI fixes (touch HUD, phone scaling, skin labels)
 
 Dustin approved fixing the three mobile UI bugs found in the Pixel 8 landscape screenshots and rebuilding the live web build and the Android APK.

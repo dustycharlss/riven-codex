@@ -211,6 +211,16 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 	if root_t > 0.0:
 		velocity.x = 0.0
+	if world != null and world.liquids != null and world.liquids.ready and state != S.DEAD:
+		var liquid := world.liquids.at_point(global_position)
+		if liquid == Liquids.WATER:
+			if state != S.LAUNCHED:
+				velocity.x *= pow(0.25, delta) if absf(velocity.x) > 65.0 else 1.0
+				velocity.y = move_toward(velocity.y, clampf(velocity.y, -90.0, 45.0), 900.0 * delta)
+		elif liquid == Liquids.LAVA:
+			hp -= 8.0 * delta
+			if hp <= 0.0:
+				_die()
 	move_and_slide()
 	queue_redraw()
 

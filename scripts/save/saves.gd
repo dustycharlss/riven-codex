@@ -224,6 +224,7 @@ static func world_to_dict(w: World, extra: Dictionary = {}) -> Dictionary:
 		"stairs": w.stairs.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, int(w.stairs[c])]),
 		"weather": w.weather_save,
 		"quests": w.quest_state,
+		"liquids": w.liquids.to_save() if w.liquids != null else {},
 		"checksum_after": w.gen.checksum(),
 	}
 	return d
@@ -311,6 +312,7 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 	var d := migrate_world_dict(d0)
 	var st := WorldSettings.from_dict(d.get("settings", {}))
 	w.setup_with(st)
+	w.liquids.suspended = true
 	var diff: Dictionary = d.get("tile_diff", {})
 	var cells: Array = diff.get("cells", [])
 	var ids: Array = diff.get("ids", [])
@@ -380,6 +382,8 @@ static func apply_world_dict(w: World, d0: Dictionary) -> void:
 			w.trader_homes[String(td.camp_key)] = [int(hm[0]), int(hm[1])]
 	for pc: Array in d.get("housing_pending", []):
 		w.housing_pending.append([int(pc[0]), int(pc[1])])
+	w.liquids.suspended = false
+	w.liquids.from_save(d.get("liquids", null))
 	w.repaint_loaded()
 	var nd: Dictionary = d.get("nave", {})
 	var nv := w.gen.find_structure("nave")

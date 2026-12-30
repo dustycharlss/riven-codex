@@ -54,6 +54,57 @@ static func why_not_mine(tile_id: int, power: int) -> String:
 		return NEED_MSG
 	return ""
 
+## The lowest-tier pick that can mine this tile.
+static func required_pick(tile_id: int) -> String:
+	var need := int(GameData.block(tile_id).get("min_pick", 0))
+	var best := ""
+	var best_power := 100000
+	for id: String in items():
+		var pw := power_of(id)
+		if pw >= need and pw < best_power:
+			best = id
+			best_power = pw
+	return best
+
+## Shared cursor / mining rules for the normal cursor, smart cursor and touch taps.
+static func cell_state(w: World, c: Vector2i, power: int) -> Dictionary:
+	if w == null or w.gen == null or c.x < 0 or c.y < 0 or c.x >= w.gen.width or c.y >= w.gen.height:
+		return {"state": "empty", "hint": ""}
+	var id := w.get_tile(c)
+	if id == WorldGen.AIR:
+		return {"state": "empty", "hint": ""}
+	var b: Dictionary = GameData.block(id)
+	if float(b.get("hardness", 0.5)) < 0.0:
+		return {"state": "unbreakable", "hint": "Unbreakable"}
+	if w.arena_tiles.has(c):
+		return {"state": "protected", "hint": "Protected"}
+	if (w.house_cells.has(c) or w.house_floor.has(c)) and not w.built.has(c):
+		return {"state": "protected", "hint": "Protected: house"}
+	if int(b.get("min_pick", 0)) > power:
+		var pick := required_pick(id)
+		return {"state": "tier_locked", "hint": "Requires " + name_of(pick) if pick != "" else NEED_MSG}
+	return {"state": "mineable", "hint": ""}
+
+static func is_locked(info: Dictionary) -> bool:
+	return String(info.get("state", "")) in ["unbreakable", "protected", "tier_locked"]
+
+## Progressive crack segments; empty unless the tile is mineable and mining has started.
+static func crack_lines(info: Dictionary, progress: float) -> Array:
+	if String(info.get("state", "")) != "mineable" or progress <= 0.0:
+		return []
+	var stages := [
+		[Vector2(16, 15), Vector2(13, 10), Vector2(15, 5)],
+		[Vector2(16, 15), Vector2(21, 18), Vector2(24, 25), Vector2(28, 28)],
+		[Vector2(16, 15), Vector2(10, 17), Vector2(6, 23), Vector2(2, 24)],
+		[Vector2(13, 10), Vector2(7, 8), Vector2(3, 4)],
+		[Vector2(21, 18), Vector2(27, 14), Vector2(30, 9)],
+		[Vector2(16, 15), Vector2(15, 23), Vector2(18, 30)],
+		[Vector2(15, 5), Vector2(21, 2)],
+		[Vector2(10, 17), Vector2(4, 13)],
+	]
+	var n := clampi(1 + int(floor(clampf(progress, 0.0, 1.0) * 7.999)), 1, stages.size())
+	return stages.slice(0, n)
+
 ## Seconds-per-block multiplier vs the old bare/Splinter timing: power 35 = 1.0; higher is faster.
 static func rate(power: int, min_pick: int) -> float:
 	if min_pick > 0:

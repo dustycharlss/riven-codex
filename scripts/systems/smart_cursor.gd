@@ -27,7 +27,7 @@ static func diggable(p: Player, c: Vector2i) -> bool:
 	if c.x < 0 or c.y < 0 or c.x >= w.gen.width or c.y >= w.gen.height or not p.in_reach(c):
 		return false
 	var t := w.get_tile(c)
-	return t != WorldGen.AIR and MinePicks.why_not_mine(t, p.pick_power()) == ""
+	return t != WorldGen.AIR and String(MinePicks.cell_state(w, c, p.pick_power()).state) == "mineable"
 
 ## The next block to dig along `d`: the nearest one on the body's line first, then one row / column off it.
 static func mine_cell(p: Player, d := Vector2i.ZERO) -> Vector2i:
@@ -57,6 +57,15 @@ static func mine_cell(p: Player, d := Vector2i.ZERO) -> Vector2i:
 					continue
 				var c: Vector2i = (lanes[i] as Vector2i) + d * step
 				if diggable(p, c):
+					return c
+	# Nothing can be mined this way: show the nearest locked block so the reason is visible.
+	for pass_i in 2:
+		for step in range(1, r + 1):
+			for i in lanes.size():
+				if (pass_i == 0) != (i < primary):
+					continue
+				var c: Vector2i = (lanes[i] as Vector2i) + d * step
+				if p.in_reach(c) and MinePicks.is_locked(MinePicks.cell_state(p.world, c, p.pick_power())):
 					return c
 	return NONE
 
