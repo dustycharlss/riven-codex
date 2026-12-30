@@ -316,6 +316,10 @@ func _after_world_ready(ms: int) -> void:
 	clock.day_index = world.day_index
 	HollowWake.resume(self)
 	weather.world = world
+	if weather.rain_fx == null or not is_instance_valid(weather.rain_fx):
+		weather.rain_fx = RainFX.new()
+		world.add_child(weather.rain_fx)
+	weather.rain_fx.bind(weather, world)
 	weather.setup(player.character.difficulty if player.character else "standard", st.seed_value)
 	if not world.weather_save.is_empty():
 		weather.from_dict(world.weather_save)
@@ -481,6 +485,9 @@ func apply_comfort() -> void:
 		for pc in get_tree().get_nodes_in_group("raid_pieces"):
 			pc.queue_redraw()        # flame flicker toggle: back to the still _0 frame at once
 		RenderFX.refresh_themes(get_tree())
+	if weather != null and weather.rain_fx != null:
+		weather.rain_fx.sync()
+		weather.queue_redraw()
 	if Settings.comfort() and camera:
 		camera._shake = 0.0
 		camera.offset = Vector2.ZERO

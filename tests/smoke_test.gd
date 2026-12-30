@@ -3208,6 +3208,7 @@ func _render_pass(p: Player, w: World) -> void:
 	_visual_layer2_v3_tests()
 	await _visual_layer3_tests(w)
 	_visual_layer4_tests(w)
+	_visual_layer5_tests(w)
 	_user_tiles_tests(w)
 	_guide_cleanup_tests()
 	_mining_tier_tests(p, w)
@@ -4509,6 +4510,235 @@ func _visual_layer4_tests(w: World) -> void:
 	Lights.refresh(get_tree())
 	Lights.advance(get_tree(), 0.0)
 	main._cull_lights()
+
+func _visual_layer5_tests(w: World) -> void:
+	var keep_en := Settings.weather_enabled
+	var keep_vis := Settings.weather_visuals
+	var keep_rm := Settings.reduce_motion
+	var keep_tier := RenderFX.force_tier
+	Settings.weather_enabled = true
+	Settings.weather_visuals = true
+	Settings.reduce_motion = false
+	RenderFX.force_tier = "mobile"
+
+	var x0 := -1
+	for x in range(14, w.gen.width - 24):
+		var good := true
+		for k in range(x - 12, x + 22):
+			var b := w.gen.biome_at(k)
+			if b == WorldGen.Biome.FROST or b == WorldGen.Biome.PALEFEN:
+				good = false
+				break
+		if good:
+			x0 = x
+			break
+	if x0 < 0:
+		check("visual layer 5: rain test area exists", false)
+		Settings.weather_enabled = keep_en
+		Settings.weather_visuals = keep_vis
+		Settings.reduce_motion = keep_rm
+		RenderFX.force_tier = keep_tier
+		return
+
+	var saved_tiles := {}
+	var saved_edits := w.edits.duplicate(true)
+	var saved_built := w.built.duplicate(true)
+	var saved_liquid := w.liquids.cells.duplicate()
+	var saved_ready := w.liquids.ready
+	for x in range(x0 - 12, x0 + 22):
+		for y in range(0, 22):
+			var c := Vector2i(x, y)
+			saved_tiles[c] = w.get_tile(c)
+			w.set_tile(c, WorldGen.STONE if y >= 20 else WorldGen.AIR)
+			if w.liquids.cells.has(c):
+				w.liquids.set_liquid(c, 0)
+	w.liquids.ready = true
+	# A house with a roof and open doorways low on both sides.
+	for x in range(x0 + 1, x0 + 7):
+		w.set_tile(Vector2i(x, 8), WorldGen.PLANK)
+	for y in range(9, 17):
+		w.set_tile(Vector2i(x0 + 1, y), WorldGen.PLANK)
+		w.set_tile(Vector2i(x0 + 6, y), WorldGen.PLANK)
+	# A pond with a partial water level.
+	for x in range(x0 - 3, x0):
+		w.set_tile(Vector2i(x, 20), WorldGen.AIR)
+		w.liquids.set_liquid(Vector2i(x, 20), 20)
+	# A cave opening toward the left, into the direction of the slanted rain.
+	for x in range(x0 + 13, x0 + 18):
+		for y in range(14, 20):
+			w.set_tile(Vector2i(x, y), WorldGen.STONE)
+	for x in range(x0 + 13, x0 + 17):
+		for y in range(17, 20):
+			w.set_tile(Vector2i(x, y), WorldGen.AIR)
+
+	var wx := Weather.new()
+	wx.world = w
+	wx.setup("standard", 5)
+	var r := RainFX.new()
+	w.add_child(r)
+	r.set_process(false)
+	r.bind(wx, w)
+	wx.rain_fx = r
+	var view := Rect2(Vector2((x0 - 4) * 32, 0), Vector2(23 * 32, 22 * 32))
+
+	var roof := _layer5_trace(r, Vector2((x0 + 3) * 32 + 16, 8 * 32))
+	var ground := _layer5_trace(r, Vector2((x0 + 11) * 32 + 16, 20 * 32))
+	var water_y := 21.0 * 32.0 - 20.0
+	var water := _layer5_trace(r, Vector2((x0 - 2) * 32 + 16, water_y))
+	var side := _layer5_trace(r, Vector2((x0 + 1) * 32, 11 * 32 + 16))
+	var doorway := _layer5_trace(r, Vector2((x0 + 1) * 32, 18 * 32 + 16))
+	var cave_mouth := _layer5_trace(r, Vector2((x0 + 13) * 32, 18 * 32 + 16))
+	var cave_top := _layer5_trace(r, Vector2((x0 + 15) * 32 + 16, 14 * 32))
+	var traces_ok: bool = roof["kind"] == RainFX.ROOF and is_equal_approx((roof["position"] as Vector2).y, 8.0 * 32.0) \
+		and ground["kind"] == RainFX.GROUND and is_equal_approx((ground["position"] as Vector2).y, 20.0 * 32.0) \
+		and water["kind"] == RainFX.WATER and is_equal_approx((water["position"] as Vector2).y, water_y) \
+		and side["kind"] in [RainFX.ROOF, RainFX.GROUND] and side["cell"] == Vector2i(x0 + 1, 11) \
+		and doorway["kind"] == RainFX.SHELTER and doorway["cell"] == Vector2i(x0 + 1, 18) \
+		and cave_mouth["kind"] == RainFX.SHELTER and cave_mouth["cell"] == Vector2i(x0 + 13, 18) \
+		and cave_top["cell"] == Vector2i(x0 + 15, 14)
+	check("visual layer 5: slanted rays stop at roofs, walls, ground and partial water; doorways and caves stay sheltered", traces_ok,
+		"roof=%s ground=%s water=%s side=%s door=%s cave=%s top=%s" % [roof, ground, water, side, doorway, cave_mouth, cave_top])
+
+	wx.set_sky("clear", true)
+	r.advance(0.1, view)
+	var clear_start := not r.visible and r.drop_active.count(1) == 0 and _layer5_splashes(r) == 0
+
+	wx.set_sky("rain", true)
+	r.clear()
+	r.invalidate()
+	var dry_inside := true
+	var dry_detail := ""
+	var seen := {RainFX.ROOF: 0, RainFX.GROUND: 0, RainFX.WATER: 0}
+	var moved := false
+	var first_positions := PackedFloat32Array()
+	var nodes_before := w.get_child_count()
+	for f in 240:
+		r.advance(1.0 / 30.0, view)
+		if f == 0:
+			first_positions = r.drop_y.duplicate()
+		elif f == 1:
+			moved = first_positions != r.drop_y
+		for i in RainFX.MAX_DROPS:
+			if r.drop_active[i] == 0:
+				continue
+			var p := r.position_of(i)
+			var c := World.to_cell(p)
+			var in_house := c.x >= x0 + 1 and c.x <= x0 + 6 and c.y > 8 and c.y < 20
+			var in_cave := c.x >= x0 + 13 and c.x <= x0 + 17 and c.y >= 17 and c.y < 20
+			if in_house or in_cave or not r.open_point(p):
+				dry_inside = false
+				if dry_detail == "":
+					dry_detail = "drop=%s cell=%s frame=%d hit=%s kind=%s" % [p, c, f, r.drop_hit[i], r.drop_kind[i]]
+		for j in RainFX.MAX_SPLASHES:
+			var k := r.splash_kind[j]
+			if seen.has(k):
+				seen[k] = int(seen[k]) + 1
+			if k != RainFX.NONE:
+				var offset := Vector2(-0.5, 0.0) if r.splash_side[j] != 0 else Vector2(0.0, -0.5)
+				var sc := World.to_cell(r.splash_pos[j] + offset)
+				if (sc.x >= x0 + 1 and sc.x <= x0 + 6 and sc.y > 8 and sc.y < 20) or (sc.x >= x0 + 13 and sc.x <= x0 + 17 and sc.y >= 17 and sc.y < 20):
+					dry_inside = false
+					if dry_detail == "":
+						dry_detail = "splash=%s cell=%s" % [r.splash_pos[j], sc]
+	check("visual layer 5: simulated rain moves without entering the house or cave, using a fixed node pool",
+		dry_inside and moved and r.visible and w.get_child_count() == nodes_before and r.get_child_count() == 0 \
+		and r.drop_active.size() == RainFX.MAX_DROPS and r.splash_kind.size() == RainFX.MAX_SPLASHES \
+		and main.weather.rain_fx != null and is_instance_valid(main.weather.rain_fx), dry_detail)
+
+	# Force one impact on each surface and verify the resulting splash location.
+	r.splash_kind.fill(RainFX.NONE)
+	var impacts_ok := true
+	var targets: Array[Dictionary] = [roof, ground, water]
+	for h: Dictionary in targets:
+		var hit: Vector2 = h["position"]
+		r.drop_origin[0] = hit.x - RainFX.SLANT * hit.y
+		r.drop_y[0] = hit.y - 1.0
+		r.drop_speed[0] = 120.0
+		r.drop_active[0] = 1
+		r._trace_slot(0)
+		r.advance(1.0 / 60.0, view)
+		var found := false
+		for j in RainFX.MAX_SPLASHES:
+			if r.splash_kind[j] == int(h["kind"]) and r.splash_pos[j].distance_to(hit) < 0.05:
+				found = true
+		impacts_ok = impacts_ok and found
+	check("visual layer 5: roof, open ground and water impacts create splashes at their surfaces",
+		impacts_ok and int(seen[RainFX.ROOF]) > 0 and int(seen[RainFX.GROUND]) > 0 and int(seen[RainFX.WATER]) > 0, str(seen))
+
+	wx.set_sky("storm", true)
+	r.advance(0.05, view)
+	var storm_ok := r.visible and r.drop_active.count(1) > 0 and r.capacity() <= RainFX.MAX_DROPS
+	Settings.reduce_motion = true
+	r.advance(0.1, view)
+	var comfort_ok := not r.visible and r.drop_active.count(1) == 0 and _layer5_splashes(r) == 0
+	r.advance(1.0, view)
+	comfort_ok = comfort_ok and not r.visible and r.drop_active.count(1) == 0 and r.process_mode == Node.PROCESS_MODE_INHERIT
+	Settings.reduce_motion = false
+	r.advance(0.1, view)
+	var resumed := r.visible and r.drop_active.count(1) > 0
+	check("visual layer 5: Comfort clears rain and splashes, and disabling it resumes rain", storm_ok and comfort_ok and resumed)
+
+	wx.set_sky("clear", false)
+	var immediately_clear := not r.visible and r.drop_active.count(1) == 0 and _layer5_splashes(r) == 0
+	r.advance(0.1, view)
+	var stayed_clear := not r.visible and r.drop_active.count(1) == 0 and _layer5_splashes(r) == 0
+	wx.set_sky("rain", true)
+	r.advance(0.1, view)
+	Settings.weather_visuals = false
+	r.advance(0.1, view)
+	var toggle_ok := not r.visible and r.drop_active.count(1) == 0 and _layer5_splashes(r) == 0
+	Settings.weather_visuals = true
+	r.advance(0.1, view)
+	Settings.weather_enabled = false
+	r.advance(0.1, view)
+	var disabled_ok := not r.visible and r.drop_active.count(1) == 0 and _layer5_splashes(r) == 0
+	Settings.weather_enabled = true
+	check("visual layer 5: clear weather and disabled weather visuals leave no rain or splashes",
+		clear_start and immediately_clear and stayed_clear and toggle_ok and disabled_ok)
+
+	# Breaking the roof exposes the column; replacing it shelters the column again.
+	var roof_cell := Vector2i(x0 + 3, 8)
+	w.set_tile(roof_cell, WorldGen.AIR)
+	var exposed := _layer5_trace(r, Vector2((x0 + 3) * 32 + 16, 8 * 32))
+	w.set_tile(roof_cell, WorldGen.PLANK)
+	var covered := _layer5_trace(r, Vector2((x0 + 3) * 32 + 16, 8 * 32))
+	check("visual layer 5: rain occlusion updates when roof tiles are removed and rebuilt",
+		(exposed["position"] as Vector2).y > 9.0 * 32.0 and covered["kind"] == RainFX.ROOF)
+
+	for x in range(x0 - 12, x0 + 22):
+		for y in range(0, 22):
+			var c := Vector2i(x, y)
+			if w.liquids.cells.has(c):
+				w.liquids.set_liquid(c, 0)
+	for c: Vector2i in saved_tiles:
+		w.set_tile(c, int(saved_tiles[c]))
+	for c: Vector2i in saved_tiles:
+		if saved_liquid.has(c):
+			var v := int(saved_liquid[c])
+			w.liquids.set_liquid(c, absi(v), Liquids.WATER if v > 0 else Liquids.LAVA)
+	w.liquids.ready = saved_ready
+	w.edits = saved_edits
+	w.built = saved_built
+	w.remove_child(r)
+	r.free()
+	wx.free()
+	Settings.weather_enabled = keep_en
+	Settings.weather_visuals = keep_vis
+	Settings.reduce_motion = keep_rm
+	RenderFX.force_tier = keep_tier
+	if main.weather.rain_fx != null:
+		main.weather.rain_fx.invalidate()
+		main.weather.rain_fx.sync()
+
+func _layer5_trace(r: RainFX, target: Vector2) -> Dictionary:
+	return r.trace_drop(target.x - RainFX.SLANT * target.y, 0.0, 22.0 * 32.0)
+
+func _layer5_splashes(r: RainFX) -> int:
+	var n := 0
+	for k in r.splash_kind:
+		if k != RainFX.NONE:
+			n += 1
+	return n
 
 func _user_tiles_tests(w: World) -> void:
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/tiles/riven_tiles_32.png"))

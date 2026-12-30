@@ -15,6 +15,7 @@ var rng := RandomNumberGenerator.new()
 var motes: Array = []    # [Vector2 pos, float phase]
 var cloud_x := 0.0
 var world: World
+var rain_fx: RainFX
 
 # Sky weather (rain / snow / storm). Independent of the Relentless overlay.
 const SKY_STATES := ["clear", "rain", "storm"]
@@ -106,6 +107,8 @@ func set_sky(s: String, instant := false) -> void:
 	_roll_sky_duration()
 	_rebuild_drops()
 	_sync_world()
+	if rain_fx != null and is_instance_valid(rain_fx):
+		rain_fx.sync()
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -435,10 +438,11 @@ func _draw() -> void:
 			draw_rect(Rect2(at, Vector2(2, 2)), Color(0.86, 0.88, 0.90, a))
 		elif k == "mist":
 			draw_rect(Rect2(at, Vector2(3, 3)), Color(0.80, 0.86, 0.78, a * 0.85))
-		elif k == "storm":
-			draw_rect(Rect2(at, Vector2(2, 6)), Color(0.58, 0.64, 0.70, a))
-		else:
-			draw_rect(Rect2(at, Vector2(2, 5)), Color(0.70, 0.76, 0.82, a))
+		elif rain_fx == null or not is_instance_valid(rain_fx):
+			if k == "storm":
+				draw_rect(Rect2(at, Vector2(2, 6)), Color(0.58, 0.64, 0.70, a))
+			else:
+				draw_rect(Rect2(at, Vector2(2, 5)), Color(0.70, 0.76, 0.82, a))
 
 func to_dict() -> Dictionary:
 	return {

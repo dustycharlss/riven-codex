@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Locked reference capture shared by visual Layers 1-6.
-# tools/visual_layer_shot.sh OUTPUT.jpg [--perf | --light-test]
+# tools/visual_layer_shot.sh OUTPUT.jpg [--perf | --light-test] [--rain]
+# --rain enables rain weather for both captures and performance measurements.
 # --perf writes timing/draw-call JSON to OUTPUT. Isolated user data keeps captures independent of local saves.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -14,7 +15,7 @@ rm -f "$OUT"
 # Keep the capture's performance flag separate from the main game's --perf director.
 ARGS=()
 for arg in "$@"; do
-  if [[ "$arg" == "--perf" ]]; then ARGS+=(--visual-perf); else ARGS+=("$arg"); fi
+  if [[ "$arg" == "--perf" ]]; then ARGS+=(--visual-perf); elif [[ "$arg" == "--rain" ]]; then ARGS+=(--visual-rain); else ARGS+=("$arg"); fi
 done
 XDG_DATA_HOME="$TMP/data" XDG_CONFIG_HOME="$TMP/config" xvfb-run -a -s "-screen 0 1280x720x24" \
   timeout 120 godot --path . res://tools/visual_layer_shot.tscn --rendering-driver opengl3 \

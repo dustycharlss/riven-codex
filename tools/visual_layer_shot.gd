@@ -1,5 +1,5 @@
 ## Locked Ashwood reference scene for visual Layers 1–6. Staging exists only in this capture process.
-## Usage: tools/visual_layer_shot.sh docs/shots/render/visual_layers/NAME.jpg [--perf] [--light-test]
+## Usage: tools/visual_layer_shot.sh docs/shots/render/visual_layers/NAME.jpg [--perf] [--light-test] [--rain]
 extends Node
 
 const SEED := 4242
@@ -188,6 +188,30 @@ func _run() -> void:
 	main.clock.clock_s = TIME
 	main.camera.global_position = CAMERA
 	await frames(3)
+
+	if "--visual-rain" in OS.get_cmdline_user_args():
+		# Rain needs motion; preserve the original Comfort setting for every non-rain capture.
+		Settings.reduce_motion = false
+		Settings.weather_enabled = true
+		Settings.weather_visuals = true
+		main.weather.set_sky("rain", true)
+		main.weather.set_physics_process(false)
+		var rain: RainFX = main.weather.rain_fx
+		rain.set_process(false)
+		rain.clear()
+		rain.invalidate()
+		rain.rng.seed = SEED
+		var view := Rect2(CAMERA - Vector2(320, 180), Vector2(640, 360))
+		for i in 150:
+			rain.advance(1.0 / 60.0, view)
+		var counts := {}
+		for kind in rain.splash_kind:
+			counts[kind] = int(counts.get(kind, 0)) + 1
+		print("[visual-layer] rain ", main.weather.sky_state, " drops=", rain.drop_active.count(1), " splashes=", counts)
+		if perf:
+			rain.set_process(true)
+		await frames(1)
+		main.camera.global_position = CAMERA
 
 	if perf:
 		await _measure(out)
