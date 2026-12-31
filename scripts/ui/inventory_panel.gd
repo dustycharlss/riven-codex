@@ -109,14 +109,14 @@ func _ready() -> void:
 		equip_btns[s] = eb
 	sort_btn = _text_button("Sort", Vector2(EQUIP_X, 36), Vector2(40, 40), sort_pack)
 	split_btn = _text_button("Split", Vector2(TRINK_X, 36), Vector2(40, 40), toggle_split)
-	recipes_btn = _text_button("Reci\npes", Vector2(592, 80), Vector2(40, 40), toggle_recipes)
-	recipes_btn.add_theme_font_size_override("font_size", 8)
+	recipes_btn = _text_button("Info", Vector2(592, 80), Vector2(40, 40), toggle_recipes)
+	recipes_btn.add_theme_font_size_override("font_size", 9)
 	recipes_btn.tooltip_text = "Recipe browser: arm, then tap a stack to see what makes it and what it makes"
 	col_btn = _text_button("Acc", Vector2(592, 124), Vector2(40, 40), toggle_col)
 	col_btn.add_theme_font_size_override("font_size", 8)
 	col_btn.tooltip_text = "Accessory slots"
 	close_btn = UiKit.close_button(close_panel)
-	close_btn.position = Vector2(586, 32)
+	close_btn.position = Vector2(584, 32)
 	add_child(close_btn)
 	trash_btn = _slot_button(Vector2(EQUIP_X, 212))
 	trash_btn.tooltip_text = "Trash: drop the held stack here (tap again to take it back)"
@@ -127,7 +127,7 @@ func _ready() -> void:
 	held_btn.gui_input.connect(_misc_input.bind("held"))
 	held_btn.pressed.connect(put_back)
 	_craft_lbl = _label(Vector2(CRAFT_X + 2, 40), 9, Color8(246, 224, 168))   # 246 cap (comfort rule)
-	_craft_lbl.size = Vector2(130, 32)
+	_craft_lbl.size = Vector2(124, 32)
 	_craft_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	for r in CRAFT_ROWS:
 		var cb := _text_button("", Vector2(CRAFT_X, 80 + r * PITCH), Vector2(CRAFT_W, 40), func(): craft_row(r))
@@ -181,7 +181,7 @@ func _text_button(t: String, at: Vector2, sz: Vector2, cb: Callable) -> Button:
 	b.custom_minimum_size = sz
 	b.add_theme_font_size_override("font_size", 9)
 	b.focus_mode = Control.FOCUS_ALL
-	ListPanel.skin_button(b, "button_%dx40" % (40 if sz.x <= 40.0 else 96), 6)
+	ListPanel.kit_compact(b)
 	b.pressed.connect(cb)
 	add_child(b)
 	return b
@@ -734,9 +734,9 @@ func refresh() -> void:
 	_paint(trash_btn, "body", "filled", "" if p.trash.is_empty() else String(p.trash.id), 0 if p.trash.is_empty() else int(p.trash.n), "" if not p.trash.is_empty() else "Trash")
 	_paint(held_btn, "body", "selected" if not p.cursor.is_empty() else "filled", "" if p.cursor.is_empty() else String(p.cursor.id), 0 if p.cursor.is_empty() else int(p.cursor.n), "" if not p.cursor.is_empty() else "Held")
 	split_btn.add_theme_color_override("font_color", Color8(246, 224, 138) if split_armed else Color(0.9, 0.88, 0.82))
-	split_btn.add_theme_stylebox_override("normal", ListPanel._sbt("button_40x40_selected" if split_armed else "button_40x40_normal", 6))
+	split_btn.add_theme_stylebox_override("normal", UiSkin.kit_box("btn_plate_stone_focused" if split_armed else "btn_plate_stone_normal", Vector4(3, 2, 3, 2)))
 	recipes_btn.add_theme_color_override("font_color", Color8(246, 224, 138) if recipes_armed else Color(0.9, 0.88, 0.82))
-	recipes_btn.add_theme_stylebox_override("normal", ListPanel._sbt("button_40x40_selected" if recipes_armed else "button_40x40_normal", 6))
+	recipes_btn.add_theme_stylebox_override("normal", UiSkin.kit_box("btn_plate_stone_focused" if recipes_armed else "btn_plate_stone_normal", Vector4(3, 2, 3, 2)))
 	compass_btn.visible = ch != null and Gear.is_worn(ch, "pathfinder_compass")
 	compass_btn.text = "Arrow\n%s" % {"home": "home", "biome": "new", "off": "off"}.get(Settings.compass_mode, "off")
 	# crafting list

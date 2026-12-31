@@ -3,7 +3,7 @@
 class_name CodexPanel
 extends Control
 
-const VIEW := Vector2(520, 310)
+const VIEW := Vector2(600, 308)
 const COL := Color("#f8eed6")
 const DIM := Color("#beaa8a")
 const GOLD := Color("#dfb464")
@@ -13,8 +13,9 @@ const ROW := Color("#231c2c")
 const ROW_ON := Color("#32283d")
 const LINE := Color("#dfb464")
 const ROWS := 5
-const ROW_H := 40.0
-const LIST_W := 148.0
+const ROW_H := 46.0
+const TOP := 66.0
+const LIST_W := 164.0
 
 var main: Node
 var open := false
@@ -45,7 +46,7 @@ func _ready() -> void:
 		Settings.watch_ui(self, "method")
 
 func _view_at() -> Vector2:
-	return UiKit.center_pos(self, VIEW, 34.0)
+	return UiKit.center_pos(self, VIEW, 36.0)
 
 func panel_rect() -> Rect2:
 	return Rect2(_view_at(), VIEW)
@@ -96,28 +97,27 @@ func refresh() -> void:
 	page = clampi(page, 0, page_count() - 1)
 	var va := _view_at()
 	var x := va.x + 14.0
-	var ty := va.y + 18.0
+	var ty := va.y + 16.0
 	var focus_list: Array = []
 
-	var ta := UiKit.kit_tab("Achievements", tab == "ach", func(): _set_tab("ach"), 120.0)
-	_add_btn("tab_ach", ta, Vector2(x, ty), Vector2(120, 40))
-	var tb := UiKit.kit_tab("Bestiary", tab == "best", func(): _set_tab("best"), 96.0)
-	_add_btn("tab_best", tb, Vector2(x + 124.0, ty), Vector2(96, 40))
+	var ta := UiKit.kit_tab("Achievements", tab == "ach", func(): _set_tab("ach"), 116.0)
+	_add_btn("tab_ach", ta, Vector2(x, ty), Vector2(116, 48))
+	var tb := UiKit.kit_tab("Bestiary", tab == "best", func(): _set_tab("best"), 88.0)
+	_add_btn("tab_best", tb, Vector2(x + 120.0, ty), Vector2(88, 48))
 	focus_list.append(ta)
 	focus_list.append(tb)
 
 	var cb := UiKit.close_button(close_panel)
 	_add_btn("close", cb, Vector2(va.x + VIEW.x - UiKit.MIN_TOUCH_H - 8.0, va.y + 8.0), Vector2(UiKit.MIN_TOUCH_H, UiKit.MIN_TOUCH_H))
 
-	var py := va.y + VIEW.y - UiKit.MIN_TOUCH_H - 6.0
-	var pv := UiKit.kit_button("Prev", func(): _page(-1), Vector2(84, UiKit.MIN_TOUCH_H))
+	var pv := UiKit.kit_button("Prev", func(): _page(-1), Vector2(70, UiKit.MIN_TOUCH_H))
 	pv.disabled = page <= 0
-	_add_btn("prev", pv, Vector2(x, py), Vector2(84, UiKit.MIN_TOUCH_H))
-	var nx := UiKit.kit_button("Next", func(): _page(1), Vector2(84, UiKit.MIN_TOUCH_H))
+	_add_btn("prev", pv, Vector2(va.x + VIEW.x - 208.0, ty), Vector2(70, UiKit.MIN_TOUCH_H))
+	var nx := UiKit.kit_button("Next", func(): _page(1), Vector2(70, UiKit.MIN_TOUCH_H))
 	nx.disabled = page >= page_count() - 1
-	_add_btn("next", nx, Vector2(x + 90.0, py), Vector2(84, UiKit.MIN_TOUCH_H))
+	_add_btn("next", nx, Vector2(va.x + VIEW.x - 134.0, ty), Vector2(70, UiKit.MIN_TOUCH_H))
 
-	var top_y := va.y + 62.0
+	var top_y := va.y + TOP
 	if tab == "best":
 		var ks: Array = Achievements.kinds()
 		var ch := _ch()
@@ -136,7 +136,7 @@ func refresh() -> void:
 			b.pressed.connect(func():
 				Sfx.play("ui_click")
 				_pick(kind))
-			_add_btn("kind_" + kind, b, Vector2(x, top_y + ROW_H * float(i)), Vector2(LIST_W, 40))
+			_add_btn("kind_" + kind, b, Vector2(x, top_y + ROW_H * float(i)), Vector2(LIST_W, ROW_H - 2.0))
 			focus_list.append(b)
 		if sel == "" and ks.size() > 0:
 			sel = String(ks[page * ROWS])
@@ -146,7 +146,7 @@ func refresh() -> void:
 	focus_list.append(cb)
 	UiKit.wire_focus_chain(focus_list, false, true)
 	if not focus_list.is_empty() and is_inside_tree():
-		(focus_list[0] as Control).grab_focus()
+		(tb if tab == "best" else ta).grab_focus()
 	queue_redraw()
 
 func _set_tab(t: String) -> void:
@@ -196,27 +196,26 @@ func _draw() -> void:
 	var ch := _ch()
 	if ch == null:
 		return
-	var py := va.y + VIEW.y - UiKit.MIN_TOUCH_H - 6.0
 	var pg := "Page %d / %d" % [page + 1, page_count()]
-	draw_string(_font, Vector2(va.x + 196.0, py + 28.0), pg, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, DIM)
+	draw_string(_font, va + Vector2(236.0, 36.0), pg, HORIZONTAL_ALIGNMENT_CENTER, 148.0, 10, DIM)
 	if tab == "ach":
 		var total := Achievements.list().size()
-		draw_string(_font, Vector2(va.x + 286.0, py + 28.0), "%d of %d earned" % [Achievements.earned_count(ch), total], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, acc)
+		draw_string(_font, va + Vector2(236.0, 52.0), "%d of %d earned" % [Achievements.earned_count(ch), total], HORIZONTAL_ALIGNMENT_CENTER, 148.0, 10, acc)
 		_draw_achievements(ch, va, acc, tc)
 	else:
-		draw_string(_font, Vector2(va.x + 286.0, py + 28.0), "%d seen, %d defeated" % [Achievements.seen_count(ch), Achievements.slain_count(ch)], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, acc)
+		draw_string(_font, va + Vector2(236.0, 52.0), "%d seen, %d defeated" % [Achievements.seen_count(ch), Achievements.slain_count(ch)], HORIZONTAL_ALIGNMENT_CENTER, 148.0, 10, acc)
 		_draw_bestiary(ch, va, acc)
 
 func _draw_achievements(ch: CharacterData, va: Vector2, acc: Color, tc: Color) -> void:
 	var list: Array = Achievements.list()
-	var top_y := va.y + 62.0
+	var top_y := va.y + TOP
 	for i in ROWS:
 		var idx := page * ROWS + i
 		if idx >= list.size():
 			break
 		var a: Dictionary = list[idx]
 		var done := Achievements.earned(ch, String(a.id))
-		var rr := Rect2(va.x + 14.0, top_y + ROW_H * float(i), VIEW.x - 28.0, 36.0)
+		var rr := Rect2(va.x + 14.0, top_y + ROW_H * float(i), VIEW.x - 28.0, ROW_H - 3.0)
 		draw_rect(rr, ROW_ON if done else ROW)
 		draw_rect(rr, acc if done else Color(acc.r, acc.g, acc.b, 0.35), false, 1.0)
 		var c := tc if done else DIM
@@ -232,19 +231,19 @@ func _draw_achievements(ch: CharacterData, va: Vector2, acc: Color, tc: Color) -
 func _draw_bestiary(ch: CharacterData, va: Vector2, acc: Color) -> void:
 	var ks: Array = Achievements.kinds()
 	var x := va.x + 14.0
-	var top_y := va.y + 62.0
+	var top_y := va.y + TOP
 	for i in ROWS:
 		var idx := page * ROWS + i
 		if idx >= ks.size():
 			break
 		if String(ks[idx]) == sel:
-			draw_rect(Rect2(x - 2.0, top_y + ROW_H * float(i) - 1.0, LIST_W + 4.0, 42.0), acc, false, 1.5)
+			draw_rect(Rect2(x - 1.0, top_y + ROW_H * float(i) - 1.0, LIST_W + 2.0, ROW_H), acc, false, 1.5)
 	if sel == "":
 		return
 	var known := Achievements.seen(ch, sel)
 	var dx := x + LIST_W + 12.0
 	var dw := VIEW.x - (dx - va.x) - 14.0
-	var dr := Rect2(dx, top_y, dw, 194.0)
+	var dr := Rect2(dx, top_y, dw, ROW_H * float(ROWS) - 2.0)
 	# Warm vellum parchment detail card (TILE 9-slice, dark ink typography per Squid's kit guide)
 	if _parch_sb:
 		draw_style_box(_parch_sb, dr)

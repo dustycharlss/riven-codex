@@ -129,7 +129,7 @@ func _show_title() -> void:
 
 	var play := UiKit.kit_button("PLAY", _show_select, Vector2(psize.x - 88, UiKit.MIN_TOUCH_H), false, "resume")
 	vb.add_child(play)
-	var quit := UiKit.kit_button("QUIT", func(): get_tree().quit(), Vector2(psize.x - 88, UiKit.MIN_TOUCH_H), true, "quit")
+	var quit := UiKit.kit_button("QUIT", func(): get_tree().quit(), Vector2(psize.x - 88, UiKit.MIN_TOUCH_H), false, "quit")
 	vb.add_child(quit)
 	UiKit.wire_focus_chain([play, quit], false, true)
 	play.grab_focus.call_deferred()

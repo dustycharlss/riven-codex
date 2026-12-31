@@ -3,8 +3,8 @@
 class_name ChartPanel
 extends Control
 
-const PANEL_SIZE := Vector2(560, 304)
-const VIEW := Vector2(520, 244)
+const PANEL_SIZE := Vector2(560, 308)
+const VIEW := Vector2(532, 236)
 const VIEW_AT := Vector2(60, 42)
 const CLOSE_PX := 48.0
 
@@ -44,11 +44,11 @@ func _ready() -> void:
 		Settings.watch_ui(self, "method")
 
 func _panel_at() -> Vector2:
-	return UiKit.center_pos(self, PANEL_SIZE, 34.0)
+	return UiKit.center_pos(self, PANEL_SIZE, 36.0)
 
 func _view_rect() -> Rect2:
 	var pa := _panel_at()
-	return Rect2(pa + Vector2((PANEL_SIZE.x - VIEW.x) * 0.5, 44.0), VIEW)
+	return Rect2(pa + Vector2((PANEL_SIZE.x - VIEW.x) * 0.5, 60.0), VIEW)
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel_at(), PANEL_SIZE)

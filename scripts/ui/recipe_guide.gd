@@ -16,6 +16,7 @@ func _ready() -> void:
 		c.visible = false
 	_confirm.text = "Open"
 	var back := _button("Back", Vector2(_confirm.position.x - 104, _confirm.position.y), Vector2(96, 40))
+	ListPanel.kit_compact(back, false, true)
 	back.pressed.connect(go_back)
 	back.tooltip_text = "Previous item"
 

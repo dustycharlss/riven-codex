@@ -14,9 +14,9 @@ var _msg: Label
 var _open_state := false
 var controls: Dictionary = {}   # name -> Control (tests / shots)
 
-const MAIN_SIZE := Vector2(316, 304)
-const SETTINGS_SIZE := Vector2(584, 304)
-const SUB_SIZE := Vector2(380, 304)
+const MAIN_SIZE := Vector2(524, 308)
+const SETTINGS_SIZE := Vector2(584, 308)
+const SUB_SIZE := Vector2(380, 308)
 
 const HELP_LINES := [
 	"Keyboard: WASD move · Space jump · J / K light / heavy · L dodge · Shift parry",
@@ -98,7 +98,7 @@ func _rebuild_shell(panel_size: Vector2, title_text: String, animate := false) -
 		remove_child(_panel)
 		_panel.queue_free()
 	_panel = UiKit.framed_panel(panel_size, title_text, close_menu, false)
-	var target := UiKit.center_pos(self, panel_size, 34.0)
+	var target := UiKit.center_pos(self, panel_size, 36.0)
 	_panel.position = target
 	add_child(_panel)
 	if animate:
@@ -140,16 +140,19 @@ func _build_main_page(animate: bool) -> void:
 
 	var sc := ScrollContainer.new()
 	sc.position = Vector2(14, 56)
-	sc.size = Vector2(MAIN_SIZE.x - 28, MAIN_SIZE.y - 82)
+	# Exactly four rows of 48 lu buttons, so no partial row is drawn at the bottom.
+	sc.size = Vector2(MAIN_SIZE.x - 28, 4 * UiKit.MIN_TOUCH_H + 3 * 6)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
 	_panel.add_child(sc)
 
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(MAIN_SIZE.x - 44, 0)
-	box.add_theme_constant_override("separation", 5)
+	var box := GridContainer.new()
+	box.columns = 2
+	box.add_theme_constant_override("h_separation", 6)
+	box.add_theme_constant_override("v_separation", 6)
 	sc.add_child(box)
 
-	var bw := MAIN_SIZE.x - 48
+	var bw := floorf((MAIN_SIZE.x - 28 - 18 - 6) * 0.5)
 	var focus_list: Array = []
 
 	var add_b := func(key: String, text: String, cb: Callable, wood := false, ico := "", disabled := false) -> Button:
@@ -172,8 +175,13 @@ func _build_main_page(animate: bool) -> void:
 	add_b.call("comfort", "SETTINGS & COMFORT", func(): show_page("comfort"), false, "settings")
 	add_b.call("spellbook", "SPELLBOOK (B)", open_spellbook, false, "")
 	var can_fast := false
-	if main and main.get("world") and main.world.get("beacons") is Array and (main.world.beacons as Array).size() > 0:
-		can_fast = true
+	if main and main.get("world") and main.world.get("gen"):
+		var here_id := String(main.world.gen.settings.world_id)
+		for saved: Dictionary in Saves.list_worlds():
+			var saved_settings: Dictionary = saved.get("settings", {})
+			if String(saved_settings.get("world_id", "")) != here_id:
+				can_fast = true
+				break
 	add_b.call("fast_travel", "FAST TRAVEL", func(): show_page("travel"), false, "", not can_fast)
 	add_b.call("save_quit", "SAVE & QUIT", func():
 		if main and main.has_method("save_all"):
@@ -210,8 +218,24 @@ func _build_main_page(animate: bool) -> void:
 			main.save_all()
 		_set_msg("Saved."), false, "")
 
-	_add_msg_bar(MAIN_SIZE, MAIN_SIZE.y - 24)
+	var first := ["resume", "fast_travel", "inventory", "spellbook", "map", "travel", "comfort", "save_quit"]
+	for i in first.size():
+		box.move_child(controls[first[i]] as Control, i)
+	focus_list.clear()
+	for child in box.get_children():
+		if child is Button and not (child as Button).disabled:
+			focus_list.append(child)
+	_add_msg_bar(MAIN_SIZE, MAIN_SIZE.y - 30)
 	UiKit.wire_focus_chain(focus_list, false, true)
+	for i in box.get_child_count():
+		var c := box.get_child(i) as Button
+		if c == null or c.disabled:
+			continue
+		if i % 2 == 0 and i + 1 < box.get_child_count():
+			var right_c := box.get_child(i + 1) as Button
+			if not right_c.disabled:
+				c.focus_neighbor_right = c.get_path_to(right_c)
+				right_c.focus_neighbor_left = right_c.get_path_to(c)
 	if not focus_list.is_empty() and is_inside_tree():
 		(focus_list[0] as Control).grab_focus()
 
@@ -221,8 +245,8 @@ func _build_settings_page(tab_id: String, animate: bool) -> void:
 
 	# 4 Tabs across top
 	_tab_row = HBoxContainer.new()
-	_tab_row.position = Vector2(16, 20)
-	_tab_row.size = Vector2(SETTINGS_SIZE.x - 84, 40)
+	_tab_row.position = Vector2(16, 17)
+	_tab_row.size = Vector2(SETTINGS_SIZE.x - 84, UiKit.MIN_TOUCH_H)
 	_tab_row.add_theme_constant_override("separation", 6)
 	_panel.add_child(_tab_row)
 
@@ -236,12 +260,13 @@ func _build_settings_page(tab_id: String, animate: bool) -> void:
 	for td: Array in tabs_def:
 		var tid := String(td[0])
 		var tb := UiKit.kit_tab(String(td[1]), tid == tab_id, func(): show_page(tid), 114.0)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tab_row.add_child(tb)
 		tab_btns.append(tb)
 	UiKit.wire_focus_chain(tab_btns, true, true)
 
 	# Content area (y 58..244 => height 186 lu)
-	var content_rect := Rect2(16, 64, SETTINGS_SIZE.x - 32, 178)
+	var content_rect := Rect2(16, 69, SETTINGS_SIZE.x - 32, 181)
 	var focus_items: Array = []
 
 	match tab_id:
@@ -255,7 +280,7 @@ func _build_settings_page(tab_id: String, animate: bool) -> void:
 			_fill_theme_tab(content_rect, focus_items)
 
 	# Bottom action bar (y 246..294 => 48 lu tall buttons!)
-	var btn_y := SETTINGS_SIZE.y - UiKit.MIN_TOUCH_H - 10.0
+	var btn_y := SETTINGS_SIZE.y - UiKit.MIN_TOUCH_H - 8.0
 	var back_b := UiKit.kit_button("BACK", func(): show_page("main"), Vector2(124, UiKit.MIN_TOUCH_H), true, "back")
 	back_b.position = Vector2(16, btn_y)
 	_panel.add_child(back_b)
@@ -309,6 +334,7 @@ func _build_settings_page(tab_id: String, animate: bool) -> void:
 func _make_column_well(rect: Rect2, heading: String) -> VBoxContainer:
 	var well := PanelContainer.new()
 	well.theme_type_variation = &"InsetPanel"
+	well.add_theme_stylebox_override("panel", UiSkin.kit_box("panel_inset_9s", Vector4(8, 4, 8, 4)))
 	well.position = rect.position
 	well.size = rect.size
 	_panel.add_child(well)
@@ -316,10 +342,11 @@ func _make_column_well(rect: Rect2, heading: String) -> VBoxContainer:
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
 	well.add_child(sc)
 	var vb := VBoxContainer.new()
 	vb.custom_minimum_size = Vector2(rect.size.x - 28, 0)
-	vb.add_theme_constant_override("separation", 4)
+	vb.add_theme_constant_override("separation", 2)
 	sc.add_child(vb)
 	var h := UiKit.label(heading, 9, Settings.ui_accent_color())
 	vb.add_child(h)
@@ -425,20 +452,20 @@ func _fill_comfort_tab(r: Rect2, focus_items: Array) -> void:
 	_add_toggle_row(right, "screen_flash", "Screen Flash", "screen_flash", focus_items)
 	_add_checkbox_row(right, "high_contrast_reticle", "High-Contrast Reticle", "high_contrast_reticle", focus_items)
 	_add_checkbox_row(right, "show_touch_hints", "Touch Hints", "show_touch_hints", focus_items)
-	_add_toggle_row(right, "weather_enabled", "Weather (rain & storms)", "weather_enabled", focus_items)
-	_add_toggle_row(right, "light_flicker", "Flame Flicker", "light_flicker", focus_items)
-	_add_toggle_row(right, "fall_damage", "Fall Damage", "fall_damage", focus_items)
-
-	# Keep low_gfx control reference available on comfort page for backwards compatibility with existing smoke tests
-	var low := CheckButton.new()
-	low.text = "Low graphics (older phones)"
-	low.custom_minimum_size = Vector2(sw, UiKit.MIN_TOUCH_H)
-	low.focus_mode = Control.FOCUS_ALL
-	low.button_pressed = Settings.gfx_quality == "low"
-	low.toggled.connect(func(on: bool): set_comfort("gfx_quality", "low" if on else "auto"))
-	right.add_child(low)
-	controls["low_gfx"] = low
-	focus_items.append(low)
+	# End the scrolling right column on a whole row; the remaining options scroll into view.
+	var right_well := right.get_parent().get_parent() as Control
+	right_well.size.y = 8.0 + 13.0 + 2.0 + 3.0 * UiKit.MIN_TOUCH_H + 4.0
+	var backing := Panel.new()
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backing.position = right_well.position
+	backing.size = Vector2(right_well.size.x, r.size.y)
+	backing.add_theme_stylebox_override("panel", UiSkin.kit_box("panel_inset_9s", Vector4(8, 4, 8, 4)))
+	_panel.add_child(backing)
+	_panel.move_child(backing, right_well.get_index())
+	right_well.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	# Preserve the original inset because the padding is now absent.
+	right_well.position += Vector2(8, 4)
+	right_well.size -= Vector2(16, 8)
 
 func _fill_controls_tab(r: Rect2, focus_items: Array) -> void:
 	var half := floorf((r.size.x - 8.0) * 0.5)
@@ -456,6 +483,9 @@ func _fill_controls_tab(r: Rect2, focus_items: Array) -> void:
 	_add_toggle_row(left, "touch_dpad", "Use D-Pad", "touch_dpad", focus_items)
 	_add_toggle_row(left, "touch_auto_aim", "Touch Auto-Aim", "touch_auto_aim", focus_items)
 	_add_toggle_row(left, "smart_cursor", "Smart Cursor", "smart_cursor", focus_items)
+	_add_toggle_row(left, "weather_enabled", "Weather (rain & storms)", "weather_enabled", focus_items)
+	_add_toggle_row(left, "light_flicker", "Flame Flicker", "light_flicker", focus_items)
+	_add_toggle_row(left, "fall_damage", "Fall Damage", "fall_damage", focus_items)
 
 	for line: String in HELP_LINES:
 		var l := UiKit.label(line, 8, UiSkin.CREAM_S)
@@ -464,68 +494,59 @@ func _fill_controls_tab(r: Rect2, focus_items: Array) -> void:
 		right.add_child(l)
 
 func _fill_theme_tab(r: Rect2, focus_items: Array) -> void:
-	var half := floorf((r.size.x - 8.0) * 0.5)
-	var left := _make_column_well(Rect2(r.position, Vector2(half, r.size.y)), "ACCENT & CONTRAST (UI ONLY)")
-	var right := _make_column_well(Rect2(r.position + Vector2(half + 8.0, 0), Vector2(half, r.size.y)), "PRESETS & PREVIEW")
-	var sw := half - 32.0
+	var vb := _make_column_well(r, "ACCENT, CONTRAST & PRESETS (UI ONLY)")
+	var inner_w := r.size.x - 28.0
+	var area := Control.new()
+	area.custom_minimum_size = Vector2(inner_w, 156)
+	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(area)
 	var pct := func(v: float) -> String: return "%d%%" % int(round(v * 100.0))
 	var deg := func(v: float) -> String: return "%d°" % int(round(v))
 
-	var h_d := UiKit.kit_slider("Accent Hue", 0.0, 360.0, 5.0, Settings.ui_accent_hue, deg, func(v: float):
-		Settings.ui_tint_preset = "custom"
-		Settings.ui_accent_hue = v
-		_save_if_enabled(), sw)
-	left.add_child(h_d.root)
-	controls["ui_accent_hue"] = h_d.slider
-	focus_items.append(h_d.slider)
+	var defs := [
+		["ui_accent_hue", "Hue", 0.0, 360.0, 5.0],
+		["ui_accent_sat", "Saturation", 0.0, 1.0, 0.05],
+		["ui_accent_val", "Brightness", 0.35, 1.0, 0.05],
+		["ui_panel_darkness", "Panel Darkness", 0.0, 1.0, 0.05],
+		["ui_text_contrast", "Text Contrast", Settings.UI_TEXT_CONTRAST_MIN, 1.0, 0.05],
+	]
+	for i in defs.size():
+		var df: Array = defs[i]
+		var key := String(df[0])
+		var count := 3 if i < 3 else 2
+		var col := i if i < 3 else i - 3
+		var sw := floorf((inner_w - 12.0 * float(count - 1)) / float(count))
+		var d := UiKit.kit_slider(String(df[1]), float(df[2]), float(df[3]), float(df[4]), float(Settings.get(key)), deg if i == 0 else pct, func(v: float):
+			if key in ["ui_accent_hue", "ui_accent_sat", "ui_accent_val"]:
+				Settings.ui_tint_preset = "custom"
+			Settings.set(key, v)
+			_save_if_enabled(), sw)
+		var sr: Control = d.root
+		sr.position = Vector2(float(col) * (sw + 12.0), 0.0 if i < 3 else 53.0)
+		sr.size = Vector2(sw, 50)
+		area.add_child(sr)
+		controls[key] = d.slider
+		focus_items.append(d.slider)
 
-	var s_d := UiKit.kit_slider("Accent Saturation", 0.0, 1.0, 0.05, Settings.ui_accent_sat, pct, func(v: float):
-		Settings.ui_tint_preset = "custom"
-		Settings.ui_accent_sat = v
-		_save_if_enabled(), sw)
-	left.add_child(s_d.root)
-	controls["ui_accent_sat"] = s_d.slider
-	focus_items.append(s_d.slider)
-
-	var v_d := UiKit.kit_slider("Accent Brightness", 0.35, 1.0, 0.05, Settings.ui_accent_val, pct, func(v: float):
-		Settings.ui_tint_preset = "custom"
-		Settings.ui_accent_val = v
-		_save_if_enabled(), sw)
-	left.add_child(v_d.root)
-	controls["ui_accent_val"] = v_d.slider
-	focus_items.append(v_d.slider)
-
-	var d_d := UiKit.kit_slider("Panel Darkness", 0.0, 1.0, 0.05, Settings.ui_panel_darkness, pct, func(v: float):
-		Settings.ui_panel_darkness = v
-		_save_if_enabled(), sw)
-	left.add_child(d_d.root)
-	controls["ui_panel_darkness"] = d_d.slider
-	focus_items.append(d_d.slider)
-
-	var c_d := UiKit.kit_slider("Text Contrast", Settings.UI_TEXT_CONTRAST_MIN, 1.0, 0.05, Settings.ui_text_contrast, pct, func(v: float):
-		Settings.ui_text_contrast = v
-		_save_if_enabled(), sw)
-	left.add_child(c_d.root)
-	controls["ui_text_contrast"] = c_d.slider
-	focus_items.append(c_d.slider)
-
-	# 4 Presets
 	var order := ["warm_brass", "aether_cyan", "fen_jade", "ember_amber"]
-	for pid: String in order:
+	var pw := floorf((inner_w - 18.0) / 4.0)
+	for i in order.size():
+		var pid := String(order[i])
 		var pd: Dictionary = Settings.UI_TINT_PRESETS[pid]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
 		var b := UiKit.kit_button(String(pd.name), func():
 			Settings.apply_ui_preset(pid)
 			_save_if_enabled()
-			show_page("theme"), Vector2(sw - 34, UiKit.MIN_TOUCH_H), false, "settings")
-		row.add_child(b)
-		var sw_rect := ColorRect.new()
-		sw_rect.color = Color(String(pd.hex))
-		sw_rect.custom_minimum_size = Vector2(24, 24)
-		sw_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(sw_rect)
-		right.add_child(row)
+			show_page("theme"), Vector2(pw, UiKit.MIN_TOUCH_H))
+		b.position = Vector2(float(i) * (pw + 6.0), 108.0)
+		b.size = Vector2(pw, UiKit.MIN_TOUCH_H)
+		var pc := Color(String(pd.hex))
+		b.add_theme_color_override("font_color", pc)
+		b.add_theme_color_override("font_focus_color", pc)
+		b.add_theme_font_size_override("font_size", 9)
+		if Settings.ui_tint_preset == pid:
+			b.add_theme_stylebox_override("normal", UiSkin.kit_box("btn_plate_stone_focused", Vector4(12, 8, 12, 8)))
+			b.tooltip_text = "%s (selected)" % String(pd.name)
+		area.add_child(b)
 		controls["preset_" + pid] = b
 		focus_items.append(b)
 
@@ -542,8 +563,8 @@ func _push_settings_toast(t_msg: String) -> void:
 func _build_travel_page(animate: bool) -> void:
 	_rebuild_shell(SUB_SIZE, "TRAVEL WORLDS", animate)
 	var sc := ScrollContainer.new()
-	sc.position = Vector2(16, 26)
-	sc.size = Vector2(SUB_SIZE.x - 32, SUB_SIZE.y - 90)
+	sc.position = Vector2(16, 56)
+	sc.size = Vector2(SUB_SIZE.x - 32, SUB_SIZE.y - 120)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_panel.add_child(sc)
 	var box := VBoxContainer.new()
@@ -588,8 +609,8 @@ func _build_travel_page(animate: bool) -> void:
 func _build_help_page(animate: bool) -> void:
 	_rebuild_shell(SETTINGS_SIZE, "CONTROLS & HELP", animate)
 	var sc := ScrollContainer.new()
-	sc.position = Vector2(16, 26)
-	sc.size = Vector2(SETTINGS_SIZE.x - 32, SETTINGS_SIZE.y - 90)
+	sc.position = Vector2(16, 56)
+	sc.size = Vector2(SETTINGS_SIZE.x - 32, SETTINGS_SIZE.y - 120)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_panel.add_child(sc)
 	var box := VBoxContainer.new()

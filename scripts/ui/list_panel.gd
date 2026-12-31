@@ -26,7 +26,7 @@ var _rows: Array = []
 const PANEL := Vector2(360, 232)
 const PANEL_POS := Vector2(140, 58)
 const TAB_Y := -26.0
-const LIST_Y := 46.0
+const LIST_Y := 42.0
 const LIST_W := 238.0
 const ROW_W := 224.0
 const COL_X := 252.0
@@ -89,6 +89,33 @@ static func skin_button(b: Button, base: String, m: int, pressed_name := "", dis
 	var fr := _sbt("focus_ring", 6)
 	b.add_theme_stylebox_override("focus", fr if fr else StyleBoxEmpty.new())
 
+static func kit_compact(b: Button, selected := false, wood := false) -> void:
+	var mat := "wood" if wood else "stone"
+	var pad := Vector4(3, 2, 3, 2)
+	b.add_theme_stylebox_override("normal", UiSkin.kit_box("btn_plate_%s_%s" % [mat, "focused" if selected else "normal"], pad))
+	b.add_theme_stylebox_override("hover", UiSkin.kit_box("btn_plate_%s_focused" % mat, pad))
+	b.add_theme_stylebox_override("pressed", UiSkin.kit_box("btn_plate_%s_pressed" % mat, pad, true))
+	b.add_theme_stylebox_override("hover_pressed", UiSkin.kit_box("btn_plate_%s_pressed" % mat, pad, true))
+	b.add_theme_stylebox_override("disabled", UiSkin.kit_box("btn_plate_%s_disabled" % mat, pad))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UiKit.decorate_button(b)
+
+static func kit_list_tab(b: Button) -> void:
+	var pad := Vector4(4, 4, 4, 4)
+	var idle := UiSkin.kit_box("tab_inactive_9s", pad)
+	var active := UiSkin.kit_box("tab_active_9s", pad)
+	b.add_theme_stylebox_override("normal", idle)
+	b.add_theme_stylebox_override("disabled", idle)
+	for st in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, active)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_color_override("font_color", UiSkin.CREAM_S)
+	b.add_theme_color_override("font_pressed_color", UiSkin.CREAM)
+	var acc := UiSkin.make_nine_patch("tab_active_accent_mask_9s", true)
+	acc.name = "_tab_accent"
+	b.add_child(acc)
+	acc.visible = b.button_pressed
+
 var sfx_open := "ui_click"
 var sfx_close := "ui_click"
 
@@ -96,6 +123,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	theme = UiKit.make_theme()
 	_panel = Panel.new()
 	_panel.position = PANEL_POS
 	_panel.size = PANEL
@@ -114,8 +142,8 @@ func _ready() -> void:
 	add_child(_panel)
 	# Squid's step-4 layout (previews/step4/hud_mock_after): tabs + Close sit on the frame's top edge, the title under
 	# them, rows on the left, the steppers / quantity / Confirm in a right column.
-	_title = _label(Vector2(12, 16), 10, Color("#f6d8a2"))
-	_header = _label(Vector2(12, 31), 8, Color(0.9, 0.88, 0.82))   # own row under the tabs (never clipped by them)
+	_title = _label(Vector2(12, 14), 10, Color("#f6d8a2"))
+	_header = _label(Vector2(12, 28), 8, Color(0.9, 0.88, 0.82))   # own row under the tabs (never clipped by them)
 	_header.size = Vector2(PANEL.x - 24, 12)
 	_header.clip_text = true
 	_coin = HBoxContainer.new()   # shop: coin icon + count, top of the right column (Squid's mock)
@@ -138,13 +166,13 @@ func _ready() -> void:
 	var sc := ScrollContainer.new()
 	_scroll = sc
 	sc.position = Vector2(8, LIST_Y)
-	sc.size = Vector2(LIST_W, 44 * 4)
+	sc.size = Vector2(LIST_W, 43 * 4 - 1)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.follow_focus = true   # keyboard / pad focus walks the rows and the list follows
 	_panel.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(ROW_W, 0)
-	_list.add_theme_constant_override("separation", 0)
+	_list.add_theme_constant_override("separation", 1)
 	sc.add_child(_list)
 	var minus := _button("", Vector2(COL_X + 6, 58), Vector2(40, 40))
 	minus.icon = ui_tex("glyph_minus")
@@ -160,7 +188,6 @@ func _ready() -> void:
 	plus.button_up.connect(func(): _hold(0))
 	if minus.icon == null: minus.text = "-"
 	if plus.icon == null: plus.text = "+"
-	if close.icon == null: close.text = "X"
 	_minus = minus
 	_plus = plus
 	_qty_lbl = _label(Vector2(COL_X, 102), 11, Color.WHITE)
@@ -171,7 +198,7 @@ func _ready() -> void:
 	_msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_msg_lbl.clip_text = true
 	_confirm = UiKit.kit_button("Confirm", confirm, Vector2(96, UiKit.MIN_TOUCH_H))
-	_confirm.position = Vector2(COL_X + 2, PANEL.y - UiKit.MIN_TOUCH_H - 6)
+	_confirm.position = Vector2(COL_X + 2, PANEL.y - UiKit.MIN_TOUCH_H - 12)
 	_confirm.size = Vector2(96, UiKit.MIN_TOUCH_H)
 	_panel.add_child(_confirm)
 
@@ -211,7 +238,7 @@ func _button(text: String, at: Vector2, sz: Vector2) -> Button:
 	b.add_theme_font_size_override("font_size", 10)
 	b.focus_mode = Control.FOCUS_ALL
 	if sz == Vector2(40, 40) or sz == Vector2(96, 40):
-		skin_button(b, "button_%dx40" % int(sz.x), 6)
+		kit_compact(b)
 	_panel.add_child(b)
 	return b
 
@@ -224,15 +251,7 @@ func set_tabs(names: Array, x0: float) -> void:
 		var t := String(names[i])
 		var b := _button(t.capitalize(), Vector2(x0 + i * 74, TAB_Y), Vector2(72, 40))
 		b.toggle_mode = true
-		skin_button(b, skin + "_tab_idle", 8, skin + "_tab_active", skin + "_tab_idle", skin + "_tab_hover")
-		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-			if b.has_theme_stylebox_override(st):   # keep the 72x40 spec size with a 32 px icon inside
-				var sbt: StyleBox = b.get_theme_stylebox(st).duplicate()
-				sbt.content_margin_top = 4
-				sbt.content_margin_bottom = 4
-				sbt.content_margin_left = 6
-				sbt.content_margin_right = 4
-				b.add_theme_stylebox_override(st, sbt)
+		kit_list_tab(b)
 		var ti := icon_tex("tab_" + t)
 		if ti:
 			b.icon = ti
@@ -250,15 +269,7 @@ func ensure_tab(t: String) -> void:
 	tabs.append(t)
 	var b := _button(t.capitalize(), Vector2(_tab_x0 + i * 74, TAB_Y), Vector2(72, 40))
 	b.toggle_mode = true
-	skin_button(b, skin + "_tab_idle", 8, skin + "_tab_active", skin + "_tab_idle", skin + "_tab_hover")
-	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		if b.has_theme_stylebox_override(st):
-			var sbt: StyleBox = b.get_theme_stylebox(st).duplicate()
-			sbt.content_margin_top = 4
-			sbt.content_margin_bottom = 4
-			sbt.content_margin_left = 6
-			sbt.content_margin_right = 4
-			b.add_theme_stylebox_override(st, sbt)
+	kit_list_tab(b)
 	var ti := icon_tex("tab_" + t)
 	if ti:
 		b.icon = ti
@@ -361,7 +372,11 @@ func refresh() -> void:
 	if coin_header:
 		_coin_lbl.text = "%d" % coin_count()
 	for t in _tab_btns.keys():
-		(_tab_btns[t] as Button).button_pressed = t == tab
+		var tab_b := _tab_btns[t] as Button
+		tab_b.button_pressed = t == tab
+		var tab_acc := tab_b.get_node_or_null("_tab_accent") as CanvasItem
+		if tab_acc:
+			tab_acc.visible = t == tab
 	var fo := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var focus_id := String(fo.get_meta("row_id", "")) if fo and fo.has_meta("row_id") else ""
 	for c in _list.get_children():
@@ -390,13 +405,13 @@ func confirm_label() -> String:
 ## number for "N c" prices, else plain text). Labels ignore the mouse: the whole row is the tap target.
 func _row_button(r: Dictionary) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(ROW_W, 44)
+	b.custom_minimum_size = Vector2(ROW_W, 42)
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_ALL
 	b.button_pressed = r.id == sel
 	b.set_meta("row_id", String(r.id))
 	b.modulate = Color.WHITE if bool(r.enabled) else Color(0.55, 0.55, 0.58)
-	skin_button(b, "row_44_normal", 6, "row_44_selected", "row_44_dim", "row_44_hover")
+	kit_compact(b)
 	b.tooltip_text = "%s  %s  %s" % [r.name, r.info, r.price]
 	var itex := icon_tex(String(r.get("icon_id", r.id)))
 	var icon: Control
@@ -407,7 +422,7 @@ func _row_button(r: Dictionary) -> Button:
 		cr.color = Color(String(r.get("color", "#6b5a48")))
 		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon = cr
-	icon.position = Vector2(6, 6)
+	icon.position = Vector2(6, 5)
 	icon.size = Vector2(32, 32)
 	b.add_child(icon)
 	var price := String(r.price)

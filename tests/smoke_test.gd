@@ -1987,7 +1987,10 @@ func _late_features(p: Player, w: World) -> void:
 		var cc: Control = pm.controls[k]
 		if cc.custom_minimum_size.y < 40.0:
 			small = false
-	check("comfort: Reduce motion toggle + Bloom slider apply live (emissive halos only, never screen glow), all targets >= 40 px", Settings.reduce_motion and is_equal_approx(Settings.bloom, 0.5) and not main.env.environment.glow_enabled and small and pm.controls.has("haze") and pm.controls.has("low_gfx"))
+	pm.show_page("audio")
+	var has_low_gfx := pm.controls.has("low_gfx")
+	pm.show_page("comfort")
+	check("comfort: Reduce motion toggle + Bloom slider apply live (emissive halos only, never screen glow), all targets >= 40 px", Settings.reduce_motion and is_equal_approx(Settings.bloom, 0.5) and not main.env.environment.glow_enabled and small and pm.controls.has("haze") and has_low_gfx)
 	var keep_path := Settings.cfg_path
 	Settings.cfg_path = "user://settings_smoke.cfg"
 	Settings.save_cfg()
@@ -6888,7 +6891,7 @@ func _step7_gear(p: Player) -> void:
 		fd_hits.append(p.max_hp - p.hp)
 	Settings.fall_damage = fd0
 	p.hp = p.max_hp
-	main.pause_menu.open_menu("comfort")
+	main.pause_menu.open_menu("controls")
 	await frames(1)
 	var fd_ctl: Variant = main.pause_menu.controls.get("fall_damage")
 	var fd_small := _small_targets(main.pause_menu, "comfort")
@@ -11948,17 +11951,18 @@ func _menu_redesign_tests(_p: Player) -> void:
 	pm.open_menu("comfort")
 	var pr_set := pm.panel_rect()
 	var tr_set := tt.plate()
-	var no_overlap_settings := not tr_set.intersects(pr_set) and tr_set.position.y >= pr_set.end.y
+	var screen := Rect2(Vector2.ZERO, UiKit.view_size(tt))
+	var no_overlap_settings := not tr_set.intersects(pr_set) and tr_set.position.y >= pr_set.end.y and screen.encloses(tr_set)
 	pm.close_menu()
 	main.codex_ui.open_panel("best")
 	var pr_codex: Rect2 = main.codex_ui.panel_rect()
 	var tr_codex := tt.plate()
-	var no_overlap_codex := not tr_codex.intersects(pr_codex)
+	var no_overlap_codex := not tr_codex.intersects(pr_codex) and screen.encloses(tr_codex)
 	main.codex_ui.close_panel()
 	main.chart_ui.open_chart()
 	var pr_chart: Rect2 = main.chart_ui.panel_rect()
 	var tr_chart := tt.plate()
-	var no_overlap_chart := not tr_chart.intersects(pr_chart)
+	var no_overlap_chart := not tr_chart.intersects(pr_chart) and screen.encloses(tr_chart)
 	main.chart_ui.close_chart()
 	tt.queue.clear()
 	tt.text = ""

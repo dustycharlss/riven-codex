@@ -32,7 +32,7 @@ static func view_size(node: Node) -> Vector2:
 		return Vector2(maxf(vs.x, 640.0), 360.0)
 	return Vector2(640.0, 360.0)
 
-static func center_pos(node: Node, panel_size: Vector2, bottom_reserve := 34.0) -> Vector2:
+static func center_pos(node: Node, panel_size: Vector2, bottom_reserve := 36.0) -> Vector2:
 	var vs := view_size(node)
 	var x := roundf((vs.x - panel_size.x) * 0.5)
 	var max_y := maxf(6.0, vs.y - bottom_reserve - panel_size.y)
@@ -186,7 +186,7 @@ static func framed_panel(panel_size: Vector2, title_text := "", on_close: Callab
 static func kit_tab(text: String, active: bool, cb: Callable, min_w := 88.0) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(min_w, 40.0)
+	b.custom_minimum_size = Vector2(min_w, MIN_TOUCH_H)
 	b.focus_mode = Control.FOCUS_ALL
 	var pad := Vector4(8, 4, 8, 4)
 	var sb_act := UiSkin.kit_box("tab_active_9s", pad, false)
@@ -208,21 +208,22 @@ static func kit_tab(text: String, active: bool, cb: Callable, min_w := 88.0) -> 
 	return b
 
 ## Textured slider with ticks, live value readout, tinted fill mask, and keyboard/controller/touch support.
-## Returns Dictionary { "root": VBoxContainer, "slider": HSlider, "value_label": Label }.
+## Returns Dictionary { "root": Control, "slider": HSlider, "value_label": Label }.
 static func kit_slider(title: String, min_v: float, max_v: float, step_v: float, cur_v: float, fmt: Callable, on_change: Callable, width := 220.0) -> Dictionary:
-	var root := VBoxContainer.new()
-	root.custom_minimum_size = Vector2(width, MIN_TOUCH_H)
-	root.add_theme_constant_override("separation", 1)
+	var root := Control.new()
+	root.custom_minimum_size = Vector2(width, 50)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var top := HBoxContainer.new()
-	top.custom_minimum_size = Vector2(width, 14)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var lbl := label(title, 9, Settings.ui_text_color(UiSkin.CREAM) if Settings != null else UiSkin.CREAM)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(lbl)
 	var val_lbl := label(String(fmt.call(cur_v)) if fmt.is_valid() else str(cur_v), 9, Settings.ui_accent_color() if Settings != null else UiSkin.BRASS_HI)
 	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(val_lbl)
-	root.add_child(top)
 
 	var s := HSlider.new()
 	s.min_value = min_v
@@ -244,11 +245,18 @@ static func kit_slider(title: String, min_v: float, max_v: float, step_v: float,
 		if on_change.is_valid():
 			on_change.call(v))
 	root.add_child(s)
+	s.position = Vector2(0, 10)
+	s.size = Vector2(width, 40)
+	root.add_child(top)
+	top.position = Vector2.ZERO
+	top.size = Vector2(width, 13)
 
-	# Tick strip under slider track (slider_tick / slider_tick_major)
+	# Tick strip directly under the slider track, behind the knob.
 	var ticks := Control.new()
-	ticks.custom_minimum_size = Vector2(width, 8)
 	ticks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ticks.show_behind_parent = true
+	ticks.position = Vector2.ZERO
+	ticks.size = Vector2(width, 40)
 	var minor_tex := UiSkin.kit_tex("slider_tick")
 	var major_tex := UiSkin.kit_tex("slider_tick_major")
 	ticks.draw.connect(func():
@@ -260,9 +268,13 @@ static func kit_slider(title: String, min_v: float, max_v: float, step_v: float,
 			var is_major := (i == 0 or i == 4 or i == count - 1)
 			var tex := major_tex if is_major else minor_tex
 			if tex:
-				var sz := Vector2(3.0, 7.0) if is_major else Vector2(2.0, 5.0)
-				ticks.draw_texture_rect(tex, Rect2(Vector2(tx - sz.x * 0.5, 0.0), sz), false))
-	root.add_child(ticks)
+				var sz := Vector2(3.0, 6.0) if is_major else Vector2(2.0, 4.0)
+				ticks.draw_texture_rect(tex, Rect2(Vector2(tx - sz.x * 0.5, roundf(ticks.size.y * 0.5) + 9.0), sz), false))
+	s.add_child(ticks)
+	root.resized.connect(func():
+		top.size.x = root.size.x
+		s.size.x = root.size.x
+		ticks.size.x = root.size.x)
 	return {"root": root, "slider": s, "value_label": val_lbl, "label": lbl}
 
 ## Menu open animation: < 150 ms fade + 8 lu slide, or instant cut under Reduced Motion / Comfort.
