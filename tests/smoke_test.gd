@@ -5652,8 +5652,8 @@ func _step5_hud(p: Player) -> void:
 	# --- shop: Squid's rows + steppers, smaller footprint, 40 px targets, keyboard / pad path
 	var sp: ShopPanel = main.shop
 	var fp := sp.footprint()
-	check("shop step 5: footprint 360x258 (tabs + Close on the frame edge) <= the old 360x260 panel, inside the view, clear of the card hand",
-		fp.get_area() <= 360.0 * 260.0 and Rect2(Vector2.ZERO, vs).encloses(fp) and fp.end.y <= 312.0, str(fp))
+	check("shop step 5: footprint with 48 px tabs and rows (tabs + Close on the frame edge), inside the view, with room for toasts",
+		fp.get_area() <= 360.0 * 280.0 and Rect2(Vector2.ZERO, vs).encloses(fp) and fp.end.y <= 324.0, str(fp))
 	var tn: Node2D = null
 	for t in get_tree().get_nodes_in_group("traders"):
 		tn = t
@@ -5667,7 +5667,7 @@ func _step5_hud(p: Player) -> void:
 	var small := _small_targets(sp, "shop")
 	var row_ok := sp._rows.size() > 0
 	for b: Button in sp._rows:
-		row_ok = row_ok and b.size.y >= 44.0 and b.get_child_count() >= 4
+		row_ok = row_ok and b.size.y >= 48.0 and b.get_child_count() >= 4
 	check("shop step 5: rows are Squid's (icon, name over info, coin + price), steppers are glyph buttons; every target >= 40 px",
 		small.is_empty() and row_ok and sp._minus.icon != null and sp._plus.icon != null and sp._coin.visible and sp._coin_lbl.text == "500", str(small))
 	var fo0 := get_viewport().gui_get_focus_owner()
@@ -7119,7 +7119,7 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 		if not (ctrls[a] as Control).visible:
 			continue
 		var ra: Rect2 = (ctrls[a] as Control).get_global_rect()
-		if not InventoryPanel.PLATE.encloses(ra) or ra.end.y > 304.0:
+		if not InventoryPanel.PLATE.encloses(ra) or ra.end.y > 324.0:
 			lay_bad.append([ctrls[a].name, ra])
 		for b in range(a + 1, ctrls.size()):
 			if not (ctrls[b] as Control).visible:
@@ -7128,8 +7128,8 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 				lay_bad.append([ctrls[a].name, ctrls[b].name])
 	var row_ok := true
 	for i in Pack.HOT:
-		row_ok = row_ok and InventoryPanel.slot_rect(i) == hud.hot_rect(i)
-	check("pack: PACK opens the grid (hotbar row in place + 4 backpack rows, armor / trinket columns, sort / split / trash, crafting); every target >= 40 px, nothing overlaps, all above the card hand (y < 304); the camera does not move",
+		row_ok = row_ok and InventoryPanel.slot_rect(i).size == Vector2(48, 48) and InventoryPanel.slot_rect(i).position.y == InventoryPanel.GRID.y
+	check("pack: PACK opens the grid (48 px hotbar row + 4 backpack rows, armor / trinket columns, sort / split / trash, crafting); every target >= 48 px, nothing overlaps, room below for toasts; the camera does not move",
 		opened and small.is_empty() and lay_bad.is_empty() and row_ok and cam_after.distance_to(cam_before) <= 2.0 and not FileAccess.get_file_as_string("res://scripts/ui/inventory_panel.gd").contains("main.camera") and Pack.SIZE == 40, "%s %s %s %s" % [small, lay_bad.slice(0, 4), cam_before, cam_after])
 	# --- tap pick / place / swap (through real clicks on the slot buttons)
 	_pack_reset(p, {"dirt": 50, "stone": 30})
@@ -11970,3 +11970,97 @@ func _menu_redesign_tests(_p: Player) -> void:
 	check("menu redesign: toast queues strictly below open panels with zero intersection",
 		no_overlap_settings and no_overlap_codex and no_overlap_chart,
 		"set=%s(%s vs %s) codex=%s chart=%s" % [no_overlap_settings, tr_set, pr_set, no_overlap_codex, no_overlap_chart])
+	await _menu_touch_target_tests()
+
+func _menu_touch_bad(root: Node, where: String) -> Array:
+	var bad: Array = []
+	for n: Node in root.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or c.is_queued_for_deletion():
+			continue
+		var interactive := c is BaseButton or c is Range or c is LineEdit or c is TextEdit or c is ItemList or c is Tree or not c.gui_input.get_connections().is_empty()
+		if not interactive:
+			continue
+		var hit := Rect2(Vector2.ZERO, c.size)
+		if c is UiKit.KitSlider:
+			hit = (c as UiKit.KitSlider).hit_rect()
+		var narrow := not (c is ScrollBar) and hit.size.x < 47.99
+		if hit.size.y < 47.99 or narrow:
+			bad.append("%s: %s '%s' %s" % [where, c.get_class(), str(c.get("text")) if c is Button else str(c.name), str(hit.size)])
+	return bad
+
+func _menu_touch_target_tests() -> void:
+	var keep_rm := Settings.reduce_motion
+	var keep_pause := get_tree().paused
+	Settings.reduce_motion = true
+	var pm: PauseMenu = main.pause_menu
+	var bad: Array = []
+	var checked := 0
+	for pg in ["main", "audio", "comfort", "controls", "theme", "travel", "help"]:
+		pm.open_menu(pg)
+		await frames(2)
+		bad.append_array(_menu_touch_bad(pm, "pause/" + pg))
+		checked += 1
+	pm.close_menu()
+
+	main.open_inventory()
+	await frames(2)
+	var inv: InventoryPanel = main.inventory_ui
+	bad.append_array(_menu_touch_bad(inv, "inventory"))
+	var kp := inv.panel_rect()
+	for c: Control in inv.slot_btns + inv.equip_btns.values() + inv.craft_btns + [inv.sort_btn, inv.split_btn, inv.close_btn, inv.recipes_btn, inv.col_btn, inv.trash_btn, inv.held_btn, inv.up_btn, inv.down_btn]:
+		if c.visible and not kp.encloses(Rect2(c.position, c.size)):
+			bad.append("inventory control outside panel: " + str(c.name))
+	inv.open_recipe("dirt")
+	await frames(2)
+	if not inv.recipe_guide.visible:
+		bad.append("recipe guide did not open")
+	bad.append_array(_menu_touch_bad(inv.recipe_guide, "recipe guide"))
+	inv.close_panel()
+
+	for which in ["best", "ach"]:
+		main.codex_ui.open_panel(which)
+		await frames(2)
+		bad.append_array(_menu_touch_bad(main.codex_ui, "codex/" + which))
+		main.codex_ui.close_panel()
+	main.chart_ui.open_chart()
+	await frames(2)
+	bad.append_array(_menu_touch_bad(main.chart_ui, "map"))
+	main.chart_ui.close_chart()
+
+	for n: Node in main.find_children("*", "Control", true, false):
+		if n is ListPanel and n != inv.recipe_guide:
+			var lp := n as ListPanel
+			var was := lp.visible
+			if lp == main.spellbook:
+				main.spellbook.open_book()
+			else:
+				lp.open_panel()
+			await frames(2)
+			bad.append_array(_menu_touch_bad(lp, lp.get_script().get_global_name()))
+			lp.close_panel()
+			lp.visible = was
+			checked += 1
+
+	var fe: Control = (load("res://scripts/frontend/frontend.gd") as GDScript).new()
+	fe.set("embedded", true)
+	get_tree().root.add_child(fe)
+	fe.call("_show_title")
+	await frames(2)
+	bad.append_array(_menu_touch_bad(fe, "title"))
+	fe.queue_free()
+	await frames(1)
+
+	# The checker itself must reject a too-small control.
+	var probe := Button.new()
+	probe.size = Vector2(48, 47)
+	get_tree().root.add_child(probe)
+	var probe_root := Control.new()
+	get_tree().root.add_child(probe_root)
+	probe.reparent(probe_root)
+	var detected := not _menu_touch_bad(probe_root, "probe").is_empty()
+	probe_root.free()
+
+	Settings.reduce_motion = keep_rm
+	get_tree().paused = keep_pause
+	check("menu redesign: every interactive control on every redesigned menu is at least 48 px", bad.is_empty() and detected and checked >= 10, str(bad.slice(0, 30)))
