@@ -126,8 +126,8 @@ func _ready() -> void:
 	held_btn.tooltip_text = "Held stack: tap to put it back in the pack"
 	held_btn.gui_input.connect(_misc_input.bind("held"))
 	held_btn.pressed.connect(put_back)
-	_craft_lbl = _label(Vector2(436, 270), 8, Color8(246, 224, 168))   # 246 cap (comfort rule)
-	_craft_lbl.size = Vector2(194, 14)
+	_craft_lbl = _label(Vector2(436, 268), 8, Color8(246, 224, 168))   # 246 cap (comfort rule)
+	_craft_lbl.size = Vector2(188, 14)
 	_craft_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_craft_lbl.clip_text = true
 	for r in CRAFT_ROWS:
@@ -152,8 +152,8 @@ func _ready() -> void:
 	_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info = _label(INFO.position, 8, Color(0.95, 0.88, 0.74))
 	_info.size = Vector2(420, 32)
-	gulth_lbl = _label(Vector2(538, 284), 9, Color8(242, 209, 107))
-	gulth_lbl.size = Vector2(92, 14)
+	gulth_lbl = _label(Vector2(538, 280), 8, Color8(242, 209, 107))
+	gulth_lbl.size = Vector2(86, 14)
 	gulth_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	recipe_guide = RecipeGuide.new()
