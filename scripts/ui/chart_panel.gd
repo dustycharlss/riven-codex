@@ -41,16 +41,7 @@ func _ready() -> void:
 	_title.visible = false
 	add_child(_title)
 	if Settings != null:
-		var on_ch := func():
-			if not is_instance_valid(self): return
-			theme = UiKit.make_theme()
-			if _accent_sb: _accent_sb.modulate_color = Settings.ui_accent_color()
-			if _banner_acc_sb: _banner_acc_sb.modulate_color = Settings.ui_accent_color()
-			queue_redraw()
-		Settings.ui_theme_changed.connect(on_ch)
-		tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_ch):
-				Settings.ui_theme_changed.disconnect(on_ch))
+		Settings.watch_ui(self, "method")
 
 func _panel_at() -> Vector2:
 	return UiKit.center_pos(self, PANEL_SIZE, 34.0)
@@ -240,3 +231,9 @@ func _draw() -> void:
 		var mp := o + Vector2(m.x + 0.5, m.y + 0.5) * s
 		var pr := maxf(3.0, s)
 		draw_rect(Rect2(mp - Vector2(pr, pr), Vector2(pr, pr) * 2.0), Chart.COL_MARK)
+
+func _apply_menu_theme() -> void:
+	theme = UiKit.make_theme()
+	if _accent_sb: _accent_sb.modulate_color = Settings.ui_accent_color()
+	if _banner_acc_sb: _banner_acc_sb.modulate_color = Settings.ui_accent_color()
+	queue_redraw()

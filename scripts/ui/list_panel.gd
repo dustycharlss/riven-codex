@@ -110,13 +110,7 @@ func _ready() -> void:
 	_panel.add_child(acc)
 	if Settings != null:
 		_panel.self_modulate = Settings.ui_panel_modulate()
-		var on_lp := func():
-			if is_instance_valid(_panel):
-				_panel.self_modulate = Settings.ui_panel_modulate()
-		Settings.ui_theme_changed.connect(on_lp)
-		_panel.tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_lp):
-				Settings.ui_theme_changed.disconnect(on_lp))
+		Settings.watch_ui(_panel, "panel")
 	add_child(_panel)
 	# Squid's step-4 layout (previews/step4/hud_mock_after): tabs + Close sit on the frame's top edge, the title under
 	# them, rows on the left, the steppers / quantity / Confirm in a right column.

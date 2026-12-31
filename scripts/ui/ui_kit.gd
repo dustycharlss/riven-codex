@@ -135,13 +135,7 @@ static func close_button(cb: Callable) -> Button:
 	acc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	acc.self_modulate = Settings.ui_accent_color() if Settings != null else UiSkin.BRASS_HI
 	if Settings != null:
-		var on_ca := func():
-			if is_instance_valid(acc):
-				acc.self_modulate = Settings.ui_accent_color()
-		Settings.ui_theme_changed.connect(on_ca)
-		acc.tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_ca):
-				Settings.ui_theme_changed.disconnect(on_ca))
+		Settings.watch_ui(acc, "accent")
 	b.add_child(acc)
 	b.pressed.connect(func(): Sfx.play("ui_click"))
 	if cb.is_valid():
@@ -157,13 +151,7 @@ static func framed_panel(panel_size: Vector2, title_text := "", on_close: Callab
 	p.add_theme_stylebox_override("panel", style)
 	if not parchment and Settings != null:
 		p.self_modulate = Settings.ui_panel_modulate()
-		var on_t := func():
-			if is_instance_valid(p):
-				p.self_modulate = Settings.ui_panel_modulate()
-		Settings.ui_theme_changed.connect(on_t)
-		p.tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_t):
-				Settings.ui_theme_changed.disconnect(on_t))
+		Settings.watch_ui(p, "panel")
 
 	var acc := UiSkin.make_nine_patch("panel_accent_mask_9s", true)
 	acc.name = "_panel_accent"
@@ -250,16 +238,7 @@ static func kit_slider(title: String, min_v: float, max_v: float, step_v: float,
 	s.add_theme_icon_override("grabber", UiSkin.kit_tex("slider_knob_normal"))
 	s.add_theme_icon_override("grabber_highlight", UiSkin.kit_tex("slider_knob_pressed"))
 	if Settings != null:
-		var on_st := func():
-			if is_instance_valid(s):
-				var acc := Settings.ui_accent_color()
-				fill_sb.modulate_color = acc
-				val_lbl.add_theme_color_override("font_color", acc)
-				s.queue_redraw()
-		Settings.ui_theme_changed.connect(on_st)
-		s.tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_st):
-				Settings.ui_theme_changed.disconnect(on_st))
+		Settings.watch_ui(s, "slider", [fill_sb, val_lbl])
 	s.value_changed.connect(func(v: float):
 		val_lbl.text = String(fmt.call(v)) if fmt.is_valid() else str(v)
 		if on_change.is_valid():

@@ -101,6 +101,7 @@ const SAVED := [
 ]
 
 func _ready() -> void:
+	ui_theme_changed.connect(_dispatch_ui_watchers)
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
 		or "--touch" in OS.get_cmdline_user_args()
 	if persist_enabled():
@@ -227,3 +228,36 @@ func load_cfg() -> void:
 
 func parry_window() -> float:
 	return 0.20 if assist_wide_parry else 0.13
+
+# Weak references keep theme updates safe when menu pages are freed or rebuilt.
+var _ui_watchers: Array = []
+
+func watch_ui(target: Object, kind: String, extra: Array = []) -> void:
+	var ids: Array = []
+	for e in extra:
+		ids.append(e.get_instance_id() if e != null else 0)
+	_ui_watchers.append([target.get_instance_id(), kind, ids])
+
+func _dispatch_ui_watchers() -> void:
+	var keep: Array = []
+	for w: Array in _ui_watchers:
+		var target = instance_from_id(w[0])
+		if target == null:
+			continue
+		keep.append(w)
+		match String(w[1]):
+			"accent":
+				target.self_modulate = ui_accent_color()
+			"panel":
+				target.self_modulate = ui_panel_modulate()
+			"slider":
+				var fill = instance_from_id(w[2][0])
+				var lbl = instance_from_id(w[2][1])
+				if fill != null:
+					fill.modulate_color = ui_accent_color()
+				if lbl != null:
+					lbl.add_theme_color_override("font_color", ui_accent_color())
+				target.queue_redraw()
+			"method":
+				target._apply_menu_theme()
+	_ui_watchers = keep

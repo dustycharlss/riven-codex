@@ -94,13 +94,7 @@ func _ready() -> void:
 	banner.add_child(btl)
 	if Settings != null:
 		_bg.self_modulate = Settings.ui_panel_modulate()
-		var on_inv := func():
-			if is_instance_valid(_bg):
-				_bg.self_modulate = Settings.ui_panel_modulate()
-		Settings.ui_theme_changed.connect(on_inv)
-		_bg.tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_inv):
-				Settings.ui_theme_changed.disconnect(on_inv))
+		Settings.watch_ui(_bg, "panel")
 	add_child(_bg)
 	for i in Pack.SIZE:
 		var b := _slot_button(slot_pos(i))

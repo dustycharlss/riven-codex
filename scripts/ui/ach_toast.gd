@@ -32,15 +32,7 @@ func _ready() -> void:
 	_frame_sb = UiSkin.kit_box("toast_frame_9s", Vector4(10, 4, 10, 4))
 	_accent_sb = UiSkin.kit_box("toast_accent_mask_9s", Vector4(10, 4, 10, 4), false, true)
 	if Settings != null:
-		var on_tt := func():
-			if not is_instance_valid(self): return
-			if _accent_sb:
-				_accent_sb.modulate_color = Settings.ui_accent_color()
-				queue_redraw()
-		Settings.ui_theme_changed.connect(on_tt)
-		tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_tt):
-				Settings.ui_theme_changed.disconnect(on_tt))
+		Settings.watch_ui(self, "method")
 
 func push(s: String) -> void:
 	if s == text or queue.has(s):
@@ -146,3 +138,8 @@ func _draw() -> void:
 		draw_style_box(_accent_sb, r)
 	var tc := Settings.ui_text_color(COL) if Settings != null else COL
 	draw_string(_font, r.position + Vector2(14, 17), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(tc.r, tc.g, tc.b, a))
+
+func _apply_menu_theme() -> void:
+	if _accent_sb:
+		_accent_sb.modulate_color = Settings.ui_accent_color()
+		queue_redraw()

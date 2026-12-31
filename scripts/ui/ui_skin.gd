@@ -100,13 +100,7 @@ static func make_nine_patch(name: String, tinted := false) -> NinePatchRect:
 	if tinted:
 		np.self_modulate = Settings.ui_accent_color() if Settings != null else BRASS_HI
 		if Settings != null:
-			var on_np := func():
-				if is_instance_valid(np):
-					np.self_modulate = Settings.ui_accent_color()
-			Settings.ui_theme_changed.connect(on_np)
-			np.tree_exiting.connect(func():
-				if Settings.ui_theme_changed.is_connected(on_np):
-					Settings.ui_theme_changed.disconnect(on_np))
+			Settings.watch_ui(np, "accent")
 	return np
 
 static func tex_box(name: String, l: int, t: int = -1, r: int = -1, b: int = -1, pad := Vector4(6, 4, 6, 4)) -> StyleBoxTexture:

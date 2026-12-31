@@ -42,16 +42,7 @@ func _ready() -> void:
 	_banner_sb = UiSkin.kit_box("title_banner_9s", Vector4(12, 4, 12, 4))
 	_banner_acc_sb = UiSkin.kit_box("title_banner_accent_mask_9s", Vector4(12, 4, 12, 4), false, true)
 	if Settings != null:
-		var on_cx := func():
-			if not is_instance_valid(self): return
-			theme = UiKit.make_theme()
-			if _accent_sb: _accent_sb.modulate_color = Settings.ui_accent_color()
-			if _banner_acc_sb: _banner_acc_sb.modulate_color = Settings.ui_accent_color()
-			queue_redraw()
-		Settings.ui_theme_changed.connect(on_cx)
-		tree_exiting.connect(func():
-			if Settings.ui_theme_changed.is_connected(on_cx):
-				Settings.ui_theme_changed.disconnect(on_cx))
+		Settings.watch_ui(self, "method")
 
 func _view_at() -> Vector2:
 	return UiKit.center_pos(self, VIEW, 34.0)
@@ -300,3 +291,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel") and not e.is_echo():
 		get_viewport().set_input_as_handled()
 		close_panel()
+
+func _apply_menu_theme() -> void:
+	theme = UiKit.make_theme()
+	if _accent_sb: _accent_sb.modulate_color = Settings.ui_accent_color()
+	if _banner_acc_sb: _banner_acc_sb.modulate_color = Settings.ui_accent_color()
+	queue_redraw()
