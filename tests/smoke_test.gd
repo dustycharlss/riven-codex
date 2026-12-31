@@ -5397,8 +5397,8 @@ func _refine_step4() -> void:
 	var big := true
 	for b: Button in sp._tab_btns.values():
 		big = big and b.size.x >= 40.0 and b.size.y >= 40.0
-	check("step 4 shop / bench: tabs hover on Squid's *_tab_hover (steady, one value step), buttons on button_*_hover; targets stay >= 40 px",
-		tab_hover != null and tab_norm != null and tab_hover.texture != tab_norm.texture and tab_hover.texture.resource_path.ends_with("_tab_hover.png") and big)
+	check("step 4 shop / bench: tabs hover on Squid's kit tab_active_9s (steady, distinct from inactive), buttons on focused stone; targets stay >= 40 px",
+		tab_hover != null and tab_norm != null and tab_hover.texture != tab_norm.texture and tab_hover.texture.resource_path.ends_with("tab_active_9s.png") and tab_norm.texture.resource_path.ends_with("tab_inactive_9s.png") and big)
 	var ij: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/icons_32.json"))
 	var flare := Vector2i(-1, -1)
 	for ic: Dictionary in ij.icons:

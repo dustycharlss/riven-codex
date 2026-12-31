@@ -166,7 +166,7 @@ func _ready() -> void:
 	var sc := ScrollContainer.new()
 	_scroll = sc
 	sc.position = Vector2(8, LIST_Y)
-	sc.size = Vector2(LIST_W, 43 * 4 - 1)
+	sc.size = Vector2(LIST_W, 45 * 4 - 1)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.follow_focus = true   # keyboard / pad focus walks the rows and the list follows
 	_panel.add_child(sc)
@@ -405,7 +405,7 @@ func confirm_label() -> String:
 ## number for "N c" prices, else plain text). Labels ignore the mouse: the whole row is the tap target.
 func _row_button(r: Dictionary) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(ROW_W, 42)
+	b.custom_minimum_size = Vector2(ROW_W, 44)
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_ALL
 	b.button_pressed = r.id == sel
@@ -422,22 +422,22 @@ func _row_button(r: Dictionary) -> Button:
 		cr.color = Color(String(r.get("color", "#6b5a48")))
 		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon = cr
-	icon.position = Vector2(6, 5)
+	icon.position = Vector2(6, 6)
 	icon.size = Vector2(32, 32)
 	b.add_child(icon)
 	var price := String(r.price)
 	var coin := price.ends_with(" c") and price.trim_suffix(" c").is_valid_int()
 	var pw := 44.0 if coin else 78.0
-	var nm := _row_label(String(r.name), Vector2(46, 7), Vector2(ROW_W - 52 - pw, 14), 10, Color("#f1e4c4"))
+	var nm := _row_label(String(r.name), Vector2(46, 8), Vector2(ROW_W - 52 - pw, 14), 10, Color("#f1e4c4"))
 	b.add_child(nm)
-	b.add_child(_row_label(String(r.info), Vector2(46, 24), Vector2(ROW_W - 52 - pw, 12), 8, Color(0.72, 0.7, 0.66)))
-	var pl := _row_label(price.trim_suffix(" c") if coin else price, Vector2(ROW_W - pw - 8, 14), Vector2(pw, 14), 10 if coin else 8, Color("#f1e4c4"))
+	b.add_child(_row_label(String(r.info), Vector2(46, 25), Vector2(ROW_W - 52 - pw, 12), 8, Color(0.72, 0.7, 0.66)))
+	var pl := _row_label(price.trim_suffix(" c") if coin else price, Vector2(ROW_W - pw - 8, 15), Vector2(pw, 14), 10 if coin else 8, Color("#f1e4c4"))
 	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if coin:   # coin icon left of the number (Squid's mock)
 		pl.size.x = pw - 18
 		pl.position.x = ROW_W - pw + 10
 		var ci := _icon_rect(ui_tex(Gulth.HUD16), Vector2(16, 16))
-		ci.position = Vector2(ROW_W - pw - 8, 14)
+		ci.position = Vector2(ROW_W - pw - 8, 15)
 		b.add_child(ci)
 	b.add_child(pl)
 	var id := String(r.id)
