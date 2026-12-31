@@ -23,9 +23,9 @@ var _rows: Array = []
 ## Squid's step-4 shop layout: a 360x232 frame with the tabs and Close riding its top edge (26 px above it), rows
 ## 222x44 on the left (4 visible), a 100 px right column for the coin count, steppers, quantity and Confirm.
 ## Footprint 360x258 at (140, 32): smaller than the old 360x260 panel, so it never covers more of the play area.
-const PANEL := Vector2(360, 232)
-const PANEL_POS := Vector2(140, 58)
-const TAB_Y := -26.0
+const PANEL := Vector2(360, 244)
+const PANEL_POS := Vector2(140, 62)
+const TAB_Y := -32.0
 const LIST_Y := 42.0
 const LIST_W := 238.0
 const ROW_W := 224.0
@@ -166,21 +166,21 @@ func _ready() -> void:
 	var sc := ScrollContainer.new()
 	_scroll = sc
 	sc.position = Vector2(8, LIST_Y)
-	sc.size = Vector2(LIST_W, 45 * 4 - 1)
+	sc.size = Vector2(LIST_W, 48 * 4)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.follow_focus = true   # keyboard / pad focus walks the rows and the list follows
 	_panel.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(ROW_W, 0)
-	_list.add_theme_constant_override("separation", 1)
+	_list.add_theme_constant_override("separation", 0)
 	sc.add_child(_list)
-	var minus := _button("", Vector2(COL_X + 6, 58), Vector2(40, 40))
+	var minus := _button("", Vector2(COL_X + 1, 48), Vector2(48, 48))
 	minus.icon = ui_tex("glyph_minus")
 	minus.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	minus.pressed.connect(func(): _tap_step(-1))
 	minus.button_down.connect(func(): _hold(-1))
 	minus.button_up.connect(func(): _hold(0))
-	var plus := _button("", Vector2(COL_X + 54, 58), Vector2(40, 40))
+	var plus := _button("", Vector2(COL_X + 51, 48), Vector2(48, 48))
 	plus.icon = ui_tex("glyph_plus")
 	plus.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plus.pressed.connect(func(): _tap_step(1))
@@ -237,7 +237,7 @@ func _button(text: String, at: Vector2, sz: Vector2) -> Button:
 	b.custom_minimum_size = sz
 	b.add_theme_font_size_override("font_size", 10)
 	b.focus_mode = Control.FOCUS_ALL
-	if sz == Vector2(40, 40) or sz == Vector2(96, 40):
+	if sz == Vector2(48, 48) or sz == Vector2(40, 40) or sz == Vector2(96, 40):
 		kit_compact(b)
 	_panel.add_child(b)
 	return b
@@ -249,7 +249,7 @@ func set_tabs(names: Array, x0: float) -> void:
 	_tab_x0 = x0
 	for i in names.size():
 		var t := String(names[i])
-		var b := _button(t.capitalize(), Vector2(x0 + i * 74, TAB_Y), Vector2(72, 40))
+		var b := _button(t.capitalize(), Vector2(x0 + i * 74, TAB_Y), Vector2(72, 48))
 		b.toggle_mode = true
 		kit_list_tab(b)
 		var ti := icon_tex("tab_" + t)
@@ -267,7 +267,7 @@ func ensure_tab(t: String) -> void:
 		return
 	var i := tabs.size()
 	tabs.append(t)
-	var b := _button(t.capitalize(), Vector2(_tab_x0 + i * 74, TAB_Y), Vector2(72, 40))
+	var b := _button(t.capitalize(), Vector2(_tab_x0 + i * 74, TAB_Y), Vector2(72, 48))
 	b.toggle_mode = true
 	kit_list_tab(b)
 	var ti := icon_tex("tab_" + t)
@@ -405,7 +405,7 @@ func confirm_label() -> String:
 ## number for "N c" prices, else plain text). Labels ignore the mouse: the whole row is the tap target.
 func _row_button(r: Dictionary) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(ROW_W, 44)
+	b.custom_minimum_size = Vector2(ROW_W, 48)
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_ALL
 	b.button_pressed = r.id == sel
@@ -422,22 +422,22 @@ func _row_button(r: Dictionary) -> Button:
 		cr.color = Color(String(r.get("color", "#6b5a48")))
 		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon = cr
-	icon.position = Vector2(6, 6)
+	icon.position = Vector2(6, 8)
 	icon.size = Vector2(32, 32)
 	b.add_child(icon)
 	var price := String(r.price)
 	var coin := price.ends_with(" c") and price.trim_suffix(" c").is_valid_int()
 	var pw := 44.0 if coin else 78.0
-	var nm := _row_label(String(r.name), Vector2(46, 8), Vector2(ROW_W - 52 - pw, 14), 10, Color("#f1e4c4"))
+	var nm := _row_label(String(r.name), Vector2(46, 10), Vector2(ROW_W - 52 - pw, 14), 10, Color("#f1e4c4"))
 	b.add_child(nm)
-	b.add_child(_row_label(String(r.info), Vector2(46, 25), Vector2(ROW_W - 52 - pw, 12), 8, Color(0.72, 0.7, 0.66)))
-	var pl := _row_label(price.trim_suffix(" c") if coin else price, Vector2(ROW_W - pw - 8, 15), Vector2(pw, 14), 10 if coin else 8, Color("#f1e4c4"))
+	b.add_child(_row_label(String(r.info), Vector2(46, 27), Vector2(ROW_W - 52 - pw, 12), 8, Color(0.72, 0.7, 0.66)))
+	var pl := _row_label(price.trim_suffix(" c") if coin else price, Vector2(ROW_W - pw - 8, 17), Vector2(pw, 14), 10 if coin else 8, Color("#f1e4c4"))
 	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if coin:   # coin icon left of the number (Squid's mock)
 		pl.size.x = pw - 18
 		pl.position.x = ROW_W - pw + 10
 		var ci := _icon_rect(ui_tex(Gulth.HUD16), Vector2(16, 16))
-		ci.position = Vector2(ROW_W - pw - 8, 15)
+		ci.position = Vector2(ROW_W - pw - 8, 17)
 		b.add_child(ci)
 	b.add_child(pl)
 	var id := String(r.id)

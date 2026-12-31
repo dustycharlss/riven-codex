@@ -207,6 +207,17 @@ static func kit_tab(text: String, active: bool, cb: Callable, min_w := 88.0) -> 
 		b.pressed.connect(cb)
 	return b
 
+## The slider keeps its compact drawing, while its hit area covers the whole 50 px row, including the label.
+class KitSlider extends HSlider:
+	func hit_rect() -> Rect2:
+		var root := get_parent() as Control
+		if root == null:
+			return Rect2(Vector2.ZERO, size)
+		return Rect2(-position, Vector2(maxf(size.x, root.size.x), maxf(size.y + position.y, root.size.y)))
+
+	func _has_point(point: Vector2) -> bool:
+		return hit_rect().has_point(point)
+
 ## Textured slider with ticks, live value readout, tinted fill mask, and keyboard/controller/touch support.
 ## Returns Dictionary { "root": Control, "slider": HSlider, "value_label": Label }.
 static func kit_slider(title: String, min_v: float, max_v: float, step_v: float, cur_v: float, fmt: Callable, on_change: Callable, width := 220.0) -> Dictionary:
@@ -225,13 +236,14 @@ static func kit_slider(title: String, min_v: float, max_v: float, step_v: float,
 	val_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(val_lbl)
 
-	var s := HSlider.new()
+	var s := KitSlider.new()
 	s.min_value = min_v
 	s.max_value = max_v
 	s.step = step_v
 	s.value = cur_v
 	s.focus_mode = Control.FOCUS_ALL
 	s.custom_minimum_size = Vector2(width, 40)
+	s.set_meta("touch_hit_expanded", true)
 	s.add_theme_stylebox_override("slider", UiSkin.kit_box("slider_track_9s", Vector4(6, 5, 6, 5)))
 	var fill_sb := UiSkin.kit_box("slider_fill_mask_9s", Vector4(6, 5, 6, 5), false, true)
 	s.add_theme_stylebox_override("grabber_area", fill_sb)

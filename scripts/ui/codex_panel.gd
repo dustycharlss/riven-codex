@@ -13,8 +13,8 @@ const ROW := Color("#231c2c")
 const ROW_ON := Color("#32283d")
 const LINE := Color("#dfb464")
 const ROWS := 5
-const ROW_H := 46.0
-const TOP := 66.0
+const ROW_H := 48.0
+const TOP := 60.0
 const LIST_W := 164.0
 
 var main: Node
@@ -97,7 +97,7 @@ func refresh() -> void:
 	page = clampi(page, 0, page_count() - 1)
 	var va := _view_at()
 	var x := va.x + 14.0
-	var ty := va.y + 16.0
+	var ty := va.y + 8.0
 	var focus_list: Array = []
 
 	var ta := UiKit.kit_tab("Achievements", tab == "ach", func(): _set_tab("ach"), 116.0)
@@ -136,7 +136,7 @@ func refresh() -> void:
 			b.pressed.connect(func():
 				Sfx.play("ui_click")
 				_pick(kind))
-			_add_btn("kind_" + kind, b, Vector2(x, top_y + ROW_H * float(i)), Vector2(LIST_W, ROW_H - 2.0))
+			_add_btn("kind_" + kind, b, Vector2(x, top_y + ROW_H * float(i)), Vector2(LIST_W, ROW_H))
 			focus_list.append(b)
 		if sel == "" and ks.size() > 0:
 			sel = String(ks[page * ROWS])
@@ -237,7 +237,7 @@ func _draw_bestiary(ch: CharacterData, va: Vector2, acc: Color) -> void:
 		if idx >= ks.size():
 			break
 		if String(ks[idx]) == sel:
-			draw_rect(Rect2(x - 1.0, top_y + ROW_H * float(i) - 1.0, LIST_W + 2.0, ROW_H), acc, false, 1.5)
+			draw_rect(Rect2(x, top_y + ROW_H * float(i), LIST_W, ROW_H), acc, false, 1.5)
 	if sel == "":
 		return
 	var known := Achievements.seen(ch, sel)

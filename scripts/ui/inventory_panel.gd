@@ -14,22 +14,22 @@
 class_name InventoryPanel
 extends Control
 
-const SLOT := 40.0
-const PITCH := 44.0
-const GRID := Vector2(8, 36)
-const PLATE := Rect2(2, 30, 636, 272)
-const EQUIP_X := 364.0
-const TRINK_X := 408.0
-const CRAFT_X := 456.0
-const CRAFT_W := 132.0   # leaves a 40 px tool column at x=592 (Recipes / Acc-Tri / Compass)
+const SLOT := 48.0
+const PITCH := 48.0
+const GRID := Vector2(4, 28)
+const PLATE := Rect2(0, 14, 640, 294)
+const EQUIP_X := 392.0
+const TRINK_X := 440.0
+const CRAFT_X := 492.0
+const CRAFT_W := 144.0
 const CRAFT_ROWS := 3
-const INFO := Rect2(12, 258, 616, 40)
+const INFO := Rect2(10, 272, 620, 30)
 const LONG_PRESS := 0.45
 const DOUBLE_TAP_MS := 350
 const SLOT_LABEL := {"head": "Head", "body": "Body", "feet": "Feet", "trinket_1": "Trinket 1", "trinket_2": "Trinket 2", "trinket_3": "Trinket 3", "accessory_1": "Accessory 1", "accessory_2": "Accessory 2"}
-const EQUIP_POS := {"head": Vector2(EQUIP_X, 80), "body": Vector2(EQUIP_X, 124), "feet": Vector2(EQUIP_X, 168),
-	"trinket_1": Vector2(TRINK_X, 80), "trinket_2": Vector2(TRINK_X, 124), "trinket_3": Vector2(TRINK_X, 168),
-	"accessory_1": Vector2(TRINK_X, 80), "accessory_2": Vector2(TRINK_X, 124)}
+const EQUIP_POS := {"head": Vector2(EQUIP_X, 76), "body": Vector2(EQUIP_X, 124), "feet": Vector2(EQUIP_X, 172),
+	"trinket_1": Vector2(TRINK_X, 76), "trinket_2": Vector2(TRINK_X, 124), "trinket_3": Vector2(TRINK_X, 172),
+	"accessory_1": Vector2(TRINK_X, 76), "accessory_2": Vector2(TRINK_X, 124)}
 
 var main: Node
 var msg := ""
@@ -107,49 +107,52 @@ func _ready() -> void:
 		eb.gui_input.connect(_equip_input.bind(s))
 		eb.pressed.connect(func(): tap_equip(s))
 		equip_btns[s] = eb
-	sort_btn = _text_button("Sort", Vector2(EQUIP_X, 36), Vector2(40, 40), sort_pack)
-	split_btn = _text_button("Split", Vector2(TRINK_X, 36), Vector2(40, 40), toggle_split)
-	recipes_btn = _text_button("Info", Vector2(592, 80), Vector2(40, 40), toggle_recipes)
+	sort_btn = _text_button("Sort", Vector2(EQUIP_X, 28), Vector2(48, 48), sort_pack)
+	split_btn = _text_button("Split", Vector2(TRINK_X, 28), Vector2(48, 48), toggle_split)
+	recipes_btn = _text_button("Info", Vector2(CRAFT_X, 28), Vector2(48, 48), toggle_recipes)
 	recipes_btn.add_theme_font_size_override("font_size", 9)
 	recipes_btn.tooltip_text = "Recipe browser: arm, then tap a stack to see what makes it and what it makes"
-	col_btn = _text_button("Acc", Vector2(592, 124), Vector2(40, 40), toggle_col)
+	col_btn = _text_button("Acc", Vector2(CRAFT_X + 48, 28), Vector2(48, 48), toggle_col)
 	col_btn.add_theme_font_size_override("font_size", 8)
 	col_btn.tooltip_text = "Accessory slots"
 	close_btn = UiKit.close_button(close_panel)
-	close_btn.position = Vector2(584, 32)
+	close_btn.position = Vector2(CRAFT_X + 96, 28)
 	add_child(close_btn)
-	trash_btn = _slot_button(Vector2(EQUIP_X, 212))
+	trash_btn = _slot_button(Vector2(EQUIP_X, 220))
 	trash_btn.tooltip_text = "Trash: drop the held stack here (tap again to take it back)"
 	trash_btn.gui_input.connect(_misc_input.bind("trash"))
 	trash_btn.pressed.connect(tap_trash)
-	held_btn = _slot_button(Vector2(TRINK_X, 212))
+	held_btn = _slot_button(Vector2(TRINK_X, 220))
 	held_btn.tooltip_text = "Held stack: tap to put it back in the pack"
 	held_btn.gui_input.connect(_misc_input.bind("held"))
 	held_btn.pressed.connect(put_back)
-	_craft_lbl = _label(Vector2(CRAFT_X + 2, 40), 9, Color8(246, 224, 168))   # 246 cap (comfort rule)
-	_craft_lbl.size = Vector2(124, 32)
-	_craft_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_craft_lbl = _label(Vector2(436, 270), 8, Color8(246, 224, 168))   # 246 cap (comfort rule)
+	_craft_lbl.size = Vector2(194, 14)
+	_craft_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_craft_lbl.clip_text = true
 	for r in CRAFT_ROWS:
-		var cb := _text_button("", Vector2(CRAFT_X, 80 + r * PITCH), Vector2(CRAFT_W, 40), func(): craft_row(r))
+		var cb := _text_button("", Vector2(CRAFT_X, 76 + r * PITCH), Vector2(CRAFT_W, 48), func(): craft_row(r))
 		cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cb.add_theme_font_size_override("font_size", 8)
 		cb.expand_icon = false
 		craft_btns.append(cb)
-	up_btn = _text_button("", Vector2(CRAFT_X, 212), Vector2(40, 40), func(): page(-1))
-	down_btn = _text_button("", Vector2(CRAFT_X + 44, 212), Vector2(40, 40), func(): page(1))
+	up_btn = _text_button("", Vector2(CRAFT_X, 220), Vector2(48, 48), func(): page(-1))
+	down_btn = _text_button("", Vector2(CRAFT_X + 48, 220), Vector2(48, 48), func(): page(1))
 	up_btn.icon = ListPanel.ui_tex("arrow_left_16_normal")
 	down_btn.icon = ListPanel.ui_tex("arrow_right_16_normal")
 	for b2: Button in [up_btn, down_btn]:
 		b2.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if up_btn.icon == null: up_btn.text = "<"
 	if down_btn.icon == null: down_btn.text = ">"
-	compass_btn = _text_button("", Vector2(592, 212), Vector2(40, 40), toggle_compass)
+	compass_btn = _text_button("", Vector2(CRAFT_X + 96, 220), Vector2(48, 48), toggle_compass)
 	compass_btn.add_theme_font_size_override("font_size", 8)
 	compass_btn.tooltip_text = "Pathfinder Compass arrow: home / new biome / off"
-	_page_lbl = _label(Vector2(CRAFT_X + 92, 226), 8, Color(0.85, 0.82, 0.76))
+	_page_lbl = _label(Vector2(CRAFT_X + 104, 237), 8, Color(0.85, 0.82, 0.76))
+	_page_lbl.size = Vector2(40, 14)
+	_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info = _label(INFO.position, 8, Color(0.95, 0.88, 0.74))
-	_info.size = INFO.size - Vector2(96, 0)
-	gulth_lbl = _label(Vector2(INFO.end.x - 92, INFO.position.y), 9, Color8(242, 209, 107))
+	_info.size = Vector2(420, 32)
+	gulth_lbl = _label(Vector2(538, 288), 9, Color8(242, 209, 107))
 	gulth_lbl.size = Vector2(92, 14)
 	gulth_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -214,7 +217,7 @@ func _slot_button(at: Vector2) -> Button:
 	b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
 	var ic := TextureRect.new()
 	ic.name = "Icon"
-	ic.position = Vector2(4, 4)
+	ic.position = Vector2(8, 8)
 	ic.size = Vector2(32, 32)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -222,8 +225,8 @@ func _slot_button(at: Vector2) -> Button:
 	b.add_child(ic)
 	var n := Label.new()
 	n.name = "Count"
-	n.position = Vector2(2, 26)
-	n.size = Vector2(36, 12)
+	n.position = Vector2(2, 33)
+	n.size = Vector2(44, 12)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	n.add_theme_font_size_override("font_size", 8)
 	n.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
@@ -234,7 +237,7 @@ func _slot_button(at: Vector2) -> Button:
 	var g := Label.new()
 	g.name = "Text"
 	g.position = Vector2(2, 2)
-	g.size = Vector2(36, 36)
+	g.size = Vector2(44, 44)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	g.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	g.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -757,6 +760,11 @@ func refresh() -> void:
 			cb.icon = ListPanel.icon_tex(id2)
 			cb.tooltip_text = (Gear.stat_line(id2) if e.kind == "gear" else (MinePicks.stat_line(id2) if e.kind == "tool" else _name(id2))) + "  ·  " + cost
 	_page_lbl.text = "%d / %d" % [craft_page + 1, pages] if list.size() > 0 else "nothing yet"
+	# The compass occupies the same corner when worn; keep the page number visible beside the crafting station.
+	_page_lbl.position = Vector2(CRAFT_X + 104, 237)
+	if compass_btn.visible:
+		_craft_lbl.text += "  ·  " + _page_lbl.text
+	_page_lbl.visible = not compass_btn.visible
 	up_btn.disabled = craft_page <= 0
 	down_btn.disabled = craft_page >= pages - 1
 	var hint := "Tap a stack, then a slot (place / swap) · hold or Split = half · double-tap gear to wear" if Settings.show_touch_controls else "Click a stack, then a slot · Shift+click quick move · right-click half · double-click gear to wear"
