@@ -8,6 +8,7 @@ var main: Node
 var page := ""
 var msg := ""
 var _panel: Panel
+var _render_cache: UiPanelCache
 var _body: Control
 var _tab_row: HBoxContainer
 var _msg: Label
@@ -112,6 +113,14 @@ func _add_msg_bar(panel_size: Vector2, y_pos: float) -> void:
 	_panel.add_child(_msg)
 
 func show_page(p: String, animate := false) -> void:
+	_show_page(p, animate)
+	if DisplayServer.get_name() != "headless" and is_inside_tree() and _panel:
+		if _render_cache == null:
+			_render_cache = UiPanelCache.new()
+			_render_cache.setup(self)
+		_render_cache.attach(_panel)
+
+func _show_page(p: String, animate := false) -> void:
 	page = p
 	controls.clear()
 	if p in ["audio", "comfort", "controls", "theme"]:
