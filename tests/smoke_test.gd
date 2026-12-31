@@ -7258,12 +7258,12 @@ func _pack_tests(p: Player, ch: CharacterData) -> void:
 	var cm_keep: String = Settings.compass_mode
 	Settings.compass_mode = "home"
 	inv.toggle_compass()
-	var cmp_ok: bool = inv.compass_btn.visible and Settings.compass_mode == "biome" and inv.compass_btn.size == Vector2(40, 40)
+	var cmp_ok: bool = inv.compass_btn.visible and Settings.compass_mode == "biome" and inv.compass_btn.size == Vector2(48, 48)
 	Settings.compass_mode = cm_keep
 	ch.gear["trinket_2"] = ""
 	p.gear_changed()
 	inv.refresh()
-	check("pack: the Pathfinder Compass arrow toggle (home / new / off) sits in the grid while the compass is worn, 40 px", cmp_ok and not inv.compass_btn.visible)
+	check("pack: the Pathfinder Compass arrow toggle (home / new / off) sits in the grid while the compass is worn, 48 px", cmp_ok and not inv.compass_btn.visible)
 	# --- crafting at the stations in reach (hand here)
 	_pack_reset(p, {"wood": 3, "stone": 2})
 	inv.refresh()
@@ -9313,11 +9313,11 @@ func _accessory_tests(p: Player, _w: World) -> void:
 	var tri_vis: bool = (inv.equip_btns["trinket_1"] as Button).visible and not (inv.equip_btns["accessory_1"] as Button).visible
 	inv.toggle_col()
 	await frames(1)
-	var acc_vis: bool = (inv.equip_btns["accessory_1"] as Button).visible and not (inv.equip_btns["trinket_1"] as Button).visible and inv.col_btn.size == Vector2(40, 40)
+	var acc_vis: bool = (inv.equip_btns["accessory_1"] as Button).visible and not (inv.equip_btns["trinket_1"] as Button).visible and inv.col_btn.size == Vector2(48, 48)
 	var lay := _small_targets(inv, "pack-acc")
 	inv.close_panel()
 	await frames(1)
-	check("accessories: PACK has a 40 px Acc/Tri toggle; accessory slots share the trinket column, no overlap or undersize targets", tri_vis and acc_vis and lay.is_empty(), "tri=%s acc=%s %s" % [tri_vis, acc_vis, lay])
+	check("accessories: PACK has a 48 px Acc/Tri toggle; accessory slots share the trinket column, no overlap or undersize targets", tri_vis and acc_vis and lay.is_empty(), "tri=%s acc=%s %s" % [tri_vis, acc_vis, lay])
 	sp.close_panel()
 	await frames(1)
 	tn.queue_free()
@@ -11974,7 +11974,9 @@ func _menu_redesign_tests(_p: Player) -> void:
 
 func _menu_touch_bad(root: Node, where: String) -> Array:
 	var bad: Array = []
-	for n: Node in root.find_children("*", "Control", true, false):
+	for n in root.find_children("*", "Control", true, false):
+		if not is_instance_valid(n):
+			continue
 		var c := n as Control
 		if not c.is_visible_in_tree() or c.is_queued_for_deletion():
 			continue
@@ -12028,8 +12030,8 @@ func _menu_touch_target_tests() -> void:
 	bad.append_array(_menu_touch_bad(main.chart_ui, "map"))
 	main.chart_ui.close_chart()
 
-	for n: Node in main.find_children("*", "Control", true, false):
-		if n is ListPanel and n != inv.recipe_guide:
+	for n in main.find_children("*", "Control", true, false):
+		if is_instance_valid(n) and n is ListPanel and n != inv.recipe_guide:
 			var lp := n as ListPanel
 			var was := lp.visible
 			if lp == main.spellbook:
