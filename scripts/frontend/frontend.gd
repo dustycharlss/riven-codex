@@ -102,13 +102,36 @@ static func version_text() -> String:
 
 func _show_title() -> void:
 	_new_page("")
-	var t := UiKit.label("RIVEN CODEX", 32, Color("#ffcf8a"))
-	_place(t, Vector2(200, 90))
-	_place(UiKit.label(version_text(), 8, Color(0.7, 0.7, 0.75)), Vector2(262, 136))
-	var play := UiKit.button("Play", _show_select, Vector2(160, 40))
-	_place(play, Vector2(240, 180))
-	var quit := UiKit.button("Quit", func(): get_tree().quit(), Vector2(160, 40))
-	_place(quit, Vector2(240, 228))
+	var psize := Vector2(320, 240)
+	var panel := UiKit.framed_panel(psize, "RIVEN CODEX", Callable(), false)
+	var target := UiKit.center_pos(self, psize, 24.0)
+	panel.position = target
+	page.add_child(panel)
+	UiKit.animate_open(panel, target)
+
+	var sub := UiKit.label("OPEN-WORLD SPELL DECK ADVENTURE", 9, Settings.ui_accent_color())
+	sub.position = Vector2(16, 30)
+	sub.size = Vector2(psize.x - 32, 16)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(sub)
+
+	var ver := UiKit.label(version_text(), 8, UiSkin.CREAM_S)
+	ver.position = Vector2(16, 48)
+	ver.size = Vector2(psize.x - 32, 14)
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(ver)
+
+	var vb := VBoxContainer.new()
+	vb.position = Vector2(44, 78)
+	vb.size = Vector2(psize.x - 88, 132)
+	vb.add_theme_constant_override("separation", 10)
+	panel.add_child(vb)
+
+	var play := UiKit.kit_button("PLAY", _show_select, Vector2(psize.x - 88, UiKit.MIN_TOUCH_H), false, "resume")
+	vb.add_child(play)
+	var quit := UiKit.kit_button("QUIT", func(): get_tree().quit(), Vector2(psize.x - 88, UiKit.MIN_TOUCH_H), true, "quit")
+	vb.add_child(quit)
+	UiKit.wire_focus_chain([play, quit], false, true)
 	play.grab_focus.call_deferred()
 
 # ------------------------------------------------------------- character select

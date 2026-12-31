@@ -2,6 +2,16 @@
 ## "Reduced Motion / Comfort" toggle (reduce_motion) brings back the gentle caps. Assists never change world tier or loot.
 extends Node
 
+signal ui_theme_changed
+
+const UI_TEXT_CONTRAST_MIN := 0.55
+const UI_TINT_PRESETS := {
+	"warm_brass": {"name": "Warm Brass", "hex": "#dfb464", "hue": 39.0, "sat": 0.55, "val": 0.875},
+	"aether_cyan": {"name": "Aether Cyan", "hex": "#6cc4f0", "hue": 200.0, "sat": 0.55, "val": 0.94},
+	"fen_jade": {"name": "Fen Jade", "hex": "#7ac496", "hue": 143.0, "sat": 0.38, "val": 0.77},
+	"ember_amber": {"name": "Ember Amber", "hex": "#e88246", "hue": 22.0, "sat": 0.70, "val": 0.91},
+}
+
 var camera_shake: float = 0.5        # 0..1 slider; suppressed by Reduced Motion / Comfort
 var camera_follow_speed: float = 2.4 # comfort-mode follow ease; lower = slower/smoother
 const FREE_FOLLOW_SPEED := 6.0       # follow ease with Reduced Motion / Comfort off
@@ -24,7 +34,51 @@ var fall_damage: bool = true   # Comfort: falls past the safe height cost HP (Ch
 var compass_mode: String = "home"   # Pathfinder Compass arrow: home | biome (nearest unexplored) | off
 var light_flicker: bool = false       # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
 var haze: bool = true                 # soft distance haze on the far parallax (ruins / hills) only; the world never hazes
+var haze_amount: float = 0.6:         # 0..1 comfort haze slider; syncs haze bool
+	set(v):
+		haze_amount = clampf(v, 0.0, 1.0)
+		haze = haze_amount > 0.01
 var gfx_quality: String = "auto"      # auto | full | low. auto = full on desktop, mobile tier on phones (low if over budget)
+# Audio & Video settings
+var master_volume: float = 0.85:
+	set(v):
+		master_volume = clampf(v, 0.0, 1.0)
+		apply_audio_volumes()
+var music_volume: float = 0.75:
+	set(v):
+		music_volume = clampf(v, 0.0, 1.0)
+		apply_audio_volumes()
+var sfx_volume: float = 0.85:
+	set(v):
+		sfx_volume = clampf(v, 0.0, 1.0)
+		apply_audio_volumes()
+var brightness: float = 0.5:
+	set(v):
+		brightness = clampf(v, 0.0, 1.0)
+var high_contrast_reticle: bool = false
+var show_touch_hints: bool = true
+# UI-only Theme Tint settings (never affect world rendering)
+var ui_tint_preset: String = "warm_brass"
+var ui_accent_hue: float = 39.0:
+	set(v):
+		ui_accent_hue = clampf(v, 0.0, 360.0)
+		ui_theme_changed.emit()
+var ui_accent_sat: float = 0.55:
+	set(v):
+		ui_accent_sat = clampf(v, 0.0, 1.0)
+		ui_theme_changed.emit()
+var ui_accent_val: float = 0.875:
+	set(v):
+		ui_accent_val = clampf(v, 0.35, 1.0)
+		ui_theme_changed.emit()
+var ui_panel_darkness: float = 0.5:
+	set(v):
+		ui_panel_darkness = clampf(v, 0.0, 1.0)
+		ui_theme_changed.emit()
+var ui_text_contrast: float = 0.85:
+	set(v):
+		ui_text_contrast = clampf(v, UI_TEXT_CONTRAST_MIN, 1.0)
+		ui_theme_changed.emit()
 # touch controls (Chaz step 6): steady, ~55 % opacity, size 100 / 115 %, left-handed mirror, small d-pad, auto-aim
 var touch_opacity: float = 0.55
 var touch_scale: float = 1.0
@@ -34,7 +88,17 @@ var touch_auto_aim: bool = false
 var smart_cursor: bool = false        # Milestone 1: smart-cursor mode (SmartCursor)
 var cfg_path := "user://settings.cfg"
 const CFG_VERSION := 2   # 2: limits lifted (bloom, shake and flash on by default)
-const SAVED := ["fall_damage", "compass_mode", "camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "weather_enabled", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim", "smart_cursor"]
+const SAVED := [
+	"fall_damage", "compass_mode", "camera_shake", "screen_flash",
+	"assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake",
+	"text_scale", "reduce_motion", "weather_visuals", "weather_enabled",
+	"bloom", "light_flicker", "haze", "haze_amount", "gfx_quality",
+	"master_volume", "music_volume", "sfx_volume", "brightness",
+	"high_contrast_reticle", "show_touch_hints",
+	"ui_tint_preset", "ui_accent_hue", "ui_accent_sat", "ui_accent_val",
+	"ui_panel_darkness", "ui_text_contrast",
+	"touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim", "smart_cursor",
+]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
@@ -43,8 +107,56 @@ func _ready() -> void:
 		load_cfg()
 	if "--comfort" in OS.get_cmdline_user_args():   # scripted shots of the comfort mode
 		reduce_motion = true
+	apply_audio_volumes()
 	RenderFX.cap_theme(ThemeDB.get_default_theme())
 	RenderFX.cap_theme(ThemeDB.get_project_theme())
+
+func apply_audio_volumes() -> void:
+	_set_bus_vol("Master", master_volume)
+	_set_bus_vol("Ambience", music_volume)
+	_set_bus_vol("SFX", sfx_volume)
+
+func _set_bus_vol(bus_name: String, lin: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return
+	AudioServer.set_bus_mute(idx, lin <= 0.001)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(lin, 0.001)))
+
+func ui_accent_color() -> Color:
+	if UI_TINT_PRESETS.has(ui_tint_preset):
+		var p: Dictionary = UI_TINT_PRESETS[ui_tint_preset]
+		if is_equal_approx(ui_accent_hue, float(p.hue)) and is_equal_approx(ui_accent_sat, float(p.sat)) and is_equal_approx(ui_accent_val, float(p.val)):
+			return Color(String(p.hex))
+	return Color.from_hsv(fposmod(ui_accent_hue, 360.0) / 360.0, clampf(ui_accent_sat, 0.0, 1.0), clampf(ui_accent_val, 0.35, 1.0), 1.0)
+
+func ui_panel_modulate() -> Color:
+	var d := clampf(ui_panel_darkness, 0.0, 1.0)
+	# 0.0 -> 1.12 (brighter stone), 0.5 -> 1.0 (neutral default), 1.0 -> 0.68 (deep dark stone)
+	var v := lerpf(1.12, 1.0, d * 2.0) if d <= 0.5 else lerpf(1.0, 0.68, (d - 0.5) * 2.0)
+	return Color(v, v, minf(1.15, v + (0.03 if d > 0.5 else 0.0)), 1.0)
+
+func ui_text_color(base: Color = Color("f4ebd4")) -> Color:
+	var c := clampf(ui_text_contrast, UI_TEXT_CONTRAST_MIN, 1.0)
+	var t := (c - UI_TEXT_CONTRAST_MIN) / (1.0 - UI_TEXT_CONTRAST_MIN)
+	var lo := base.darkened(0.24)
+	var hi := Color(minf(base.r + 0.03, 246.0 / 255.0), minf(base.g + 0.03, 246.0 / 255.0), minf(base.b + 0.03, 246.0 / 255.0), base.a)
+	return lo.lerp(hi, t)
+
+func apply_ui_preset(id: String) -> void:
+	if not UI_TINT_PRESETS.has(id):
+		return
+	var p: Dictionary = UI_TINT_PRESETS[id]
+	ui_tint_preset = id
+	ui_accent_hue = float(p.hue)
+	ui_accent_sat = float(p.sat)
+	ui_accent_val = float(p.val)
+	ui_theme_changed.emit()
+
+func reset_ui_tint() -> void:
+	ui_panel_darkness = 0.5
+	ui_text_contrast = 0.85
+	apply_ui_preset("warm_brass")
 
 ## Reduced Motion / Comfort is on.
 func comfort() -> bool:
@@ -100,10 +212,18 @@ func load_cfg() -> void:
 		screen_flash = true
 	bloom = clampf(bloom, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)
+	haze_amount = clampf(haze_amount, 0.0, 1.0)
+	ui_accent_hue = clampf(ui_accent_hue, 0.0, 360.0)
+	ui_accent_sat = clampf(ui_accent_sat, 0.0, 1.0)
+	ui_accent_val = clampf(ui_accent_val, 0.35, 1.0)
+	ui_panel_darkness = clampf(ui_panel_darkness, 0.0, 1.0)
+	ui_text_contrast = clampf(ui_text_contrast, UI_TEXT_CONTRAST_MIN, 1.0)
 	touch_opacity = clampf(touch_opacity, 0.3, 0.8)
 	touch_scale = 1.15 if touch_scale > 1.07 else 1.0
 	if not gfx_quality in ["auto", "full", "low"]:
 		gfx_quality = "auto"
+	apply_audio_volumes()
+	ui_theme_changed.emit()
 
 func parry_window() -> float:
 	return 0.20 if assist_wide_parry else 0.13

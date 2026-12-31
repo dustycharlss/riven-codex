@@ -1606,6 +1606,7 @@ func _run() -> void:
 	await _milestone2(p, w)
 	await _late_features(p, w)
 	await _phone_fixes(p, w)
+	await _menu_redesign_tests(p)
 	if main:
 		main.queue_free()
 		main = null
@@ -5375,9 +5376,9 @@ func _refine_step4() -> void:
 	var prim := th.get_stylebox("normal", &"PrimaryButton") as StyleBoxTexture
 	var btn := th.get_stylebox("normal", "Button") as StyleBoxTexture
 	var sel: StyleBoxTexture = preload("res://scripts/ui/ui_skin.gd").selected()
-	check("step 4 skin: UiKit.make_theme ends in Squid's ui_skin (plum secondary, brass PrimaryButton, selected piece), steady (no animated pieces)",
-		prim != null and prim.texture.resource_path.ends_with("button_96x40_normal.png") and btn != null and btn.texture.resource_path.ends_with("button_40x40_normal.png")
-		and th.get_stylebox("hover", "Button") != th.get_stylebox("normal", "Button") and sel.texture.resource_path.ends_with("button_40x40_selected.png"))
+	check("step 4 skin: UiKit.make_theme ends in Squid's ui_skin (stone/wood kit buttons, TILE 9-slice), steady (no animated pieces)",
+		prim != null and prim.texture.resource_path.ends_with("btn_plate_stone_focused.png") and btn != null and btn.texture.resource_path.ends_with("btn_plate_stone_normal.png")
+		and th.get_stylebox("hover", "Button") != th.get_stylebox("normal", "Button") and sel.texture.resource_path.ends_with("btn_plate_stone_focused.png"))
 	var cc := FileAccess.get_file_as_string("res://scripts/ui/character_creator.gd")
 	check("step 4 creator: tab row + chosen option use UiSkin.selected() / normal(); Confirm is a PrimaryButton; swatches use Squid's swatch frames",
 		cc.contains("UiSkin.selected()") and cc.contains("UiSkin.normal()") and not cc.contains("UiKit._box(") and cc.contains("&\"PrimaryButton\"")
@@ -11853,3 +11854,115 @@ func _phone_fixes(p: Player, w: World) -> void:
 		p.inject_hold(a, false)
 	p.touch_cell = Vector2i(-1, -1)
 	p.touch_mining = false
+
+
+func _menu_redesign_tests(_p: Player) -> void:
+	# 1. All 61 kit assets in data/ui_kit.json exist and load cleanly via HD.tex()
+	var mf := UiSkin.manifest()
+	var missing: Array = []
+	for fn: String in mf:
+		if UiSkin.kit_tex(fn) == null:
+			missing.append(fn)
+	check("menu redesign: all 61 UI kit assets load from data/ui_kit.json via HD.tex()", mf.size() == 61 and missing.is_empty(), "%d missing=%s" % [mf.size(), str(missing)])
+
+	# 2. 9-slice TILE axis stretch on BOTH axes for textured panels, plates, banners
+	var tile_ok := true
+	var tile_bad: Array = []
+	for nm: String in ["panel_darkstone_9s", "panel_parchment_9s", "panel_inset_9s", "btn_plate_stone_normal", "btn_plate_wood_normal", "title_banner_9s", "toast_frame_9s"]:
+		var sb := UiSkin.kit_box(nm)
+		var ok := sb.axis_stretch_horizontal == StyleBoxTexture.AXIS_STRETCH_MODE_TILE and sb.axis_stretch_vertical == StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		tile_ok = tile_ok and ok
+		if not ok:
+			tile_bad.append(nm)
+	check("menu redesign: textured 9-slices use AXIS_STRETCH_MODE_TILE on both axes", tile_ok, str(tile_bad))
+
+	# 3. 3-layer buttons, 4 states, pressed +1 lu (+2 px at 2x) sink offset, >= 48 px min touch height, wood for Back/Save & Quit
+	var th := UiKit.make_theme()
+	var b_norm := th.get_stylebox("normal", "Button") as StyleBoxTexture
+	var b_hov := th.get_stylebox("hover", "Button") as StyleBoxTexture
+	var b_prs := th.get_stylebox("pressed", "Button") as StyleBoxTexture
+	var b_dis := th.get_stylebox("disabled", "Button") as StyleBoxTexture
+	var w_norm := th.get_stylebox("normal", &"WoodButton") as StyleBoxTexture
+	var sink_ok := b_norm != null and b_prs != null and is_equal_approx(b_prs.content_margin_top - b_norm.content_margin_top, 1.0)
+	var sample_btn := UiKit.kit_button("TEST", func(): pass, Vector2(120, 32), false, "resume")
+	var layers_ok := sample_btn.get_node_or_null("_kit_frame") != null and sample_btn.get_node_or_null("_kit_accent") != null and sample_btn.get_node_or_null("_kit_focus") != null
+	var h48_ok := sample_btn.custom_minimum_size.y >= 48.0
+	sample_btn.free()
+	check("menu redesign: 3-layer buttons, 4 states, pressed +2px@2x sink offset, >=48px min touch height, wood variation",
+		layers_ok and h48_ok and sink_ok and b_hov != b_norm and b_dis != b_norm and w_norm != null and w_norm.texture.resource_path.ends_with("btn_plate_wood_normal.png"),
+		"layers=%s h48=%s sink=%s" % [layers_ok, h48_ok, sink_ok])
+
+	# 4. Theme Tint persistence, 4 presets, Reset, and Text Contrast minimum clamp
+	var keep_cfg := Settings.cfg_path
+	Settings.cfg_path = "user://settings_theme_smoke.cfg"
+	Settings.apply_ui_preset("aether_cyan")
+	var cyan_col := Settings.ui_accent_color()
+	Settings.apply_ui_preset("fen_jade")
+	var jade_col := Settings.ui_accent_color()
+	Settings.apply_ui_preset("ember_amber")
+	var amber_col := Settings.ui_accent_color()
+	Settings.ui_panel_darkness = 0.8
+	Settings.ui_text_contrast = 0.1
+	var clamped_ok := Settings.ui_text_contrast >= Settings.UI_TEXT_CONTRAST_MIN
+	Settings.save_cfg()
+	Settings.reset_ui_tint()
+	var reset_col := Settings.ui_accent_color()
+	Settings.load_cfg()
+	var persisted_ok := Settings.ui_tint_preset == "ember_amber" and is_equal_approx(Settings.ui_panel_darkness, 0.8) and Settings.ui_text_contrast >= Settings.UI_TEXT_CONTRAST_MIN
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.cfg_path))
+	Settings.cfg_path = keep_cfg
+	Settings.reset_ui_tint()
+	check("menu redesign: Theme Tint 4 presets, Reset to Warm Brass, contrast minimum clamp, and config persistence",
+		cyan_col.is_equal_approx(Color("#6cc4f0")) and jade_col.is_equal_approx(Color("#7ac496")) and amber_col.is_equal_approx(Color("#e88246"))
+		and reset_col.is_equal_approx(Color("#dfb464")) and clamped_ok and persisted_ok,
+		"clamped=%s persisted=%s" % [clamped_ok, persisted_ok])
+
+	# 5. Open/close < 150 ms and instant cut under Reduced Motion / Comfort
+	var pm: PauseMenu = main.pause_menu
+	var keep_rm := Settings.reduce_motion
+	Settings.reduce_motion = false
+	pm.open_menu("main")
+	var anim_normal := float(pm._panel.get_meta("_last_anim_sec", 99.0))
+	var quit_wood := (pm.controls["save_quit"] as Button).theme_type_variation == &"WoodButton"
+	pm.show_page("comfort")
+	var back_wood := (pm.controls["back"] as Button).theme_type_variation == &"WoodButton"
+	var res_ctrl: Control = pm.controls["bloom"]
+	var focus_ok := res_ctrl.focus_mode == Control.FOCUS_ALL and not res_ctrl.focus_neighbor_bottom.is_empty()
+	pm.close_menu()
+	Settings.reduce_motion = true
+	pm.open_menu("main")
+	var anim_comfort := float(pm._panel.get_meta("_last_anim_sec", 99.0))
+	pm.close_menu()
+	Settings.reduce_motion = keep_rm
+	check("menu redesign: <150 ms fade+slide, instant cut under Comfort, wood Back/Save&Quit, focus traversal",
+		anim_normal > 0.0 and anim_normal < 0.15 and anim_comfort == 0.0 and back_wood and quit_wood and focus_ok,
+		"norm=%s comf=%s backW=%s quitW=%s focus=%s" % [anim_normal, anim_comfort, back_wood, quit_wood, focus_ok])
+
+	# 6. Toast queue placement NEVER intersects any open panel rect
+	var tt: AchToast = main.ach_toast
+	var keep_hold := tt.hold_s
+	tt.hold_s = 0.0
+	tt.queue.clear()
+	tt.text = ""
+	tt.push("Bestiary: Cinderhide Stalker")
+	pm.open_menu("comfort")
+	var pr_set := pm.panel_rect()
+	var tr_set := tt.plate()
+	var no_overlap_settings := not tr_set.intersects(pr_set) and tr_set.position.y >= pr_set.end.y
+	pm.close_menu()
+	main.codex_ui.open_panel("best")
+	var pr_codex: Rect2 = main.codex_ui.panel_rect()
+	var tr_codex := tt.plate()
+	var no_overlap_codex := not tr_codex.intersects(pr_codex)
+	main.codex_ui.close_panel()
+	main.chart_ui.open_chart()
+	var pr_chart: Rect2 = main.chart_ui.panel_rect()
+	var tr_chart := tt.plate()
+	var no_overlap_chart := not tr_chart.intersects(pr_chart)
+	main.chart_ui.close_chart()
+	tt.queue.clear()
+	tt.text = ""
+	tt.hold_s = keep_hold
+	check("menu redesign: toast queues strictly below open panels with zero intersection",
+		no_overlap_settings and no_overlap_codex and no_overlap_chart,
+		"set=%s(%s vs %s) codex=%s chart=%s" % [no_overlap_settings, tr_set, pr_set, no_overlap_codex, no_overlap_chart])

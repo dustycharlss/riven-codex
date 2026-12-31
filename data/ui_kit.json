@@ -1,0 +1,1606 @@
+{
+  "kit": "riven-codex-menu-ui-kit",
+  "version": "1.1",
+  "style": "2x lit pixel art (Riven layered-blocks match: sculpted bevels, top-left light, soft underside shadow, neutral plates + grayscale runtime-tintable accent masks)",
+  "normal_maps": false,
+  "normal_maps_note": "Existing Riven UI (assets/hd/ui/) is unlit with zero _n normal maps; omitted.",
+  "scale_twins": {
+    "2x_root": "assets/hd/ui/kit/",
+    "1x_root": "assets/ui/kit/",
+    "min_button_height_2x": 96,
+    "min_button_height_1x": 48
+  },
+  "button_layer_order": [
+    "layer_1_base_plate (btn_plate_{stone|wood}_{state}.png)",
+    "layer_2_beveled_frame (btn_frame_{state}.png)",
+    "layer_2b_accent_mask (btn_frame_accent_mask_{state}.png \u2014 tint via HSB)",
+    "layer_2c_focus_glow_mask (btn_focus_glow_mask.png \u2014 focused state only, tint via HSB)",
+    "layer_3_icon_text (icon_*.png + Godot Label; shift +2px Y at 2x / +1px at 1x on pressed, 55% alpha on disabled)"
+  ],
+  "button_material_rule": {
+    "default": "stone",
+    "wood_only": [
+      "Back",
+      "Save & Quit"
+    ],
+    "rule": "Use stone plates for every button on every screen. Use wood only for Back and Save & Quit."
+  },
+  "wiring": {
+    "tiled_axis_stretch": "AXIS_STRETCH_MODE_TILE",
+    "pressed_content_offset_1x": [
+      0,
+      1
+    ],
+    "pressed_content_offset_2x": [
+      0,
+      2
+    ]
+  },
+  "settings_tabs": {
+    "comfort": [
+      "Reduced Motion",
+      "Weather Visuals",
+      "Screen Flash",
+      "High-Contrast Reticle",
+      "Touch Hints",
+      "Bloom %",
+      "Haze",
+      "Camera Shake"
+    ],
+    "audio_video": [
+      "Master Volume",
+      "Music Volume",
+      "SFX Volume",
+      "Brightness / Gamma",
+      "Fullscreen",
+      "V-Sync",
+      "Show FPS"
+    ]
+  },
+  "stone_texture_amplitude": 0.7,
+  "states": [
+    "normal",
+    "pressed",
+    "focused",
+    "disabled"
+  ],
+  "recommended_tint_defaults": {
+    "warm_brass": {
+      "hex": "#dfb464",
+      "rgb": [
+        223,
+        180,
+        100
+      ],
+      "note": "Default Riven brass/gold"
+    },
+    "aether_cyan": {
+      "hex": "#6cc4f0",
+      "rgb": [
+        108,
+        196,
+        240
+      ],
+      "note": "Frost / Aether theme"
+    },
+    "fen_jade": {
+      "hex": "#7ac496",
+      "rgb": [
+        122,
+        196,
+        150
+      ],
+      "note": "Pale Fen theme"
+    },
+    "ember_amber": {
+      "hex": "#e88246",
+      "rgb": [
+        232,
+        130,
+        70
+      ],
+      "note": "Ashwood Ember theme"
+    }
+  },
+  "acceptance_checks": [
+    "All 2x/1x PNG twins exist, are RGBA, have exact 2:1 integer dimensions, and all button/close targets are >= 96 px tall at 2x (>= 48 px at 1x).",
+    "All 9-slice margins satisfy left+right < width and top+bottom < height at both 2x and 1x.",
+    "All *_mask*.png accent files are pure grayscale (R == G == B for every non-transparent pixel) and all preview PNGs are under 500 KB."
+  ],
+  "total_assets_per_scale": 61,
+  "total_png_files_both_scales": 122,
+  "assets": [
+    {
+      "file": "btn_plate_stone_normal.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_stone_normal.png",
+      "path_1x": "assets/ui/kit/btn_plate_stone_normal.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "normal",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (stone, normal); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_stone_pressed.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_stone_pressed.png",
+      "path_1x": "assets/ui/kit/btn_plate_stone_pressed.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "pressed",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (stone, pressed); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_stone_focused.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_stone_focused.png",
+      "path_1x": "assets/ui/kit/btn_plate_stone_focused.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "focused",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (stone, focused); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_stone_disabled.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_stone_disabled.png",
+      "path_1x": "assets/ui/kit/btn_plate_stone_disabled.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "disabled",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (stone, disabled); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_wood_normal.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_wood_normal.png",
+      "path_1x": "assets/ui/kit/btn_plate_wood_normal.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "normal",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (wood, normal); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_wood_pressed.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_wood_pressed.png",
+      "path_1x": "assets/ui/kit/btn_plate_wood_pressed.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "pressed",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (wood, pressed); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_wood_focused.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_wood_focused.png",
+      "path_1x": "assets/ui/kit/btn_plate_wood_focused.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "focused",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (wood, focused); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_plate_wood_disabled.png",
+      "path_2x": "assets/hd/ui/kit/btn_plate_wood_disabled.png",
+      "path_1x": "assets/ui/kit/btn_plate_wood_disabled.png",
+      "category": "button_plate",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "disabled",
+      "layer": "layer_1_base_plate",
+      "note": "Layered button base plate (wood, disabled); 9-slice with TILE center"
+    },
+    {
+      "file": "btn_frame_normal.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_normal.png",
+      "path_1x": "assets/ui/kit/btn_frame_normal.png",
+      "category": "button_frame",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "normal",
+      "layer": "layer_2_beveled_frame",
+      "note": "Structural iron/stone bezel overlay (transparent center)"
+    },
+    {
+      "file": "btn_frame_accent_mask_normal.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_accent_mask_normal.png",
+      "path_1x": "assets/ui/kit/btn_frame_accent_mask_normal.png",
+      "category": "accent_mask",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "normal",
+      "layer": "layer_2b_accent_mask",
+      "note": "Pure grayscale/white trim & corner-rivet mask; tint via HSB at runtime"
+    },
+    {
+      "file": "btn_frame_pressed.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_pressed.png",
+      "path_1x": "assets/ui/kit/btn_frame_pressed.png",
+      "category": "button_frame",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "pressed",
+      "layer": "layer_2_beveled_frame",
+      "note": "Structural iron/stone bezel overlay (transparent center)"
+    },
+    {
+      "file": "btn_frame_accent_mask_pressed.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_accent_mask_pressed.png",
+      "path_1x": "assets/ui/kit/btn_frame_accent_mask_pressed.png",
+      "category": "accent_mask",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "pressed",
+      "layer": "layer_2b_accent_mask",
+      "note": "Pure grayscale/white trim & corner-rivet mask; tint via HSB at runtime"
+    },
+    {
+      "file": "btn_frame_focused.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_focused.png",
+      "path_1x": "assets/ui/kit/btn_frame_focused.png",
+      "category": "button_frame",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "focused",
+      "layer": "layer_2_beveled_frame",
+      "note": "Structural iron/stone bezel overlay (transparent center)"
+    },
+    {
+      "file": "btn_frame_accent_mask_focused.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_accent_mask_focused.png",
+      "path_1x": "assets/ui/kit/btn_frame_accent_mask_focused.png",
+      "category": "accent_mask",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "focused",
+      "layer": "layer_2b_accent_mask",
+      "note": "Pure grayscale/white trim & corner-rivet mask; tint via HSB at runtime"
+    },
+    {
+      "file": "btn_frame_disabled.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_disabled.png",
+      "path_1x": "assets/ui/kit/btn_frame_disabled.png",
+      "category": "button_frame",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "disabled",
+      "layer": "layer_2_beveled_frame",
+      "note": "Structural iron/stone bezel overlay (transparent center)"
+    },
+    {
+      "file": "btn_frame_accent_mask_disabled.png",
+      "path_2x": "assets/hd/ui/kit/btn_frame_accent_mask_disabled.png",
+      "path_1x": "assets/ui/kit/btn_frame_accent_mask_disabled.png",
+      "category": "accent_mask",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "disabled",
+      "layer": "layer_2b_accent_mask",
+      "note": "Pure grayscale/white trim & corner-rivet mask; tint via HSB at runtime"
+    },
+    {
+      "file": "btn_focus_glow_mask.png",
+      "path_2x": "assets/hd/ui/kit/btn_focus_glow_mask.png",
+      "path_1x": "assets/ui/kit/btn_focus_glow_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        160,
+        96
+      ],
+      "size_1x": [
+        80,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "focused",
+      "layer": "layer_2c_focus_glow_mask",
+      "note": "Steady focus glow mask (grayscale/white); tint via HSB, no strobing"
+    },
+    {
+      "file": "icon_resume.png",
+      "path_2x": "assets/hd/ui/kit/icon_resume.png",
+      "path_1x": "assets/ui/kit/icon_resume.png",
+      "category": "button_icon",
+      "size_2x": [
+        48,
+        48
+      ],
+      "size_1x": [
+        24,
+        24
+      ],
+      "is_tint_mask": false,
+      "layer": "layer_3_icon_text",
+      "note": "Sample button glyph (resume); shift +2px Y at 2x (+1px at 1x) on pressed"
+    },
+    {
+      "file": "icon_settings.png",
+      "path_2x": "assets/hd/ui/kit/icon_settings.png",
+      "path_1x": "assets/ui/kit/icon_settings.png",
+      "category": "button_icon",
+      "size_2x": [
+        48,
+        48
+      ],
+      "size_1x": [
+        24,
+        24
+      ],
+      "is_tint_mask": false,
+      "layer": "layer_3_icon_text",
+      "note": "Sample button glyph (settings); shift +2px Y at 2x (+1px at 1x) on pressed"
+    },
+    {
+      "file": "icon_quit.png",
+      "path_2x": "assets/hd/ui/kit/icon_quit.png",
+      "path_1x": "assets/ui/kit/icon_quit.png",
+      "category": "button_icon",
+      "size_2x": [
+        48,
+        48
+      ],
+      "size_1x": [
+        24,
+        24
+      ],
+      "is_tint_mask": false,
+      "layer": "layer_3_icon_text",
+      "note": "Sample button glyph (quit); shift +2px Y at 2x (+1px at 1x) on pressed"
+    },
+    {
+      "file": "icon_back.png",
+      "path_2x": "assets/hd/ui/kit/icon_back.png",
+      "path_1x": "assets/ui/kit/icon_back.png",
+      "category": "button_icon",
+      "size_2x": [
+        48,
+        48
+      ],
+      "size_1x": [
+        24,
+        24
+      ],
+      "is_tint_mask": false,
+      "layer": "layer_3_icon_text",
+      "note": "Sample button glyph (back); shift +2px Y at 2x (+1px at 1x) on pressed"
+    },
+    {
+      "file": "icon_map.png",
+      "path_2x": "assets/hd/ui/kit/icon_map.png",
+      "path_1x": "assets/ui/kit/icon_map.png",
+      "category": "button_icon",
+      "size_2x": [
+        48,
+        48
+      ],
+      "size_1x": [
+        24,
+        24
+      ],
+      "is_tint_mask": false,
+      "layer": "layer_3_icon_text",
+      "note": "Sample button glyph (map); shift +2px Y at 2x (+1px at 1x) on pressed"
+    },
+    {
+      "file": "icon_inventory.png",
+      "path_2x": "assets/hd/ui/kit/icon_inventory.png",
+      "path_1x": "assets/ui/kit/icon_inventory.png",
+      "category": "button_icon",
+      "size_2x": [
+        48,
+        48
+      ],
+      "size_1x": [
+        24,
+        24
+      ],
+      "is_tint_mask": false,
+      "layer": "layer_3_icon_text",
+      "note": "Sample button glyph (inventory); shift +2px Y at 2x (+1px at 1x) on pressed"
+    },
+    {
+      "file": "panel_darkstone_9s.png",
+      "path_2x": "assets/hd/ui/kit/panel_darkstone_9s.png",
+      "path_1x": "assets/ui/kit/panel_darkstone_9s.png",
+      "category": "panel",
+      "size_2x": [
+        160,
+        160
+      ],
+      "size_1x": [
+        80,
+        80
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 32,
+        "top": 32,
+        "right": 32,
+        "bottom": 32
+      },
+      "nine_slice_1x": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "9-slice dark-stone panel frame (set Godot axis_stretch to TILE)"
+    },
+    {
+      "file": "panel_parchment_9s.png",
+      "path_2x": "assets/hd/ui/kit/panel_parchment_9s.png",
+      "path_1x": "assets/ui/kit/panel_parchment_9s.png",
+      "category": "panel",
+      "size_2x": [
+        160,
+        160
+      ],
+      "size_1x": [
+        80,
+        80
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 32,
+        "top": 32,
+        "right": 32,
+        "bottom": 32
+      },
+      "nine_slice_1x": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "9-slice parchment panel frame (set Godot axis_stretch to TILE)"
+    },
+    {
+      "file": "panel_accent_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/panel_accent_mask_9s.png",
+      "path_1x": "assets/ui/kit/panel_accent_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        160,
+        160
+      ],
+      "size_1x": [
+        80,
+        80
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 32,
+        "top": 32,
+        "right": 32,
+        "bottom": 32
+      },
+      "nine_slice_1x": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "godot_axis_stretch": "STRETCH",
+      "note": "Tintable corner-jewel & frame-trim mask for panels"
+    },
+    {
+      "file": "panel_inset_9s.png",
+      "path_2x": "assets/hd/ui/kit/panel_inset_9s.png",
+      "path_1x": "assets/ui/kit/panel_inset_9s.png",
+      "category": "panel",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "nine_slice_1x": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "Recessed sub-group well inside dark-stone panels"
+    },
+    {
+      "file": "title_banner_9s.png",
+      "path_2x": "assets/hd/ui/kit/title_banner_9s.png",
+      "path_1x": "assets/ui/kit/title_banner_9s.png",
+      "category": "banner",
+      "size_2x": [
+        256,
+        88
+      ],
+      "size_1x": [
+        128,
+        44
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 56,
+        "top": 20,
+        "right": 56,
+        "bottom": 20
+      },
+      "nine_slice_1x": {
+        "left": 28,
+        "top": 10,
+        "right": 28,
+        "bottom": 10
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "9-slice / horizontal 3-slice title banner plaque"
+    },
+    {
+      "file": "title_banner_accent_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/title_banner_accent_mask_9s.png",
+      "path_1x": "assets/ui/kit/title_banner_accent_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        256,
+        88
+      ],
+      "size_1x": [
+        128,
+        44
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 56,
+        "top": 20,
+        "right": 56,
+        "bottom": 20
+      },
+      "nine_slice_1x": {
+        "left": 28,
+        "top": 10,
+        "right": 28,
+        "bottom": 10
+      },
+      "godot_axis_stretch": "STRETCH",
+      "note": "Tintable trim & end-stud mask for title banner"
+    },
+    {
+      "file": "slider_track_9s.png",
+      "path_2x": "assets/hd/ui/kit/slider_track_9s.png",
+      "path_1x": "assets/ui/kit/slider_track_9s.png",
+      "category": "slider",
+      "size_2x": [
+        128,
+        28
+      ],
+      "size_1x": [
+        64,
+        14
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 12,
+        "top": 8,
+        "right": 12,
+        "bottom": 8
+      },
+      "nine_slice_1x": {
+        "left": 6,
+        "top": 4,
+        "right": 6,
+        "bottom": 4
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "Recessed chiseled stone slider track"
+    },
+    {
+      "file": "slider_fill_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/slider_fill_mask_9s.png",
+      "path_1x": "assets/ui/kit/slider_fill_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        128,
+        28
+      ],
+      "size_1x": [
+        64,
+        14
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 12,
+        "top": 8,
+        "right": 12,
+        "bottom": 8
+      },
+      "nine_slice_1x": {
+        "left": 6,
+        "top": 4,
+        "right": 6,
+        "bottom": 4
+      },
+      "godot_axis_stretch": "STRETCH",
+      "note": "Tintable slider filled-track mask (grayscale/white)"
+    },
+    {
+      "file": "slider_knob_normal.png",
+      "path_2x": "assets/hd/ui/kit/slider_knob_normal.png",
+      "path_1x": "assets/ui/kit/slider_knob_normal.png",
+      "category": "slider",
+      "size_2x": [
+        48,
+        56
+      ],
+      "size_1x": [
+        24,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "normal",
+      "note": "Octagonal chiseled slider knob (normal)"
+    },
+    {
+      "file": "slider_knob_pressed.png",
+      "path_2x": "assets/hd/ui/kit/slider_knob_pressed.png",
+      "path_1x": "assets/ui/kit/slider_knob_pressed.png",
+      "category": "slider",
+      "size_2x": [
+        48,
+        56
+      ],
+      "size_1x": [
+        24,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "pressed",
+      "note": "Octagonal chiseled slider knob (pressed)"
+    },
+    {
+      "file": "slider_knob_accent_mask.png",
+      "path_2x": "assets/hd/ui/kit/slider_knob_accent_mask.png",
+      "path_1x": "assets/ui/kit/slider_knob_accent_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        48,
+        56
+      ],
+      "size_1x": [
+        24,
+        28
+      ],
+      "is_tint_mask": true,
+      "note": "Tintable center gem mask for slider knob"
+    },
+    {
+      "file": "slider_tick.png",
+      "path_2x": "assets/hd/ui/kit/slider_tick.png",
+      "path_1x": "assets/ui/kit/slider_tick.png",
+      "category": "slider",
+      "size_2x": [
+        8,
+        16
+      ],
+      "size_1x": [
+        4,
+        8
+      ],
+      "is_tint_mask": false,
+      "note": "Minor slider tick notch"
+    },
+    {
+      "file": "slider_tick_major.png",
+      "path_2x": "assets/hd/ui/kit/slider_tick_major.png",
+      "path_1x": "assets/ui/kit/slider_tick_major.png",
+      "category": "slider",
+      "size_2x": [
+        10,
+        22
+      ],
+      "size_1x": [
+        5,
+        11
+      ],
+      "is_tint_mask": false,
+      "note": "Major slider tick notch"
+    },
+    {
+      "file": "toggle_off.png",
+      "path_2x": "assets/hd/ui/kit/toggle_off.png",
+      "path_1x": "assets/ui/kit/toggle_off.png",
+      "category": "toggle",
+      "size_2x": [
+        112,
+        56
+      ],
+      "size_1x": [
+        56,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "off",
+      "note": "Toggle switch (off)"
+    },
+    {
+      "file": "toggle_disabled.png",
+      "path_2x": "assets/hd/ui/kit/toggle_disabled.png",
+      "path_1x": "assets/ui/kit/toggle_disabled.png",
+      "category": "toggle",
+      "size_2x": [
+        112,
+        56
+      ],
+      "size_1x": [
+        56,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "disabled",
+      "note": "Toggle switch (disabled)"
+    },
+    {
+      "file": "toggle_on.png",
+      "path_2x": "assets/hd/ui/kit/toggle_on.png",
+      "path_1x": "assets/ui/kit/toggle_on.png",
+      "category": "toggle",
+      "size_2x": [
+        112,
+        56
+      ],
+      "size_1x": [
+        56,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "on",
+      "note": "Toggle switch (on)"
+    },
+    {
+      "file": "toggle_on_accent_mask.png",
+      "path_2x": "assets/hd/ui/kit/toggle_on_accent_mask.png",
+      "path_1x": "assets/ui/kit/toggle_on_accent_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        112,
+        56
+      ],
+      "size_1x": [
+        56,
+        28
+      ],
+      "is_tint_mask": true,
+      "state": "on",
+      "note": "Tintable chamfered active track + puck gem mask for toggle ON"
+    },
+    {
+      "file": "toggle_focus_mask.png",
+      "path_2x": "assets/hd/ui/kit/toggle_focus_mask.png",
+      "path_1x": "assets/ui/kit/toggle_focus_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        112,
+        56
+      ],
+      "size_1x": [
+        56,
+        28
+      ],
+      "is_tint_mask": true,
+      "state": "focused",
+      "note": "Tintable focus outline for toggle switch"
+    },
+    {
+      "file": "tab_inactive_9s.png",
+      "path_2x": "assets/hd/ui/kit/tab_inactive_9s.png",
+      "path_1x": "assets/ui/kit/tab_inactive_9s.png",
+      "category": "tab",
+      "size_2x": [
+        128,
+        68
+      ],
+      "size_1x": [
+        64,
+        34
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 20,
+        "top": 16,
+        "right": 20,
+        "bottom": 12
+      },
+      "nine_slice_1x": {
+        "left": 10,
+        "top": 8,
+        "right": 10,
+        "bottom": 6
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "inactive",
+      "note": "9-slice tab header (inactive)"
+    },
+    {
+      "file": "tab_active_9s.png",
+      "path_2x": "assets/hd/ui/kit/tab_active_9s.png",
+      "path_1x": "assets/ui/kit/tab_active_9s.png",
+      "category": "tab",
+      "size_2x": [
+        128,
+        68
+      ],
+      "size_1x": [
+        64,
+        34
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 20,
+        "top": 16,
+        "right": 20,
+        "bottom": 12
+      },
+      "nine_slice_1x": {
+        "left": 10,
+        "top": 8,
+        "right": 10,
+        "bottom": 6
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "active",
+      "note": "9-slice tab header (active)"
+    },
+    {
+      "file": "tab_active_accent_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/tab_active_accent_mask_9s.png",
+      "path_1x": "assets/ui/kit/tab_active_accent_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        128,
+        68
+      ],
+      "size_1x": [
+        64,
+        34
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 20,
+        "top": 16,
+        "right": 20,
+        "bottom": 12
+      },
+      "nine_slice_1x": {
+        "left": 10,
+        "top": 8,
+        "right": 10,
+        "bottom": 6
+      },
+      "godot_axis_stretch": "STRETCH",
+      "state": "active",
+      "note": "Tintable top highlight bar for active tab"
+    },
+    {
+      "file": "scrollbar_track_9s.png",
+      "path_2x": "assets/hd/ui/kit/scrollbar_track_9s.png",
+      "path_1x": "assets/ui/kit/scrollbar_track_9s.png",
+      "category": "scrollbar",
+      "size_2x": [
+        28,
+        96
+      ],
+      "size_1x": [
+        14,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 8,
+        "top": 16,
+        "right": 8,
+        "bottom": 16
+      },
+      "nine_slice_1x": {
+        "left": 4,
+        "top": 8,
+        "right": 4,
+        "bottom": 8
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "9-slice vertical scrollbar track"
+    },
+    {
+      "file": "scrollbar_thumb_normal_9s.png",
+      "path_2x": "assets/hd/ui/kit/scrollbar_thumb_normal_9s.png",
+      "path_1x": "assets/ui/kit/scrollbar_thumb_normal_9s.png",
+      "category": "scrollbar",
+      "size_2x": [
+        28,
+        96
+      ],
+      "size_1x": [
+        14,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 8,
+        "top": 16,
+        "right": 8,
+        "bottom": 16
+      },
+      "nine_slice_1x": {
+        "left": 4,
+        "top": 8,
+        "right": 4,
+        "bottom": 8
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "normal",
+      "note": "9-slice scrollbar thumb (normal)"
+    },
+    {
+      "file": "scrollbar_thumb_pressed_9s.png",
+      "path_2x": "assets/hd/ui/kit/scrollbar_thumb_pressed_9s.png",
+      "path_1x": "assets/ui/kit/scrollbar_thumb_pressed_9s.png",
+      "category": "scrollbar",
+      "size_2x": [
+        28,
+        96
+      ],
+      "size_1x": [
+        14,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 8,
+        "top": 16,
+        "right": 8,
+        "bottom": 16
+      },
+      "nine_slice_1x": {
+        "left": 4,
+        "top": 8,
+        "right": 4,
+        "bottom": 8
+      },
+      "godot_axis_stretch": "TILE",
+      "state": "pressed",
+      "note": "9-slice scrollbar thumb (pressed)"
+    },
+    {
+      "file": "scrollbar_thumb_accent_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/scrollbar_thumb_accent_mask_9s.png",
+      "path_1x": "assets/ui/kit/scrollbar_thumb_accent_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        28,
+        96
+      ],
+      "size_1x": [
+        14,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 8,
+        "top": 16,
+        "right": 8,
+        "bottom": 16
+      },
+      "nine_slice_1x": {
+        "left": 4,
+        "top": 8,
+        "right": 4,
+        "bottom": 8
+      },
+      "godot_axis_stretch": "STRETCH",
+      "note": "Tintable center grip highlight for scrollbar thumb"
+    },
+    {
+      "file": "checkbox_off.png",
+      "path_2x": "assets/hd/ui/kit/checkbox_off.png",
+      "path_1x": "assets/ui/kit/checkbox_off.png",
+      "category": "checkbox",
+      "size_2x": [
+        56,
+        56
+      ],
+      "size_1x": [
+        28,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "off",
+      "note": "Unchecked recessed stone checkbox"
+    },
+    {
+      "file": "checkbox_disabled.png",
+      "path_2x": "assets/hd/ui/kit/checkbox_disabled.png",
+      "path_1x": "assets/ui/kit/checkbox_disabled.png",
+      "category": "checkbox",
+      "size_2x": [
+        56,
+        56
+      ],
+      "size_1x": [
+        28,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "disabled",
+      "note": "Disabled checkbox"
+    },
+    {
+      "file": "checkbox_on.png",
+      "path_2x": "assets/hd/ui/kit/checkbox_on.png",
+      "path_1x": "assets/ui/kit/checkbox_on.png",
+      "category": "checkbox",
+      "size_2x": [
+        56,
+        56
+      ],
+      "size_1x": [
+        28,
+        28
+      ],
+      "is_tint_mask": false,
+      "state": "on",
+      "note": "Checked stone checkbox"
+    },
+    {
+      "file": "checkbox_on_accent_mask.png",
+      "path_2x": "assets/hd/ui/kit/checkbox_on_accent_mask.png",
+      "path_1x": "assets/ui/kit/checkbox_on_accent_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        56,
+        56
+      ],
+      "size_1x": [
+        28,
+        28
+      ],
+      "is_tint_mask": true,
+      "state": "on",
+      "note": "Tintable checkmark + inner rim mask"
+    },
+    {
+      "file": "checkbox_focus_mask.png",
+      "path_2x": "assets/hd/ui/kit/checkbox_focus_mask.png",
+      "path_1x": "assets/ui/kit/checkbox_focus_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        56,
+        56
+      ],
+      "size_1x": [
+        28,
+        28
+      ],
+      "is_tint_mask": true,
+      "state": "focused",
+      "note": "Tintable focus outline for checkbox"
+    },
+    {
+      "file": "btn_close_normal.png",
+      "path_2x": "assets/hd/ui/kit/btn_close_normal.png",
+      "path_1x": "assets/ui/kit/btn_close_normal.png",
+      "category": "close_button",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": false,
+      "state": "normal",
+      "note": "Touch-safe 48px-1x (96px-2x) close button (normal)"
+    },
+    {
+      "file": "btn_close_pressed.png",
+      "path_2x": "assets/hd/ui/kit/btn_close_pressed.png",
+      "path_1x": "assets/ui/kit/btn_close_pressed.png",
+      "category": "close_button",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": false,
+      "state": "pressed",
+      "note": "Touch-safe 48px-1x (96px-2x) close button (pressed)"
+    },
+    {
+      "file": "btn_close_focused.png",
+      "path_2x": "assets/hd/ui/kit/btn_close_focused.png",
+      "path_1x": "assets/ui/kit/btn_close_focused.png",
+      "category": "close_button",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": false,
+      "state": "focused",
+      "note": "Touch-safe 48px-1x (96px-2x) close button (focused)"
+    },
+    {
+      "file": "btn_close_disabled.png",
+      "path_2x": "assets/hd/ui/kit/btn_close_disabled.png",
+      "path_1x": "assets/ui/kit/btn_close_disabled.png",
+      "category": "close_button",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": false,
+      "state": "disabled",
+      "note": "Touch-safe 48px-1x (96px-2x) close button (disabled)"
+    },
+    {
+      "file": "btn_close_accent_mask.png",
+      "path_2x": "assets/hd/ui/kit/btn_close_accent_mask.png",
+      "path_1x": "assets/ui/kit/btn_close_accent_mask.png",
+      "category": "accent_mask",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": true,
+      "note": "Tintable bevel/focus accent ring for close button"
+    },
+    {
+      "file": "toast_frame_9s.png",
+      "path_2x": "assets/hd/ui/kit/toast_frame_9s.png",
+      "path_1x": "assets/ui/kit/toast_frame_9s.png",
+      "category": "toast",
+      "size_2x": [
+        192,
+        96
+      ],
+      "size_1x": [
+        96,
+        48
+      ],
+      "is_tint_mask": false,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "TILE",
+      "note": "9-slice toast / popup notification frame"
+    },
+    {
+      "file": "toast_accent_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/toast_accent_mask_9s.png",
+      "path_1x": "assets/ui/kit/toast_accent_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        192,
+        96
+      ],
+      "size_1x": [
+        96,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "nine_slice_1x": {
+        "left": 14,
+        "top": 12,
+        "right": 14,
+        "bottom": 12
+      },
+      "godot_axis_stretch": "STRETCH",
+      "note": "Tintable top/bottom accent bar for toast frame"
+    },
+    {
+      "file": "selection_outline_mask_9s.png",
+      "path_2x": "assets/hd/ui/kit/selection_outline_mask_9s.png",
+      "path_1x": "assets/ui/kit/selection_outline_mask_9s.png",
+      "category": "accent_mask",
+      "size_2x": [
+        96,
+        96
+      ],
+      "size_1x": [
+        48,
+        48
+      ],
+      "is_tint_mask": true,
+      "nine_slice_2x": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "nine_slice_1x": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "godot_axis_stretch": "STRETCH",
+      "note": "Universal 9-slice selection / focus outline mask (tint via HSB)"
+    }
+  ]
+}

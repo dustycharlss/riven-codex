@@ -75,12 +75,32 @@ func _ready() -> void:
 	_bg.position = PLATE.position
 	_bg.size = PLATE.size
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var skinned: StyleBox = ListPanel._sbt("bench_panel_9s_48", 16)
-	if skinned == null:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.09, 0.07, 0.09, 0.94)
-		skinned = sb
-	_bg.add_theme_stylebox_override("panel", skinned)
+	var kit_sb := UiSkin.kit_box("panel_darkstone_9s", Vector4(12, 12, 12, 12))
+	_bg.add_theme_stylebox_override("panel", kit_sb)
+	var acc := UiSkin.make_nine_patch("panel_accent_mask_9s", true)
+	acc.name = "_panel_accent"
+	_bg.add_child(acc)
+	var bw := 196.0
+	var banner := UiSkin.make_nine_patch("title_banner_9s", false)
+	banner.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	banner.position = Vector2((PLATE.size.x - bw) * 0.5, -14.0)
+	banner.size = Vector2(bw, 26.0)
+	_bg.add_child(banner)
+	banner.add_child(UiSkin.make_nine_patch("title_banner_accent_mask_9s", true))
+	var btl := UiKit.label("INVENTORY & CRAFTING", 10, UiSkin.CREAM)
+	btl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	btl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner.add_child(btl)
+	if Settings != null:
+		_bg.self_modulate = Settings.ui_panel_modulate()
+		var on_inv := func():
+			if is_instance_valid(_bg):
+				_bg.self_modulate = Settings.ui_panel_modulate()
+		Settings.ui_theme_changed.connect(on_inv)
+		_bg.tree_exiting.connect(func():
+			if Settings.ui_theme_changed.is_connected(on_inv):
+				Settings.ui_theme_changed.disconnect(on_inv))
 	add_child(_bg)
 	for i in Pack.SIZE:
 		var b := _slot_button(slot_pos(i))
@@ -101,12 +121,9 @@ func _ready() -> void:
 	col_btn = _text_button("Acc", Vector2(592, 124), Vector2(40, 40), toggle_col)
 	col_btn.add_theme_font_size_override("font_size", 8)
 	col_btn.tooltip_text = "Accessory slots"
-	close_btn = _text_button("", Vector2(592, 36), Vector2(40, 40), close_panel)
-	close_btn.icon = ListPanel.ui_tex("glyph_x")
-	close_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	close_btn.tooltip_text = "Close"
-	if close_btn.icon == null:
-		close_btn.text = "X"
+	close_btn = UiKit.close_button(close_panel)
+	close_btn.position = Vector2(586, 32)
+	add_child(close_btn)
 	trash_btn = _slot_button(Vector2(EQUIP_X, 212))
 	trash_btn.tooltip_text = "Trash: drop the held stack here (tap again to take it back)"
 	trash_btn.gui_input.connect(_misc_input.bind("trash"))
@@ -249,6 +266,9 @@ func _paint(b: Button, slot_kind: String, state: String, id: String, n: int, tex
 func is_open() -> bool:
 	return visible
 
+func panel_rect() -> Rect2:
+	return Rect2(_bg.position, _bg.size) if _bg else PLATE
+
 func open_inventory(_t := "") -> void:
 	open_panel()
 
@@ -266,8 +286,9 @@ func open_panel() -> void:
 		main.player.input_locked = true
 	Sfx.play("ui_click")
 	refresh()
-	if is_inside_tree() and get_viewport().gui_get_focus_owner() != null:
-		get_viewport().gui_release_focus()
+	UiKit.animate_open(self, Vector2.ZERO)
+	if is_inside_tree() and not slot_btns.is_empty():
+		(slot_btns[0] as Control).grab_focus()
 
 func close_panel() -> void:
 	if not visible:

@@ -103,8 +103,20 @@ func _ready() -> void:
 	sb.bg_color = Color(0.09, 0.07, 0.09, 0.94)
 	sb.border_color = Color("#c9a66b")
 	sb.set_border_width_all(1)
-	var skinned := _sbt(skin + "_panel_9s_48", 16)
-	_panel.add_theme_stylebox_override("panel", skinned if skinned else sb)
+	var kit_sb := UiSkin.kit_box("panel_darkstone_9s", Vector4(12, 12, 12, 12))
+	_panel.add_theme_stylebox_override("panel", kit_sb)
+	var acc := UiSkin.make_nine_patch("panel_accent_mask_9s", true)
+	acc.name = "_panel_accent"
+	_panel.add_child(acc)
+	if Settings != null:
+		_panel.self_modulate = Settings.ui_panel_modulate()
+		var on_lp := func():
+			if is_instance_valid(_panel):
+				_panel.self_modulate = Settings.ui_panel_modulate()
+		Settings.ui_theme_changed.connect(on_lp)
+		_panel.tree_exiting.connect(func():
+			if Settings.ui_theme_changed.is_connected(on_lp):
+				Settings.ui_theme_changed.disconnect(on_lp))
 	add_child(_panel)
 	# Squid's step-4 layout (previews/step4/hud_mock_after): tabs + Close sit on the frame's top edge, the title under
 	# them, rows on the left, the steppers / quantity / Confirm in a right column.
@@ -125,11 +137,9 @@ func _ready() -> void:
 	_coin_lbl.add_theme_color_override("font_color", Color("#f1e4c4"))
 	_coin.add_child(_coin_lbl)
 	_panel.add_child(_coin)
-	var close := _button("", Vector2(PANEL.x - 46, TAB_Y), Vector2(40, 40))
-	close.icon = ui_tex("glyph_x")
-	close.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	close.tooltip_text = "Close"
-	close.pressed.connect(close_panel)
+	var close := UiKit.close_button(close_panel)
+	close.position = Vector2(PANEL.x - UiKit.MIN_TOUCH_H - 4, TAB_Y - 4)
+	_panel.add_child(close)
 	_close = close
 	var sc := ScrollContainer.new()
 	_scroll = sc
@@ -166,12 +176,18 @@ func _ready() -> void:
 	_msg_lbl.size = Vector2(COL_W, 56)
 	_msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_msg_lbl.clip_text = true
-	_confirm = _button("Confirm", Vector2(COL_X + 2, PANEL.y - 50), Vector2(96, 40))
-	_confirm.pressed.connect(confirm)
+	_confirm = UiKit.kit_button("Confirm", confirm, Vector2(96, UiKit.MIN_TOUCH_H))
+	_confirm.position = Vector2(COL_X + 2, PANEL.y - UiKit.MIN_TOUCH_H - 6)
+	_confirm.size = Vector2(96, UiKit.MIN_TOUCH_H)
+	_panel.add_child(_confirm)
 
 ## Everything the panel puts on screen (frame + tabs / Close on its top edge), in 640x360 pixels.
 func footprint() -> Rect2:
-	return Rect2(PANEL_POS + Vector2(0, TAB_Y), Vector2(PANEL.x, PANEL.y - TAB_Y))
+	var pos := _panel.position if _panel else PANEL_POS
+	return Rect2(pos + Vector2(0, TAB_Y), Vector2(PANEL.x, PANEL.y - TAB_Y))
+
+func panel_rect() -> Rect2:
+	return Rect2(_panel.position, _panel.size) if _panel else Rect2(PANEL_POS, PANEL)
 
 func _icon_rect(t: Texture2D, sz: Vector2) -> TextureRect:
 	var tr := TextureRect.new()
@@ -269,6 +285,11 @@ func is_open() -> bool:
 
 func open_panel() -> void:
 	visible = true
+	if _panel:
+		var vs := UiKit.view_size(self)
+		var target := Vector2(roundf((vs.x - PANEL.x) * 0.5), PANEL_POS.y)
+		_panel.position = target
+		UiKit.animate_open(_panel, target)
 	msg = ""
 	qty = 1
 	sel = ""
