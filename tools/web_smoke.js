@@ -25,6 +25,7 @@ const findChrome = () => {
 const CHROME = findChrome();
 const url0 = process.argv[2];
 const shots = process.argv[3] || '';
+const sameLabel = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const STEP_MS = +(process.env.SMOKE_STEP_MS || 60000);
 if (!url0) { console.error('usage: web_smoke.js <url> [shot_dir]'); process.exit(2); }
 const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
@@ -70,7 +71,7 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
     await fail('timeout waiting for ' + desc + ' (' + JSON.stringify(await state()).slice(0, 400) + ')');
   };
   const tapButton = async (label) => {
-    const btn = await waitFor('button "' + label + '"', s => s.buttons.find(x => x.text.trim() === label));
+    const btn = await waitFor('button "' + label + '"', s => s.buttons.find(x => sameLabel(x.text, label)));
     const [cx, cy] = await toCss(btn.x, btn.y);
     await p.touchscreen.tap(cx, cy);
     await p.waitForTimeout(600);
@@ -83,7 +84,7 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   };
   const t0 = Date.now();
   await p.goto(url, { waitUntil: 'load' });
-  await waitFor('title', s => s.buttons.some(x => x.text.trim() === 'Play'));
+  await waitFor('title', s => s.buttons.some(x => sameLabel(x.text, 'Play')));
   await shot('title');
   await tapButton('Play');
   await tapButton('New');
@@ -110,6 +111,30 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   await tapButton('Spellbook (B)');
   await waitFor('spellbook open', s => s.book_open);
   await shot('spellbook');
+  // Redesigned menu: change Comfort and tint through touch, verify instant cuts, then check persistence after reload.
+  await tapButton('_close_btn');
+  await waitFor('spellbook closed', s => !s.book_open);
+  await tapTouch('pause');
+  const normalMenu = await waitFor('pause menu for settings', s => s.menu_open && s.ui);
+  if (normalMenu.ui.comfort || !(normalMenu.ui.menu_anim_sec > 0)) await fail('expected default animated menu: ' + JSON.stringify(normalMenu.ui));
+  await tapButton('SETTINGS & COMFORT');
+  await tapButton('Reduced Motion / Comfort');
+  await waitFor('Comfort enabled', s => s.ui && s.ui.comfort);
+  await tapButton('THEME TINT');
+  await tapButton('Aether Cyan');
+  await waitFor('cyan tint', s => s.ui && s.ui.tint_preset === 'aether_cyan' && s.ui.accent === '6cc4f0');
+  await tapButton('APPLY');
+  await shot('theme_cyan');
+  await tapButton('_close_btn');
+  const cutClose = await waitFor('Comfort menu closed', s => !s.menu_open && s.ui);
+  if (cutClose.ui.menu_anim_sec !== 0) await fail('Comfort close was not instant: ' + JSON.stringify(cutClose.ui));
+  await tapTouch('pause');
+  const cutOpen = await waitFor('Comfort menu reopened', s => s.menu_open && s.ui);
+  if (cutOpen.ui.menu_anim_sec !== 0 || cutOpen.ui.menu_alpha !== 1) await fail('Comfort open was not instant: ' + JSON.stringify(cutOpen.ui));
+  console.log('COMFORT PASS ' + JSON.stringify({normal: normalMenu.ui, close: cutClose.ui, open: cutOpen.ui}));
+  await tapButton('RESUME');
+  await waitFor('Comfort menu closed again', s => !s.menu_open);
+
   // beta: hiding the tab (phone app switch / tab close) autosaves, and the save survives a page reload
   await p.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
@@ -120,7 +145,11 @@ const url = url0 + (url0.includes('?') ? '&' : '?') + 'smoke=1&t=' + Date.now();
   await p.waitForTimeout(Number(process.env.SMOKE_SYNC_MS || 8000));   // let the IndexedDB sync land (the 2x build runs slower on software GL)
   if (errors.length) await fail('console error: ' + errors[0]);
   await p.reload({ waitUntil: 'load' });
-  await waitFor('title after reload', s => s.buttons.some(x => x.text.trim() === 'Play'));
+  await waitFor('title after reload', s => s.buttons.some(x => sameLabel(x.text, 'Play')));
+  const restored = await state();
+  if (!restored.ui || restored.ui.tint_preset !== 'aether_cyan' || restored.ui.accent !== '6cc4f0' || !restored.ui.comfort) await fail('UI settings lost after reload: ' + JSON.stringify(restored.ui));
+  console.log('PERSISTENCE PASS ' + JSON.stringify(restored.ui));
+  await shot('title_after_reload');
   await tapButton('Play');
   await waitFor('saved character after reload', s => s.buttons.some(x => x.text.trim() === 'Rename'));
   await tapButton('Play  >');
