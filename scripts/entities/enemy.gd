@@ -27,6 +27,7 @@ var attack_resolved := false
 var ignite_stacks := 0
 var ignite_t := 0.0
 var hitstop := 0.0
+var hitstop_frame := -1   # physics frame the current hit-stop landed on
 var flash := 0.0          # hit tint timer (warm modulate, eased; never a white full-sprite flash)
 const TINT_TIME := 0.1    # ~6 frames
 const TINT := Color(1.25, 1.1, 1.0)
@@ -138,7 +139,10 @@ func _sync_build_mask() -> void:
 func _physics_process(delta: float) -> void:
 	_sync_build_mask()
 	if hitstop > 0.0:
-		hitstop -= delta
+		if Engine.get_physics_frames() != hitstop_frame:   # the frame the hit landed does not count down
+			hitstop -= delta
+			if hitstop < 0.0001:
+				hitstop = 0.0
 		flash = maxf(flash - delta, 0.0)
 		modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 		queue_redraw()
@@ -473,6 +477,7 @@ func _fire_projectile() -> void:
 
 func on_parried() -> void:
 	hitstop = 0.08
+	hitstop_frame = Engine.get_physics_frames()
 	poise -= max_poise * 0.6
 	velocity.x = -facing * 80.0
 	if poise <= 0.0:
@@ -489,7 +494,8 @@ func take_hit(dmg: float, knock: Vector2, opts: Dictionary = {}) -> void:
 		apply_status(String(st[0]), float(st[1]), int(st[2]) if st.size() > 2 else 1)
 	Sfx.play("enemy_hit")
 	flash = TINT_TIME
-	hitstop = 0.05
+	hitstop = float(opts.get("hitstop", 0.05))   # melee passes its hit-stop by weight
+	hitstop_frame = Engine.get_physics_frames()
 	if opts.has("root"):
 		root_t = maxf(root_t, float(opts.root))
 	if opts.has("ignite"):

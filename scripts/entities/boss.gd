@@ -44,7 +44,10 @@ func heart_open() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if hitstop > 0.0:
-		hitstop -= delta
+		if Engine.get_physics_frames() != hitstop_frame:   # the frame the hit landed does not count down
+			hitstop -= delta
+			if hitstop < 0.0001:
+				hitstop = 0.0
 		flash = maxf(flash - delta, 0.0)
 		modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 		queue_redraw()
@@ -290,7 +293,8 @@ func take_hit(dmg: float, knock: Vector2, opts: Dictionary = {}) -> void:
 	var was_hp := hp
 	hp -= dmg
 	flash = TINT_TIME
-	hitstop = 0.05
+	hitstop = float(opts.get("hitstop", 0.05))
+	hitstop_frame = Engine.get_physics_frames()
 	Sfx.play("enemy_hit")
 	if opts.has("ignite"):
 		ignite_stacks = mini(ignite_stacks + int(opts.ignite), 5)

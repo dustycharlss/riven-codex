@@ -13,6 +13,7 @@ var appearance: Dictionary = {}
 var anim := "idle"
 var speed := 1.0
 var t := 0.0
+var frozen := false   # hit-stop: the sprite clock holds its frame
 var hold_frame := -1               # >=0 holds a frame (jump uses vertical velocity)
 var finished := false
 var accent_light: PointLight2D
@@ -268,6 +269,8 @@ func current_frame() -> int:
 	return mini(fi, n - 1)
 
 func _process(delta: float) -> void:
+	if frozen:
+		return
 	t += delta * speed
 	_apply_frame()
 

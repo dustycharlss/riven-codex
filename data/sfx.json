@@ -32,6 +32,12 @@
    "bus": "Combat",
    "gain_db": 0.0
   },
+  "swing": {
+   "base": "dodge_whoosh",
+   "bus": "Combat",
+   "gain_db": -4.0,
+   "pitch": 1.25
+  },
   "dodge": {
    "base": "dodge_whoosh",
    "bus": "Combat",

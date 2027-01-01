@@ -303,9 +303,9 @@ func _build_settings_page(tab_id: String, animate: bool) -> void:
 			_push_settings_toast("Theme tint reset to Warm Brass.")
 			show_page("theme")
 		else:
-			Settings.bloom = 0.6
+			Settings.bloom = 1.0
 			Settings.haze_amount = 0.6
-			Settings.camera_shake = 0.5
+			Settings.camera_shake = 1.0
 			Settings.reduce_motion = false
 			Settings.weather_visuals = true
 			Settings.screen_flash = true

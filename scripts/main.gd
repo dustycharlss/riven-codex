@@ -513,7 +513,7 @@ var flash_rect: ColorRect
 var flash_t := 0.0
 var flash_col := Color.WHITE
 const FLASH_TIME := 0.12
-const FLASH_ALPHA := 0.18
+const FLASH_ALPHA := 0.30
 
 ## Combat impact: a short shake and an optional screen flash. Both are off in Reduced Motion / Comfort.
 func impact(shake: float, flash: Color = Color(0, 0, 0, 0)) -> void:
@@ -643,6 +643,26 @@ func spawn_enemy_at(x_cell: int, kind := "cinderhide") -> Enemy:
 	e.position = World.cell_center(Vector2i(x_cell, sy - 1)) + Vector2(0, World.TILE * 0.5 - float(sz[1]) * 0.5 - 1)
 	add_child(e)
 	return e
+
+## Hit sparks pool (combat feel): reuse idle bursts, grow up to HitSparks.POOL_MAX, then recycle the oldest.
+const HitSparksScript := preload("res://scripts/fx/hit_sparks.gd")
+var _spark_pool: Array[Node2D] = []
+var spark_spawned := 0
+
+func spawn_sparks(at: Vector2, dir: float, big: bool) -> void:
+	var pick: Node2D = null
+	for s: Node2D in _spark_pool:
+		if int(s.age) < 0:
+			pick = s
+			break
+	if pick == null and _spark_pool.size() < HitSparks.POOL_MAX:
+		pick = HitSparksScript.new()
+		add_child(pick)
+		_spark_pool.append(pick)
+	if pick == null:
+		pick = _spark_pool[spark_spawned % _spark_pool.size()]
+	spark_spawned += 1
+	pick.burst(at, dir, big)
 
 func spawn_float(text: String, col: Color, at: Vector2) -> void:
 	var f: Node2D = FloatText.new()

@@ -12,7 +12,7 @@ const UI_TINT_PRESETS := {
 	"ember_amber": {"name": "Ember Amber", "hex": "#e88246", "hue": 22.0, "sat": 0.70, "val": 0.91},
 }
 
-var camera_shake: float = 0.5        # 0..1 slider; suppressed by Reduced Motion / Comfort
+var camera_shake: float = 1.0        # 0..1 slider; suppressed by Reduced Motion / Comfort
 var camera_follow_speed: float = 2.4 # comfort-mode follow ease; lower = slower/smoother
 const FREE_FOLLOW_SPEED := 6.0       # follow ease with Reduced Motion / Comfort off
 var screen_flash: bool = true        # brief hit flash; suppressed by Reduced Motion / Comfort
@@ -29,10 +29,10 @@ var reduce_motion: bool = false:
 		RenderFX.comfort_on = v
 var weather_visuals: bool = true      # Relentless weather sheets / motes (F6). Colour lerp stays either way.
 var weather_enabled: bool = true      # Comfort: rain, snow and storms. Off stays clear (no cycle, tint, catches or spawns).
-var bloom: float = 0.6                # 0..1 glow slider; suppressed by Reduced Motion / Comfort
+var bloom: float = 1.0                # 0..1 glow slider; suppressed by Reduced Motion / Comfort
 var fall_damage: bool = true   # Comfort: falls past the safe height cost HP (Chaz: on by default; steady toggle)
 var compass_mode: String = "home"   # Pathfinder Compass arrow: home | biome (nearest unexplored) | off
-var light_flicker: bool = false       # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
+var light_flicker: bool = true        # torch / candle flame lean (2 frames, 0.7 s, 1 px). Light energy never changes.
 var haze: bool = true                 # soft distance haze on the far parallax (ruins / hills) only; the world never hazes
 var haze_amount: float = 0.6:         # 0..1 comfort haze slider; syncs haze bool
 	set(v):
@@ -207,9 +207,9 @@ func load_cfg() -> void:
 				set(k, v)
 	if int(cf.get_value("meta", "version", 1)) < CFG_VERSION:   # a file from before the limits were lifted
 		if bloom <= 0.0:
-			bloom = 0.6
+			bloom = 1.0
 		if camera_shake <= 0.0:
-			camera_shake = 0.5
+			camera_shake = 1.0
 		screen_flash = true
 	bloom = clampf(bloom, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)

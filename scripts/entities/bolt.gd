@@ -32,6 +32,9 @@ func _physics_process(delta: float) -> void:
 			if root > 0.0:
 				opts["root"] = root
 			e.take_hit(damage, Vector2(dir * 90.0, -30.0), opts)
+			var pl := get_tree().get_first_node_in_group("player")
+			if pl and pl.has_method("spell_impact"):
+				pl.spell_impact(e, false, dir)
 			queue_free()
 			return
 	var c := World.to_cell(global_position)

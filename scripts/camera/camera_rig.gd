@@ -10,6 +10,12 @@ const LOOK_BLEND := 0.9        # per-second blend toward look-ahead (long)
 const VERTICAL_DEADZONE := 28.0
 const MAX_FOLLOW_SPEED := 150.0  # comfort mode only: never faster than a run (Player.RUN_SPEED)
 var _shake := 0.0
+## Directional hit kick: KICK_PX along the strike, eased back to 0 over KICK_TIME. Off in Reduced Motion / Comfort.
+const KICK_PX := 3.0
+const KICK_TIME := 0.1
+var _kick := Vector2.ZERO
+var _kick_t := 0.0
+var _kick_frame := -1
 var _shake_rng := RandomNumberGenerator.new()   # own stream: shake never shifts gameplay rolls
 ## Fixed framing (boss arena): the camera eases to a fixed point and stops following. No zoom, ever —
 ## the arena is sized in tiles to fit the internal resolution instead.
@@ -59,6 +65,19 @@ func set_world_limits(size: Vector2) -> void:
 	limit_right = int(size.x)
 	limit_bottom = int(size.y)
 
+func add_kick(dir: Vector2) -> void:
+	if Settings.reduce_motion or dir == Vector2.ZERO:
+		return
+	_kick = dir.normalized() * KICK_PX
+	_kick_t = KICK_TIME
+	_kick_frame = Engine.get_physics_frames()
+
+func kick_offset() -> Vector2:
+	if Settings.reduce_motion or _kick_t <= 0.0:
+		return Vector2.ZERO
+	var k := _kick_t / KICK_TIME
+	return (_kick * k * k).round()   # ease-out back to rest
+
 func add_shake(amount: float) -> void:
 	_shake = maxf(_shake, amount * Settings.shake_amt())
 
@@ -103,8 +122,10 @@ func _physics_process(delta: float) -> void:
 func _step_shake(delta: float) -> void:
 	if Settings.shake_amt() <= 0.0:
 		_shake = 0.0
+	var shake_off := Vector2.ZERO
 	if _shake > 0.0:
-		offset = (Vector2(_shake_rng.randf_range(-1, 1), _shake_rng.randf_range(-1, 1)) * _shake * 2.0).round()
+		shake_off = (Vector2(_shake_rng.randf_range(-1, 1), _shake_rng.randf_range(-1, 1)) * _shake * 3.0).round()
 		_shake = maxf(_shake - delta * 8.0, 0.0)
-	else:
-		offset = Vector2.ZERO
+	if _kick_t > 0.0 and Engine.get_physics_frames() != _kick_frame:   # full 3 px on the contact frame
+		_kick_t = maxf(_kick_t - delta, 0.0)
+	offset = shake_off + kick_offset()

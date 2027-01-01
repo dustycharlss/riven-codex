@@ -32,8 +32,8 @@ const MERCY_TIME := 0.5
 const MINE_REACH := 2.25         # tiles (mouse aim): 72 px, same reach as the 16 px build
 # --- light string: [damage, startup, active, recovery, reach, knockback, poise] ---
 const STRING := [
-	[6.0, 0.05, 0.08, 0.16, 20.0, 15.0, 4.0],
-	[7.0, 0.05, 0.08, 0.18, 20.0, 20.0, 4.0],
+	[6.0, 0.05, 0.08, 0.16, 20.0, 60.0, 4.0],
+	[7.0, 0.05, 0.08, 0.18, 20.0, 70.0, 4.0],
 	[12.0, 0.08, 0.10, 0.30, 24.0, 170.0, 10.0],
 ]
 const HEAVY := [16.0, 0.20, 0.10, 0.34, 26.0, 210.0, 18.0]
@@ -87,10 +87,25 @@ var iframes := 0.0
 var parry_timer := 0.0
 var mercy := 0.0
 var hitstop := 0.0
+var hitstop_frame := -1   # physics frame the current hit-stop was applied on
+## Hit-stop by weight, in 60 Hz frames: light 1 / light 2 = 3 f (50 ms), finisher = 5 f (83 ms), heavy = 6 f (100 ms).
+const HITSTOP_LIGHT := 3.0 / 60.0
+const HITSTOP_FINISHER := 5.0 / 60.0
+const HITSTOP_HEAVY := 6.0 / 60.0
+const HITSTOP_SPELL := 3.0 / 60.0
+const HITSTOP_SPELL_HEAVY := 5.0 / 60.0
+## Input buffer: a light press is remembered for 6 f (100 ms).
+const LIGHT_BUFFER := 6.0 / 60.0
+var queued_light_t := 0.0
+var _swing_whooshed := false
 var attack_index := 0
 var attack_is_heavy := false
 var attack_hit_ids: Dictionary = {}
-var queued_light := false
+var queued_light := false:
+	set(v):
+		queued_light = v
+		if v:
+			queued_light_t = LIGHT_BUFFER
 var cast_slot := -1
 var cast_id := ""
 var cast_cue_pressed := false
@@ -311,14 +326,28 @@ func _input(event: InputEvent) -> void:
 # --- main loop -------------------------------------------------------------
 func _physics_process(delta: float) -> void:
 	_dig_clock += delta
+	if queued_light:
+		queued_light_t -= delta
+		# light 1 / light 2 keep a press for the whole swing so it still chains in recovery; the 100 ms window
+		# applies to the finisher and heavy, whose buffered press fires on the first free frame
+		var chain_hold: bool = state == S.ATTACK and not attack_is_heavy and attack_index < STRING.size() - 1
+		if queued_light_t <= 0.0 and not chain_hold:
+			queued_light = false
 	if hitstop > 0.0:   # animation-only hit-stop: the fighter pauses, the camera does not
-		hitstop -= delta
+		if Engine.get_physics_frames() != hitstop_frame:   # a hit-stop applied after this fighter already ran keeps its full length
+			hitstop -= delta
+			if hitstop < 0.0001:
+				hitstop = 0.0
 		# keep buffered input through hit-stop so strings don't drop presses
 		if state == S.ATTACK and _pressed("light"):
 			queued_light = true
 		_inject_press.erase("light")
+		if doll:
+			doll.frozen = hitstop > 0.0
 		queue_redraw()
 		return
+	if doll:
+		doll.frozen = false
 	deck.update(delta)
 	state_t += delta
 	if ignite_stacks > 0 and state != S.DEAD:
@@ -622,6 +651,7 @@ func _start_attack(index: int, heavy: bool) -> void:
 	attack_index = index
 	attack_is_heavy = heavy
 	attack_hit_ids.clear()
+	_swing_whooshed = false
 	queued_light = false
 	_set_state(S.ATTACK)
 
@@ -647,6 +677,9 @@ func _update_attack() -> void:
 	if _pressed("light"):
 		queued_light = true
 	var phase := attack_phase()
+	if phase != "startup" and not _swing_whooshed:   # swing whoosh as the active frames start
+		_swing_whooshed = true
+		Sfx.play("swing")
 	if phase == "active":
 		var r := attack_rect()
 		for e in get_tree().get_nodes_in_group("enemies"):
@@ -655,13 +688,22 @@ func _update_attack() -> void:
 			if r.intersects(e.hurtbox()):
 				attack_hit_ids[e.get_instance_id()] = true
 				var kb := Vector2(facing * float(d[5]), -40.0 if attack_index == 2 or attack_is_heavy else 0.0)
-				e.take_hit(float(d[0]), kb, {"poise": d[6], "source": self})
-				Sfx.play("hit_heavy" if attack_is_heavy or attack_index == 2 else "hit_light")
+				var big: bool = attack_is_heavy or attack_index == 2
+				var hs: float = HITSTOP_HEAVY if attack_is_heavy else (HITSTOP_FINISHER if attack_index == 2 else HITSTOP_LIGHT)
+				e.take_hit(float(d[0]), kb, {"poise": d[6], "source": self, "hitstop": hs})
+				Sfx.play("hit_heavy" if big else "hit_light")
 				deck.add_charge(0.2)   # melee builds a little; defense builds more
-				hitstop = 0.05
-				_impact(2.5 if attack_is_heavy or attack_index == 2 else 1.5)
+				apply_hitstop(hs)
+				_impact(2.5 if big else 1.5)
+				_kick(float(facing))
+				_sparks(e, big)
 	elif phase == "recovery":
-		# cancels: light -> next light; late string hits -> spell; heavy recovery -> dodge (costs 1 Charge)
+		# cancels: light -> next light; late string hits -> spell; heavy recovery -> dodge (costs 1 Charge);
+		# any light attack (finisher too) -> dodge from the start of recovery
+		if not attack_is_heavy and _pressed("dodge"):
+			queued_light = false
+			_start_dodge()
+			return
 		if queued_light and not attack_is_heavy and attack_index < STRING.size() - 1:
 			_start_attack(attack_index + 1, false)
 			return
@@ -680,9 +722,13 @@ func _update_attack() -> void:
 		var total: float = d[1] + d[2] + d[3]
 		if state_t >= total:
 			_set_state(S.FREE)
+			# a buffered light fires on the first free frame after the finisher or heavy recovery
+			if queued_light and queued_light_t > 0.0 and (attack_is_heavy or attack_index == STRING.size() - 1):
+				_start_attack(0, false)
 
 # --- defense ---------------------------------------------------------------
 func _start_dodge() -> void:
+	queued_light = false   # a dodge drops the buffered light
 	var dir := _axis()
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
@@ -782,7 +828,7 @@ func receive_attack(atk: Dictionary, attacker: Node) -> String:
 		if drew:
 			Sfx.play("card_draw")
 		feedback.emit("PARRY +2" + (" +CARD" if drew else (" +CARD next" if deck.bonus_draws > 0 else "")), Color("#ffe08a"), global_position + Vector2(0, -26))
-		hitstop = 0.08
+		apply_hitstop(0.08)
 		_impact(2.5, Color("#ffe08a"))
 		parry_timer = 0.0
 		_set_state(S.FREE)
@@ -805,6 +851,43 @@ func receive_attack(atk: Dictionary, attacker: Node) -> String:
 	last_result = "hit"
 	return last_result
 
+## Start (or extend) a hit-stop. Records the physics frame so the landing frame never counts down.
+func apply_hitstop(sec: float) -> void:
+	if sec >= hitstop:
+		hitstop = sec
+		hitstop_frame = Engine.get_physics_frames()
+		if doll:
+			doll.frozen = true   # hold the sprite from the contact frame itself
+
+## 3 px directional camera kick along the strike, eased back over 100 ms (off in Reduced Motion / Comfort).
+func _kick(dir: float) -> void:
+	var m := get_parent()
+	if m and "camera" in m and m.camera and m.camera.has_method("add_kick"):
+		m.camera.add_kick(Vector2(signf(dir), 0.0))
+
+## Pooled hit spark burst at the contact point (between this strike and the target's hurtbox).
+func _sparks(e: Node, big: bool) -> void:
+	var m := get_tree().get_first_node_in_group("main")
+	if m == null or not m.has_method("spawn_sparks"):
+		return
+	var hb: Rect2 = e.hurtbox()
+	var r := attack_rect() if state == S.ATTACK else Rect2(global_position - Vector2(4, 4), Vector2(8, 8))
+	var c := Vector2(hb.position.x if facing > 0 else hb.end.x, hb.get_center().y - hb.size.y * 0.15)
+	m.spawn_sparks(c, float(facing), big)
+
+## A spell connected: hit-stop on the player, shake, kick and sparks at the target.
+func spell_impact(e: Node, heavy: bool, dir: float) -> void:
+	var hs := HITSTOP_SPELL_HEAVY if heavy else HITSTOP_SPELL
+	apply_hitstop(hs)
+	if is_instance_valid(e) and "hitstop_frame" in e:   # the target freezes for the same time
+		e.hitstop = maxf(float(e.hitstop), hs)
+		e.hitstop_frame = Engine.get_physics_frames()
+	_impact(4.0 if heavy else 2.5)
+	_kick(dir)
+	var m := get_tree().get_first_node_in_group("main")
+	if m and m.has_method("spawn_sparks") and is_instance_valid(e) and e.has_method("hurtbox"):
+		m.spawn_sparks((e.hurtbox() as Rect2).get_center(), signf(dir), heavy)
+
 func _impact(shake: float, flash: Color = Color(0, 0, 0, 0)) -> void:
 	var m := get_parent()
 	if m and m.has_method("impact"):
@@ -825,12 +908,13 @@ func take_damage(amount: float, knock: Vector2) -> void:
 		amount = amount * StatusSet.SHELL_MULT
 	if g("armor") > 0.0:
 		amount = maxf(1.0, amount - g("armor"))   # armor sets: flat soak per hit, never below 1
+	queued_light = false   # being hit drops the buffered light
 	Sfx.play("player_hurt")
 	hp = maxf(hp - amount, 0.0)
 	stats.hits_taken += 1
 	hp_changed.emit(hp, max_hp)
 	mercy = mercy_time
-	hitstop = 0.06
+	apply_hitstop(0.06)
 	_impact(4.0, Color("#ff6b5b"))
 	velocity = knock
 	feedback.emit("-%d" % int(amount), Color("#ff6b5b"), global_position + Vector2(0, -20))

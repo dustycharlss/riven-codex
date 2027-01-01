@@ -1606,6 +1606,7 @@ func _run() -> void:
 	await _milestone2(p, w)
 	await _late_features(p, w)
 	await _phone_fixes(p, w)
+	await _combat_feel_tests(p, w)
 	await _menu_redesign_tests(p)
 	if main:
 		main.queue_free()
@@ -2349,6 +2350,8 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 	var steady := true
 	var frames_seen := {}
 	var off_frames := {}
+	Settings.light_flicker = false   # flicker is on by default now; sample the still frame with it off
+	main.apply_comfort()
 	for i in 60:
 		await frames(1)
 		for pc: RaidPiece in pcs.values():
@@ -2367,7 +2370,7 @@ func _lights_backwalls_biomes(p: Player, w: World) -> void:
 		frames_seen[(pcs.candle as RaidPiece).flame_frame()] = true
 	Settings.light_flicker = false
 	main.apply_comfort()
-	check("lights pulse gently within bounds; the flame-lean toggle defaults off and enables only the 1 px lean (0.7 s)", off_frames.keys() == [0] and steady and frames_seen.size() == 2 and "light_flicker" in Settings.SAVED, "%s %s %s" % [off_frames, steady, frames_seen])
+	check("lights pulse gently within bounds; the flame-lean toggle is off when switched off and enables only the 1 px lean (0.7 s)", off_frames.keys() == [0] and steady and frames_seen.size() == 2 and "light_flicker" in Settings.SAVED, "%s %s %s" % [off_frames, steady, frames_seen])
 	var e_off := (pcs.candle.get_node("SteadyLight") as PointLight2D).energy
 	Settings.bloom = 1.0
 	main.apply_comfort()
@@ -2901,7 +2904,7 @@ func _audio_pack6(p: Player, w: World) -> void:
 	Settings.light_flicker = flick_b
 	fake.queue_free()
 	var rp_src := FileAccess.get_file_as_string("res://scripts/raids/raid_piece.gd")
-	check("torch_crackle: silent with Flame flicker off (the default); on near a torch only with it on; never keyed to the 0.7 s flame lean", not off_near and on_near and not on_far and playing_on and off_after and not rp_src.contains("crackle"), "%s %s %s %s %s" % [off_near, on_near, on_far, playing_on, off_after])
+	check("torch_crackle: silent with Flame flicker off; on near a torch only with it on; never keyed to the 0.7 s flame lean", not off_near and on_near and not on_far and playing_on and off_after and not rp_src.contains("crackle"), "%s %s %s %s %s" % [off_near, on_near, on_far, playing_on, off_after])
 	await frames(2)
 
 ## Beans pack 7: ice_form / ice_melt / ice_break and torch_pack / candle_pack at their real triggers.
@@ -10956,7 +10959,7 @@ func _comfort_toggle_tests(p: Player) -> void:
 	check("settings: an older settings file gets the lifted defaults once; a later choice of bloom 0 is kept", migrated and kept_choice)
 	pm.close_menu()
 	main.apply_comfort()
-	await frames(20)
+	await frames(40)   # shake 1.0 default: a 4.0 impact takes 0.5 s (30 f) to decay at 8/s
 	check("impact: shake and screen flash fade out on their own", cam._shake == 0.0 and cam.offset == Vector2.ZERO and not main.flash_rect.visible)
 	cam.fixed = was_fixed
 	lamp.queue_free()
@@ -12066,3 +12069,285 @@ func _menu_touch_target_tests() -> void:
 	Settings.reduce_motion = keep_rm
 	get_tree().paused = keep_pause
 	check("menu redesign: every interactive control on every redesigned menu is at least 48 px", bad.is_empty() and detected and checked >= 10, str(bad.slice(0, 30)))
+
+## Combat feel batch (v0.5.0 staging): hit-stop by weight with a frozen sprite clock, full-strength defaults,
+## knockback, input buffer / dodge cancel, sparks pool, and Comfort gating.
+func _cf_clear() -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not (e is Boss):
+			e.queue_free()
+	await frames(2)
+
+func _cf_enemy(p: Player, kind: String, dx: float) -> Enemy:
+	var pc := World.to_cell(p.global_position).x
+	var e: Enemy = main.spawn_enemy_at(pc + 1, kind)
+	e.global_position = Vector2(p.global_position.x + dx, p.global_position.y + Player.SIZE.y * 0.5 - e.SIZE.y * 0.5)
+	e.velocity = Vector2.ZERO
+	e.def = e.def.duplicate(true)
+	e.def["speed"] = 0.0
+	e.def["aggro_range"] = 0.0
+	e.hp = 99999.0
+	e.max_hp = 99999.0
+	return e
+
+func _cf_reset(p: Player) -> void:
+	p.hitstop = 0.0
+	p._set_state(Player.S.FREE)
+	p.velocity = Vector2.ZERO
+	p.queued_light = false
+	p.facing = 1
+	p.mercy = 0.0
+
+## One melee hit. Returns hit-stop frames (player, enemy), whether the doll clock moved during hit-stop, knockback px.
+func _cf_hit(p: Player, kind: String, index: int, heavy: bool) -> Dictionary:
+	await _cf_clear()
+	_cf_reset(p)
+	var e := _cf_enemy(p, kind, 22.0)
+	await frames(4)
+	var ex0 := e.global_position.x
+	p._start_attack(index, heavy)
+	var r := {"p": 0, "e": 0, "doll_moved": false, "knock": 0.0, "sparks": 0, "whoosh": false}
+	var hit := -1
+	var doll_t0 := 0.0
+	var s0: int = main.spark_spawned
+	for i in 120:
+		await get_tree().physics_frame
+		if hit < 0 and p.attack_hit_ids.size() > 0:
+			hit = i
+			doll_t0 = p.doll.t
+		if hit >= 0:
+			if p.hitstop > 0.0:
+				r.p += 1
+				if absf(p.doll.t - doll_t0) > 0.0001:
+					r.doll_moved = true
+			if e.hitstop > 0.0:
+				r.e += 1
+		r.knock = maxf(float(r.knock), absf(e.global_position.x - ex0))
+		if p.state != Player.S.ATTACK and i > 5:
+			break
+	for j in 40:
+		await frames(1)
+		r.knock = maxf(float(r.knock), absf(e.global_position.x - ex0))
+	r.sparks = main.spark_spawned - s0
+	return r
+
+func _combat_feel_tests(p: Player, w: World) -> void:
+	var keep_rm: bool = Settings.reduce_motion
+	var keep_shake: float = Settings.camera_shake
+	Settings.reduce_motion = false
+	Settings.camera_shake = 1.0
+	_flat_pad(p)
+	await frames(10)
+	var sum0: String = w.gen.checksum()
+
+	# fresh defaults (a new Settings instance, no file)
+	var fresh: Node = (load("res://scripts/autoload/settings.gd") as GDScript).new()
+	check("combat feel: fresh settings give camera shake 1.0, bloom 1.0, flame flicker on, Reduced Motion / Comfort off",
+		is_equal_approx(fresh.camera_shake, 1.0) and is_equal_approx(fresh.bloom, 1.0) and fresh.light_flicker and not fresh.reduce_motion,
+		"shake=%.2f bloom=%.2f flicker=%s rm=%s" % [fresh.camera_shake, fresh.bloom, str(fresh.light_flicker), str(fresh.reduce_motion)])
+	fresh.free()
+
+	var l1 := await _cf_hit(p, "cinderhide", 0, false)
+	var l2 := await _cf_hit(p, "cinderhide", 1, false)
+	var fin := await _cf_hit(p, "cinderhide", 2, false)
+	var hv := await _cf_hit(p, "cinderhide", 0, true)
+	check("combat feel: hit-stop by weight, light 1 and 2 = 3 f, finisher = 5 f, heavy >= 5 f (6 f)",
+		int(l1.p) == 3 and int(l2.p) == 3 and int(fin.p) == 5 and int(hv.p) >= 5 and int(hv.p) == 6,
+		"l1=%d l2=%d fin=%d heavy=%d" % [l1.p, l2.p, fin.p, hv.p])
+	check("combat feel: the target freezes for the same frames as the player (enemy off-by-one fixed)",
+		int(l1.e) == int(l1.p) and int(fin.e) == int(fin.p) and int(hv.e) == int(hv.p),
+		"l1 e=%d fin e=%d heavy e=%d" % [l1.e, fin.e, hv.e])
+	check("combat feel: the sprite clock does not move during hit-stop",
+		not l1.doll_moved and not l2.doll_moved and not fin.doll_moved and not hv.doll_moved)
+	check("combat feel: light knockback on Cinderhide, light 1 about 2.5 px (was 0.08), light 2 about 3.5 px (was 0.17)",
+		float(l1.knock) > 1.5 and float(l2.knock) > float(l1.knock) and float(l2.knock) > 2.5,
+		"l1=%.2f l2=%.2f" % [l1.knock, l2.knock])
+	var kb_other := true
+	var kb_msg := ""
+	for kind: String in ["pitchurn", "keywarden"]:
+		var o1 := await _cf_hit(p, kind, 0, false)
+		kb_other = kb_other and float(o1.knock) > 1.5
+		kb_msg += "%s=%.2f " % [kind, o1.knock]
+	check("combat feel: light 1 knockback also lands on Pitchurn and Keywarden", kb_other, kb_msg)
+	check("combat feel: every melee hit spawns one pooled spark burst", int(l1.sparks) == 1 and int(hv.sparks) == 1, "l1=%d heavy=%d" % [l1.sparks, hv.sparks])
+
+	# sparks pool: many bursts never grow past the pool cap
+	for i in 40:
+		main.spawn_sparks(p.global_position, 1.0, i % 2 == 0)
+	var pool_n: int = main._spark_pool.size()
+	check("combat feel: hit sparks are pooled (40 bursts, pool <= %d)" % HitSparks.POOL_MAX, pool_n <= HitSparks.POOL_MAX and pool_n > 0, "pool=%d" % pool_n)
+	check("combat feel: swing whoosh event exists and reuses the dodge whoosh", Sfx.events.has("swing") and String(Sfx.events.swing.get("base", "")) == "dodge_whoosh")
+
+	# spells
+	var spell_res := {}
+	for cid: String in ["cinder_snap", "red_hour", "guard_breaker"]:
+		await _cf_clear()
+		_cf_reset(p)
+		var e := _cf_enemy(p, "cinderhide", 26.0)
+		p.deck.charge = 5.0
+		await frames(3)
+		p.cast_id = cid
+		p.cast_slot = 0
+		p._set_state(Player.S.CAST)
+		var ps := 0
+		var spk := 0.0
+		for i in 120:
+			await get_tree().physics_frame
+			if p.hitstop > 0.0:
+				ps += 1
+			spk = maxf(spk, main.camera._shake)
+		spell_res[cid] = [ps, spk]
+	check("combat feel: spell hits freeze the player 3 f (bolt) and 5 f (Red Hour, Guard Breaker), with shake",
+		int(spell_res.cinder_snap[0]) == 3 and int(spell_res.red_hour[0]) == 5 and int(spell_res.guard_breaker[0]) == 5
+		and float(spell_res.cinder_snap[1]) > 2.0 and float(spell_res.red_hour[1]) > 3.5,
+		str(spell_res))
+
+	# directional kick
+	await _cf_clear()
+	_cf_reset(p)
+	main.camera._kick_t = 0.0
+	main.camera.add_kick(Vector2.RIGHT)
+	var k0: Vector2 = main.camera.kick_offset()
+	await frames(3)
+	var k3: Vector2 = main.camera.kick_offset()
+	await frames(5)
+	var k8: Vector2 = main.camera.kick_offset()
+	check("combat feel: 3 px directional camera kick along the strike, eased back within 100 ms",
+		k0.x == 3.0 and k3.x < k0.x and k3.x >= 0.0 and k8 == Vector2.ZERO, "%s %s %s" % [k0, k3, k8])
+
+	# buffer and dodge cancel
+	await _cf_clear()
+	_cf_reset(p)
+	await frames(5)
+	p._start_attack(2, false)
+	var pressed := false
+	var restarted := false
+	for i in 80:
+		await get_tree().physics_frame
+		if p.state == Player.S.ATTACK and p.attack_index == 2 and not pressed:
+			var d: Array = p._attack_data()
+			if p.state_t >= float(d[1]) + float(d[2]) + float(d[3]) - 4.0 / 60.0:
+				p.inject_press("light")
+				pressed = true
+				continue
+		if pressed and p.state == Player.S.ATTACK and p.attack_index == 0 and not p.attack_is_heavy:
+			restarted = true
+			break
+	var fin_late := restarted
+	await frames(40)
+	_cf_reset(p)
+	p._start_attack(2, false)
+	pressed = false
+	restarted = false
+	for i in 60:
+		await get_tree().physics_frame
+		if p.state == Player.S.ATTACK and p.attack_index == 2 and p.attack_phase() == "recovery" and not pressed:
+			p.inject_press("light")
+			pressed = true
+			continue
+		if pressed and p.state == Player.S.ATTACK and p.attack_index == 0 and not p.attack_is_heavy:
+			restarted = true
+			break
+	var fin_early := restarted
+	await frames(40)
+	_cf_reset(p)
+	p._start_attack(0, true)
+	pressed = false
+	restarted = false
+	for i in 90:
+		await get_tree().physics_frame
+		if p.state == Player.S.ATTACK and p.attack_is_heavy and not pressed:
+			var d2: Array = p._attack_data()
+			if p.state_t >= float(d2[1]) + float(d2[2]) + float(d2[3]) - 4.0 / 60.0:
+				p.inject_press("light")
+				pressed = true
+				continue
+		if pressed and p.state == Player.S.ATTACK and not p.attack_is_heavy:
+			restarted = true
+			break
+	var heavy_late := restarted
+	await frames(40)
+	_cf_reset(p)
+	p._start_attack(0, false)
+	await frames(1)
+	p.inject_press("light")
+	var chained := false
+	for i in 40:
+		await get_tree().physics_frame
+		if p.state == Player.S.ATTACK and p.attack_index == 1:
+			chained = true
+			break
+		if p.state != Player.S.ATTACK:
+			break
+	await frames(40)
+	check("combat feel: a light pressed within 100 ms of the end fires on the first free frame after the finisher or heavy; an early finisher press expires; light 1 still chains to light 2",
+		fin_late and heavy_late and not fin_early and chained, "fin_late=%s heavy_late=%s fin_early=%s chain=%s" % [fin_late, heavy_late, fin_early, chained])
+
+	var dodge_ok := true
+	var dodge_msg := ""
+	for idx: int in [0, 1, 2]:
+		_cf_reset(p)
+		p._start_attack(idx, false)
+		pressed = false
+		var dodged := false
+		for i in 60:
+			await get_tree().physics_frame
+			if p.state == Player.S.ATTACK and p.attack_phase() == "recovery" and not pressed:
+				p.inject_press("dodge")
+				pressed = true
+				continue
+			if pressed and p.state in [Player.S.DODGE, Player.S.DODGE_RECOVER]:
+				dodged = true
+				break
+			if pressed and p.state == Player.S.FREE:
+				break
+		dodge_ok = dodge_ok and dodged
+		dodge_msg += "light%d=%s " % [idx + 1, str(dodged)]
+		await frames(40)
+	# dodge pressed during startup must not cancel
+	_cf_reset(p)
+	p._start_attack(0, true)
+	await frames(2)
+	p.inject_press("dodge")
+	await frames(1)
+	var startup_dodge: bool = p.state == Player.S.DODGE
+	await frames(60)
+	check("combat feel: dodge cancels light 1, light 2 and the finisher from recovery; not during heavy startup", dodge_ok and not startup_dodge, dodge_msg + "heavy_startup_dodge=%s" % str(startup_dodge))
+
+	# buffer cleared by dodge and by being hit
+	_cf_reset(p)
+	p._start_attack(2, false)
+	p.queued_light = true
+	p._start_dodge()
+	var cleared_dodge: bool = not p.queued_light
+	await frames(40)
+	_cf_reset(p)
+	p._start_attack(2, false)
+	p.queued_light = true
+	p.take_damage(1.0, Vector2.ZERO)
+	var cleared_hit: bool = not p.queued_light
+	await frames(60)
+	_cf_reset(p)
+	p.hp = p.max_hp
+	check("combat feel: the light buffer clears when the player dodges or is hit", cleared_dodge and cleared_hit, "dodge=%s hit=%s" % [cleared_dodge, cleared_hit])
+
+	# Comfort gating
+	Settings.reduce_motion = true
+	main.apply_comfort()
+	main.camera._kick_t = 0.0
+	main.camera.add_kick(Vector2.RIGHT)
+	var ck: Vector2 = main.camera.kick_offset()
+	var ch := await _cf_hit(p, "cinderhide", 0, true)
+	var comfort_shake: bool = Settings.shake_amt() == 0.0 and main.camera._shake == 0.0
+	var comfort_flash: bool = not Settings.flash_on()
+	var comfort_flick: bool = not Settings.flicker_on()
+	Settings.reduce_motion = false
+	main.apply_comfort()
+	check("combat feel: Reduced Motion / Comfort still switches off shake, kick, flash and flicker",
+		ck == Vector2.ZERO and comfort_shake and comfort_flash and comfort_flick and float(ch.knock) > 0.0,
+		"kick=%s shake=%s flash=%s flicker=%s" % [ck, comfort_shake, comfort_flash, comfort_flick])
+	check("combat feel: screen flash alpha is 0.30 (was 0.18)", is_equal_approx(main.FLASH_ALPHA, 0.30))
+	check("combat feel: world checksum unchanged by the combat batch", w.gen.checksum() == sum0, "%s vs %s" % [w.gen.checksum(), sum0])
+	Settings.reduce_motion = keep_rm
+	Settings.camera_shake = keep_shake
+	await _cf_clear()

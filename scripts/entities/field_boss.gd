@@ -69,7 +69,10 @@ func _physics_process(delta: float) -> void:
 	flash = maxf(flash - delta, 0.0)
 	modulate = Color.WHITE.lerp(HIT_FLASH if Settings.flash_on() else TINT, ease(flash / TINT_TIME, 0.5)) if flash > 0.0 else Color.WHITE
 	if hitstop > 0.0:
-		hitstop -= delta
+		if Engine.get_physics_frames() != hitstop_frame:   # the frame the hit landed does not count down
+			hitstop -= delta
+			if hitstop < 0.0001:
+				hitstop = 0.0
 		queue_redraw()
 		return
 	slow_t = maxf(slow_t - delta, 0.0)

@@ -65,6 +65,7 @@ static func _lunge_burst(p: Player, c: Dictionary, cue: bool) -> void:
 			var dmg: float = float(c.damage) + float(c.detonate_per_stack) * e.ignite_stacks
 			e.ignite_stacks = 0
 			e.take_hit(dmg, Vector2(p.facing * 160.0, -60.0), {"poise": 14.0})
+			p.spell_impact(e, false, float(p.facing))
 	if cue:
 		p.deck.add_charge(float(c.get("cue_refund", 1)))
 		Sfx.play("spell_downbeat_cue")
@@ -77,6 +78,7 @@ static func _launch_heavy(p: Player, c: Dictionary, cue: bool) -> void:
 			if (e.ignite_stacks >= 2 or (e.has_method("heart_open") and e.heart_open())) and e.hp <= e.max_hp * float(c.execute_ratio):
 				dmg = e.hp + 1.0  # execute
 			e.take_hit(dmg, Vector2(p.facing * 40.0, -float(c.launch)), {"poise": 30.0, "launch": true})
+			p.spell_impact(e, true, float(p.facing))
 
 ## Ice wall rises in front (blocks), then freezes into a ledge you can stand on, then melts.
 static func _ice_wall(p: Player, c: Dictionary, cue: bool) -> void:
@@ -110,6 +112,7 @@ static func _wind_launch(p: Player, c: Dictionary, cue: bool) -> void:
 	for e in _enemies(p):
 		if r.intersects(e.hurtbox()):
 			e.take_hit(dmg, Vector2(p.facing * 30.0, -launch), {"poise": 12.0, "launch": true, "gale": true})
+			p.spell_impact(e, false, float(p.facing))
 
 static func _blink_behind(p: Player, c: Dictionary, cue: bool) -> void:
 	var best: Node2D = null
@@ -126,6 +129,7 @@ static func _blink_behind(p: Player, c: Dictionary, cue: bool) -> void:
 			p.global_position = dest
 			p.facing = -int(side)
 		best.take_hit(float(c.damage), Vector2(-side * 40.0, 0), {"poise": 4.0})
+		p.spell_impact(best, false, float(p.facing))
 	p.velocity.y = minf(p.velocity.y, 0.0)
 	if cue:
 		p.deck.add_charge(float(c.cue_refund))
@@ -144,6 +148,7 @@ static func _blink_through(p: Player, c: Dictionary, cue: bool) -> void:
 			if cue:
 				opts["stagger"] = float(c.cue_stagger)
 			e.take_hit(float(c.damage), Vector2(p.facing * 30.0, 0), opts)
+			p.spell_impact(e, false, float(p.facing))
 	p.global_position = start + Vector2(p.facing * reached, 0)
 
 static func _blocked(p: Player, at: Vector2) -> bool:
@@ -160,6 +165,7 @@ static func _tempo_slam(p: Player, c: Dictionary, cue: bool) -> void:
 	for e in _enemies(p):
 		if r.intersects(e.hurtbox()):
 			e.take_hit(float(c.damage), Vector2(p.facing * 40.0, 0.0), {"poise": float(c.get("poise", 20))})
+			p.spell_impact(e, false, float(p.facing))
 	if cue:
 		p.deck.add_charge(float(c.get("cue_refund", 1)))
 
@@ -170,6 +176,7 @@ static func _armored_heavy(p: Player, c: Dictionary, cue: bool) -> void:
 		if r.intersects(e.hurtbox()):
 			var pd := float(c.poise) + (float(c.cue_poise) if cue else 0.0)
 			e.take_hit(float(c.damage), Vector2(p.facing * 200.0, -40.0), {"poise": pd})
+			p.spell_impact(e, true, float(p.facing))
 
 static func _siphon_hit(p: Player, c: Dictionary, cue: bool) -> void:
 	var r := _front_rect(p, 30, 26)
@@ -177,6 +184,7 @@ static func _siphon_hit(p: Player, c: Dictionary, cue: bool) -> void:
 	for e in _enemies(p):
 		if r.intersects(e.hurtbox()):
 			e.take_hit(float(c.damage), Vector2(p.facing * 40.0, 0), {"poise": 6.0})
+			p.spell_impact(e, false, float(p.facing))
 			hit = true
 	if hit:
 		p.hp = minf(p.max_hp, p.hp + float(c.heal) + (float(c.cue_heal) if cue else 0.0))
@@ -270,6 +278,7 @@ static func _shape(p: Player, c: Dictionary, cue: bool) -> void:
 	var hit := 0
 	for e in targets(p, c):
 		e.take_hit(dmg, Vector2(p.facing * float(c.get("knock", 60.0)), 0.0), opts)
+		p.spell_impact(e, false, float(p.facing))
 		hit += 1
 	p.set_meta("last_shape_hits", hit)
 
