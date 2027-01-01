@@ -2,7 +2,8 @@
 ## "Reduced Motion / Comfort" toggle (reduce_motion) brings back the gentle caps. Assists never change world tier or loot.
 extends Node
 
-var camera_shake: float = 0.5        # 0..1 slider; suppressed by Reduced Motion / Comfort
+var camera_shake: float = 1.0        # 0..1 slider (full strength default per Dustin); suppressed by Reduced Motion / Comfort
+var perspective_depth: float = 0.7   # 3D camera perspective slider 0..1 (0.7 = moderate FOV 34 deg, Z=16)
 var camera_follow_speed: float = 2.4 # comfort-mode follow ease; lower = slower/smoother
 const FREE_FOLLOW_SPEED := 6.0       # follow ease with Reduced Motion / Comfort off
 var screen_flash: bool = true        # brief hit flash; suppressed by Reduced Motion / Comfort
@@ -34,7 +35,7 @@ var touch_auto_aim: bool = false
 var smart_cursor: bool = false        # Milestone 1: smart-cursor mode (SmartCursor)
 var cfg_path := "user://settings.cfg"
 const CFG_VERSION := 2   # 2: limits lifted (bloom, shake and flash on by default)
-const SAVED := ["fall_damage", "compass_mode", "camera_shake", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "weather_enabled", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim", "smart_cursor"]
+const SAVED := ["fall_damage", "compass_mode", "camera_shake", "perspective_depth", "screen_flash", "assist_wide_parry", "assist_wide_cue", "assist_auto_cue", "assist_keepsake", "text_scale", "reduce_motion", "weather_visuals", "weather_enabled", "bloom", "light_flicker", "haze", "gfx_quality", "touch_opacity", "touch_scale", "touch_left_handed", "touch_dpad", "touch_auto_aim", "smart_cursor"]
 
 func _ready() -> void:
 	show_touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
@@ -100,6 +101,7 @@ func load_cfg() -> void:
 		screen_flash = true
 	bloom = clampf(bloom, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)
+	perspective_depth = clampf(perspective_depth, 0.0, 1.0)
 	touch_opacity = clampf(touch_opacity, 0.3, 0.8)
 	touch_scale = 1.15 if touch_scale > 1.07 else 1.0
 	if not gfx_quality in ["auto", "full", "low"]:

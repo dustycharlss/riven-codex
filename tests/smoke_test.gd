@@ -9953,7 +9953,7 @@ func _comfort_toggle_tests(p: Player) -> void:
 	check("settings: an older settings file gets the lifted defaults once; a later choice of bloom 0 is kept", migrated and kept_choice)
 	pm.close_menu()
 	main.apply_comfort()
-	await frames(20)
+	await frames(45) # full-strength default camera_shake=1.0 takes ~40 frames to decay to 0
 	check("impact: shake and screen flash fade out on their own", cam._shake == 0.0 and cam.offset == Vector2.ZERO and not main.flash_rect.visible)
 	cam.fixed = was_fixed
 	lamp.queue_free()
