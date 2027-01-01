@@ -363,11 +363,22 @@ func setup(p_main: Node, p_world: World, p_house: Dictionary, p_difficulty: Stri
 	fx.draw.connect(_draw_fx)
 	main.add_child(fx)
 	_find_trader()
+	world.set_meta("raid_director", weakref(self))
+	world.game_torches_reset.emit()
 
 func _add_piece(kind: String, cell: Vector2i) -> RaidPiece:
 	var pc := RaidPiece.new().setup(kind, cell)
 	main.add_child(pc)
+	if world != null and RaidPiece.is_torch(kind):
+		world.set_meta("raid_director", weakref(self))
+		pc.tree_exiting.connect(_notify_torch_removed.bind(cell))
+		world.game_torch_changed.emit(cell, true)
 	return pc
+
+func _notify_torch_removed(cell: Vector2i) -> void:
+	if world != null and is_instance_valid(world):
+		world.game_torch_changed.emit(cell, false)
+
 
 func _apply_stone_rules(pc: RaidPiece) -> void:
 	if pc.kind == "stone_door" and bool(stone_rule(difficulty, "stone_door").floor):

@@ -35,6 +35,136 @@ static func _unq6(q: int) -> float:
 	return float(q) / 63.0
 
 ## Build foreground + recessed back-wall ArrayMeshes for chunk `k`.
+const CAVE_SEGMENT := 32
+const CAVE_CACHE := "riven3d_cave_cache"
+
+static func cave_tier(width: int, height: int) -> int:
+	if width < 5 or height < 4:
+		return 1
+	if width >= 9 and height >= 5:
+		return 3
+	# The spec leaves W >= 9, H == 4 between tiers; use the medium kit there.
+	return 2
+
+# Independent regions avoid recursive neighbour lookups. Natural caves have uneven
+# floors, so find open rectangles without requiring a continuous flat floor.
+static func cave_owner(k: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(k.x) / 2.0) * 2, floori(float(k.y) / 2.0) * 2)
+
+static func caves_for_chunk(w: World, k: Vector2i) -> Array:
+	var use_cache := w.has_meta(CAVE_CACHE)
+	var cache: Dictionary = w.get_meta(CAVE_CACHE) if use_cache else {}
+	if use_cache and cache.has(k):
+		return cache[k]
+	var result: Array = []
+	if cave_owner(k) == k:
+		result = _detect_caves(w.gen, k.x * CHUNK, k.y * CHUNK)
+	if use_cache:
+		cache[k] = result
+	return result
+
+static func _detect_caves(gen: WorldGen, x0: int, y0: int) -> Array:
+	var result: Array = []
+	var rw := mini(CAVE_SEGMENT, gen.width - x0)
+	var rh := mini(CHUNK * 2, gen.height - 1 - y0)
+	if rw < 2 or rh < 1:
+		return result
+	var grid := PackedByteArray()
+	grid.resize(rw * rh)
+	var solids := PackedByteArray()
+	solids.resize(256)
+	solids.fill(2)
+	var open_count := 0
+	for y in rh:
+		var gy := y0 + y
+		if gy <= 0:
+			continue
+		for x in rw:
+			var gx := x0 + x
+			if gy <= int(gen.surface[gx]):
+				continue
+			var id := int(gen.tiles[gy * gen.width + gx])
+			if solids[id] == 2:
+				solids[id] = 1 if GameData.is_solid(id) else 0
+			if solids[id] == 0:
+				grid[y * rw + x] = 1
+				open_count += 1
+	if open_count < 4:
+		return result
+
+	# Collect maximal rectangles in one pass, then keep the largest non-overlapping ones.
+	var candidates: Array[Vector4i] = []
+	var heights := PackedInt32Array()
+	heights.resize(rw + 1)
+	var stack := PackedInt32Array()
+	for y in rh:
+		var any_open := false
+		for x in rw:
+			heights[x] = mini(12, heights[x] + 1) if grid[y * rw + x] == 1 else 0
+			if heights[x] >= 2:
+				any_open = true
+		if not any_open:
+			continue
+		stack.clear()
+		for x in range(rw + 1):
+			var current := heights[x]
+			while not stack.is_empty() and heights[stack[stack.size() - 1]] > current:
+				var top := stack[stack.size() - 1]
+				stack.remove_at(stack.size() - 1)
+				var h := heights[top]
+				var l := stack[stack.size() - 1] + 1 if not stack.is_empty() else 0
+				var width := x - l
+				if h >= 2 and width >= 2:
+					# Prefer larger caves; retain coordinates packed for sorting.
+					var area := width * h
+					candidates.append(Vector4i(area, l, y - h + 1, width * 16 + h))
+			if x < rw:
+				stack.append(x)
+	candidates.sort_custom(func(a: Vector4i, b: Vector4i) -> bool:
+		if a.x != b.x:
+			return a.x > b.x
+		if a.z != b.z:
+			return a.z > b.z
+		return a.y < b.y)
+	for c in candidates:
+		var width := c.w / 16
+		var h := c.w % 16
+		var free := true
+		for y in range(c.z, c.z + h):
+			for x in range(c.y, c.y + width):
+				if grid[y * rw + x] == 0:
+					free = false
+					break
+			if not free:
+				break
+		if not free:
+			continue
+		for y in range(c.z, c.z + h):
+			for x in range(c.y, c.y + width):
+				grid[y * rw + x] = 0
+		result.append({"rect": Rect2i(x0 + c.y, y0 + c.z, width, h), "tier": cave_tier(width, h)})
+	return result
+
+static func caves_overlapping(w: World, k: Vector2i) -> Array:
+	var result: Array = []
+	var owner := cave_owner(k)
+	if owner.x < 0 or owner.y < 0 or owner.x * CHUNK >= w.gen.width or owner.y * CHUNK >= w.gen.height:
+		return result
+	var area := Rect2i(k.x * CHUNK, k.y * CHUNK, CHUNK, CHUNK)
+	for cave: Dictionary in caves_for_chunk(w, owner):
+		if (cave["rect"] as Rect2i).intersects(area):
+			result.append(cave)
+	return result
+
+static func cave_at(w: World, c: Vector2i) -> Dictionary:
+	if c.x < 0 or c.y < 0 or c.x >= w.gen.width or c.y >= w.gen.height:
+		return {}
+	var k := Vector2i(floori(float(c.x) / CHUNK), floori(float(c.y) / CHUNK))
+	for cave: Dictionary in caves_overlapping(w, k):
+		if (cave["rect"] as Rect2i).has_point(c):
+			return cave
+	return {}
+
 ## Returns { "fg": ArrayMesh, "bg": ArrayMesh, "fg_quads", "fg_tris", "bg_quads", "bg_tris", "naive_faces", "remesh_ms" }.
 static func build_chunk(w: World, k: Vector2i) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
@@ -97,7 +227,7 @@ static func build_chunk(w: World, k: Vector2i) -> Dictionary:
 
 				naive_faces += 1
 				var id := ids[ly * CHUNK + lx]
-				var sl := BlockTextures3D.slice_for(id, face)
+				var sl := BlockTextures3D.variant_slice(id, face, x0 + lx, y0 + ly)
 				var lv := int(levels[ly * cw + lx])
 				var dk := _dark_mult(lv)
 
@@ -211,6 +341,15 @@ static func build_chunk(w: World, k: Vector2i) -> Dictionary:
 	var bg_idxs := PackedInt32Array()
 	var bg_quads := 0
 	mask.fill(-1)
+	var cave_open := PackedByteArray()
+	cave_open.resize(CHUNK * CHUNK)
+	if w.has_meta(CAVE_CACHE):
+		for cave: Dictionary in caves_overlapping(w, k):
+			var rect: Rect2i = cave["rect"]
+			for gx in range(maxi(rect.position.x, x0), mini(rect.end.x, x0 + cw)):
+				for gy in range(maxi(rect.position.y, y0), mini(rect.end.y, y0 + ch)):
+					if not w.has_back_wall(Vector2i(gx, gy)):
+						cave_open[(gy - y0) * CHUNK + gx - x0] = 1
 	for ly in ch:
 		var gy := y0 + ly
 		var row_s := (ly + 1) * (CHUNK + 2)
@@ -218,6 +357,8 @@ static func build_chunk(w: World, k: Vector2i) -> Dictionary:
 			var gx := x0 + lx
 			var c := Vector2i(gx, gy)
 			if not w.back_support(c):
+				continue
+			if cave_open[ly * CHUNK + lx] == 1:
 				continue
 			# Keep if cell is non-solid OR any 8-neighbor is non-solid (prevents perspective gaps behind edges).
 			var visible := false

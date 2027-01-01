@@ -19,6 +19,8 @@ const MAX_FOLLOW_SPEED := 150.0 / 32.0    # 4.6875 m/s (Comfort mode only)
 const LOOK_AHEAD_M := 40.0 / 32.0         # 1.25 m (disabled in Comfort mode)
 const LOOK_BLEND := 0.9
 
+## Debug-only comparison camera matching Squid's preview renders. Default off.
+var debug_ab_camera := false
 var target_2d: Node2D
 var perspective_depth: float = DEFAULT_PERSPECTIVE
 ## Elevation above the framing centre at the default slider (0.7). 0 restores the old eye-level view.
@@ -64,6 +66,8 @@ static func height_scale_for_depth(d: float) -> float:
 	return (fov_for_depth(d) - MIN_FOV) / (DEFAULT_FOV - MIN_FOV)
 
 func elevation() -> float:
+	if debug_ab_camera:
+		return 3.30
 	return lerpf(camera_height, minf(camera_height, CAVE_CAMERA_HEIGHT), _cave_blend) * height_scale_for_depth(perspective_depth)
 
 ## Screen height of a foreground block top (Z=+0.5 to -0.5) divided by its front-face height.
@@ -85,11 +89,23 @@ func _ready() -> void:
 	rotation = Vector3.ZERO
 	set_perspective_depth(Settings.perspective_depth if Settings != null else DEFAULT_PERSPECTIVE)
 
+func set_debug_ab_camera(enabled: bool) -> bool:
+	if enabled and not OS.is_debug_build():
+		return false
+	debug_ab_camera = enabled
+	set_perspective_depth(perspective_depth)
+	return true
+
 func set_perspective_depth(d: float) -> void:
 	perspective_depth = clampf(d, 0.0, 1.0)
 	fov = fov_for_depth(perspective_depth)
 	_z_dist = z_for_depth(perspective_depth)
-	near = maxf(0.2, _z_dist - 15.0)
+	if debug_ab_camera:
+		fov = 52.0
+		_z_dist = 10.8
+		near = 0.5
+	else:
+		near = maxf(0.2, _z_dist - 15.0)
 	far = _z_dist + 96.0
 	rotation = Vector3.ZERO
 	_apply_transform()
@@ -136,6 +152,14 @@ func _clamp_xy(xy: Vector2) -> Vector2:
 	return Vector2(clampf(xy.x, min_x, max_x), clampf(xy.y, min_y, max_y))
 
 func _apply_transform(shake_off: Vector2 = Vector2.ZERO) -> void:
+	if debug_ab_camera:
+		_last_elevation = elevation()
+		position = Vector3(_base_xy.x + shake_off.x, _base_xy.y + shake_off.y + _last_elevation, 10.8)
+		rotation = Vector3(deg_to_rad(-13.0), 0.0, 0.0)
+		projection = Camera3D.PROJECTION_PERSPECTIVE
+		fov = 52.0
+		frustum_offset = Vector2.ZERO
+		return
 	rotation = Vector3.ZERO
 	_last_elevation = elevation()
 	position = Vector3(_base_xy.x + shake_off.x, _base_xy.y + shake_off.y + _last_elevation, _z_dist)
@@ -148,7 +172,7 @@ func _apply_transform(shake_off: Vector2 = Vector2.ZERO) -> void:
 
 func step_follow(delta: float) -> void:
 	if target_2d == null:
-		rotation = Vector3.ZERO
+		rotation = Vector3(deg_to_rad(-13.0), 0.0, 0.0) if debug_ab_camera else Vector3.ZERO
 		return
 	var comfort := Settings.comfort() if Settings != null else false
 	var facing := 0.0
@@ -202,6 +226,11 @@ func screen_to_world_z0(screen_pos: Vector2) -> Vector3:
 	var rect := get_viewport().get_visible_rect()
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return Vector3(_base_xy.x, _base_xy.y, 0.0)
+	if debug_ab_camera:
+		var origin := project_ray_origin(screen_pos)
+		var dir := project_ray_normal(screen_pos)
+		if absf(dir.z) > 0.0001:
+			return origin + dir * (-origin.z / dir.z)
 	var n := (screen_pos - rect.position) / rect.size
 	var h := visible_height()
 	var focus := focus_xy()

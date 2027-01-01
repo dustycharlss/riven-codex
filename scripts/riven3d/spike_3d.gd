@@ -1,7 +1,7 @@
 ## Riven Codex 3D — P0 Tech Spike Scene (Ashwood greybox from real WorldGen seed 4242).
 ## Keeps 2D World + Player physics/collision authoritative while rendering 3D greedy-meshed chunks.
 ## CLI args (after `--`):
-##   --camera-height=4.4  --seed=4242  --cave  --perspective=0.7  --mobile  --hide-hud  --out=PATH.jpg  --perf=PATH.json  --quit-frames=N
+##   --camera-ab (debug only)  --camera-height=4.4  --seed=4242  --cave  --perspective=0.7  --mobile  --hide-hud  --out=PATH.jpg  --perf=PATH.json  --quit-frames=N
 class_name Spike3D
 extends Node3D
 
@@ -72,6 +72,8 @@ func _ready() -> void:
 	camera_rig.current = true
 	add_child(camera_rig)
 	camera_rig.set_perspective_depth(Settings.perspective_depth)
+	if _args.has("camera-ab"):
+		camera_rig.set_debug_ab_camera(true)
 	if _args.has("camera-height"):
 		camera_rig.camera_height = float(_args.get("camera-height"))
 
@@ -284,6 +286,8 @@ func _measure_perf(out_json: String) -> void:
 		"draw_calls": draws / float(times.size()),
 		"primitives_in_frame": tris / float(times.size()),
 		"pipelines_delta": int(pipes_end - pipes_start),
+		"video_mem_mb": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		"biome_texture_mb": float(BlockTextures3D.biome_texture_bytes()) / 1048576.0,
 		"loaded_chunks": bridge.chunks_3d.size(),
 		"loaded_chunk_tris": bridge.total_triangles(),
 		"texture_mem_mb": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,

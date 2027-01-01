@@ -1,5 +1,5 @@
-## Procedural Ashwood greybox PBR Texture2DArray pack for the 3D P0 tech spike.
-## Generates 128x128 seamless stylized hand-painted-style albedo, normal, ORM, and emissive slices
+## Ashwood v5 compressed PBR Texture2DArray pack for the 3D P0 tech spike.
+## Blocks without approved art retain procedural textures,
 ## so an entire chunk renders in 1 draw call via shaders/voxel_chunk.gdshader.
 class_name BlockTextures3D
 extends RefCounted
@@ -17,7 +17,35 @@ const SLICE_BACK_EARTH := 8
 const SLICE_BACK_STONE := 9
 const SLICE_ICE := 10
 const SLICE_PALEGLEAM := 11
-const SLICE_COUNT := 12
+const SLICE_DIRT_02 := 12
+const SLICE_DIRT_03 := 13
+const SLICE_GRASS_TOP_02 := 14
+const SLICE_GRASS_SIDE_02 := 15
+const SLICE_STONE_02 := 16
+const SLICE_STONE_03 := 17
+const SLICE_COUNT := 18
+const ART_DIR := "res://assets/riven3d/blocks/ashwood/v5/"
+const ART_NAMES := {
+	SLICE_DIRT: "dirt_01",
+	SLICE_GRASS_TOP: "ash_grass_top_01",
+	SLICE_GRASS_SIDE: "ash_grass_side_01",
+	SLICE_STONE: "stone_01",
+	SLICE_EMBER_ORE: "ember_ore_01",
+	SLICE_BACK_EARTH: "backwall_earth",
+	SLICE_BACK_STONE: "backwall_stone",
+	SLICE_DIRT_02: "dirt_02",
+	SLICE_DIRT_03: "dirt_03",
+	SLICE_GRASS_TOP_02: "ash_grass_top_02",
+	SLICE_GRASS_SIDE_02: "ash_grass_side_02",
+	SLICE_STONE_02: "stone_02",
+	SLICE_STONE_03: "stone_03",
+}
+const VARIANTS := {
+	SLICE_DIRT: [SLICE_DIRT, SLICE_DIRT_02, SLICE_DIRT_03],
+	SLICE_GRASS_TOP: [SLICE_GRASS_TOP, SLICE_GRASS_TOP_02],
+	SLICE_GRASS_SIDE: [SLICE_GRASS_SIDE, SLICE_GRASS_SIDE_02],
+	SLICE_STONE: [SLICE_STONE, SLICE_STONE_02, SLICE_STONE_03],
+}
 
 const FACE_FRONT := 0
 const FACE_TOP := 1
@@ -30,6 +58,8 @@ static var _albedo_arr: Texture2DArray
 static var _normal_arr: Texture2DArray
 static var _orm_arr: Texture2DArray
 static var _emissive_arr: Texture2DArray
+static var texture_bytes := 0
+static var all_compressed := false
 
 static func reset() -> void:
 	_mat = null
@@ -65,7 +95,28 @@ static func slice_for(block_id: int, face: int) -> int:
 			return SLICE_ICE
 	return SLICE_STONE
 
+static func cell_hash(x: int, y: int) -> int:
+	var h := (x * 374761393 + y * 668265263 + 1442695041) & 0x7fffffff
+	h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff
+	return (h ^ (h >> 16)) & 0x7fffffff
+
+static func variant_slice(block_id: int, face: int, x: int, y: int) -> int:
+	var sl := slice_for(block_id, face)
+	match sl:
+		SLICE_DIRT:
+			var v := cell_hash(x, y) % 3
+			return SLICE_DIRT if v == 0 else (SLICE_DIRT_02 if v == 1 else SLICE_DIRT_03)
+		SLICE_STONE:
+			var v := cell_hash(x, y) % 3
+			return SLICE_STONE if v == 0 else (SLICE_STONE_02 if v == 1 else SLICE_STONE_03)
+		SLICE_GRASS_TOP:
+			return SLICE_GRASS_TOP_02 if cell_hash(x, y) % 2 == 1 else sl
+		SLICE_GRASS_SIDE:
+			return SLICE_GRASS_SIDE_02 if cell_hash(x, y) % 2 == 1 else sl
+	return sl
+
 static func backwall_slice(is_stone: bool) -> int:
+
 	return SLICE_BACK_STONE if is_stone else SLICE_BACK_EARTH
 
 static func chunk_material() -> ShaderMaterial:
@@ -78,9 +129,8 @@ static func chunk_material() -> ShaderMaterial:
 	_mat.set_shader_parameter("albedo_arr", _albedo_arr)
 	_mat.set_shader_parameter("normal_arr", _normal_arr)
 	_mat.set_shader_parameter("orm_arr", _orm_arr)
-	_mat.set_shader_parameter("emissive_arr", _emissive_arr)
 	_mat.set_shader_parameter("normal_strength", 0.85)
-	_mat.set_shader_parameter("emission_energy", 2.6)
+	_mat.set_shader_parameter("emission_energy", 0.35)
 	return _mat
 
 static func _hash(x: int, y: int, s: int) -> float:
@@ -249,22 +299,75 @@ static func _build_slice(kind: int) -> Array[Image]:
 	em.generate_mipmaps()
 	return [alb, nrm, orm, em]
 
+static func _compressed_like(im: Image, reference: Image, size_px: int) -> Image:
+	im.clear_mipmaps()
+	if reference.get_format() in [Image.FORMAT_DXT1, Image.FORMAT_ETC2_RGB8]:
+		im.convert(Image.FORMAT_RGB8)
+	if im.get_width() != size_px or im.get_height() != size_px:
+		im.resize(size_px, size_px, Image.INTERPOLATE_BILINEAR)
+	im.generate_mipmaps()
+	var fmt := reference.get_format()
+	# Prevent Godot from auto-selecting a two-channel format for ORM data with zero metalness.
+	if fmt in [Image.FORMAT_DXT1, Image.FORMAT_ETC2_RGB8]:
+		var px := im.get_pixel(0, 0)
+		px.b = maxf(px.b, 1.0 / 255.0)
+		im.set_pixel(0, 0, px)
+	match fmt:
+		Image.FORMAT_DXT1:
+			im.compress(Image.COMPRESS_S3TC)
+		Image.FORMAT_RGTC_RG:
+			im.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_NORMAL)
+		Image.FORMAT_ETC2_RGB8:
+			im.compress(Image.COMPRESS_ETC2)
+		Image.FORMAT_ETC2_RG11:
+			im.compress(Image.COMPRESS_ETC2, Image.COMPRESS_SOURCE_NORMAL)
+		_:
+			if reference.is_compressed():
+				push_error("Unsupported Ashwood texture format: %d" % fmt)
+			else:
+				im.convert(fmt)
+	return im
+
 static func _build_arrays() -> void:
-	var albs: Array[Image] = []
-	var nrms: Array[Image] = []
-	var orms: Array[Image] = []
-	var ems: Array[Image] = []
+	var layers: Array = [[], [], []]
+	var refs: Array[Image] = []
+	var suffixes := ["_albedo.png", "_n.png", "_orm.png"]
+	for suffix: String in suffixes:
+		var tex := load(ART_DIR + "stone_01" + suffix) as Texture2D
+		refs.append(tex.get_image())
+	texture_bytes = 0
+	all_compressed = true
 	for i in SLICE_COUNT:
-		var imgs := _build_slice(i)
-		albs.append(imgs[0])
-		nrms.append(imgs[1])
-		orms.append(imgs[2])
-		ems.append(imgs[3])
-	_albedo_arr = Texture2DArray.new()
-	_albedo_arr.create_from_images(albs)
-	_normal_arr = Texture2DArray.new()
-	_normal_arr.create_from_images(nrms)
-	_orm_arr = Texture2DArray.new()
-	_orm_arr.create_from_images(orms)
-	_emissive_arr = Texture2DArray.new()
-	_emissive_arr.create_from_images(ems)
+		var legacy: Array[Image] = []
+		if not ART_NAMES.has(i):
+			legacy = _build_slice(i)
+		for m in 3:
+			var im: Image
+			if ART_NAMES.has(i):
+				var tex := load(ART_DIR + String(ART_NAMES[i]) + String(suffixes[m])) as Texture2D
+				im = tex.get_image()
+			else:
+				im = _compressed_like(legacy[m], refs[m], refs[m].get_width())
+			layers[m].append(im)
+			texture_bytes += im.get_data().size()
+			all_compressed = all_compressed and im.is_compressed()
+	var arrays: Array[Texture2DArray] = []
+	for m in 3:
+		var arr := Texture2DArray.new()
+		var images: Array[Image] = []
+		images.assign(layers[m])
+		var err := arr.create_from_images(images)
+		if err != OK:
+			push_error("Ashwood texture array %d failed: %d" % [m, err])
+		arrays.append(arr)
+	_albedo_arr = arrays[0]
+	_normal_arr = arrays[1]
+	_orm_arr = arrays[2]
+
+static func biome_texture_bytes() -> int:
+	chunk_material()
+	var total := texture_bytes
+	for name in ["bg_far_mountains", "bg_mid_pines"]:
+		var tex := load(ART_DIR + name + ".png") as Texture2D
+		total += tex.get_image().get_data().size()
+	return total

@@ -37,6 +37,11 @@ func _run_all() -> void:
 		"test_ao_safe_greedy_merge",
 		"test_remesh_on_edit",
 		"test_2d_collision_parity_and_scene",
+		"test_ashwood_art_integration",
+		"squid_test_determinism",
+		"squid_test_spacing_and_tiers",
+		"squid_test_cap_and_zero_omnilights",
+		"squid_test_removal_and_idempotency",
 	]:
 		var ok = await call(t)
 		if ok != true:
@@ -356,7 +361,11 @@ func test_ao_safe_greedy_merge() -> bool:
 	var res_flat := ChunkMesher3D.build_chunk(w, k)
 	# Count top-face quads emitted in res_flat
 	var top_quads_flat := _count_face_quads(res_flat.fg, Vector3(0, 1, 0))
-	_check(top_quads_flat == 1, "flat 6-block uniform stone top merges into 1 quad (got %d)" % top_quads_flat)
+	var expected_runs := 1
+	for dx in range(3, 8):
+		if BlockTextures3D.variant_slice(WorldGen.STONE, BlockTextures3D.FACE_TOP, x0 + dx, y0 + 8) != BlockTextures3D.variant_slice(WorldGen.STONE, BlockTextures3D.FACE_TOP, x0 + dx - 1, y0 + 8):
+			expected_runs += 1
+	_check(top_quads_flat == expected_runs, "flat stone top merges only adjacent cells with the same variant (got %d, expected %d)" % [top_quads_flat, expected_runs])
 
 	# Case 2: Place a stone wall above x0+2 (left end) and x0+5 (middle) -> creates concave corner AO on x0+3 and x0+4/x0+6.
 	# Faces with differing corner AO or anisotropic horizontal AO gradient MUST NOT merge together!
@@ -379,6 +388,20 @@ func test_ao_safe_greedy_merge() -> bool:
 			if absf(cols[q].r - cols[q + 1].r) > 0.001 or absf(cols[q + 3].r - cols[q + 2].r) > 0.001:
 				bad_stretched += 1
 	_check(bad_stretched == 0, "zero greedy-merged quads with stretched horizontal AO (bad=%d)" % bad_stretched)
+
+	# Every cell covered by a greedy quad must use that quad's deterministic texture variant.
+	var flat_arrays := (res_flat.fg as ArrayMesh).surface_get_arrays(0)
+	var flat_v: PackedVector3Array = flat_arrays[Mesh.ARRAY_VERTEX]
+	var flat_n: PackedVector3Array = flat_arrays[Mesh.ARRAY_NORMAL]
+	var flat_uv: PackedVector2Array = flat_arrays[Mesh.ARRAY_TEX_UV2]
+	var mismatched := 0
+	for q in range(0, flat_v.size(), 4):
+		if flat_n[q].y < 0.5:
+			continue
+		for x in range(int(round(flat_v[q].x)), int(round(flat_v[q + 1].x))):
+			if int(round(flat_uv[q].x)) != BlockTextures3D.variant_slice(WorldGen.STONE, BlockTextures3D.FACE_TOP, x, y0 + 8):
+				mismatched += 1
+	_check(mismatched == 0, "merged quads never cross texture variant boundaries (mismatched %d)" % mismatched)
 
 	w.queue_free()
 	return true
@@ -479,3 +502,273 @@ func _count_class(node: Node, cls: String) -> int:
 	for c in node.get_children():
 		n += _count_class(c, cls)
 	return n
+
+func assert_eq(actual, expected, label: String) -> void:
+	_check(actual == expected, "%s (expected %s, got %s)" % [label, str(expected), str(actual)])
+
+func assert_true(cond: bool, label: String) -> void:
+	_check(cond, label)
+
+func _make_sys(seed_val: int = 4242) -> TorchEchoSystem:
+	var sys := TorchEchoSystem.new()
+	sys.world_seed = seed_val
+	sys.max_echoes_on_screen = 8
+	add_child(sys)
+	return sys
+
+func _count_omnilights(node: Node) -> int:
+	var c := 1 if node is OmniLight3D else 0
+	for ch in node.get_children():
+		c += _count_omnilights(ch)
+	return c
+
+func squid_test_determinism() -> bool:
+	var s1 := _make_sys(9001)
+	var e1 := s1.on_torch_placed(Vector3(3.2, 2.1, 0.0), TorchEchoSystem.CaveTier.LARGE_CAVERN)
+	assert_eq(e1.size(), 3, "large cavern spawns 3 echoes")
+
+	var s2 := _make_sys(9001)
+	var e2 := s2.on_torch_placed(Vector3(3.2, 2.1, 0.0), TorchEchoSystem.CaveTier.LARGE_CAVERN)
+	assert_eq(e2.size(), 3, "second run spawns 3 echoes")
+	for i in range(3):
+		assert_eq(e1[i]["position"], e2[i]["position"], "deterministic pos %d" % i)
+		assert_eq(e1[i]["ring"], e2[i]["ring"], "deterministic ring %d" % i)
+		assert_eq(e1[i]["haze_fade"], e2[i]["haze_fade"], "deterministic fade %d" % i)
+
+	var s3 := _make_sys(1234)
+	var e3 := s3.on_torch_placed(Vector3(3.2, 2.1, 0.0), TorchEchoSystem.CaveTier.LARGE_CAVERN)
+	assert_true(e3[0]["position"] != e1[0]["position"], "different seed changes placement")
+
+	s1.free()
+	s2.free()
+	s3.free()
+	return true
+
+func squid_test_spacing_and_tiers() -> bool:
+	var sys := _make_sys(77)
+	var p := sys.on_torch_placed(Vector3(0.0, 1.0, 0.0), TorchEchoSystem.CaveTier.SMALL_POCKET)
+	assert_eq(p.size(), 1, "small pocket spawns 1 echo")
+
+	var m := sys.on_torch_placed(Vector3(10.0, 1.0, 0.0), TorchEchoSystem.CaveTier.MEDIUM_CAVE)
+	assert_eq(m.size(), 2, "medium cave spawns 2 echoes")
+
+	var l := sys.on_torch_placed(Vector3(20.0, 1.0, 0.0), TorchEchoSystem.CaveTier.LARGE_CAVERN)
+	assert_eq(l.size(), 3, "large cavern spawns 3 echoes")
+
+	# Verify minimum spacing across all active echoes
+	var all := sys.get_active_echoes()
+	for i in range(all.size()):
+		for j in range(i + 1, all.size()):
+			var d: float = all[i]["position"].distance_to(all[j]["position"])
+			assert_true(d >= sys.min_echo_spacing - 0.001, "spacing %d-%d >= min" % [i, j])
+
+	sys.free()
+	return true
+
+func squid_test_cap_and_zero_omnilights() -> bool:
+	var sys := _make_sys(555)
+	for i in range(10):
+		sys.on_torch_placed(Vector3(float(i * 4), 2.0, 0.0), TorchEchoSystem.CaveTier.LARGE_CAVERN)
+	assert_true(sys.get_active_count() <= 8, "cap <= 8 enforced")
+	assert_eq(sys.get_active_count(), 8, "cap fills to exactly 8")
+	assert_eq(_count_omnilights(sys), 0, "zero OmniLight3D created for echoes")
+	sys.free()
+	return true
+
+func squid_test_removal_and_idempotency() -> bool:
+	var sys := _make_sys(888)
+	var pos_a := Vector3(2.0, 3.0, 0.0)
+	var pos_b := Vector3(12.0, 3.0, 0.0)
+	sys.on_torch_placed(pos_a, TorchEchoSystem.CaveTier.MEDIUM_CAVE)
+	sys.on_torch_placed(pos_a, TorchEchoSystem.CaveTier.MEDIUM_CAVE) # idempotent replace
+	assert_eq(sys.get_active_count(), 2, "idempotent place keeps count 2")
+
+	sys.on_torch_placed(pos_b, TorchEchoSystem.CaveTier.LARGE_CAVERN)
+	assert_eq(sys.get_active_count(), 5, "two torches -> 5 echoes")
+
+	var rem_a := sys.on_torch_removed(pos_a)
+	assert_eq(rem_a, 2, "removed 2 echoes for torch A")
+	assert_eq(sys.get_active_count(), 3, "3 echoes remain for torch B")
+
+	var rem_b := sys.on_torch_removed(pos_b)
+	assert_eq(rem_b, 3, "removed 3 echoes for torch B")
+	assert_eq(sys.get_active_count(), 0, "0 echoes remain after all removed")
+	sys.free()
+	return true
+
+func test_ashwood_art_integration() -> bool:
+	_check(AshwoodProps3D.mesh_from("res://assets/riven3d/characters/hero/aegis_v2.glb") != null, "Aegis v2 hero mesh loads")
+	var hero_mesh := AshwoodProps3D.mesh_from("res://assets/riven3d/characters/hero/aegis_v2.glb")
+	if hero_mesh != null:
+		var box := hero_mesh.get_aabb()
+		_check_near(box.size.y, 1.73, 0.01, "Aegis v2 height is 1.73 m")
+		_check_near(box.position.y, 0.0, 0.01, "Aegis v2 origin is at feet")
+	BlockTextures3D.chunk_material()
+	_check(BlockTextures3D.all_compressed, "all chunk texture layers are VRAM compressed")
+	var biome_mb := float(BlockTextures3D.biome_texture_bytes()) / 1048576.0
+	_check(biome_mb <= 9.08, "Ashwood biome textures within 9.08 MiB (got %.3f)" % biome_mb)
+	for n in ["bg_far_mountains", "bg_mid_pines"]:
+		var tex := load(BlockTextures3D.ART_DIR + n + ".png") as Texture2D
+		_check(tex != null and tex.get_image().is_compressed(), n + " is VRAM compressed")
+	for base: int in BlockTextures3D.VARIANTS:
+		var seen := {}
+		for x in 24:
+			for y in 3:
+				seen[BlockTextures3D.variant_slice(_block_for_slice(base), BlockTextures3D.FACE_FRONT if base != BlockTextures3D.SLICE_GRASS_TOP else BlockTextures3D.FACE_TOP, x, y)] = true
+		_check(seen.size() == (BlockTextures3D.VARIANTS[base] as Array).size(), "material %d uses all deterministic variants" % base)
+		_check(BlockTextures3D.variant_slice(WorldGen.STONE, BlockTextures3D.FACE_FRONT, 12, 7) == BlockTextures3D.variant_slice(WorldGen.STONE, BlockTextures3D.FACE_TOP, 12, 7), "same cell selects same stone variant on every face")
+
+	assert_eq(ChunkMesher3D.cave_tier(4, 6), 1, "narrow cave -> tier 1")
+	assert_eq(ChunkMesher3D.cave_tier(12, 3), 1, "low cave -> tier 1")
+	assert_eq(ChunkMesher3D.cave_tier(5, 4), 2, "5x4 cave -> tier 2")
+	assert_eq(ChunkMesher3D.cave_tier(8, 6), 2, "8x6 cave -> tier 2")
+	assert_eq(ChunkMesher3D.cave_tier(9, 5), 3, "9x5 cave -> tier 3")
+	assert_eq(ChunkMesher3D.cave_tier(13, 4), 2, "wide four-high cave -> tier 2")
+
+	for path in ["res://shaders/echo_glow_card.gdshader", "res://shaders/cave_water.gdshader", "res://shaders/ashwood_prop.gdshader", "res://shaders/ashwood_purple.gdshader", "res://shaders/ashwood_parallax.gdshader", "res://shaders/voxel_chunk.gdshader"]:
+		var sh := load(path) as Shader
+		_check(sh != null and not sh.code.is_empty(), "shader loads: " + path)
+		if sh != null:
+			var uniforms := sh.get_shader_uniform_list()
+			if path.ends_with("cave_water.gdshader"):
+				assert_eq(uniforms.size(), 9, "cave water shader has 9 uniforms")
+
+	var packed := load("res://scenes/spike_3d.tscn") as PackedScene
+	var inst := packed.instantiate() as Spike3D
+	add_child(inst)
+	inst.set_process(false)
+	inst.player.set_physics_process(false)
+	inst.camera_rig.set_physics_process(false)
+	var br := inst.bridge
+	br.set_physics_process(false)
+	var w := inst.world
+	_check(br.hero_node.get_node_or_null("AegisV2") != null, "bridge uses Aegis v2 instead of capsule")
+	_check(br.get_node_or_null("Parallax3D/ParallaxFarMountains") != null and br.get_node_or_null("Parallax3D/ParallaxMidPines") != null, "two Ashwood parallax layers exist")
+	_check(br.get_node_or_null("Parallax3D/ParallaxPines") == null, "placeholder cone pines removed")
+	assert_eq(br.torch_echo.world_seed, w.gen.seed_value, "torch echo seed matches WorldGen")
+	assert_eq(br.torch_echo.max_echoes_on_screen, 8, "bridge echo cap is 8")
+
+	# Carve three isolated caves below the surface within one 32-cell segment.
+	var sc := w.gen.spawn_cell
+	var base_x := 64
+	var base_y := 0
+	for x in range(base_x, base_x + 32):
+		base_y = maxi(base_y, int(w.gen.surface[x]))
+	base_y = mini(base_y + 3, w.gen.height - 12)
+	for y in range(base_y - 1, base_y + 10):
+		for x in range(base_x, base_x + 32):
+			w.gen.set_t(x, y, WorldGen.STONE)
+	var specs := [Vector3i(1, 3, 3), Vector3i(6, 6, 4), Vector3i(15, 11, 6)]
+	for spec in specs:
+		for x in range(base_x + spec.x, base_x + spec.x + spec.y):
+			for y in range(base_y + 8 - spec.z, base_y + 8):
+				w.gen.set_t(x, y, WorldGen.AIR)
+	var ore := Vector2i(base_x + 14, base_y + 6)
+	w.gen.set_t(ore.x, ore.y, WorldGen.EMBER_ORE)
+	w.set_tile(Vector2i(base_x + 14, base_y + 5), WorldGen.STONE)
+	# Force invalidation after direct generation-data edits.
+	var cache: Dictionary = w.get_meta(ChunkMesher3D.CAVE_CACHE)
+	cache.clear()
+	for i in specs.size():
+		var spec: Vector3i = specs[i]
+		var c := Vector2i(base_x + spec.x, base_y + 7)
+		var cave := ChunkMesher3D.cave_at(w, c)
+		_check(not cave.is_empty(), "cave %d detected" % (i + 1))
+		if not cave.is_empty():
+			assert_eq(int(cave["tier"]), i + 1, "detected cave %d tier" % (i + 1))
+			assert_eq((cave["rect"] as Rect2i).size, Vector2i(spec.y, spec.z), "detected cave %d size" % (i + 1))
+
+	var target_cell := Vector2i(base_x + 20, base_y + 7)
+	inst.player.global_position = Vector2((float(target_cell.x) + 0.5) * World.TILE, (float(target_cell.y) - 0.5) * World.TILE)
+	inst.camera_rig.snap_to_target()
+	br.update_streaming(true)
+	for k: Vector2i in br.chunks_3d.keys():
+		br.mark_cell_dirty(Vector2i(k.x * World.CHUNK + 8, k.y * World.CHUNK + 8))
+	br.flush_dirty()
+	for tier in range(1, 4):
+		_check(br.ashwood_props.count("tier%d" % tier) > 0, "cave tier %d mesh placed" % tier)
+	_check(br.ashwood_props.count("ore") > 0, "ore crystals placed")
+	_check(br.ashwood_props.count("ruin") > 0 or br.chunks_3d.size() == 0, "surface ruins placed")
+
+	var ck := Vector2i(floori(float(target_cell.x) / World.CHUNK), floori(float(target_cell.y) / World.CHUNK))
+	var mesh_res := ChunkMesher3D.build_chunk(w, ck)
+	var covered := false
+	if mesh_res.bg != null:
+		var bv: PackedVector3Array = (mesh_res.bg as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var center := Vector2(float(target_cell.x) + 0.5, -float(target_cell.y) - 0.5)
+		for q in range(0, bv.size(), 4):
+			var a := Vector2(bv[q].x, bv[q].y)
+			var b := Vector2(bv[q + 2].x, bv[q + 2].y)
+			if center.x > minf(a.x, b.x) and center.x < maxf(a.x, b.x) and center.y > minf(a.y, b.y) and center.y < maxf(a.y, b.y):
+				covered = true
+	_check(not covered, "flat back wall removed where cave tunnel is placed")
+
+	var placed_events: Array[Vector3] = []
+	var removed_events: Array[Vector3] = []
+	br.torch_placed.connect(func(p: Vector3) -> void: placed_events.append(p))
+	br.torch_removed.connect(func(p: Vector3) -> void: removed_events.append(p))
+	var director := RaidDirector.new()
+	director.world = w
+	var piece_root := Node2D.new()
+	inst.add_child(piece_root)
+	inst.add_child(director)
+	director.main = piece_root
+	director.set_physics_process(false)
+	director.door = RaidPiece.new().setup("plank_door", Vector2i(2, 2))
+	director.chest = RaidPiece.new().setup("chest", Vector2i(4, 2))
+	piece_root.add_child(director.door)
+	piece_root.add_child(director.chest)
+	w.tile_changed.connect(director._on_tile_changed)
+	var lights_before := _count_class(br, "OmniLight3D")
+	var why := director.place_light("torch", target_cell)
+	assert_eq(why, "", "real game torch placement succeeds")
+	var expected := Vector3(float(target_cell.x) + 0.5, -(float(target_cell.y) + 0.5), 0.0)
+	assert_eq(placed_events, [expected], "game torch placement emits world position in metres")
+	_check(br.torch_echo.get_active_count() > 0 and br.torch_echo.get_active_count() <= 8, "placed cave torch creates at most 8 echoes")
+	assert_eq(_count_class(br, "OmniLight3D"), lights_before, "torch echoes add no OmniLights")
+	assert_eq(_count_class(br.torch_echo, "OmniLight3D"), 0, "echo system contains no OmniLights")
+
+	var pc := director.torch_at(target_cell)
+	var taken := director.take_torch(pc, {})
+	assert_eq(taken, "", "real game torch removal succeeds")
+	await get_tree().process_frame
+	assert_eq(removed_events, [expected], "game torch removal emits same world position")
+	var remaining := 0
+	for echo: Dictionary in br.torch_echo.get_active_echoes():
+		var ec: Vector2i = echo["cell"]
+		if ec == Vector2i(target_cell.x, -target_cell.y - 1):
+			remaining += 1
+	assert_eq(remaining, 0, "removing game torch removes its echoes")
+
+	# Losing the supporting floor drops the torch through RaidDirector.
+	var why2 := director.place_light("torch", target_cell)
+	assert_eq(why2, "", "torch can be placed again")
+	w.set_tile(target_cell + Vector2i.DOWN, WorldGen.AIR)
+	await get_tree().process_frame
+	_check(removed_events.size() == 2, "unsupported game torch removal reaches 3D bridge")
+	br.flush_dirty()
+
+	var cam := inst.camera_rig
+	_check(not cam.debug_ab_camera, "A/B camera is off by default")
+	_check_near(cam.fov, 34.0, 0.001, "default camera remains 34 degrees")
+	_check_near(cam.position.z, 16.0, 0.001, "default camera remains at Z=16")
+	cam.set_debug_ab_camera(true)
+	cam.snap_to_target()
+	_check_near(cam.fov, 52.0, 0.001, "A/B camera vertical FOV")
+	_check_near(cam.position.z, 10.8, 0.001, "A/B camera distance")
+	_check_near(cam.elevation(), 3.30, 0.001, "A/B camera elevation")
+	_check_near(cam.rotation_degrees.x, -13.0, 0.001, "A/B camera pitch")
+	cam.set_debug_ab_camera(false)
+	cam.snap_to_target()
+	_check(cam.rotation == Vector3.ZERO and cam.projection == Camera3D.PROJECTION_FRUSTUM, "disabling A/B restores locked camera")
+	_check_near(cam.fov, 34.0, 0.001, "restored camera FOV")
+
+	inst.queue_free()
+	await get_tree().process_frame
+	return true
+
+func _block_for_slice(sl: int) -> int:
+	match sl:
+		BlockTextures3D.SLICE_DIRT: return WorldGen.DIRT
+		BlockTextures3D.SLICE_GRASS_TOP, BlockTextures3D.SLICE_GRASS_SIDE: return WorldGen.ASH_GRASS
+	return WorldGen.STONE

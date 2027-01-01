@@ -4,6 +4,8 @@ class_name World
 extends Node2D
 
 signal tile_changed(cell: Vector2i, old_id: int, new_id: int)
+signal game_torch_changed(cell: Vector2i, placed: bool)
+signal game_torches_reset
 signal back_wall_changed(cell: Vector2i)   # batch 12: a back wall was placed or taken down (torches hang on them)
 
 const TILE := 32   # Squid 32 px atlas (was 16 until 2026-11-30; old saves migrate in Saves)
