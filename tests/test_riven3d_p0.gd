@@ -122,7 +122,7 @@ func test_raised_camera() -> bool:
 	var vp := get_viewport().get_visible_rect()
 	var feet := inst.bridge.hero_node.global_position
 	var hero := Vector3(inst.player.global_position.x / CameraRig3D.TILE, -inst.player.global_position.y / CameraRig3D.TILE, 0.0)
-	_check_near(cam.camera_height, 2.5, 0.001, "default camera_height is 2.5 m")
+	_check_near(cam.camera_height, 4.4, 0.001, "default camera_height is 4.4 m")
 
 	var baseline_hero := 0.0
 	var baseline_feet := 0.0
@@ -181,14 +181,15 @@ func test_raised_camera() -> bool:
 			_check_near(cam.position.y, hero.y + 0.5 + cam.camera_height, 0.001, "camera eye raised by camera_height")
 			_check_near(cam.position.y - feet.y, Player.SIZE.y * 0.5 / World.TILE + 0.5 + cam.camera_height, 0.001,
 				"camera eye above hero feet")
-			for below in [1, 2]:
-				var ty := feet.y - float(below)
-				var front := cam.unproject_position(Vector3(feet.x, ty, 0.5))
-				var back := cam.unproject_position(Vector3(feet.x, ty, -0.5))
-				var low := cam.unproject_position(Vector3(feet.x, ty - 1.0, 0.5))
-				var ratio := (front.y - back.y) / (low.y - front.y)
-				print("RAISED_CAMERA top %d below hero: %.3f of front face" % [below, ratio])
-				_check(ratio >= 0.25 and ratio <= 0.35, "top %d tiles below hero shows 25-35%% (got %.3f)" % [below, ratio])
+			var front := cam.unproject_position(Vector3(feet.x, feet.y, ChunkMesher3D.Z_FRONT))
+			var back := cam.unproject_position(Vector3(feet.x, feet.y, ChunkMesher3D.Z_BACK))
+			var low := cam.unproject_position(Vector3(feet.x, feet.y - 1.0, ChunkMesher3D.Z_FRONT))
+			var ratio := (front.y - back.y) / (low.y - front.y)
+			var math_ratio := cam.top_fraction_at(feet.y)
+			print("RAISED_CAMERA ground row under hero: %.3f of front face" % math_ratio)
+			_check(math_ratio >= 0.28, "ground row under hero shows at least 28%% top at s=0.7 (got %.3f)" % math_ratio)
+			_check_near(ratio, math_ratio, 0.002, "camera math matches projected ground-row top")
+			_check(math_ratio >= 0.30 and math_ratio <= 0.35, "ground row under hero meets 30-35%% target (got %.3f)" % math_ratio)
 
 	# Tunable height applies immediately and preserves framing.
 	cam.set_perspective_depth(0.7)
@@ -234,6 +235,9 @@ func test_raised_camera() -> bool:
 		var cf := cam.unproject_position(Vector3(cx, ceiling, 0.5))
 		var cb := cam.unproject_position(Vector3(cx, ceiling, -0.5))
 		_check(cf.y < cb.y - 1.0, "cave ceiling underside visible at s=%.2f" % s)
+		var cave_ratio := cam.top_fraction_at(floor_y)
+		print("RAISED_CAMERA cave floor at s=%.1f: elevation %.3f m, top %.3f of front face" % [s, cam.elevation(), cave_ratio])
+		_check(cave_ratio >= 0.16, "cave floor top reads clearly at s=%.2f (got %.3f)" % [s, cave_ratio])
 		cam._cave_blend = 0.0
 
 	# The real bridge supplies the cave blend.

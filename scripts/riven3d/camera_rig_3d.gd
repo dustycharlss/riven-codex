@@ -11,7 +11,7 @@ const TILE := 32.0
 const DEFAULT_PERSPECTIVE := 0.7
 const DEFAULT_FOV := 34.0
 const DEFAULT_Z := 16.0
-const DEFAULT_CAMERA_HEIGHT := 2.5      # metres above the previous eye-level camera at slider 0.7
+const DEFAULT_CAMERA_HEIGHT := 4.4      # metres above the previous eye-level camera at slider 0.7 (~5.31 m above the ground)
 const MIN_FOV := 10.0
 const MAX_FOV := 38.0
 const VERTICAL_DEADZONE := 28.0 / 32.0    # 0.875 m (matches 2D CameraRig)
@@ -22,14 +22,14 @@ const LOOK_BLEND := 0.9
 var target_2d: Node2D
 var perspective_depth: float = DEFAULT_PERSPECTIVE
 ## Elevation above the framing centre at the default slider (0.7). 0 restores the old eye-level view.
-@export_range(0.0, 6.0, 0.1, "suffix:m") var camera_height: float = DEFAULT_CAMERA_HEIGHT:
+@export_range(0.0, 8.0, 0.1, "suffix:m") var camera_height: float = DEFAULT_CAMERA_HEIGHT:
 	set(v):
 		camera_height = maxf(v, 0.0)
 		if is_inside_tree():
 			_apply_transform(Vector2(position.x - _base_xy.x, position.y - _last_elevation - _base_xy.y))
 var _last_elevation := 0.0
 ## Low cave ceilings keep visible undersides: underground elevation blends down smoothly.
-const CAVE_HEIGHT_FACTOR := 0.5
+const CAVE_CAMERA_HEIGHT := 1.9         # underground elevation at slider 0.7, capped by camera_height
 var cave_blend_provider: Callable
 var _cave_blend := 0.0
 var look_ahead := 0.0
@@ -64,7 +64,16 @@ static func height_scale_for_depth(d: float) -> float:
 	return (fov_for_depth(d) - MIN_FOV) / (DEFAULT_FOV - MIN_FOV)
 
 func elevation() -> float:
-	return camera_height * height_scale_for_depth(perspective_depth) * lerpf(1.0, CAVE_HEIGHT_FACTOR, _cave_blend)
+	return lerpf(camera_height, minf(camera_height, CAVE_CAMERA_HEIGHT), _cave_blend) * height_scale_for_depth(perspective_depth)
+
+## Screen height of a foreground block top (Z=+0.5 to -0.5) divided by its front-face height.
+func top_fraction_at(top_y: float) -> float:
+	var h := position.y - top_y
+	if h <= 0.0:
+		return 0.0
+	var front := position.z - ChunkMesher3D.Z_FRONT
+	var back := position.z - ChunkMesher3D.Z_BACK
+	return (h * (1.0 / front - 1.0 / back)) / (1.0 / front)
 
 ## Centre of the visible frame on Z=0 (includes shake); used for streaming and lighting.
 func focus_xy() -> Vector2:

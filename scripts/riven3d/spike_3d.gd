@@ -1,7 +1,7 @@
 ## Riven Codex 3D — P0 Tech Spike Scene (Ashwood greybox from real WorldGen seed 4242).
 ## Keeps 2D World + Player physics/collision authoritative while rendering 3D greedy-meshed chunks.
 ## CLI args (after `--`):
-##   --camera-height=2.5  --seed=4242  --cave  --perspective=0.7  --mobile  --hide-hud  --out=PATH.jpg  --perf=PATH.json  --quit-frames=N
+##   --camera-height=4.4  --seed=4242  --cave  --perspective=0.7  --mobile  --hide-hud  --out=PATH.jpg  --perf=PATH.json  --quit-frames=N
 class_name Spike3D
 extends Node3D
 
@@ -194,6 +194,18 @@ func _run_automation() -> void:
 		print("[spike-3d] saved ", out_path, " err=", err, " size=", img.get_size(),
 			" fov=", snappedf(camera_rig.fov, 0.01), " z=", snappedf(camera_rig.position.z, 0.01),
 			" chunks=", bridge.chunks_3d.size(), " tris=", bridge.total_triangles())
+		var feet := bridge.hero_node.global_position
+		var ground := roundf(feet.y)
+		var img_scale := float(img.get_height()) / get_viewport().get_visible_rect().size.y
+		print("[spike-3d] camera elevation=", camera_rig.elevation(),
+			" above_ground=", camera_rig.position.y - ground,
+			" feet=", feet.y, " ground=", ground,
+			" back_row=", camera_rig.unproject_position(Vector3(feet.x, ground, ChunkMesher3D.Z_BACK)).y * img_scale,
+			" front_row=", camera_rig.unproject_position(Vector3(feet.x, ground, ChunkMesher3D.Z_FRONT)).y * img_scale,
+			" bottom_row=", camera_rig.unproject_position(Vector3(feet.x, ground - 1.0, ChunkMesher3D.Z_FRONT)).y * img_scale,
+			" ceiling_front=", camera_rig.unproject_position(Vector3(feet.x, ground + 4.0, ChunkMesher3D.Z_FRONT)).y * img_scale,
+			" ceiling_back=", camera_rig.unproject_position(Vector3(feet.x, ground + 4.0, ChunkMesher3D.Z_BACK)).y * img_scale,
+			" fraction=", camera_rig.top_fraction_at(ground))
 
 	if _args.has("perf"):
 		await _measure_perf(String(_args.get("perf")))
