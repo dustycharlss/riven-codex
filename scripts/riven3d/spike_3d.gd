@@ -1,7 +1,7 @@
 ## Riven Codex 3D — P0 Tech Spike Scene (Ashwood greybox from real WorldGen seed 4242).
 ## Keeps 2D World + Player physics/collision authoritative while rendering 3D greedy-meshed chunks.
 ## CLI args (after `--`):
-##   --seed=4242  --cave  --perspective=0.7  --mobile  --hide-hud  --out=PATH.jpg  --perf=PATH.json  --quit-frames=N
+##   --camera-height=2.5  --seed=4242  --cave  --perspective=0.7  --mobile  --hide-hud  --out=PATH.jpg  --perf=PATH.json  --quit-frames=N
 class_name Spike3D
 extends Node3D
 
@@ -72,6 +72,8 @@ func _ready() -> void:
 	camera_rig.current = true
 	add_child(camera_rig)
 	camera_rig.set_perspective_depth(Settings.perspective_depth)
+	if _args.has("camera-height"):
+		camera_rig.camera_height = float(_args.get("camera-height"))
 
 	bridge = World3DBridge.new()
 	bridge.name = "World3DBridge"
@@ -81,7 +83,7 @@ func _ready() -> void:
 		var cave_c := Vector2i(sc.x, sc.y + 16)
 		bridge.add_torch_cell(cave_c + Vector2i(-4, -1))
 		bridge.add_torch_cell(cave_c + Vector2i(4, -1))
-		bridge.light_pool.update_for_focus(Vector2(camera_rig.position.x, camera_rig.position.y))
+		bridge.light_pool.update_for_focus(camera_rig.focus_xy())
 
 	_build_hud()
 	if _args.has("hide-hud"):

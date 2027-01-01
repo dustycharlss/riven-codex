@@ -71,6 +71,7 @@ func setup(w: World, p: Player, cam: CameraRig3D) -> void:
 	# Pre-warm chunk material so mobile shader compilation happens on load, not mid-gameplay.
 	BlockTextures3D.chunk_material()
 	camera_rig.set_world_limits(world.gen.width, world.gen.height)
+	camera_rig.cave_blend_provider = _cave_blend_at
 	sync_hero()
 	camera_rig.snap_to_target()
 	update_streaming(true)
@@ -88,8 +89,9 @@ func _setup_lighting_and_env() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.24, 0.42, 0.68)
 	sky_mat.sky_horizon_color = Color(0.76, 0.69, 0.58)
-	sky_mat.ground_bottom_color = CAVE_AMBIENT_COL
-	sky_mat.ground_horizon_color = Color(0.16, 0.17, 0.22)
+	# The raised camera looks below the horizon; use a distant forest colour there.
+	sky_mat.ground_bottom_color = Color(0.34, 0.41, 0.36)
+	sky_mat.ground_horizon_color = Color(0.40, 0.46, 0.40)
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 
@@ -200,7 +202,18 @@ func _build_parallax_pines() -> void:
 	cone.height = 9.5
 	cone.radial_segments = 6
 	cone.rings = 1
-	mm.mesh = cone
+	# Keep the original pine silhouette and add a lower section hidden behind the foreground.
+	var lower := CylinderMesh.new()
+	lower.top_radius = cone.bottom_radius
+	lower.bottom_radius = cone.bottom_radius
+	lower.height = 16.0
+	lower.radial_segments = cone.radial_segments
+	lower.rings = 0
+	lower.cap_top = false
+	var st := SurfaceTool.new()
+	st.append_from(cone, 0, Transform3D.IDENTITY)
+	st.append_from(lower, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, -cone.height * 0.5 - lower.height * 0.5, 0.0)))
+	mm.mesh = st.commit()
 	var sc := world.gen.spawn_cell
 	var count := 36
 	mm.instance_count = count
@@ -307,12 +320,18 @@ func sync_hero() -> void:
 	hero_node.scale = Vector3.ONE
 	hero_node.rotation.y = 0.0 if player.facing >= 0 else PI
 
+## 0 on the surface, 1 deep underground; same depth range as the cave lighting.
+func _cave_blend_at(focus: Vector2) -> float:
+	var gx := clampi(int(round(focus.x)), 0, world.gen.width - 1)
+	var depth := -float(world.gen.surface[gx]) - focus.y
+	return smoothstep(2.0, 8.0, depth)
+
 func _update_environment_for_depth() -> void:
 	if world_env == null or world_env.environment == null or camera_rig == null:
 		return
 	var gx := clampi(int(round(camera_rig.position.x)), 0, world.gen.width - 1)
 	var surf_y := -float(world.gen.surface[gx])
-	var depth := surf_y - camera_rig.position.y   # > 0 underground
+	var depth := surf_y - camera_rig.focus_xy().y   # > 0 underground
 	var t := clampf((depth - 2.0) / 6.0, 0.0, 1.0)
 	var env := world_env.environment
 	env.ambient_light_color = SURFACE_AMBIENT_COL.lerp(CAVE_AMBIENT_COL, t)
@@ -431,7 +450,7 @@ func _unload_chunk(k: Vector2i) -> void:
 func update_streaming(immediate := false) -> void:
 	if camera_rig == null:
 		return
-	var fc := Vector2i(floori(camera_rig.position.x / float(CHUNK)), floori(-camera_rig.position.y / float(CHUNK)))
+	var fc := Vector2i(floori(camera_rig.position.x / float(CHUNK)), floori(-camera_rig.focus_xy().y / float(CHUNK)))
 	if not immediate and fc == _focus_chunk:
 		return
 	_focus_chunk = fc
@@ -457,5 +476,5 @@ func _physics_process(_delta: float) -> void:
 	update_streaming(false)
 	process_dirty_queue()
 	if light_pool != null and camera_rig != null:
-		light_pool.update_for_focus(Vector2(camera_rig.position.x, camera_rig.position.y))
+		light_pool.update_for_focus(camera_rig.focus_xy())
 	_update_environment_for_depth()

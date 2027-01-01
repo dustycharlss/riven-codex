@@ -31,6 +31,7 @@ func _run_all() -> void:
 		"test_renderer_and_vram_config",
 		"test_seed_4242_checksum",
 		"test_camera_curve_and_clamp",
+		"test_raised_camera",
 		"test_comfort_defaults",
 		"test_mesher_correctness",
 		"test_ao_safe_greedy_merge",
@@ -107,6 +108,144 @@ func test_camera_curve_and_clamp() -> bool:
 	_check(cam.rotation == Vector3.ZERO, "camera rotation locked at ZERO after max clamp")
 	cam.queue_free()
 	return true
+
+func test_raised_camera() -> bool:
+	var packed := load("res://scenes/spike_3d.tscn") as PackedScene
+	var inst := packed.instantiate() as Spike3D
+	add_child(inst)
+	inst.set_process(false)
+	inst.player.set_physics_process(false)
+	var cam := inst.camera_rig
+	cam.set_physics_process(false)
+	inst.bridge.set_physics_process(false)
+	inst.bridge.sync_hero()
+	var vp := get_viewport().get_visible_rect()
+	var feet := inst.bridge.hero_node.global_position
+	var hero := Vector3(inst.player.global_position.x / CameraRig3D.TILE, -inst.player.global_position.y / CameraRig3D.TILE, 0.0)
+	_check_near(cam.camera_height, 2.5, 0.001, "default camera_height is 2.5 m")
+
+	var baseline_hero := 0.0
+	var baseline_feet := 0.0
+	var prev_elevation := -1.0
+	var first := true
+	for s: float in [0.0, 0.25, 0.5, 0.7, 1.0]:
+		cam.set_perspective_depth(s)
+		cam.snap_to_target()
+		var expected_fov := CameraRig3D.fov_for_depth(s)
+		match s:
+			0.0:
+				expected_fov = 10.0
+			0.7:
+				expected_fov = 34.0
+			1.0:
+				expected_fov = 38.0
+		_check(cam.projection == Camera3D.PROJECTION_FRUSTUM, "off-axis frustum projection at s=%.2f" % s)
+		_check(cam.rotation == Vector3.ZERO, "raised camera rotation zero at s=%.2f" % s)
+		# Measure the actual projection matrix, not only the stored fov property.
+		var proj := cam.get_camera_projection()
+		var actual_fov := rad_to_deg(2.0 * atan(1.0 / proj[1][1]))
+		_check_near(actual_fov, expected_fov, 0.02, "actual projection FOV at s=%.2f" % s)
+		_check_near(cam.fov, expected_fov, 0.001, "stored FOV at s=%.2f" % s)
+
+		var hy := cam.unproject_position(hero).y
+		var fy := cam.unproject_position(feet).y
+		if first:
+			baseline_hero = hy
+			baseline_feet = fy
+			first = false
+		_check_near(hy, baseline_hero, 0.5, "hero screen y stable at s=%.2f" % s)
+		_check_near(fy, baseline_feet, 0.5, "hero feet screen y stable at s=%.2f" % s)
+
+		var top := cam.screen_to_world_z0(Vector2(vp.get_center().x, vp.position.y))
+		var bottom := cam.screen_to_world_z0(Vector2(vp.get_center().x, vp.end.y))
+		_check_near(top.y - bottom.y, CameraRig3D.visible_height(), 0.01, "visible vertical height at s=%.2f" % s)
+		_check_near((top.y + bottom.y) * 0.5, hero.y + 0.5, 0.01, "frame centre unchanged at s=%.2f" % s)
+
+		var v0 := cam.unproject_position(hero + Vector3(2.0, -1.0, -0.5))
+		var v1 := cam.unproject_position(hero + Vector3(2.0, 1.0, -0.5))
+		_check_near(v0.x, v1.x, 0.01, "vertical lines stay vertical at s=%.2f" % s)
+		var pick := cam.unproject_position(hero)
+		_check(cam.screen_to_world_z0(pick).distance_to(hero) < 0.01, "picking round-trips on Z=0 at s=%.2f" % s)
+
+		_check(cam.elevation() > prev_elevation, "elevation rises with perspective at s=%.2f" % s)
+		prev_elevation = cam.elevation()
+		if is_zero_approx(s):
+			_check_near(cam.elevation(), 0.0, 0.001, "no elevation at near-ortho s=0")
+			var near_front := cam.unproject_position(Vector3(feet.x, feet.y, 0.5))
+			var near_back := cam.unproject_position(Vector3(feet.x, feet.y, -0.5))
+			var near_bottom := cam.unproject_position(Vector3(feet.x, feet.y - 1.0, 0.5))
+			var near_ratio := (near_front.y - near_back.y) / (near_bottom.y - near_front.y)
+			_check(near_ratio < 0.06, "s=0 top is near-ortho (ratio %.3f)" % near_ratio)
+
+		if is_equal_approx(s, 0.7):
+			_check_near(cam.position.y, hero.y + 0.5 + cam.camera_height, 0.001, "camera eye raised by camera_height")
+			_check_near(cam.position.y - feet.y, Player.SIZE.y * 0.5 / World.TILE + 0.5 + cam.camera_height, 0.001,
+				"camera eye above hero feet")
+			for below in [1, 2]:
+				var ty := feet.y - float(below)
+				var front := cam.unproject_position(Vector3(feet.x, ty, 0.5))
+				var back := cam.unproject_position(Vector3(feet.x, ty, -0.5))
+				var low := cam.unproject_position(Vector3(feet.x, ty - 1.0, 0.5))
+				var ratio := (front.y - back.y) / (low.y - front.y)
+				print("RAISED_CAMERA top %d below hero: %.3f of front face" % [below, ratio])
+				_check(ratio >= 0.25 and ratio <= 0.35, "top %d tiles below hero shows 25-35%% (got %.3f)" % [below, ratio])
+
+	# Tunable height applies immediately and preserves framing.
+	cam.set_perspective_depth(0.7)
+	cam.snap_to_target()
+	var before := cam.unproject_position(hero)
+	cam.camera_height = 3.0
+	_check_near(cam.position.y, hero.y + 0.5 + 3.0, 0.001, "camera_height is tunable")
+	_check(cam.unproject_position(hero).distance_to(before) < 0.5, "changing camera_height preserves hero position")
+	cam.camera_height = CameraRig3D.DEFAULT_CAMERA_HEIGHT
+
+	# Shake still moves and clears; rotation remains locked during follow.
+	cam.add_shake(1.0)
+	cam.step_follow(1.0 / 60.0)
+	_check(cam.rotation == Vector3.ZERO, "rotation zero during follow and shake")
+
+	# World bounds apply to the visible frame on Z=0.
+	cam.cave_blend_provider = Callable()
+	cam._cave_blend = 0.0
+	cam.set_world_limits(100, 80)
+	for s: float in [0.0, 0.7, 1.0]:
+		cam.set_perspective_depth(s)
+		cam.snap_to_2d(Vector2(-100000.0, -100000.0))
+		var tl := cam.screen_to_world_z0(vp.position)
+		_check_near(tl.x, 0.0, 0.02, "left world bound at s=%.2f" % s)
+		_check_near(tl.y, 0.0, 0.02, "top world bound at s=%.2f" % s)
+		cam.snap_to_2d(Vector2(100000.0, 100000.0))
+		var br := cam.screen_to_world_z0(vp.end)
+		_check_near(br.x, 100.0, 0.02, "right world bound at s=%.2f" % s)
+		_check_near(br.y, -80.0, 0.02, "bottom world bound at s=%.2f" % s)
+		_check(cam.rotation == Vector3.ZERO, "rotation zero at world bounds at s=%.2f" % s)
+
+	# Deep underground, lower floors show tops and the 4-tile cave ceiling shows its underside.
+	for s: float in [0.7, 1.0]:
+		cam.set_perspective_depth(s)
+		cam._cave_blend = 1.0
+		var cx := 50.0
+		var floor_y := -40.0
+		var centre_2d := Vector2(cx * World.TILE, -(floor_y + Player.SIZE.y * 0.5 / World.TILE) * World.TILE)
+		cam.snap_to_2d(centre_2d)
+		_check(cam.position.y > floor_y, "cave camera above floor at s=%.2f" % s)
+		var ceiling := floor_y + 4.0
+		_check(cam.position.y < ceiling - 0.5, "cave camera below 4-tile ceiling at s=%.2f" % s)
+		var cf := cam.unproject_position(Vector3(cx, ceiling, 0.5))
+		var cb := cam.unproject_position(Vector3(cx, ceiling, -0.5))
+		_check(cf.y < cb.y - 1.0, "cave ceiling underside visible at s=%.2f" % s)
+		cam._cave_blend = 0.0
+
+	# The real bridge supplies the cave blend.
+	var surf := float(inst.world.gen.surface[inst.world.gen.spawn_cell.x])
+	var sx := float(inst.world.gen.spawn_cell.x)
+	_check_near(inst.bridge._cave_blend_at(Vector2(sx, -surf + 1.0)), 0.0, 0.001, "surface uses full elevation")
+	_check_near(inst.bridge._cave_blend_at(Vector2(sx, -surf - 10.0)), 1.0, 0.001, "underground uses reduced elevation")
+
+	inst.queue_free()
+	await get_tree().process_frame
+	return true
+
 
 func test_comfort_defaults() -> bool:
 	var orig_rm := Settings.reduce_motion

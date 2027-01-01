@@ -11,6 +11,7 @@ const TILE := 32.0
 const DEFAULT_PERSPECTIVE := 0.7
 const DEFAULT_FOV := 34.0
 const DEFAULT_Z := 16.0
+const DEFAULT_CAMERA_HEIGHT := 2.5      # metres above the previous eye-level camera at slider 0.7
 const MIN_FOV := 10.0
 const MAX_FOV := 38.0
 const VERTICAL_DEADZONE := 28.0 / 32.0    # 0.875 m (matches 2D CameraRig)
@@ -20,6 +21,17 @@ const LOOK_BLEND := 0.9
 
 var target_2d: Node2D
 var perspective_depth: float = DEFAULT_PERSPECTIVE
+## Elevation above the framing centre at the default slider (0.7). 0 restores the old eye-level view.
+@export_range(0.0, 6.0, 0.1, "suffix:m") var camera_height: float = DEFAULT_CAMERA_HEIGHT:
+	set(v):
+		camera_height = maxf(v, 0.0)
+		if is_inside_tree():
+			_apply_transform(Vector2(position.x - _base_xy.x, position.y - _last_elevation - _base_xy.y))
+var _last_elevation := 0.0
+## Low cave ceilings keep visible undersides: underground elevation blends down smoothly.
+const CAVE_HEIGHT_FACTOR := 0.5
+var cave_blend_provider: Callable
+var _cave_blend := 0.0
 var look_ahead := 0.0
 var _shake := 0.0
 var _shake_rng := RandomNumberGenerator.new()
@@ -47,8 +59,19 @@ static func z_for_depth(d: float) -> float:
 	var f := fov_for_depth(d)
 	return (visible_height() * 0.5) / tan(deg_to_rad(f * 0.5))
 
+## Follows the FOV curve: 0 at slider 0 (near-ortho), 1 at the default 0.7.
+static func height_scale_for_depth(d: float) -> float:
+	return (fov_for_depth(d) - MIN_FOV) / (DEFAULT_FOV - MIN_FOV)
+
+func elevation() -> float:
+	return camera_height * height_scale_for_depth(perspective_depth) * lerpf(1.0, CAVE_HEIGHT_FACTOR, _cave_blend)
+
+## Centre of the visible frame on Z=0 (includes shake); used for streaming and lighting.
+func focus_xy() -> Vector2:
+	return Vector2(position.x, position.y - _last_elevation)
+
 func _ready() -> void:
-	projection = Camera3D.PROJECTION_PERSPECTIVE
+	projection = Camera3D.PROJECTION_FRUSTUM
 	keep_aspect = Camera3D.KEEP_HEIGHT
 	rotation = Vector3.ZERO
 	set_perspective_depth(Settings.perspective_depth if Settings != null else DEFAULT_PERSPECTIVE)
@@ -72,6 +95,8 @@ func set_world_limits(width_tiles: int, height_tiles: int) -> void:
 func snap_to_2d(pos2d: Vector2) -> void:
 	look_ahead = 0.0
 	_base_xy = _clamp_xy(Vector2(pos2d.x / TILE, -pos2d.y / TILE + 0.5))
+	if cave_blend_provider.is_valid():
+		_cave_blend = float(cave_blend_provider.call(_base_xy))
 	_apply_transform()
 
 func snap_to_target() -> void:
@@ -103,7 +128,14 @@ func _clamp_xy(xy: Vector2) -> Vector2:
 
 func _apply_transform(shake_off: Vector2 = Vector2.ZERO) -> void:
 	rotation = Vector3.ZERO
-	position = Vector3(_base_xy.x + shake_off.x, _base_xy.y + shake_off.y, _z_dist)
+	_last_elevation = elevation()
+	position = Vector3(_base_xy.x + shake_off.x, _base_xy.y + shake_off.y + _last_elevation, _z_dist)
+	# Godot measures both frustum size and offset on the near plane.
+	# Shifting the lens by -elevation keeps _base_xy (plus shake) at the centre of Z=0.
+	var near_scale := near / _z_dist
+	projection = Camera3D.PROJECTION_FRUSTUM
+	size = visible_height() * near_scale
+	frustum_offset = Vector2(0.0, -_last_elevation * near_scale)
 
 func step_follow(delta: float) -> void:
 	if target_2d == null:
@@ -139,6 +171,9 @@ func step_follow(delta: float) -> void:
 		if step.length() > max_step and max_step > 0.0:
 			next = _base_xy + step.normalized() * max_step
 	_base_xy = _clamp_xy(next)
+	if cave_blend_provider.is_valid():
+		var want_cave := float(cave_blend_provider.call(_base_xy))
+		_cave_blend = lerpf(_cave_blend, want_cave, 1.0 - exp(-3.0 * delta))
 
 	var shake_off := Vector2.ZERO
 	var shake_mult := Settings.shake_amt() if Settings != null else 1.0
@@ -153,11 +188,16 @@ func _physics_process(delta: float) -> void:
 	step_follow(delta)
 
 ## Intersect a screen ray with the locked Z=0 gameplay plane.
+## Godot 4.7.2 project_ray_* ignores frustum_offset, so invert the off-axis projection directly.
 func screen_to_world_z0(screen_pos: Vector2) -> Vector3:
-	var orig := project_ray_origin(screen_pos)
-	var dir := project_ray_normal(screen_pos)
-	var hit: Variant = Plane(Vector3.BACK, 0.0).intersects_ray(orig, dir)
-	return hit if hit is Vector3 else Vector3(_base_xy.x, _base_xy.y, 0.0)
+	var rect := get_viewport().get_visible_rect()
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return Vector3(_base_xy.x, _base_xy.y, 0.0)
+	var n := (screen_pos - rect.position) / rect.size
+	var h := visible_height()
+	var focus := focus_xy()
+	return Vector3(focus.x + (n.x - 0.5) * h * rect.size.x / rect.size.y,
+		focus.y - (n.y - 0.5) * h, 0.0)
 
 func screen_to_tile(screen_pos: Vector2) -> Vector2i:
 	var p := screen_to_world_z0(screen_pos)
